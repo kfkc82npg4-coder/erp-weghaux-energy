@@ -72,6 +72,10 @@ canvas#sig{border:1px solid var(--line);border-radius:8px;width:100%;height:150p
         <button class="btn" style="flex:1" onclick="doLogin()">Entrar</button>
         <button class="btn sec" style="flex:1" onclick="doSignUp()">Criar conta</button>
       </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn sec" style="flex:1" onclick="doForgotPassword()">Esqueci minha senha</button>
+        <button id="saveNewPassBtn" class="btn" style="flex:1;display:none" onclick="doUpdatePassword()">Salvar nova senha</button>
+      </div>
       <p class="muted">Primeiro usuário: crie a conta aqui e depois promova seu usuário a Administrador com o SQL do README. Novos usuários entram como Consulta até um administrador mudar o nível.</p>
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
@@ -134,9 +138,22 @@ async function init(){
   if(!cfg){$("configBox").style.display="block";$("loginBox").style.display="none";return}
   $("configBox").style.display="none";$("loginBox").style.display="block";
   sb=window.supabase.createClient(cfg.url,cfg.key);
+  const isRecovery=location.hash.includes("type=recovery")||location.search.includes("type=recovery");
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="PASSWORD_RECOVERY"||isRecovery){
+      $("saveNewPassBtn").style.display="block";
+      $("authMsg").textContent="Digite sua nova senha no campo Senha e clique em Salvar nova senha.";
+      return;
+    }
+    if(session&&!currentUser) await enterApp(session.user);
+  });
   const {data}=await sb.auth.getSession();
+  if(isRecovery&&data.session){
+    $("saveNewPassBtn").style.display="block";
+    $("authMsg").textContent="Digite sua nova senha no campo Senha e clique em Salvar nova senha.";
+    return;
+  }
   if(data.session) await enterApp(data.session.user);
-  sb.auth.onAuthStateChange(async(_e,session)=>{if(session&&!currentUser) await enterApp(session.user)});
 }
 async function doSignUp(){
   const email=$("authEmail").value.trim(),password=$("authPass").value,name=$("authName").value.trim();
@@ -151,6 +168,22 @@ async function doLogin(){
   const {data,error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPass").value});
   if(error){$("authMsg").textContent=error.message;return}
   await enterApp(data.user);
+}
+async function doForgotPassword(){
+  const email=$("authEmail").value.trim();
+  if(!email){$("authMsg").textContent="Informe seu e-mail para receber o link de redefinição de senha.";return}
+  const redirectTo=location.origin+location.pathname;
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+  $("authMsg").textContent=error?error.message:"Enviamos um link para seu e-mail. Abra o link, digite a nova senha e clique em Salvar nova senha.";
+}
+async function doUpdatePassword(){
+  const password=$("authPass").value;
+  if(password.length<6){$("authMsg").textContent="A nova senha precisa ter pelo menos 6 caracteres.";return}
+  const {data,error}=await sb.auth.updateUser({password});
+  if(error){$("authMsg").textContent=error.message;return}
+  $("authMsg").textContent="Senha alterada. Entrando...";
+  history.replaceState(null,"",location.pathname);
+  if(data.user) await enterApp(data.user);
 }
 async function doLogout(){await sb.auth.signOut();location.reload()}
 async function enterApp(user){
