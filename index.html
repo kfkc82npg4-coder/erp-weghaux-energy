@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEGHAUX ENERGY — ERP de Almoxarifado</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0b2a4a;--navy2:#123a63;--blue:#1d6fb8;--gray:#eef1f4;--line:#d7dee6;--txt:#17212b;--mut:#64748b;--ok:#15803d;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--txt);background:var(--gray)}
+a{color:var(--blue)}button,input,select,textarea{font:inherit}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--navy2)}.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.danger{background:var(--bad)}.btn.small{padding:5px 9px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+label{font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:4px}
+.field{margin-bottom:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+/* layout */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:240px;background:var(--navy);color:#fff;padding:18px 14px;overflow:auto;z-index:20}
+.brand{font-weight:800;letter-spacing:.4px;font-size:19px;line-height:1.15}.brand small{display:block;font-weight:500;color:#bcd3ea;font-size:12px;margin-top:4px}
+nav{margin-top:22px;display:flex;flex-direction:column;gap:4px}
+nav button{background:transparent;color:#dbeafe;border:0;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer}
+nav button:hover,nav button.active{background:rgba(255,255,255,.14);color:#fff}
+main{margin-left:240px;padding:22px;max-width:1400px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--mut);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.card .num{font-size:28px;font-weight:800;color:var(--navy)}
+.card .lbl{color:var(--mut);font-size:13px;margin-top:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;overflow:auto}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{width:auto;flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:#475569;background:#f8fafc}.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0}
+.badge.low{background:#fef3c7;color:#92400e}.badge.out{background:#fee2e2;color:#991b1b}.badge.ok{background:#dcfce7;color:#166534}
+.alert{padding:12px;border-radius:10px;margin-bottom:10px;background:#fffbeb;border:1px solid #fde68a}
+#menuBtn{display:none}
+@media(max-width:860px){aside{transform:translateX(-100%);transition:.2s}aside.open{transform:none}main{margin-left:0;padding:14px}#menuBtn{display:inline-block}}
+/* auth */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,var(--navy),var(--blue))}
+.authbox{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:460px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.authbox .brand{color:var(--navy)}.authbox .brand small{color:var(--mut)}
+/* modal/toast */
+#modalWrap{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+.modal{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:760px;margin:auto}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:99;max-width:92vw;text-align:center}
+canvas#sig{border:1px solid var(--line);border-radius:8px;width:100%;height:150px;touch-action:none;background:#fff}
+@media print{aside,.toolbar,.btn,#menuBtn{display:none!important}main{margin:0;padding:0}body{background:#fff}.panel{border:0}}
+</style>
+</head>
+<body>
+
+<section id="auth">
+  <div class="authbox">
+    <div class="brand">WEGHAUX ENERGY<small>ERP de Almoxarifado Industrial</small></div>
+    <div id="configBox" style="display:none;margin-top:18px">
+      <h2>Configurar Supabase</h2>
+      <p class="muted">Primeiro acesso neste aparelho: cole a URL do projeto e a chave <b>anon / publishable</b> do Supabase. Isso fica salvo só neste navegador (configuração, não são os dados do almoxarifado). Nunca cole a chave <b>service_role</b>.</p>
+      <div class="field"><label>URL do projeto Supabase</label><input id="cfgUrl" placeholder="https://SEU-PROJETO.supabase.co"></div>
+      <div class="field"><label>Chave anon / publishable</label><input id="cfgKey" placeholder="eyJ... ou sb_publishable_..."></div>
+      <button class="btn" style="width:100%" onclick="saveConfig()">Salvar e continuar</button>
+      <p class="muted">Ainda não criou o banco? Siga o README.md: crie o projeto gratuito no Supabase e rode o arquivo supabase-schema.sql.</p>
+    </div>
+    <div id="loginBox" style="display:none;margin-top:18px">
+      <h2>Entrar</h2>
+      <div class="field"><label>Nome (só no cadastro)</label><input id="authName" autocomplete="name"></div>
+      <div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email"></div>
+      <div class="field"><label>Senha</label><input id="authPass" type="password" autocomplete="current-password"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" style="flex:1" onclick="doLogin()">Entrar</button>
+        <button class="btn sec" style="flex:1" onclick="doSignUp()">Criar conta</button>
+      </div>
+      <p class="muted">Primeiro usuário: crie a conta aqui e depois promova seu usuário a Administrador com o SQL do README. Novos usuários entram como Consulta até um administrador mudar o nível.</p>
+      <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
+    </div>
+    <p id="authMsg" class="muted"></p>
+  </div>
+</section>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">WEGHAUX ENERGY<small>Almoxarifado Industrial</small></div>
+    <nav id="nav"></nav>
+    <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
+    <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
+  </aside>
+  <main>
+    <header class="top">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button id="menuBtn" class="btn sec" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div><h1 id="pageTitle">Painel</h1><div class="muted">WEGHAUX ENERGY · Máquinas, Equipamentos e Soluções Industriais</div></div>
+      </div>
+      <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="modalWrap"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+let sb=null, currentUser=null, profile=null, view="dashboard";
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[]};
+const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>Number(v||0);
+const money=v=>num(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtDT=v=>v?new Date(v).toLocaleString("pt-BR"):"-";
+const fmtD=v=>v?new Date(String(v).slice(0,10)+"T12:00:00").toLocaleDateString("pt-BR"):"-";
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3600)}
+function canWrite(){return profile&&["Administrador","Almoxarife"].includes(profile.role)}
+function isAdmin(){return profile&&profile.role==="Administrador"}
+function matById(id){return D.materials.find(x=>x.id===id)}
+function empById(id){return D.employees.find(x=>x.id===id)}
+function toolById(id){return D.tools.find(x=>x.id===id)}
+
+/* ---------- configuração + autenticação ---------- */
+const DEFAULT_CONFIG={url:"https://cfqjhebdzfrtpfyndbbk.supabase.co",key:"sb_publishable_jvvAxl4RWGiCOzv52pcspA_nAyUQUbF"};
+function getConfig(){try{return JSON.parse(localStorage.getItem("weghaux_supabase_config")||"null")||DEFAULT_CONFIG}catch(e){return DEFAULT_CONFIG}}
+function saveConfig(){
+  const url=$("cfgUrl").value.trim().replace(/\/$/,""), key=$("cfgKey").value.trim();
+  if(!url.startsWith("https://")||!key){toast("Informe a URL e a chave anon/publishable.");return}
+  localStorage.setItem("weghaux_supabase_config",JSON.stringify({url,key})); init();
+}
+function resetConfig(){localStorage.removeItem("weghaux_supabase_config");location.reload()}
+async function init(){
+  const cfg=getConfig();
+  if(!cfg){$("configBox").style.display="block";$("loginBox").style.display="none";return}
+  $("configBox").style.display="none";$("loginBox").style.display="block";
+  sb=window.supabase.createClient(cfg.url,cfg.key);
+  const {data}=await sb.auth.getSession();
+  if(data.session) await enterApp(data.session.user);
+  sb.auth.onAuthStateChange(async(_e,session)=>{if(session&&!currentUser) await enterApp(session.user)});
+}
+async function doSignUp(){
+  const email=$("authEmail").value.trim(),password=$("authPass").value,name=$("authName").value.trim();
+  if(!email||password.length<6){$("authMsg").textContent="Informe e-mail e senha com pelo menos 6 caracteres.";return}
+  localStorage.setItem("weghaux_pending_name",name);
+  const {data,error}=await sb.auth.signUp({email,password});
+  if(error){$("authMsg").textContent=error.message;return}
+  $("authMsg").textContent=data.session?"Conta criada. Entrando...":"Conta criada. Confirme o e-mail (se o Supabase pedir) e depois entre.";
+  if(data.session) await enterApp(data.session.user);
+}
+async function doLogin(){
+  const {data,error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPass").value});
+  if(error){$("authMsg").textContent=error.message;return}
+  await enterApp(data.user);
+}
+async function doLogout(){await sb.auth.signOut();location.reload()}
+async function enterApp(user){
+  currentUser=user;
+  let {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(!prof){
+    const name=localStorage.getItem("weghaux_pending_name")||user.email;
+    const ins=await sb.from("profiles").insert({id:user.id,name,role:"Consulta"}).select().single();
+    prof=ins.data;
+    if(ins.error) console.warn(ins.error);
+  }
+  profile=prof||{name:user.email,role:"Consulta"};
+  $("auth").style.display="none";$("app").style.display="block";
+  $("userInfo").innerHTML=esc(profile.name||user.email)+"<br><b>"+esc(profile.role)+"</b>";
+  buildNav(); await loadAll();
+}
+
+/* ---------- dados ---------- */
+async function loadAll(){
+  if(!sb)return;
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log"];
+  for(const t of tables){
+    const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
+    if(error){console.warn(t,error);toast("Erro ao carregar "+t+": "+error.message);D[t]=[]}
+    else D[t]=data||[];
+  }
+  // perfil pode ter mudado de nível
+  const mine=D.profiles.find(p=>p.id===currentUser.id);
+  if(mine){profile=mine;$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
+  render();
+}
+async function audit(action,entity,entityId,details){
+  try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
+}
+const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["reports","📊 Relatórios"],["admin","🛡 Usuários e auditoria"]];
+function buildNav(){
+  $("nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
+}
+function go(v){view=v;$("sidebar").classList.remove("open");render()}
+function render(){
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
+  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",reports:"Relatórios",admin:"Usuários e auditoria"};
+  $("pageTitle").textContent=titles[view]||"Painel";
+  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+}
+function stockBadge(m){
+  if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
+  if(num(m.quantity)<=num(m.min_stock))return '<span class="badge low">Estoque baixo</span>';
+  return '<span class="badge ok">OK</span>';
+}
+function daysUntil(dateStr){if(!dateStr)return null;return Math.ceil((new Date(dateStr+"T12:00:00")-new Date())/86400000)}
+function renderDashboard(){
+  const mats=D.materials, epis=mats.filter(m=>m.category==="EPIs");
+  const low=mats.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
+  const out=mats.filter(m=>num(m.quantity)<=0);
+  const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
+  const totalQty=mats.reduce((s,m)=>s+num(m.quantity),0);
+  const cards=[[mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],[low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"],[D.epi_deliveries.length,"Entregas de EPI"]];
+  let h='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
+  if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
+  if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
+  h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
+      <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
+  $("view").innerHTML=h;
+}
+
+/* ---------- modal / formulário genérico ---------- */
+function openModal(html){$("modalBox").innerHTML=html;$("modalWrap").style.display="flex"}
+function closeModal(){$("modalWrap").style.display="none";$("modalBox").innerHTML=""}
+$("modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal()});
+function field(label,name,type="text",value="",extra=""){
+  if(type==="select")return `<div class="field"><label>${label}</label><select name="${name}" ${extra}>${value}</select></div>`;
+  if(type==="textarea")return `<div class="field"><label>${label}</label><textarea name="${name}" rows="2" ${extra}>${esc(value)}</textarea></div>`;
+  return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;
+}
+function options(list,selected,placeholder){
+  return (placeholder?`<option value="">${placeholder}</option>`:"")+list.map(o=>{
+    const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;
+    return `<option value="${esc(v)}" ${String(v)===String(selected)?"selected":""}>${esc(l)}</option>`;
+  }).join("");
+}
+function formData(form){const o={};new FormData(form).forEach((v,k)=>{o[k]=typeof v==="string"?v.trim():v});return o}
+function cleanNums(o,fields){fields.forEach(f=>{o[f]=o[f]===""||o[f]==null?null:Number(o[f])});return o}
+function cleanDates(o,fields){fields.forEach(f=>{if(!o[f])o[f]=null});return o}
+async function compressPhoto(file){
+  if(!file||!file.size)return null;
+  const img=await createImageBitmap(file);
+  const scale=Math.min(1,800/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.72);
+}
+function photoField(current){
+  return `<div class="field"><label>Foto do item (opcional)</label>
+    ${current?`<img class="thumb" style="width:90px;height:90px;margin-bottom:8px" src="${current}">`:""}
+    <input type="file" name="photo_file" accept="image/*">
+    ${current?'<label style="font-weight:400;margin-top:6px"><input type="checkbox" name="remove_photo" style="width:auto"> Remover foto atual</label>':""}
+  </div>`;
+}
+async function applyPhoto(form,obj,current){
+  const file=form.querySelector('input[name="photo_file"]').files[0];
+  if(form.querySelector('input[name="remove_photo"]')?.checked)obj.photo_url=null;
+  else if(file&&file.size)obj.photo_url=await compressPhoto(file);
+  else obj.photo_url=current||null;
+  return obj;
+}
+function writeBtn(label,onclick){
+  return canWrite()?`<button class="btn" onclick="${onclick}">${label}</button>`:'<span class="muted">Seu nível é Consulta (somente leitura).</span>';
+}
+async function saveRow(table,obj,id,actionLabel){
+  let res;
+  if(id)res=await sb.from(table).update(obj).eq("id",id).select().single();
+  else res=await sb.from(table).insert(obj).select().single();
+  if(res.error){toast("Erro: "+res.error.message);return null}
+  await audit(id?"editar":"criar",table,res.data.id,{resumo:actionLabel||obj.description||obj.full_name||obj.code||""});
+  closeModal();await loadAll();toast("Salvo com sucesso.");return res.data;
+}
+async function deleteRow(table,id,label){
+  if(!isAdmin()){toast("Somente Administrador pode excluir.");return}
+  if(!confirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
+  const {error}=await sb.from(table).delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir",table,id,{resumo:label});await loadAll();toast("Excluído.");
+}
+
+/* ---------- materiais e EPIs ---------- */
+function renderMaterials(onlyEpi){
+  const list=D.materials.filter(m=>!onlyEpi||m.category==="EPIs");
+  let h=`<div class="panel"><div class="toolbar">
+    <input id="q" placeholder="Pesquisa rápida por nome ou código..." oninput="filterTable(this.value)">
+    ${onlyEpi?"":`<select id="catFilter" onchange="filterCat(this.value)">${options(CATS,"","Todas as categorias")}</select>`}
+    ${writeBtn(onlyEpi?"+ Novo EPI":"+ Novo material",`materialForm(null,${onlyEpi})`)}
+    ${onlyEpi&&canWrite()?'<button class="btn" onclick="epiDeliveryForm()">Entregar EPI</button>':""}
+  </div>
+  <table id="mainTable"><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Local</th>${onlyEpi?"<th>CA / validade</th>":"<th>Valor unit.</th>"}<th>Situação</th><th>Ações</th></tr>
+  ${list.map(m=>`<tr data-search="${esc((m.code+" "+m.description+" "+m.category).toLowerCase())}" data-cat="${esc(m.category)}">
+    <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
+    <td>${esc(m.code||"-")}</td><td><b>${esc(m.description)}</b><br><span class="muted">${esc(m.brand||m.manufacturer||"")} ${esc(m.size||"")}</span></td>
+    <td>${esc(m.category)}</td><td>${num(m.quantity)} ${esc(m.unit||"")}</td><td>${num(m.min_stock)}</td><td>${esc(m.location||"-")}</td>
+    <td>${onlyEpi?esc(m.ca||"-")+"<br>"+fmtD(m.ca_validity):money(m.unit_value)}</td><td>${stockBadge(m)}</td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
+    ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${onlyEpi})">Editar</button>`:""}
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`).join("")}
+  </table>${list.length?"":'<p class="muted">Nenhum item cadastrado ainda.</p>'}</div>`;
+  if(onlyEpi)h+=renderEpiDeliveries();
+  $("view").innerHTML=h;
+}
+function filterTable(q){q=q.toLowerCase();document.querySelectorAll("#mainTable tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
+function filterCat(c){document.querySelectorAll("#mainTable tr[data-cat]").forEach(r=>r.style.display=!c||r.dataset.cat===c?"":"none")}
+function materialDetail(id){
+  const m=matById(id);if(!m)return;
+  openModal(`<h2>${esc(m.description)}</h2>
+  ${m.photo_url?`<img src="${m.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
+  <table>
+  <tr><th>Código</th><td>${esc(m.code||"-")}</td><th>Categoria</th><td>${esc(m.category)}</td></tr>
+  <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Localização</th><td>${esc(m.location||"-")}</td></tr>
+  <tr><th>Fornecedor</th><td>${esc(m.supplier||"-")}</td><th>Marca/Fabricante</th><td>${esc(m.brand||m.manufacturer||"-")}</td></tr>
+  <tr><th>Valor unitário</th><td>${money(m.unit_value)}</td><th>Cadastro</th><td>${fmtDT(m.created_at)}</td></tr>
+  <tr><th>CA</th><td>${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}</td><th>Validade do produto</th><td>${fmtD(m.product_validity)}</td></tr>
+  </table><p>${esc(m.notes||"")}</p>
+  <button class="btn sec" onclick="closeModal()">Fechar</button>`);
+}
+function materialForm(id,onlyEpi){
+  const m=id?matById(id):{category:onlyEpi?"EPIs":"Outros",unit:"un",quantity:0,min_stock:0};
+  openModal(`<h2>${id?"Editar":"Novo"} ${onlyEpi?"EPI":"material"}</h2>
+  <form id="f"><div class="grid2">
+  ${field("Código interno","code","text",m.code||"","required")}
+  ${field("Descrição","description","text",m.description||"","required")}
+  ${field("Categoria","category","select",options(CATS,m.category))}
+  ${field("Unidade de medida","unit","text",m.unit||"un")}
+  ${field("Quantidade atual","quantity","number",m.quantity??0,'step="any" min="0"')}
+  ${field("Estoque mínimo","min_stock","number",m.min_stock??0,'step="any" min="0"')}
+  ${field("Localização no almoxarifado","location","text",m.location||"")}
+  ${field("Fornecedor","supplier","text",m.supplier||"")}
+  ${field("Marca","brand","text",m.brand||"")}
+  ${field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"')}
+  </div>
+  <h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
+  ${field("CA (Certificado de Aprovação)","ca","text",m.ca||"")}
+  ${field("Fabricante","manufacturer","text",m.manufacturer||"")}
+  ${field("Tamanho","size","text",m.size||"")}
+  ${field("Validade do CA","ca_validity","date",m.ca_validity||"")}
+  ${field("Validade do produto","product_validity","date",m.product_validity||"")}
+  </div>
+  ${photoField(m.photo_url)}
+  ${field("Observações","notes","textarea",m.notes||"")}
+  <div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();let o=formData(e.target);
+    o=cleanNums(o,["quantity","min_stock","unit_value"]);o=cleanDates(o,["ca_validity","product_validity"]);
+    o=await applyPhoto(e.target,o,m.photo_url);
+    await saveRow("materials",o,id,o.description);
+  };
+}
+function renderEpiDeliveries(){
+  const list=D.epi_deliveries;
+  return `<div class="panel"><h2>Entregas de EPI</h2>
+  <div class="toolbar"><input placeholder="Filtrar por colaborador, matrícula ou EPI..." oninput="filterTable2(this.value,'epiTable')"></div>
+  <table id="epiTable"><tr><th>Data/hora</th><th>Colaborador</th><th>Setor/Cargo</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th></tr>
+  ${list.map(d=>{const e=empById(d.employee_id);return `<tr data-search="${esc(((e?.full_name||"")+" "+(e?.registration||"")+" "+(matById(d.material_id)?.description||"")).toLowerCase())}">
+  <td>${fmtDT(d.delivered_at)}</td><td><b>${esc(e?.full_name||"-")}</b><br><span class="muted">Matrícula ${esc(e?.registration||"-")}</span></td>
+  <td>${esc(d.sector||e?.sector||"-")}<br>${esc(d.role_title||e?.role_title||"")}</td>
+  <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(d.responsible||"-")}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td></tr>`}).join("")}
+  </table>${list.length?"":'<p class="muted">Nenhuma entrega registrada.</p>'}</div>`;
+}
+function filterTable2(q,id){q=q.toLowerCase();document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
+let sigCtx=null,sigDrawing=false;
+function epiDeliveryForm(){
+  const epis=D.materials.filter(m=>m.category==="EPIs");
+  if(!epis.length||!D.employees.length){toast("Cadastre ao menos um EPI e um colaborador antes da entrega.");return}
+  openModal(`<h2>Entrega de EPI</h2><form id="f"><div class="grid2">
+  ${field("Colaborador","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
+  ${field("EPI entregue","material_id","select",options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),""))}
+  ${field("Quantidade","quantity","number",1,'step="any" min="0.01" required')}
+  ${field("Responsável pela entrega","responsible","text",profile.name||"")}
+  </div>
+  ${field("Observações","notes","textarea","")}
+  <div class="field"><label>Assinatura do colaborador (assine com o dedo ou mouse)</label>
+  <canvas id="sig" width="700" height="150"></canvas>
+  <button type="button" class="btn sec small" onclick="clearSig()">Limpar assinatura</button></div>
+  <div style="display:flex;gap:10px"><button class="btn">Registrar entrega</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  initSig();
+  $("f").onsubmit=async e=>{
+    e.preventDefault();const o=formData(e.target);const qty=Number(o.quantity);
+    const mat=matById(o.material_id),emp=empById(o.employee_id);
+    if(qty>num(mat.quantity)){toast("Quantidade maior que o estoque disponível ("+num(mat.quantity)+").");return}
+    const sig=$("sig").toDataURL("image/png");
+    const {data,error}=await sb.from("epi_deliveries").insert({
+      employee_id:o.employee_id,material_id:o.material_id,quantity:qty,responsible:o.responsible,notes:o.notes,
+      sector:emp?.sector||null,role_title:emp?.role_title||null,signature:sig,delivered_at:new Date().toISOString()
+    }).select().single();
+    if(error){toast("Erro: "+error.message);return}
+    await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
+    await sb.from("movements").insert({material_id:mat.id,type:"saida",quantity:qty,employee_id:o.employee_id,sector:emp?.sector||null,reason:"Entrega de EPI",responsible:o.responsible});
+    await audit("entrega_epi","epi_deliveries",data.id,{colaborador:emp?.full_name,epi:mat.description,quantidade:qty});
+    closeModal();await loadAll();toast("Entrega registrada e estoque atualizado.");
+  };
+}
+function initSig(){
+  const c=$("sig");sigCtx=c.getContext("2d");sigCtx.lineWidth=2.4;sigCtx.lineCap="round";
+  const pos=e=>{const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[(p.clientX-r.left)*c.width/r.width,(p.clientY-r.top)*c.height/r.height]};
+  const start=e=>{sigDrawing=true;const[x,y]=pos(e);sigCtx.beginPath();sigCtx.moveTo(x,y);e.preventDefault()};
+  const move=e=>{if(!sigDrawing)return;const[x,y]=pos(e);sigCtx.lineTo(x,y);sigCtx.stroke();e.preventDefault()};
+  c.addEventListener("mousedown",start);c.addEventListener("mousemove",move);window.addEventListener("mouseup",()=>sigDrawing=false);
+  c.addEventListener("touchstart",start,{passive:false});c.addEventListener("touchmove",move,{passive:false});c.addEventListener("touchend",()=>sigDrawing=false);
+}
+function clearSig(){const c=$("sig");sigCtx.clearRect(0,0,c.width,c.height)}
+
+/* ---------- movimentações ---------- */
+function renderMovements(){
+  const list=D.movements;
+  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+    <input placeholder="Filtrar por produto, colaborador, setor ou responsável..." oninput="filterTable2(this.value,'movTable')">
+    ${writeBtn("+ Nova entrada","movementForm('entrada')")}
+    ${canWrite()?'<button class="btn" onclick="movementForm(\'saida\')">+ Nova saída</button>':""}
+  </div>
+  <table id="movTable"><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Fornecedor/NF ou Colaborador/Setor</th><th>Motivo</th><th>Responsável</th></tr>
+  ${list.map(m=>{const e=empById(m.employee_id);return `<tr data-search="${esc(((matById(m.material_id)?.description||"")+" "+(e?.full_name||"")+" "+(m.sector||"")+" "+(m.responsible||"")+" "+m.type).toLowerCase())}">
+  <td>${fmtDT(m.created_at)}</td><td><span class="badge ${m.type==="entrada"?"ok":"low"}">${m.type==="entrada"?"Entrada":"Saída"}</span>${m.admin_authorization?' <span class="badge out">autorização admin</span>':""}</td>
+  <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td>
+  <td>${m.type==="entrada"?esc(m.supplier||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(e?.full_name||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
+  <td>${esc(m.reason||"-")}</td><td>${esc(m.responsible||"-")}</td></tr>`}).join("")}
+  </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
+}
+function movementForm(type){
+  if(!D.materials.length){toast("Cadastre um material primeiro.");return}
+  const isIn=type==="entrada";
+  openModal(`<h2>${isIn?"Entrada":"Saída"} de estoque</h2><form id="f"><div class="grid2">
+  ${field("Produto","material_id","select",options(D.materials.map(m=>[m.id,m.code+" · "+m.description+" (estoque "+num(m.quantity)+")"]),""))}
+  ${field("Quantidade","quantity","number","","step=\"any\" min=\"0.01\" required")}
+  ${isIn?field("Fornecedor","supplier")+field("Número da nota fiscal","invoice_number")
+       :field("Colaborador solicitante","employee_id","select",options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
+  ${isIn?"":field("Motivo da retirada","reason")}
+  ${field(isIn?"Responsável pelo recebimento":"Responsável pela liberação","responsible","text",profile.name||"")}
+  </div>
+  ${!isIn&&isAdmin()?'<label style="font-weight:400"><input type="checkbox" name="admin_authorization" style="width:auto"> Autorização administrativa para sair acima do saldo (fica registrada)</label>':""}
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn">Registrar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();const o=formData(e.target);const qty=Number(o.quantity);const mat=matById(o.material_id);
+    const adminAuth=!!e.target.querySelector('input[name="admin_authorization"]')?.checked;
+    if(!isIn&&qty>num(mat.quantity)&&!adminAuth){toast("Saída bloqueada: quantidade maior que o saldo disponível ("+num(mat.quantity)+").");return}
+    const row={material_id:o.material_id,type,quantity:qty,responsible:o.responsible||null,
+      supplier:o.supplier||null,invoice_number:o.invoice_number||null,
+      employee_id:o.employee_id||null,sector:o.sector||empById(o.employee_id)?.sector||null,
+      reason:o.reason||null,admin_authorization:adminAuth};
+    const {data,error}=await sb.from("movements").insert(row).select().single();
+    if(error){toast("Erro: "+error.message);return}
+    const newQty=isIn?num(mat.quantity)+qty:num(mat.quantity)-qty;
+    await sb.from("materials").update({quantity:newQty}).eq("id",mat.id);
+    await audit(type,"movements",data.id,{produto:mat.description,quantidade:qty,saldo_apos:newQty,autorizacao_admin:adminAuth});
+    closeModal();await loadAll();toast("Movimentação registrada. Novo saldo: "+newQty);
+  };
+}
+
+/* ---------- ferramentas ---------- */
+function renderTools(){
+  const list=D.tools;
+  let h=`<div class="panel"><div class="toolbar">
+    <input placeholder="Pesquisar ferramenta por nome ou código..." oninput="filterTable2(this.value,'toolTable')">
+    ${writeBtn("+ Nova ferramenta","toolForm(null)")}
+    ${canWrite()?'<button class="btn" onclick="loanForm()">Emprestar ferramenta</button>':""}
+  </div>
+  <table id="toolTable"><tr><th>Foto</th><th>Código</th><th>Ferramenta</th><th>Disponível/Total</th><th>Estado</th><th>Situação</th><th>Ações</th></tr>
+  ${list.map(t=>`<tr data-search="${esc((t.code+" "+t.description).toLowerCase())}">
+    <td>${t.photo_url?`<img class="thumb" src="${t.photo_url}">`:"—"}</td><td>${esc(t.code||"-")}</td>
+    <td><b>${esc(t.description)}</b></td><td>${num(t.quantity_available)} / ${num(t.quantity_total)}</td>
+    <td>${esc(t.condition||"-")}</td><td><span class="badge">${esc(t.status||"Disponível")}</span></td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="toolDetail('${t.id}')">Ver</button>
+    ${canWrite()?`<button class="btn sec small" onclick="toolForm('${t.id}')">Editar</button>`:""}
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('tools','${t.id}','${esc(t.description)}')">Excluir</button>`:""}</td></tr>`).join("")}
+  </table>${list.length?"":'<p class="muted">Nenhuma ferramenta cadastrada.</p>'}</div>`;
+  h+=`<div class="panel"><h2>Empréstimos e histórico de utilização</h2>
+  <table><tr><th>Ferramenta</th><th>Colaborador</th><th>Retirada</th><th>Previsão</th><th>Devolução</th><th>Estado</th><th>Situação</th><th></th></tr>
+  ${D.tool_loans.map(l=>`<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empById(l.employee_id)?.full_name||"-")}</td>
+  <td>${fmtDT(l.checkout_at)}</td><td>${fmtD(l.expected_return)}</td><td>${l.returned_at?fmtDT(l.returned_at):"-"}</td>
+  <td>${esc(l.condition||"-")}</td><td><span class="badge">${esc(l.status)}</span></td>
+  <td>${canWrite()&&l.status==="Emprestada"?`<button class="btn sec small" onclick="returnLoan('${l.id}')">Devolver</button>`:""}</td></tr>`).join("")}
+  </table>${D.tool_loans.length?"":'<p class="muted">Nenhum empréstimo registrado.</p>'}</div>`;
+  $("view").innerHTML=h;
+}
+function toolDetail(id){
+  const t=toolById(id);if(!t)return;
+  const loans=D.tool_loans.filter(l=>l.tool_id===id);
+  openModal(`<h2>${esc(t.description)}</h2>
+  ${t.photo_url?`<img src="${t.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
+  <p>Código ${esc(t.code||"-")} · Disponível ${num(t.quantity_available)}/${num(t.quantity_total)} · ${esc(t.condition||"")} · ${esc(t.status||"")}</p>
+  <p>${esc(t.notes||"")}</p><h2>Histórico</h2>
+  ${loans.length?loans.map(l=>`<p>${fmtDT(l.checkout_at)} — ${esc(empById(l.employee_id)?.full_name||"-")} · ${esc(l.status)}${l.returned_at?" · devolvida "+fmtDT(l.returned_at):""}</p>`).join(""):'<p class="muted">Sem empréstimos.</p>'}
+  <button class="btn sec" onclick="closeModal()">Fechar</button>`);
+}
+function toolForm(id){
+  const t=id?toolById(id):{quantity_total:1,quantity_available:1,condition:"Boa",status:"Disponível"};
+  openModal(`<h2>${id?"Editar":"Nova"} ferramenta</h2><form id="f"><div class="grid2">
+  ${field("Código de identificação","code","text",t.code||"","required")}
+  ${field("Descrição","description","text",t.description||"","required")}
+  ${field("Quantidade total","quantity_total","number",t.quantity_total??1,'step="any" min="0"')}
+  ${field("Quantidade disponível","quantity_available","number",t.quantity_available??1,'step="any" min="0"')}
+  ${field("Estado de conservação","condition","select",options(["Boa","Regular","Danificada","Em manutenção"],t.condition))}
+  ${field("Situação","status","select",options(["Disponível","Emprestada","Danificada","Extraviada","Em manutenção"],t.status))}
+  </div>${photoField(t.photo_url)}${field("Observações","notes","textarea",t.notes||"")}
+  <div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();let o=cleanNums(formData(e.target),["quantity_total","quantity_available"]);
+    o=await applyPhoto(e.target,o,t.photo_url);await saveRow("tools",o,id,o.description);
+  };
+}
+function loanForm(){
+  if(!D.tools.length||!D.employees.length){toast("Cadastre ferramenta e colaborador antes do empréstimo.");return}
+  openModal(`<h2>Emprestar ferramenta</h2><form id="f"><div class="grid2">
+  ${field("Ferramenta","tool_id","select",options(D.tools.map(t=>[t.id,t.code+" · "+t.description+" (disp. "+num(t.quantity_available)+")"]),""))}
+  ${field("Colaborador responsável","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),""))}
+  ${field("Previsão de devolução","expected_return","date","")}
+  ${field("Estado na retirada","condition","select",options(["Boa","Regular","Danificada"],"Boa"))}
+  </div><div style="display:flex;gap:10px"><button class="btn">Registrar empréstimo</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();const o=cleanDates(formData(e.target),["expected_return"]);const t=toolById(o.tool_id);
+    if(num(t.quantity_available)<1){toast("Ferramenta sem quantidade disponível.");return}
+    const {data,error}=await sb.from("tool_loans").insert({...o,status:"Emprestada",checkout_at:new Date().toISOString()}).select().single();
+    if(error){toast("Erro: "+error.message);return}
+    await sb.from("tools").update({quantity_available:num(t.quantity_available)-1,status:num(t.quantity_available)-1<=0?"Emprestada":t.status}).eq("id",t.id);
+    await audit("emprestimo_ferramenta","tool_loans",data.id,{ferramenta:t.description,colaborador:empById(o.employee_id)?.full_name});
+    closeModal();await loadAll();toast("Empréstimo registrado.");
+  };
+}
+async function returnLoan(id){
+  const l=D.tool_loans.find(x=>x.id===id);const t=toolById(l.tool_id);
+  const cond=prompt("Estado na devolução: Boa, Regular ou Danificada","Boa");if(cond===null)return;
+  const {error}=await sb.from("tool_loans").update({status:"Devolvida",returned_at:new Date().toISOString(),condition:cond}).eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  if(t)await sb.from("tools").update({quantity_available:num(t.quantity_available)+1,condition:cond,status:cond==="Danificada"?"Danificada":"Disponível"}).eq("id",t.id);
+  await audit("devolucao_ferramenta","tool_loans",id,{ferramenta:t?.description,estado:cond});
+  await loadAll();toast("Devolução registrada.");
+}
+
+/* ---------- colaboradores ---------- */
+function renderEmployees(){
+  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+    <input placeholder="Pesquisar por nome, matrícula, setor ou cargo..." oninput="filterTable2(this.value,'empTable')">
+    ${writeBtn("+ Novo colaborador","employeeForm(null)")}
+  </div>
+  <table id="empTable"><tr><th>Nome</th><th>Matrícula</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Situação</th><th>EPIs recebidos</th><th>Ações</th></tr>
+  ${D.employees.map(e=>`<tr data-search="${esc((e.full_name+" "+e.registration+" "+e.sector+" "+e.role_title).toLowerCase())}">
+  <td><b>${esc(e.full_name)}</b></td><td>${esc(e.registration||"-")}</td><td>${esc(e.sector||"-")}</td><td>${esc(e.role_title||"-")}</td>
+  <td>${fmtD(e.admission_date)}</td><td><span class="badge ${e.status==="Desligado"?"out":"ok"}">${esc(e.status||"Ativo")}</span></td>
+  <td>${D.epi_deliveries.filter(d=>d.employee_id===e.id).length}</td>
+  <td style="white-space:nowrap"><button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
+  ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
+  ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(e.full_name)}')">Excluir</button>`:""}</td></tr>`).join("")}
+  </table>${D.employees.length?"":'<p class="muted">Nenhum colaborador cadastrado.</p>'}</div>`;
+}
+function employeeForm(id){
+  const e=id?empById(id):{status:"Ativo"};
+  openModal(`<h2>${id?"Editar":"Novo"} colaborador</h2><form id="f"><div class="grid2">
+  ${field("Nome completo","full_name","text",e.full_name||"","required")}
+  ${field("Matrícula","registration","text",e.registration||"")}
+  ${field("Setor","sector","text",e.sector||"")}
+  ${field("Cargo","role_title","text",e.role_title||"")}
+  ${field("Data de admissão","admission_date","date",e.admission_date||"")}
+  ${field("Situação","status","select",options(["Ativo","Desligado"],e.status))}
+  </div><div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async ev=>{
+    ev.preventDefault();const o=cleanDates(formData(ev.target),["admission_date"]);
+    await saveRow("employees",o,id,o.full_name);
+  };
+}
+function employeeEpiHistory(id){
+  const e=empById(id);const list=D.epi_deliveries.filter(d=>d.employee_id===id);
+  openModal(`<h2>EPIs de ${esc(e.full_name)}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
+  ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th></tr>
+  ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(d.responsible||"-")}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td></tr>`).join("")}</table>`
+  :'<p class="muted">Nenhuma entrega de EPI para este colaborador.</p>'}
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
+}
+
+/* ---------- relatórios ---------- */
+let reportRows=[];
+function renderReports(){
+  $("view").innerHTML=`<div class="panel"><h2>Relatório de movimentações e consumo</h2>
+  <div class="grid3">
+    ${field("De","r_from","date","")}${field("Até","r_to","date","")}
+    ${field("Tipo","r_type","select",options([["","Entradas e saídas"],["entrada","Entradas"],["saida","Saídas"]],""))}
+    ${field("Categoria","r_cat","select",options(CATS,"","Todas"))}
+    ${field("Produto (nome/código)","r_product")}
+    ${field("Colaborador","r_employee","select",options(D.employees.map(e=>[e.id,e.full_name]),"","Todos"))}
+    ${field("Setor","r_sector")}${field("Responsável","r_resp")}
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="runReport()">Gerar relatório</button>
+    <button class="btn sec" onclick="exportCSV()">Exportar Excel (CSV)</button>
+    <button class="btn sec" onclick="window.print()">Exportar PDF (imprimir)</button>
+  </div>
+  <div id="reportOut" style="margin-top:16px"></div></div>
+  <div class="panel"><h2>Relatório individual de EPIs por funcionário</h2>
+  <div class="toolbar"><select id="epiEmp">${options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.registration||"")]),"","Selecione o colaborador")}</select>
+  <button class="btn" onclick="const id=document.getElementById('epiEmp').value;if(id)employeeEpiHistory(id);else toast('Selecione um colaborador.')">Abrir ficha de EPIs</button></div></div>`;
+  runReport();
+}
+function runReport(){
+  const v=id=>document.getElementById(id)?.value||"";
+  const from=v("r_from"),to=v("r_to"),type=v("r_type"),cat=v("r_cat"),prod=v("r_product").toLowerCase(),
+        emp=v("r_employee"),sector=v("r_sector").toLowerCase(),resp=v("r_resp").toLowerCase();
+  reportRows=D.movements.filter(m=>{
+    const mat=matById(m.material_id),d=String(m.created_at).slice(0,10);
+    return(!from||d>=from)&&(!to||d<=to)&&(!type||m.type===type)&&(!cat||mat?.category===cat)
+      &&(!prod||((mat?.description||"")+" "+(mat?.code||"")).toLowerCase().includes(prod))
+      &&(!emp||m.employee_id===emp)&&(!sector||String(m.sector||"").toLowerCase().includes(sector))
+      &&(!resp||String(m.responsible||"").toLowerCase().includes(resp));
+  });
+  const consumption={};
+  reportRows.filter(m=>m.type==="saida").forEach(m=>{
+    const name=matById(m.material_id)?.description||"-";consumption[name]=(consumption[name]||0)+num(m.quantity);
+  });
+  const cons=Object.entries(consumption).sort((a,b)=>b[1]-a[1]);
+  $("reportOut").innerHTML=`
+  <p><b>WEGHAUX ENERGY</b> · ${reportRows.length} movimentação(ões) no filtro.</p>
+  ${cons.length?`<h2>Consumo de materiais (saídas)</h2><table><tr><th>Produto</th><th>Total consumido</th></tr>${cons.map(c=>`<tr><td>${esc(c[0])}</td><td>${c[1]}</td></tr>`).join("")}</table>`:""}
+  <h2 style="margin-top:14px">Movimentações</h2>
+  <table><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Categoria</th><th>Qtd</th><th>Colaborador</th><th>Setor</th><th>Responsável</th></tr>
+  ${reportRows.map(m=>{const mat=matById(m.material_id);return `<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
+  <td>${esc(mat?.description||"-")}</td><td>${esc(mat?.category||"-")}</td><td>${num(m.quantity)}</td>
+  <td>${esc(empById(m.employee_id)?.full_name||"-")}</td><td>${esc(m.sector||"-")}</td><td>${esc(m.responsible||"-")}</td></tr>`}).join("")}
+  </table>${reportRows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}`;
+}
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+function exportCSV(){
+  const head=["Data/hora","Tipo","Codigo","Produto","Categoria","Quantidade","Colaborador","Setor","Fornecedor","Nota fiscal","Motivo","Responsavel"];
+  const lines=[head.join(";")].concat(reportRows.map(m=>{const mat=matById(m.material_id);
+    return[fmtDT(m.created_at),m.type,mat?.code||"",mat?.description||"",mat?.category||"",num(m.quantity),
+      empById(m.employee_id)?.full_name||"",m.sector||"",m.supplier||"",m.invoice_number||"",m.reason||"",m.responsible||""]
+      .map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")}));
+  download("weghaux-relatorio.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
+}
+
+/* ---------- usuários, auditoria e backup ---------- */
+function renderAdmin(){
+  let h=`<div class="panel"><h2>Usuários e níveis de acesso</h2>
+  <p class="muted">Administrador: acesso total. Almoxarife: cadastros e movimentações. Consulta: somente leitura. As permissões também são aplicadas no banco (RLS).</p>
+  <table><tr><th>Nome</th><th>Nível</th><th>Cadastro</th><th></th></tr>
+  ${D.profiles.map(p=>`<tr><td><b>${esc(p.name||"-")}</b>${p.id===currentUser.id?' <span class="badge ok">você</span>':""}</td>
+  <td>${isAdmin()?`<select onchange="changeRole('${p.id}',this.value)" style="width:auto">${options(["Administrador","Almoxarife","Consulta"],p.role)}</select>`:esc(p.role)}</td>
+  <td>${fmtDT(p.created_at)}</td><td></td></tr>`).join("")}</table></div>`;
+  h+=`<div class="panel"><h2>Backup e restauração</h2>
+  <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos e auditoria. Guarde o arquivo em local seguro. A restauração importa os registros (Administrador) e fica registrada na auditoria.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="exportBackup()">Baixar backup JSON</button>
+    ${isAdmin()?'<label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>':""}
+  </div></div>`;
+  h+=`<div class="panel"><h2>Histórico de auditoria</h2>
+  <table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
+  ${D.audit_log.slice(0,300).map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(a.user_name||"-")}</td><td>${esc(a.action)}</td>
+  <td>${esc(a.entity)}</td><td class="muted">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join("")}
+  </table>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</div>`;
+  $("view").innerHTML=h;
+}
+async function changeRole(id,role){
+  if(!isAdmin())return;
+  if(id===currentUser.id&&role!=="Administrador"&&!confirm("Você vai deixar de ser Administrador. Continuar?")){render();return}
+  const {error}=await sb.from("profiles").update({role}).eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("alterar_nivel","profiles",id,{novo_nivel:role});await loadAll();toast("Nível atualizado.");
+}
+function exportBackup(){
+  const data={empresa:"WEGHAUX ENERGY",exportado_em:new Date().toISOString(),
+    materials:D.materials,employees:D.employees,epi_deliveries:D.epi_deliveries,
+    movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log};
+  download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
+}
+async function importBackup(input){
+  const file=input.files[0];if(!file)return;
+  if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
+  try{
+    const data=JSON.parse(await file.text());
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans"]){
+      if(Array.isArray(data[t])&&data[t].length){
+        const {error}=await sb.from(t).upsert(data[t]);
+        if(error)throw new Error(t+": "+error.message);
+      }
+    }
+    await audit("restaurar_backup","backup",null,{arquivo:file.name});
+    await loadAll();toast("Backup restaurado.");
+  }catch(e){toast("Erro ao restaurar: "+e.message)}
+}
+
+init();
+</script>
+</body>
+</html>
