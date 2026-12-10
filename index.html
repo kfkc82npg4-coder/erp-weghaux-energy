@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WEGHAUX ENERGY — ERP de Almoxarifado</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--navy:#0b2a4a;--navy2:#123a63;--blue:#1d6fb8;--gray:#eef1f4;--line:#d7dee6;--txt:#17212b;--mut:#64748b;--ok:#15803d;--warn:#d97706;--bad:#dc2626}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--txt);background:var(--gray)}
@@ -47,6 +48,8 @@ th{color:#475569;background:#f8fafc}.thumb{width:44px;height:44px;object-fit:cov
 .modal{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:760px;margin:auto}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:99;max-width:92vw;text-align:center}
 canvas#sig{border:1px solid var(--line);border-radius:8px;width:100%;height:150px;touch-action:none;background:#fff}
+.progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress>div{height:100%;background:var(--blue);transition:width .3s}
+pre.raw{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:320px;overflow:auto}
 @media print{aside,.toolbar,.btn,#menuBtn{display:none!important}main{margin:0;padding:0}body{background:#fff}.panel{border:0}}
 </style>
 </head>
@@ -108,7 +111,7 @@ canvas#sig{border:1px solid var(--line);border-radius:8px;width:100%;height:150p
 <script>
 "use strict";
 let sb=null, currentUser=null, profile=null, view="dashboard";
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[]};
 const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -204,10 +207,10 @@ async function enterApp(user){
 /* ---------- dados ---------- */
 async function loadAll(){
   if(!sb)return;
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log"];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps"];
   for(const t of tables){
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
-    if(error){console.warn(t,error);toast("Erro ao carregar "+t+": "+error.message);D[t]=[]}
+    if(error){console.warn(t,error);if(t.startsWith("production_")){pcpSchemaMissing=true}else{toast("Erro ao carregar "+t+": "+error.message)}D[t]=[]}
     else D[t]=data||[];
   }
   // perfil pode ter mudado de nível
@@ -218,16 +221,16 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["reports","📊 Relatórios"],["admin","🛡 Usuários e auditoria"]];
+const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["reports","📊 Relatórios"],["admin","🛡 Usuários e auditoria"]];
 function buildNav(){
   $("nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
 function go(v){view=v;$("sidebar").classList.remove("open");render()}
 function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",reports:"Relatórios",admin:"Usuários e auditoria"};
+  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",reports:"Relatórios",admin:"Usuários e auditoria"};
   $("pageTitle").textContent=titles[view]||"Painel";
-  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -245,6 +248,8 @@ function renderDashboard(){
   let h='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
   if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
   if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
+  if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>esc(o.reference||"")+" SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
   const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
   h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
       <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
@@ -601,6 +606,385 @@ function employeeEpiHistory(id){
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
 
+/* ---------- PCP / Produção + importador de LF ---------- */
+let pcpImport=null, pcpOrderId=null, pcpSearch="", pcpStatusFilter="", pcpSchemaMissing=false;
+const PCP_STEPS=["Corte","Dobra","Furação","Solda","Montagem","Limpeza/Pintura","Expedição"];
+const PCP_ORDER_STATUS=["Planejada","Em produção","Concluída","Expedida","Cancelada"];
+const PCP_STEP_STATUS=["Pendente","Em andamento","Concluída","Bloqueada"];
+const stripAccents=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function parseBRNumber(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="number")return v;
+  let s=String(v).trim().replace(/\s/g,"");
+  if(!s)return null;
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  const n=Number(s);return isNaN(n)?null:n;
+}
+function parseBRDate(v){
+  const m=String(v||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(!m)return null;
+  return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+}
+function lfValueAfterLabel(lines,labels){
+  const norm=lines.map(l=>stripAccents(l).toUpperCase());
+  for(let i=0;i<lines.length;i++){
+    for(const lab of labels){
+      const L=stripAccents(lab).toUpperCase(),idx=norm[i].indexOf(L);
+      if(idx<0)continue;
+      let rest=lines[i].slice(idx+lab.length).replace(/^[\s:\-]+/,"").trim();
+      // descarta resto que é só outro rótulo conhecido
+      if(rest&&rest.length>2&&!/^(DATA|CLIENTE|DETALHE|DESENHO|REF|SUB|PESO|ITEM|QUANT)/i.test(stripAccents(rest)))return rest;
+      for(let j=i+1;j<Math.min(lines.length,i+4);j++){
+        const cand=lines[j].trim();
+        if(cand&&!/^(DATA|CLIENTE|DETALHE|DESENHO|REF|SUB|PESO|ITEM|QUANT|LISTA DE)/i.test(stripAccents(cand)))return cand;
+      }
+    }
+  }
+  return "";
+}
+function parseLFText(rawText,fileName){
+  const text=String(rawText||"").replace(/\r/g,"");
+  const lines=text.split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  const flat=lines.join("\n");
+  const flatNorm=stripAccents(flat).toUpperCase();
+  const order={reference:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",
+    order_date:null,delivery_date:null,total_weight:null,source_file_name:fileName||"",notes:""};
+  const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
+  if(ref)order.reference=ref[1];
+  const sub=flatNorm.match(/\bSUB\s*(?:N[Oº°.]*)?\s*[:\-]?\s*(\d{1,4})\b/);
+  if(sub)order.sub_number=sub[1];
+  order.client=lfValueAfterLabel(lines,["Cliente:","Cliente"]);
+  order.equipment=lfValueAfterLabel(lines,["Objeto/Equipamento:","Objeto/Equipamento","Equipamento:","Objeto:"]);
+  order.detail=lfValueAfterLabel(lines,["Detalhe:","Detalhe"]);
+  const dw=flatNorm.match(/DESENHO\s*(?:N[Oº°.]*)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
+  if(dw)order.drawing_number=dw[1];
+  // datas: procura perto dos rótulos; senão usa as duas primeiras do documento
+  const allDates=[...flat.matchAll(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/g)].map(m=>m[1]);
+  const nearDate=labelRe=>{
+    const m=flatNorm.match(labelRe);
+    if(!m)return null;
+    const after=flat.slice(m.index,m.index+120);
+    const d=after.match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
+    return d?parseBRDate(d[1]):null;
+  };
+  order.delivery_date=nearDate(/DATA\s+DE\s+ENTREGA/);
+  order.order_date=nearDate(/(?:^|\n)\s*DATA\s*[:\-]/)||nearDate(/\bDATA\b(?!\s+DE\s+ENTREGA)/);
+  if(!order.order_date&&allDates[0])order.order_date=parseBRDate(allDates[0]);
+  if(!order.delivery_date&&allDates.length>1)order.delivery_date=parseBRDate(allDates[1]);
+  if(order.delivery_date&&order.order_date===order.delivery_date&&allDates.length>1){
+    const other=allDates.map(parseBRDate).find(d=>d&&d!==order.delivery_date);
+    if(other)order.order_date=other;
+  }
+  const tw=flatNorm.match(/PESO\s+TOTAL[^\d]*([\d.]+,\d{2})/);
+  if(tw)order.total_weight=parseBRNumber(tw[1]);
+  // itens: código quantidade unidade descrição desenho peso [pos] [aquisição] [embalagem]
+  const items=[];
+  const unitRe="(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)";
+  for(const line of lines){
+    const m=line.match(new RegExp("^\\s*(\\d+(?:\\.\\d+)?)\\s+([\\d.]+(?:,\\d+)?)\\s+"+unitRe+"(?=\\s)\\s+(.+)$","i"));
+    if(!m)continue;
+    const rest=m[4].trim();
+    if(/^(ITEM|QUANT|DENOMINA)/i.test(stripAccents(rest)))continue;
+    const drawM=rest.match(/(\d{3}\.\d{3}\.\d{3}(?:\s*-\s*VAR\.?\s*\d+)?)/i);
+    let description=rest, drawing="", afterDraw="";
+    if(drawM){
+      drawing=drawM[1].replace(/\s+/g," ").trim();
+      description=rest.slice(0,drawM.index).trim();
+      afterDraw=rest.slice(drawM.index+drawM[0].length);
+    }
+    let weight=null;
+    const wM=afterDraw.match(/([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/);
+    if(wM)weight=parseBRNumber(wM[1]);
+    else{
+      const w2=description.match(/\s([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*$/);
+      if(w2){weight=parseBRNumber(w2[1]);description=description.slice(0,w2.index).trim();}
+    }
+    const tail=stripAccents(afterDraw).toUpperCase();
+    const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
+    const acqM=tail.match(/(?:^|\s)(F|C|E)(?:\s|$)/);
+    items.push({item_code:m[1],quantity:parseBRNumber(m[2]),unit:m[3].toUpperCase(),
+      description:description.replace(/\s+/g," ").trim(),drawing_number:drawing,weight,
+      acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:"",supplier:"",status:"Pendente",notes:""});
+  }
+  if(!order.drawing_number&&items.length)order.drawing_number=items[0].drawing_number||"";
+  if(order.total_weight==null&&items.length&&items[0].weight!=null)order.total_weight=items[0].weight;
+  return {order,items,rawText:text};
+}
+async function extractPdfText(file){
+  if(!window.pdfjsLib)throw new Error("Biblioteca de leitura de PDF (pdf.js) não carregou. Verifique a internet e recarregue a página.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const buf=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  let out=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const tc=await page.getTextContent();
+    const rows={};
+    for(const it of tc.items){
+      if(!it.str||!it.str.trim())continue;
+      const y=Math.round(it.transform[5]/2)*2;
+      (rows[y]=rows[y]||[]).push({x:it.transform[4],s:it.str});
+    }
+    Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{
+      out.push(rows[y].sort((a,b)=>a.x-b.x).map(o=>o.s).join(" ").replace(/\s+/g," ").trim());
+    });
+  }
+  return out.join("\n");
+}
+async function importLF(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  toast("Lendo o PDF da LF...");
+  try{
+    const raw=await extractPdfText(file);
+    pcpImport=parseLFText(raw,file.name);
+    pcpImport.lowText=raw.replace(/\s/g,"").length<80;
+    if(!pcpImport.items.length)pcpImport.items=[{item_code:"01",quantity:null,unit:"CJ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""}];
+    render();
+    toast(pcpImport.lowText?"Pouco texto foi extraído do PDF. Confira e preencha manualmente.":"LF lida. Confira os dados e confirme para salvar.");
+  }catch(e){toast("Erro ao ler o PDF: "+e.message)}
+  input.value="";
+}
+function manualLF(){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  pcpImport={order:{reference:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",order_date:today(),delivery_date:null,total_weight:null,source_file_name:"",notes:""},
+    items:[{item_code:"01",quantity:null,unit:"CJ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""}],
+    rawText:"",lowText:false};
+  render();
+}
+function collectLF(){
+  if(!pcpImport)return;
+  const v=id=>{const el=$(id);return el?el.value.trim():""};
+  Object.assign(pcpImport.order,{reference:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
+    equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),
+    order_date:v("lf_order_date")||null,delivery_date:v("lf_delivery_date")||null,
+    total_weight:parseBRNumber(v("lf_total_weight")),notes:v("lf_notes")});
+  const rows=document.querySelectorAll(".lf-item-row");
+  if(rows.length){
+    pcpImport.items=[...rows].map(r=>{
+      const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      return {item_code:g("lf-i-code"),quantity:parseBRNumber(g("lf-i-qty")),unit:g("lf-i-unit"),
+        description:g("lf-i-desc"),drawing_number:g("lf-i-draw"),weight:parseBRNumber(g("lf-i-weight")),
+        acquisition:g("lf-i-acq"),packaging:g("lf-i-pack"),supplier:g("lf-i-supplier"),status:"Pendente",notes:""};
+    });
+  }
+}
+function lfAddItem(){collectLF();pcpImport.items.push({item_code:"",quantity:null,unit:"PÇ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""});render()}
+function lfRemoveItem(i){collectLF();pcpImport.items.splice(i,1);render()}
+function lfCancel(){pcpImport=null;render()}
+async function lfSave(){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  collectLF();
+  const o=pcpImport.order;
+  const items=pcpImport.items.filter(i=>i.description);
+  if(!items.length){toast("Informe pelo menos um item com descrição.");return}
+  try{
+    if(!pcpImport.savedOrderId){
+      const payload={reference:o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
+        equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,
+        order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
+        source_file_name:o.source_file_name||null,status:"Planejada",notes:o.notes||null,created_by:currentUser.id};
+      const {data,error}=await sb.from("production_orders").insert(payload).select().single();
+      if(error)throw new Error("ordem: "+error.message);
+      pcpImport.savedOrderId=data.id;
+    }
+    const orderId=pcpImport.savedOrderId;
+    if(!pcpImport.itemsSaved){
+      const {error}=await sb.from("production_items").insert(items.map(i=>({...i,order_id:orderId})));
+      if(error)throw new Error("itens: "+error.message);
+      pcpImport.itemsSaved=true;
+    }
+    if(!pcpImport.stepsSaved){
+      const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
+      const {error}=await sb.from("production_steps").insert(steps);
+      if(error)throw new Error("etapas: "+error.message);
+      pcpImport.stepsSaved=true;
+    }
+    await audit("importar_lf","production_orders",orderId,{referencia:o.reference,sub:o.sub_number,cliente:o.client,arquivo:o.source_file_name,itens:items.length});
+    pcpImport=null;pcpOrderId=orderId;
+    await loadAll();
+    toast("LF salva no PCP com sucesso.");
+  }catch(e){
+    toast("Erro ao salvar a LF: "+e.message+" — a conferência foi mantida, corrija e tente de novo.");
+  }
+}
+function pcpProgress(orderId){
+  const steps=D.production_steps.filter(s=>s.order_id===orderId);
+  if(!steps.length)return 0;
+  return Math.round(steps.filter(s=>s.status==="Concluída").length/steps.length*100);
+}
+function pcpOrderBadge(o){
+  const cls=o.status==="Concluída"||o.status==="Expedida"?"ok":o.status==="Cancelada"?"out":o.status==="Em produção"?"low":"";
+  return `<span class="badge ${cls}">${esc(o.status)}</span>`;
+}
+function renderPCP(){
+  if(pcpOrderId)return renderPCPDetail(pcpOrderId);
+  let h="";
+  if(pcpSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
+  h+=`<div class="panel"><h2>Importar Lista de Fornecimento (LF)</h2>
+  <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e as etapas de produção no banco compartilhado.</p>
+  ${canWrite()?`<div class="toolbar">
+    <label class="btn" style="margin:0">📄 Importar PDF da LF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="importLF(this)"></label>
+    <button class="btn sec" onclick="manualLF()">Preencher manualmente</button>
+  </div>`:'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+  ${pcpImport?renderLFConference():""}
+  </div>`;
+  const q=pcpSearch.toLowerCase();
+  const list=D.production_orders.filter(o=>
+    (!pcpStatusFilter||o.status===pcpStatusFilter)&&
+    (!q||[o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
+  h+=`<div class="panel"><h2>Ordens de produção</h2>
+  <div class="toolbar">
+    <input placeholder="Buscar por referência, SUB ou cliente..." value="${esc(pcpSearch)}" oninput="pcpSearch=this.value;renderPCPListOnly()" id="pcpSearchInput">
+    <select onchange="pcpStatusFilter=this.value;render()">${options(PCP_ORDER_STATUS,pcpStatusFilter,"Todos os status")}</select>
+  </div>
+  <div id="pcpList">${pcpListHtml(list)}</div></div>`;
+  $("view").innerHTML=h;
+}
+function renderPCPListOnly(){
+  const q=pcpSearch.toLowerCase();
+  const list=D.production_orders.filter(o=>
+    (!pcpStatusFilter||o.status===pcpStatusFilter)&&
+    (!q||[o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
+  const el=$("pcpList");if(el)el.innerHTML=pcpListHtml(list);
+}
+function pcpListHtml(list){
+  if(!list.length)return '<p class="muted">Nenhuma ordem de produção ainda. Importe o PDF de uma LF para começar.</p>';
+  return `<table><tr><th>Referência / SUB</th><th>Cliente</th><th>Equipamento / detalhe</th><th>Entrega</th><th>Status</th><th>Progresso</th><th>Ações</th></tr>
+  ${list.map(o=>{
+    const d=daysUntil(o.delivery_date);
+    const late=d!==null&&d<0&&!["Concluída","Expedida","Cancelada"].includes(o.status);
+    const soon=d!==null&&d>=0&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status);
+    const pct=pcpProgress(o.id);
+    return `<tr>
+    <td><b>${esc(o.reference||"-")}</b><br><span class="muted">SUB ${esc(o.sub_number||"-")}</span></td>
+    <td>${esc(o.client||"-")}</td>
+    <td>${esc(o.equipment||"-")}<br><span class="muted">${esc(o.detail||"")}</span></td>
+    <td>${fmtD(o.delivery_date)}${late?' <span class="badge out">Atrasada</span>':soon?' <span class="badge low">Vence em '+d+'d</span>':""}</td>
+    <td>${pcpOrderBadge(o)}</td>
+    <td style="min-width:110px"><div class="progress"><div style="width:${pct}%"></div></div><span class="muted">${pct}%</span></td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="pcpOrderId='${o.id}';render()">Abrir</button>
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('production_orders','${o.id}','ordem ${esc(o.reference||"")} SUB ${esc(o.sub_number||"")}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</table>`;
+}
+function renderLFConference(){
+  const o=pcpImport.order;
+  const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
+  let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+  <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>`;
+  if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído deste PDF</b> (pode ser PDF escaneado, só imagem). Confira o texto bruto abaixo e preencha/corrija os campos manualmente antes de salvar.</div>`;
+  h+=`<div class="grid3">
+    ${f("Referência","lf_reference","text",o.reference)}
+    ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
+    ${f("Cliente","lf_client","text",o.client)}
+    ${f("Objeto / Equipamento","lf_equipment","text",o.equipment)}
+    ${f("Detalhe","lf_detail","text",o.detail)}
+    ${f("Desenho nº","lf_drawing_number","text",o.drawing_number)}
+    ${f("Data da LF","lf_order_date","date",o.order_date||"")}
+    ${f("Data de entrega","lf_delivery_date","date",o.delivery_date||"")}
+    ${f("Peso total (kg)","lf_total_weight","text",o.total_weight!=null?String(o.total_weight).replace(".",","):"")}
+  </div>
+  <div class="field"><label>Observações</label><input id="lf_notes" value="${esc(o.notes||"")}"></div>
+  <h2 style="margin-top:10px">Itens da LF</h2>
+  <table><tr><th>Item</th><th>Qtd</th><th>Un</th><th>Descrição</th><th>Desenho / especificação</th><th>Peso (kg)</th><th>Aq.</th><th>Embal.</th><th>Fornecedor</th><th></th></tr>
+  ${pcpImport.items.map((i,idx)=>`<tr class="lf-item-row">
+    <td><input class="lf-i-code" value="${esc(i.item_code||"")}" style="min-width:52px"></td>
+    <td><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" style="min-width:64px"></td>
+    <td><input class="lf-i-unit" value="${esc(i.unit||"")}" style="min-width:52px"></td>
+    <td><input class="lf-i-desc" value="${esc(i.description||"")}" style="min-width:200px"></td>
+    <td><input class="lf-i-draw" value="${esc(i.drawing_number||"")}" style="min-width:150px"></td>
+    <td><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" style="min-width:84px"></td>
+    <td><input class="lf-i-acq" value="${esc(i.acquisition||"")}" style="min-width:44px" title="F=fabricação, C=compra, E=estoque"></td>
+    <td><input class="lf-i-pack" value="${esc(i.packaging||"")}" style="min-width:70px"></td>
+    <td><input class="lf-i-supplier" value="${esc(i.supplier||"")}" style="min-width:110px"></td>
+    <td><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕</button></td></tr>`).join("")}
+  </table>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
+    <button class="btn" onclick="lfSave()">✔ Confirmar e salvar no PCP</button>
+    <button class="btn sec" onclick="lfCancel()">Cancelar</button>
+  </div>
+  <p class="muted">Ao confirmar, são criadas as etapas: ${PCP_STEPS.join(" → ")}.</p>
+  ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto extraído do PDF (conferência)</summary><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
+  </div>`;
+  return h;
+}
+function renderPCPDetail(orderId){
+  const o=D.production_orders.find(x=>x.id===orderId);
+  if(!o){pcpOrderId=null;return renderPCP()}
+  const items=D.production_items.filter(i=>i.order_id===orderId);
+  const steps=D.production_steps.filter(s=>s.order_id===orderId).sort((a,b)=>(a.sequence||0)-(b.sequence||0));
+  const pct=pcpProgress(orderId);
+  const d=daysUntil(o.delivery_date);
+  const late=d!==null&&d<0&&!["Concluída","Expedida","Cancelada"].includes(o.status);
+  let h=`<div class="panel">
+  <div class="toolbar"><button class="btn sec" onclick="pcpOrderId=null;render()">← Voltar ao PCP</button>
+  ${canWrite()?`<select id="pcpOrderStatus" style="max-width:220px">${options(PCP_ORDER_STATUS,o.status)}</select>
+  <button class="btn" onclick="pcpSaveOrderStatus('${o.id}')">Salvar status da ordem</button>`:""}</div>
+  <h2>${esc(o.reference||"Sem referência")} · SUB ${esc(o.sub_number||"-")} ${pcpOrderBadge(o)}${late?' <span class="badge out">Entrega atrasada</span>':""}</h2>
+  <div class="grid3">
+    <div><span class="muted">Cliente</span><br><b>${esc(o.client||"-")}</b></div>
+    <div><span class="muted">Objeto / Equipamento</span><br><b>${esc(o.equipment||"-")}</b></div>
+    <div><span class="muted">Detalhe</span><br><b>${esc(o.detail||"-")}</b></div>
+    <div><span class="muted">Desenho</span><br>${esc(o.drawing_number||"-")}</div>
+    <div><span class="muted">Data da LF / Entrega</span><br>${fmtD(o.order_date)} → <b>${fmtD(o.delivery_date)}</b></div>
+    <div><span class="muted">Peso total</span><br>${o.total_weight!=null?num(o.total_weight).toLocaleString("pt-BR")+" kg":"-"}</div>
+  </div>
+  ${o.source_file_name?`<p class="muted">Arquivo de origem: ${esc(o.source_file_name)}</p>`:""}
+  ${o.notes?`<p>${esc(o.notes)}</p>`:""}
+  <div style="margin-top:10px"><span class="muted">Progresso das etapas: <b>${pct}%</b></span>
+  <div class="progress" style="margin-top:6px"><div style="width:${pct}%"></div></div></div>
+  </div>
+  <div class="panel"><h2>Itens da ordem</h2>
+  ${items.length?`<table><tr><th>Item</th><th>Qtd</th><th>Descrição</th><th>Desenho</th><th>Peso</th><th>Aq.</th><th>Embalagem</th><th>Fornecedor</th></tr>
+  ${items.map(i=>`<tr><td>${esc(i.item_code||"-")}</td><td>${i.quantity!=null?num(i.quantity):"-"} ${esc(i.unit||"")}</td>
+  <td><b>${esc(i.description)}</b></td><td>${esc(i.drawing_number||"-")}</td>
+  <td>${i.weight!=null?num(i.weight).toLocaleString("pt-BR")+" kg":"-"}</td><td>${esc(i.acquisition||"-")}</td>
+  <td>${esc(i.packaging||"-")}</td><td>${esc(i.supplier||"-")}</td></tr>`).join("")}</table>`
+  :'<p class="muted">Nenhum item nesta ordem.</p>'}
+  </div>
+  <div class="panel"><h2>Etapas de produção — apontamento</h2>
+  ${steps.length?steps.map(s=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <b>${s.sequence||""}. ${esc(s.step_name)}</b>
+      <span class="badge ${s.status==="Concluída"?"ok":s.status==="Bloqueada"?"out":s.status==="Em andamento"?"low":""}">${esc(s.status)}</span>
+    </div>
+    <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(s.responsible):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
+    ${canWrite()?`<div class="grid3">
+      <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
+      <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(s.responsible||"")}"></div>
+      <div class="field"><label>Quantidade feita</label><input id="step-qty-${s.id}" type="number" step="any" value="${num(s.quantity_done)}"></div>
+    </div>
+    <div class="field"><label>Observação</label><input id="step-notes-${s.id}" value="${esc(s.notes||"")}"></div>
+    <button class="btn" onclick="pcpSaveStep('${s.id}')">Salvar apontamento</button>`
+    :'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+  </div>`).join(""):'<p class="muted">Nenhuma etapa nesta ordem.</p>'}
+  </div>`;
+  $("view").innerHTML=h;
+}
+async function pcpSaveOrderStatus(orderId){
+  if(!canWrite())return;
+  const status=$("pcpOrderStatus").value;
+  const {error}=await sb.from("production_orders").update({status}).eq("id",orderId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("alterar_status_ordem","production_orders",orderId,{novo_status:status});
+  await loadAll();toast("Status da ordem atualizado.");
+}
+async function pcpSaveStep(stepId){
+  if(!canWrite())return;
+  const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
+  const status=$("step-status-"+stepId).value;
+  const patch={status,responsible:$("step-resp-"+stepId).value.trim()||null,
+    quantity_done:Number($("step-qty-"+stepId).value||0),
+    notes:$("step-notes-"+stepId).value.trim()||null};
+  if(status==="Em andamento"&&!step.started_at)patch.started_at=new Date().toISOString();
+  if(status==="Concluída"){if(!step.started_at)patch.started_at=new Date().toISOString();patch.finished_at=new Date().toISOString()}
+  const {error}=await sb.from("production_steps").update(patch).eq("id",stepId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("apontar_etapa","production_steps",stepId,{etapa:step.step_name,status,responsavel:patch.responsible,quantidade_feita:patch.quantity_done});
+  await loadAll();toast("Apontamento salvo.");
+}
+
 /* ---------- relatórios ---------- */
 let reportRows=[];
 function renderReports(){
@@ -693,7 +1077,8 @@ async function changeRole(id,role){
 function exportBackup(){
   const data={empresa:"WEGHAUX ENERGY",exportado_em:new Date().toISOString(),
     materials:D.materials,employees:D.employees,epi_deliveries:D.epi_deliveries,
-    movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log};
+    movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log,
+    production_orders:D.production_orders,production_items:D.production_items,production_steps:D.production_steps};
   download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
 }
 async function importBackup(input){
@@ -701,7 +1086,7 @@ async function importBackup(input){
   if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans"]){
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","production_orders","production_items","production_steps"]){
       if(Array.isArray(data[t])&&data[t].length){
         const {error}=await sb.from(t).upsert(data[t]);
         if(error)throw new Error(t+": "+error.message);
