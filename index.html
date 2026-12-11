@@ -414,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
   </div>
 </section>
 
@@ -437,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.1</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +466,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.2.1";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.2.1",date:"11/12/2026",title:"Importação respeita a aba",items:[
+    "Arquivo jogado no Estoque já entra como estoque, sem perguntar destino. O mesmo vale nas outras abas: arquivo no PCP é LF, em Compras é lista de separação, em Colaboradores é colaborador e em Orçamentos é orçamento. Só no Painel o sistema reconhece sozinho e pergunta se não tiver certeza.",
+    "Se a lista jogada no Estoque tiver EPI e material misturados, o sistema separa automaticamente item a item: luva, capacete, óculos, bota, máscara, protetor, cinto, avental e item com CA entram como EPI; o resto entra como material. Na conferência os itens aparecem agrupados Material x EPI e o tipo de cada item pode ser trocado antes de salvar."
+  ]},
   {version:"1.2.0",date:"11/12/2026",title:"Lista de separação de obra",items:[
     "Lista de separação de obra: confere o estoque automaticamente e o que faltar gera relatório de compra com item e quantidade.",
     "Um almoxarifado só, independente de fábrica ou obra: botão Lista de separação de obra no Estoque e em Compras, aceitando PDF, Excel, Word, CSV e foto, além de lançamento manual.",
@@ -1038,12 +1042,32 @@ function importCategory(v,onlyEpi){
   if(syn[n])return {category:syn[n],warning:""};
   return {category:onlyEpi?"EPIs":"Outros",warning:'Categoria "'+raw+'" não reconhecida; entrou como '+(onlyEpi?"EPIs":"Outros")+"."};
 }
+/* EPI x material item a item: lista mista jogada no Estoque é separada
+   automaticamente. Categoria/tipo explícito e CA mandam; palavra de EPI
+   (luva, capacete, óculos...) entra como EPI; o resto é material. O filtro
+   ativo (onlyEpi) só decide item sem nenhum sinal claro. */
+const EPI_KEYWORDS=["epi","epis","luva","luvas","capacete","oculos de protecao","oculos de seguranca","oculos","bota de seguranca","botina","bota","mascara","respirador","protetor auricular","protetor facial","protetor","abafador","cinto de seguranca","cinto paraquedista","cinto","avental","jaleco","uniforme","macacao","perneira","joelheira","manga de protecao","creme de protecao","equipamento de protecao"];
+function importItemType(raw,onlyEpiHint){
+  const catRaw=String(raw.category??"").trim();
+  const cat=importCategory(catRaw,false);
+  const explicitCat=catRaw&&!cat.warning?cat.category:"";
+  if(explicitCat==="EPIs")return "epi";
+  if(String(raw.ca??"").trim())return "epi";
+  if(explicitCat)return "material";
+  const text=" "+importNormHeader([raw.description,catRaw].filter(Boolean).join(" "))+" ";
+  if(EPI_KEYWORDS.some(k=>text.includes(" "+k+" ")||text.includes(" "+k+"s ")))return "epi";
+  const MATERIAL_KEYWORDS=["parafuso","porca","arruela","eletrodo","disco","chapa","barra chata","tubo","perfil","tinta","solvente","graxa","oleo","rolamento","correia","corrente","arame","broca","fresa","lixa","cola","junta","valvula","flange","mangueira","lampada","cabo de aco","cabo eletrico","fio","vedacao","bucha","pino","rebite","prego","martelo","chave","alicate","furadeira","esmerilhadeira","soldadora","maquina"];
+  if(MATERIAL_KEYWORDS.some(k=>text.includes(" "+k+" ")||text.includes(" "+k+"s ")))return "material";
+  return onlyEpiHint?"epi":"material";
+}
 function normalizeImportItem(raw,onlyEpi){
-  const cat=importCategory(raw.category,onlyEpi);
+  const type=raw._type==="epi"||raw._type==="material"?raw._type:importItemType(raw,onlyEpi);
+  const cat=importCategory(raw.category,false);
   const item={
+    _type:type,
     code:String(raw.code??"").trim(),
     description:String(raw.description??"").trim(),
-    category:onlyEpi&&(!raw.category||cat.category==="Outros")?"EPIs":cat.category,
+    category:type==="epi"?"EPIs":(cat.category==="EPIs"?"Outros":cat.category),
     unit:String(raw.unit??"").trim()||"un",
     quantity:importNumber(raw.quantity),
     min_stock:importNumber(raw.min_stock),
@@ -1171,7 +1195,7 @@ async function handleMaterialImportFile(file,kind,onlyEpi){
       toast(kind==="sheet"?"Envie uma planilha .xlsx, .xls ou .csv.":"Envie o XML da NF-e ou o PDF da nota/DANFE.");
       return;
     }
-    matImport={kind,onlyEpi:!!onlyEpi,items,meta,rawText,duplicateMode:"sum",
+    matImport={kind,onlyEpi:items.length>0&&items.every(i=>i._type==="epi"),items,meta,rawText,duplicateMode:"sum",
       stockEntry:kind==="invoice",saving:false,materialsSaved:false,movementsSaved:false,plan:null};
     renderMaterialImportReview();
     if(!items.length)toast("Nenhum item foi identificado. Confira o arquivo ou use o XML da NF-e / planilha modelo.");
@@ -1197,7 +1221,7 @@ function parseNFeXml(text,onlyEpi){
     const notes=["NF-e "+(invoiceNumber||"—"),ncm?"NCM "+ncm:""].filter(Boolean).join(" · ");
     return normalizeImportItem({
       code:xmlText(prod,"cProd"),description:xmlText(prod,"xProd"),
-      category:onlyEpi?"EPIs":"Outros",unit:xmlText(prod,"uCom")||"un",
+      category:"",unit:xmlText(prod,"uCom")||"un",
       quantity:xmlText(prod,"qCom"),min_stock:0,supplier,
       unit_value:xmlText(prod,"vUnCom"),notes
     },onlyEpi);
@@ -1235,7 +1259,7 @@ function parseInvoicePdfText(text,onlyEpi){
       if(m&&/[A-Za-zÀ-ÿ]{3,}/.test(m[2]))raw={code:m[1],description:m[2],quantity:m[3],unit:m[4],unit_value:m[5],notes:"NF-e "+(invoiceNumber||"—")};
     }
     if(!raw)continue;
-    const item=normalizeImportItem({...raw,category:onlyEpi?"EPIs":"Outros",supplier},onlyEpi);
+    const item=normalizeImportItem({...raw,category:"",supplier},onlyEpi);
     if(!items.some(i=>i.code===item.code&&i.description===item.description))items.push(item);
   }
   return {items,meta:{supplier,invoiceNumber,invoiceDate:""}};
@@ -1251,28 +1275,34 @@ function collectMaterialImport(){
   const stock=$("impStockEntry");if(stock)matImport.stockEntry=stock.checked;
   const rows=document.querySelectorAll(".import-row");
   if(rows.length){
-    matImport.items=[...rows].map((r,idx)=>{
+    matImport.items=[...rows].map(r=>{
+      const idx=Number(r.dataset.idx||0);
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
       const prev=matImport.items[idx]||{};
-      return normalizeImportItem({
+      return {idx,item:normalizeImportItem({
+        _type:g("imp-type")||prev._type||"",
         code:g("imp-code"),description:g("imp-description"),category:g("imp-category"),
         unit:g("imp-unit"),quantity:g("imp-quantity"),min_stock:g("imp-min_stock"),
         location:g("imp-location"),supplier:g("imp-supplier"),brand:g("imp-brand"),
         unit_value:canSeePrices()?g("imp-unit_value"):prev.unit_value,
         notes:g("imp-notes"),ca:g("imp-ca"),size:g("imp-size"),_warning:prev._warning||""
-      },matImport.onlyEpi);
-    });
+      },matImport.onlyEpi)};
+    }).sort((a,b)=>a.idx-b.idx).map(x=>x.item);
+    matImport.onlyEpi=matImport.items.length>0&&matImport.items.every(i=>i._type==="epi");
   }
 }
+function importTypeChange(){collectMaterialImport();if(matImport){matImport.plan=null;renderMaterialImportReview()}}
 function importRemoveRow(i){collectMaterialImport();matImport.items.splice(i,1);matImport.plan=null;matImport.materialsSaved=false;matImport.movementsSaved=false;renderMaterialImportReview()}
 function renderMaterialImportReview(){
   if(!matImport)return;
   const m=matImport,showPrices=canSeePrices();
   const dupCount=m.items.filter(i=>importDuplicateOf(i)).length;
   const errCount=m.items.filter(i=>importItemErrors(i).length).length;
+  const epiCount=m.items.filter(i=>i._type==="epi").length;
+  const matCount=m.items.length-epiCount;
   const head=`<h2>Conferir importação — ${esc(m.meta.source)}</h2>
   <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(m.meta.supplier)+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
-  ${m.items.length} item(ns) lido(s)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
+  ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b> e <b>${epiCount} EPI(s)</b>, separados automaticamente${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
   ${m.kind==="invoice"?'<div class="alert">Nota fiscal em PDF pode exigir ajuste manual conforme o layout do DANFE. O XML da NF-e é a leitura mais confiável.</div>':""}
   ${!m.items.length?'<div class="alert"><b>Nenhum item identificado.</b> Confira o arquivo. Para nota fiscal, prefira o XML da NF-e; para planilha, use o modelo baixado na aba.</div>':""}
   <form id="importForm">
@@ -1280,10 +1310,10 @@ function renderMaterialImportReview(){
     ${field("Se o código já existir","duplicate_mode","select",options([["sum","Atualizar quantidade somando"],["replace","Substituir dados pelo arquivo"],["skip","Pular duplicado"]],m.duplicateMode),'id="impDuplicateMode"')}
     ${m.kind==="invoice"?`<div class="field"><label>Estoque</label><label style="font-weight:400"><input type="checkbox" id="impStockEntry" style="width:auto" ${m.stockEntry?"checked":""}> Lançar entrada no estoque ao salvar</label></div>`:""}
   </div>`;
-  const cards=m.items.map((item,idx)=>{
-    const errs=importItemErrors(item),dup=importDuplicateOf(item);
-    return `<div class="import-card import-row ${errs.length?"has-error":""}">
-    <div class="import-card-head"><div class="lf-item-title">${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
+  const cardHtml=(item,idx)=>{
+    const errs=importItemErrors(item),dup=importDuplicateOf(item),isEpi=item._type==="epi";
+    return `<div class="import-card import-row ${errs.length?"has-error":""}" data-idx="${idx}">
+    <div class="import-card-head"><div class="lf-item-title"><span class="badge ${isEpi?"tipo-epi":"tipo-material"}">${isEpi?"EPI":"Material"}</span> ${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
     <span class="lf-item-qty">${item.quantity??0} ${esc(item.unit||"un")}</span></div>
     ${dup?`<div style="margin-top:6px"><span class="badge low">código já cadastrado</span> <span class="muted">${esc(dup.description)} · estoque atual ${num(dup.quantity)} ${esc(dup.unit||"")}</span></div>`:""}
     ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
@@ -1291,6 +1321,7 @@ function renderMaterialImportReview(){
     <div class="import-fields">
       <div class="field"><label>Código</label><input class="imp-code" value="${esc(item.code)}"></div>
       <div class="field wide"><label>Descrição *</label><input class="imp-description" value="${esc(item.description)}"></div>
+      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"]],item._type||"material")}</select></div>
       <div class="field"><label>Categoria</label><select class="imp-category">${options(CATS,item.category)}</select></div>
       <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
       <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
@@ -1299,13 +1330,19 @@ function renderMaterialImportReview(){
       <div class="field"><label>Fornecedor</label><input class="imp-supplier" value="${esc(item.supplier)}"></div>
       <div class="field"><label>Marca</label><input class="imp-brand" value="${esc(item.brand)}"></div>
       ${showPrices?`<div class="field"><label>Valor unitário (R$)</label><input class="imp-unit_value" type="number" step="0.01" min="0" value="${item.unit_value??""}"></div>`:""}
-      ${m.onlyEpi?`<div class="field"><label>CA</label><input class="imp-ca" value="${esc(item.ca)}"></div><div class="field"><label>Tamanho</label><input class="imp-size" value="${esc(item.size)}"></div>`:`<input type="hidden" class="imp-ca" value="${esc(item.ca)}"><input type="hidden" class="imp-size" value="${esc(item.size)}">`}
+      ${item._type==="epi"?`<div class="field"><label>CA</label><input class="imp-ca" value="${esc(item.ca)}"></div><div class="field"><label>Tamanho</label><input class="imp-size" value="${esc(item.size)}"></div>`:`<input type="hidden" class="imp-ca" value="${esc(item.ca)}"><input type="hidden" class="imp-size" value="${esc(item.size)}">`}
       <div class="field wide"><label>Observações</label><input class="imp-notes" value="${esc(item.notes)}"></div>
     </div>
     <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">Remover linha</button>
     </div>`;
-  }).join("");
-  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
+  };
+  const groupHtml=(title,type)=>{
+    const list=m.items.map((item,idx)=>[item,idx]).filter(([item])=>(item._type==="epi")=== (type==="epi"));
+    if(!list.length)return "";
+    return `<h3 style="margin:16px 0 8px">${title} (${list.length})</h3>`+list.map(([item,idx])=>cardHtml(item,idx)).join("");
+  };
+  const cards=groupHtml("▤ Materiais","material")+groupHtml("⛑ EPIs","epi");
+  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyText(matImport&&matImport.rawText)">📋 Copiar texto lido</button></div><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
   openModal(head+cards+raw+
     `<div style="display:flex;gap:10px"><button type="button" class="btn" id="impSaveBtn" onclick="saveMaterialImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>`+
     `<button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
@@ -4623,9 +4660,52 @@ async function movementReceiptConfirm(movementId){
    o sistema lê, reconhece o tipo, sugere o destino e abre a conferência
    editável já existente. Nada é salvo direto: documento errado não pode
    entrar no banco sem conferência. */
-let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0;
+let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0,uniQueueContext="dashboard";
 const UNI_ACCEPT=".pdf,.xlsx,.xls,.csv,.docx,.doc,.xml,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*";
-const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Estoque · Nota fiscal",materials:"Estoque · Materiais",epis:"Estoque · EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
+const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Estoque · Nota fiscal",estoque:"Estoque · Materiais e EPIs",materials:"Estoque · Materiais",epis:"Estoque · EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
+/* Destino fixo da aba: arquivo jogado dentro de uma aba é daquela aba,
+   sem pergunta de destino e sem cair em outra área (planilha no Estoque
+   não vira PCP). Só o Painel reconhece sozinho e pergunta se não souber. */
+function uniFixedDestination(entry,classification){
+  if(entry.forceDestination)return entry.forceDestination;
+  const ctx=entry.context||"dashboard";
+  if(ctx==="estoque"||ctx==="materials"||ctx==="epis")
+    return classification&&classification.type==="invoice"?"invoice":"estoque";
+  if(ctx==="pcp")return "lf";
+  if(ctx==="compras")return "separation";
+  if(ctx==="employees")return "employees";
+  if(ctx==="quotes")return "quote";
+  return null;
+}
+async function uniCopyText(text){
+  text=String(text||"");
+  if(!text){toast("Não há texto lido para copiar.");return}
+  try{await navigator.clipboard.writeText(text);toast("Texto lido copiado. Cole aqui na conversa se precisar de ajuste.")}
+  catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(err){}
+    ta.remove();
+    toast(ok?"Texto lido copiado. Cole aqui na conversa se precisar de ajuste."
+      :"Não consegui copiar automaticamente. Abra o texto lido, selecione e copie manualmente.");
+  }
+}
+function uniCopyRawText(id){
+  const entry=uniQueue.find(e=>e.id===id);
+  uniCopyText(entry?entry.rawText:"");
+}
+function uniShowRawText(id){
+  const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
+  uniModalOpen=false;
+  openModal(`<h2>Texto lido do arquivo</h2>
+  <p class="muted"><b>${esc(entry.fileName)}</b>${entry.message?"<br>"+esc(entry.message):""}</p>
+  <div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">📋 Copiar texto lido</button>
+  <button type="button" class="btn sec small" onclick="renderUniQueue()">← Voltar para a fila</button></div>
+  <pre class="raw">${esc(entry.rawText||"(nenhum texto foi lido deste arquivo)")}</pre>`);
+  $("modalBox").style.maxWidth="760px";
+  modalDirtyFlag=false;
+}
 function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
 function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",materials:"Estoque",epis:"Estoque",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
@@ -4635,7 +4715,12 @@ function uniPanelHtml(context,compact){
     <div style="margin-top:10px"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button></div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
-    <p class="muted" style="margin:0">Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, separação de material, orçamento, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa. <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
+    <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item.",
+      pcp:"Jogue o arquivo aqui: nesta aba ele entra como <b>LF do PCP</b> e abre a conferência da LF.",
+      compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra.",
+      employees:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de colaboradores</b>.",
+      quotes:"Jogue o arquivo aqui: nesta aba ele entra como <b>orçamento</b> e abre o editor para conferência."}[context]||
+      "Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, separação de material, orçamento, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa."} <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
     <label class="btn uni-pick">Selecionar arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${context}')"></label></div>
     <div class="uni-drop" ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="uniDrop(event,'${context}')">
       <b>Arraste e solte aqui no PC</b><span>ou toque em Selecionar arquivo(s) no celular. Pode mandar vários de uma vez: eles entram em fila, um por um.</span>
@@ -4647,7 +4732,8 @@ function uniStatusLabel(e){
 function uniResultRowHtml(e,compact){
   const pct=e.status==="pronto"||e.status==="escolha"||e.status==="concluido"||e.status==="cancelado"||e.status==="erro"?100:Math.max(0,Math.min(100,e.progress||0));
   const action=e.status==="pronto"||e.status==="conferindo"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Conferir</button>`
-    :e.status==="escolha"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Escolher destino</button>`:"";
+    :e.status==="escolha"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Escolher destino</button>`
+    :e.status==="erro"&&e.rawText?`<button class="btn sec small" onclick="uniShowRawText('${e.id}')">Ver texto lido</button>`:"";
   return `<div class="uni-result ${e.status==="erro"?"has-error":""}">
     <div class="uni-result-main"><b>${esc(e.fileName)}</b>
     <span class="muted">${esc(e.typeLabel||"Arquivo")} → ${esc(UNI_DEST_LABEL[e.destination]||e.destination||"—")}${e.confidence?" · confiança "+esc(e.confidence):""}</span>
@@ -4666,7 +4752,7 @@ function renderUniQueue(){
   <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}</p>
   <div class="uni-results">${uniQueue.length?uniQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila ainda.</p>'}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-    <label class="btn sec" style="margin:0">Importar mais arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'dashboard')"></label>
+    <label class="btn sec" style="margin:0">Importar mais arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${uniQueueContext}')"></label>
     <button class="btn sec" onclick="uniModalOpen=false;requestCloseModal()">Fechar</button>
   </div>`);
   $("modalBox").style.maxWidth="900px";
@@ -4693,6 +4779,7 @@ function uniPickFiles(input,context,forceDestination){
 }
 function uniEnqueue(files,context,forceDestination){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  uniQueueContext=context||view;
   files.forEach(file=>{
     uniQueue.push({id:"uni"+(++uniSeq)+Date.now().toString(36),file,fileName:file.name||"arquivo",
       context:context||view,forceDestination:forceDestination||"",status:"aguardando",progress:0,typeLabel:"",destination:"",confidence:"",
@@ -4941,14 +5028,29 @@ function uniPrepareDestination(entry,destination){
       {source:"Nota fiscal",fileName,supplier:parsed.meta.supplier,invoiceNumber:parsed.meta.invoiceNumber,invoiceDate:parsed.meta.invoiceDate},
       "invoice",onlyEpi,text)};
     entry.destination="invoice";entry.typeLabel="Nota fiscal / DANFE";
+    if(!parsed.items.length&&uniFixedDestination(entry,null)){
+      entry.payload=null;entry.status="erro";entry.progress=100;
+      entry.message="Não achei itens de estoque neste arquivo. Confira se é a nota/DANFE certa ou envie o XML da NF-e. O texto lido fica guardado aqui para copiar.";
+      return entry;
+    }
     entry.message=`${parsed.items.length} item(ns) da nota identificado(s). Confira antes de salvar.`;
-  }else if(destination==="materials"||destination==="epis"){
+  }else if(destination==="materials"||destination==="epis"||destination==="estoque"){
     const items=uniGenericMaterialItems(text,entry.rows,onlyEpi);
+    const hdr=entry.rows&&entry.rows.length?uniHeaderInfo(entry.rows):null;
+    const recognizable=items.length&&(!hdr||hdr.mat.includes("description")||items.some(i=>num(i.quantity)>0));
+    if(!recognizable){
+      entry.payload=null;entry.destination="estoque";entry.typeLabel="Estoque · Materiais e EPIs";
+      entry.status="erro";entry.progress=100;
+      entry.message="Não achei itens de estoque nesta planilha/arquivo. Confira as colunas (código, descrição, quantidade) ou use o modelo de planilha da aba Estoque. O texto lido fica guardado aqui para copiar.";
+      return entry;
+    }
+    const epiCount=items.filter(i=>i._type==="epi").length;
     entry.payload={kind:"materials",data:uniMakeMatImport(items,
-      {source:destination==="epis"?"EPIs (arquivo)":"Materiais (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
-      "sheet",onlyEpi,text)};
-    entry.destination=destination;entry.typeLabel=destination==="epis"?"Lista de EPIs":"Lista de materiais";
-    entry.message=`${items.length} item(ns) identificado(s). Confira antes de salvar.`;
+      {source:epiCount&&epiCount<items.length?"Estoque — materiais e EPIs (arquivo)":epiCount?"EPIs (arquivo)":"Materiais (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
+      "sheet",epiCount===items.length,text)};
+    entry.destination="estoque";
+    entry.typeLabel=epiCount&&epiCount<items.length?"Estoque · Materiais e EPIs":epiCount?"Estoque · EPIs":"Estoque · Materiais";
+    entry.message=`${items.length} item(ns) de estoque: ${items.length-epiCount} material(is) e ${epiCount} EPI(s), separados automaticamente. Confira antes de salvar.`;
   }else if(destination==="separation"){
     const parsed=parseSeparationText(text,fileName,entry.rows);
     entry.payload={kind:"separation",data:{...parsed,savedId:null,itemsSaved:false,purchaseDone:false,saving:false}};
@@ -4977,8 +5079,10 @@ function uniPrepareDestination(entry,destination){
   return entry;
 }
 function uniApplyClassification(entry,classification){
-  // Botão "Lista de separação de obra": o arquivo é separação, sem adivinhar.
-  if(entry.forceDestination)return uniPrepareDestination(entry,entry.forceDestination);
+  // Aba manda no destino (inclui o botão "Lista de separação de obra"):
+  // sem pergunta e sem cair em outra área. Só o Painel classifica/pergunta.
+  const fixed=uniFixedDestination(entry,classification);
+  if(fixed)return uniPrepareDestination(entry,fixed);
   entry.confidence=classification.confidence||"";
   if(classification.type==="unknown"){
     entry.status="escolha";entry.destination="unknown";entry.typeLabel="Documento não reconhecido";
@@ -4994,18 +5098,27 @@ function uniApplyClassification(entry,classification){
     return entry;
   }
   let dest=classification.type;
-  if(dest==="materials"&&uniContextOnlyEpi(entry.context))dest="epis";
+  if(dest==="materials")dest="estoque";
   return uniPrepareDestination(entry,dest);
 }
-async function uniReadSpreadsheetRows(file){
+async function uniReadSpreadsheetRows(file,entry){
   if(/\.csv$/i.test(file.name||""))return parseCsvText(await file.text());
   const XLSX=await loadSheetJS();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  const fixed=entry?uniFixedDestination(entry,null):null;
   let best=null;
   for(const sheetName of wb.SheetNames){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:"",raw:true});
     const cls=uniClassifyRows(rows,file.name);
-    if(!best||cls.score>best.cls.score)best={rows,cls,sheetName};
+    // Dentro de uma aba, a melhor folha é a que tem mais do destino da aba
+    // (no Estoque, mais itens de material/EPI), não a de outro tipo.
+    let score=cls.score;
+    if(fixed==="estoque"||fixed==="invoice")score=uniGenericMaterialItems("",rows,false).length*10+(cls.scores.materials||0);
+    else if(fixed==="lf")score=cls.scores.lf||0;
+    else if(fixed==="employees")score=cls.scores.employees||0;
+    else if(fixed==="separation")score=(cls.scores.separation||0)+uniGenericMaterialItems("",rows,false).length*5;
+    else if(fixed==="quote")score=cls.scores.quote||0;
+    if(!best||score>best.score)best={rows,cls,sheetName,score};
   }
   return best?best.rows:[];
 }
@@ -5030,7 +5143,7 @@ function uniGenericXmlItems(text,onlyEpi){
       if(f&&raw[f]==null)raw[f]=child.textContent.trim();
     });
     if(raw.description&&raw.quantity!=null){
-      const item=normalizeImportItem({...raw,category:onlyEpi?"EPIs":"Outros"},onlyEpi);
+      const item=normalizeImportItem({...raw,category:raw.category||""},onlyEpi);
       if(!items.some(i=>i.code===item.code&&i.description===item.description))items.push(item);
     }
   });
@@ -5108,7 +5221,7 @@ async function uniOcrPhoto(file,entry){
     if(score>best.score)best={text,score,rotation};
     const cls=uniClassifyText(best.text,file.name);
     if(cls.type!=="unknown"&&best.score>=85)break;
-    if(rotation===0&&cls.type!=="unknown"&&String(best.text).replace(/\s/g,"").length>=250)break;
+    if(rotation===0&&(cls.type!=="unknown"||uniFixedDestination(entry,null))&&String(best.text).replace(/\s/g,"").length>=250)break;
   }
   entry.ocrRotation=best.rotation;
   return best.text;
@@ -5150,7 +5263,7 @@ async function uniProcessEntry(entry){
     return uniApplyClassification(entry,uniClassifyText(text,name));
   }
   if(["xlsx","xls","csv"].includes(ext)){
-    entry.rows=await uniReadSpreadsheetRows(file);
+    entry.rows=await uniReadSpreadsheetRows(file,entry);
     entry.rawText=uniRowsToText(entry.rows);
     uniSetEntry(entry,"reconhecendo","Reconhecendo as colunas da planilha...",88);
     return uniApplyClassification(entry,uniClassifyRows(entry.rows,name));
@@ -5166,12 +5279,13 @@ async function uniProcessEntry(entry){
   }
   if(ext==="xml"||/xml/i.test(file.type||"")){
     const text=await file.text();entry.rawText=text;
-    if(entry.forceDestination)return uniPrepareDestination(entry,entry.forceDestination);
+    const fixedXml=uniFixedDestination(entry,null);
+    if(fixedXml&&fixedXml!=="estoque"&&fixedXml!=="invoice")return uniPrepareDestination(entry,fixedXml);
     if(/<det[\s>]/.test(text)&&/<infNFe[\s>]|<NFe[\s>]/.test(text)){
       const parsed=parseNFeXml(text,uniContextOnlyEpi(entry.context));
       entry.payload={kind:"materials",data:uniMakeMatImport(parsed.items,
         {source:"Nota fiscal",fileName:name,supplier:parsed.meta.supplier,invoiceNumber:parsed.meta.invoiceNumber,invoiceDate:parsed.meta.invoiceDate},
-        "invoice",uniContextOnlyEpi(entry.context),"")};
+        "invoice",parsed.items.length>0&&parsed.items.every(i=>i._type==="epi"),"")};
       entry.destination="invoice";entry.typeLabel="Nota fiscal / NF-e";entry.confidence="alta";
       entry.status="pronto";entry.progress=100;
       entry.message=parsed.items.length+" item(ns) da NF-e identificado(s). Confira antes de salvar.";
@@ -5182,8 +5296,8 @@ async function uniProcessEntry(entry){
     if(generic.items.length){
       entry.payload={kind:"materials",data:uniMakeMatImport(generic.items,
         {source:"Materiais (XML)",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},
-        "sheet",uniContextOnlyEpi(entry.context),generic.text)};
-      entry.destination=uniContextOnlyEpi(entry.context)?"epis":"materials";entry.typeLabel="Lista de materiais (XML)";
+        "sheet",generic.items.every(i=>i._type==="epi"),generic.text)};
+      entry.destination="estoque";entry.typeLabel="Estoque · Materiais e EPIs (XML)";
       entry.confidence="média";entry.status="pronto";entry.progress=100;
       entry.message=generic.items.length+" item(ns) identificado(s) no XML. Confira antes de salvar.";
       return entry;
@@ -5229,7 +5343,7 @@ function uniOpenResult(id){
   }else{
     matImport=entry.payload.data;
     // Material/EPI importado cai na aba Estoque, já no filtro do tipo certo.
-    estoqueFilter=matImport.onlyEpi?"epis":"materiais";view="estoque";render();
+    estoqueFilter=matImport.onlyEpi?"epis":(matImport.items.some(i=>i._type==="epi")?"todos":"materiais");view="estoque";render();
     renderMaterialImportReview();
   }
 }
@@ -5242,7 +5356,7 @@ function renderUniChoice(entry){
     ${options.map(o=>`<button class="btn sec" style="text-align:left" onclick="uniChooseDestination('${entry.id}','${o}')">${esc(UNI_DEST_LABEL[o]||o)}</button>`).join("")}
     <button class="btn sec" onclick="renderUniQueue()">← Voltar para a fila</button>
   </div>
-  ${entry.rawText?`<details style="margin-top:14px"><summary><b>Texto lido do arquivo</b></summary><pre class="raw">${esc(entry.rawText)}</pre></details>`:""}`);
+  ${entry.rawText?`<details style="margin-top:14px"><summary><b>Texto lido do arquivo</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">📋 Copiar texto lido</button></div><pre class="raw">${esc(entry.rawText)}</pre></details>`:""}`);
   $("modalBox").style.maxWidth="760px";
   modalDirtyFlag=false;
 }
