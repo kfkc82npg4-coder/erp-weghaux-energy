@@ -379,7 +379,7 @@ canvas#sig{border-radius:12px}
 <script>
 "use strict";
 let sb=null, currentUser=null, profile=null, view="dashboard";
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[]};
 const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -478,18 +478,21 @@ async function enterApp(user){
 async function loadAll(){
   if(!sb)return;
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
-  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;
+  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions",...quoteTables];
+  // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
+  const priceTables=[...quoteTables,"production_service_budgets"];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services",...priceTables];
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
     // (sem erro feio, sem dado de preço no aparelho).
-    if(quoteTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
+    if(priceTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
     if(error){console.warn(t,error);
       if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
       else if(t==="app_functions")accessSchemaMissing=true;
+      else if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else toast("Erro ao carregar "+t+": "+error.message);
       D[t]=[]}
     else D[t]=data||[];
@@ -514,7 +517,7 @@ function go(v){view=v;$("sidebar").classList.remove("open");render()}
 function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Ordens de produção, LF e apontamento do chão de fábrica",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP";
@@ -895,8 +898,10 @@ function employeeEpiHistory(id){
 }
 
 /* ---------- PCP / Produção + importador de LF ---------- */
-let pcpImport=null, pcpOrderId=null, pcpSearch="", pcpStatusFilter="", pcpSchemaMissing=false;
-const PCP_STEPS=["Corte","Dobra","Furação","Solda","Montagem","Limpeza/Pintura","Expedição"];
+let pcpImport=null, pcpOrderId=null, pcpSearch="", pcpStatusFilter="", pcpSchemaMissing=false, partnersSchemaMissing=false;
+let partnerSearch="", partnerProcessFilter="";
+const PCP_STEPS=["Usinagem","Corte e Dobra","Pintura e Jateamento"];
+const PARTNER_TYPES=[...PCP_STEPS,"Outro"];
 const PCP_ORDER_STATUS=["Planejada","Em produção","Concluída","Expedida","Cancelada"];
 const PCP_STEP_STATUS=["Pendente","Em andamento","Concluída","Bloqueada"];
 const stripAccents=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1097,7 +1102,7 @@ async function lfSave(){
   }
 }
 function pcpProgress(orderId){
-  const steps=D.production_steps.filter(s=>s.order_id===orderId);
+  const steps=D.production_steps.filter(s=>s.order_id===orderId&&PCP_STEPS.includes(s.step_name));
   if(!steps.length)return 0;
   return Math.round(steps.filter(s=>s.status==="Concluída").length/steps.length*100);
 }
@@ -1105,12 +1110,170 @@ function pcpOrderBadge(o){
   const cls=o.status==="Concluída"||o.status==="Expedida"?"ok":o.status==="Cancelada"?"out":o.status==="Em produção"?"low":"";
   return `<span class="badge ${cls}">${esc(o.status)}</span>`;
 }
+/* ---------- parceiros terceirizados (PCP, sem preços) ---------- */
+function partnerById(id){return (D.outsourcing_partners||[]).find(x=>x.id===id)}
+function cnpjDigits(v){return String(v||"").replace(/\D/g,"")}
+function formatCNPJ(v){
+  const d=cnpjDigits(v);
+  if(d.length!==14)return v||"";
+  return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5");
+}
+function validCNPJ(v){
+  const d=cnpjDigits(v);
+  if(!d)return true;
+  if(d.length!==14||/^(\d)\1+$/.test(d))return false;
+  const calc=len=>{
+    let sum=0,pos=len-7;
+    for(let i=len;i>=1;i--){sum+=Number(d[len-i])*pos--;if(pos<2)pos=9;}
+    const r=sum%11;return r<2?0:11-r;
+  };
+  return calc(12)===Number(d[12])&&calc(13)===Number(d[13]);
+}
+function maskCNPJInput(el){
+  let d=cnpjDigits(el.value).slice(0,14);
+  el.value=d.length===14?formatCNPJ(d):
+    d.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3")
+     .replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");
+}
+function phoneDigits(v){return String(v||"").replace(/\D/g,"")}
+function waLink(phone){
+  let d=phoneDigits(phone);
+  if(d.length===10||d.length===11)d="55"+d;
+  return d.length>=12?"https://wa.me/"+d:"";
+}
+function partnerContactHtml(p){
+  if(!p)return "";
+  const parts=[];
+  if(p.contact_name)parts.push(esc(p.contact_name));
+  if(p.phone){
+    const wa=waLink(p.phone);
+    parts.push(`<a href="tel:${esc(phoneDigits(p.phone))}">${esc(p.phone)}</a>`+
+      (wa?` · <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""));
+  }
+  if(p.email)parts.push(`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`);
+  return parts.join("<br>");
+}
+function partnerListHtml(){
+  const q=partnerSearch.toLowerCase();
+  const list=(D.outsourcing_partners||[])
+    .filter(p=>(!partnerProcessFilter||p.service_type===partnerProcessFilter)&&
+      (!q||[p.name,p.service_type,p.cnpj,p.contact_name,p.city].join(" ").toLowerCase().includes(q)))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  if(!list.length)return '<p class="muted">Nenhum parceiro encontrado. Cadastre o primeiro parceiro terceirizado.</p>';
+  return `<table><tr><th>Parceiro</th><th>Processo</th><th>CNPJ</th><th>Contato</th><th>Cidade</th><th>Situação</th><th>Ações</th></tr>
+  ${list.map(p=>`<tr${p.active===false?' style="opacity:.55"':""}>
+    <td><b>${esc(p.name)}</b>${p.notes?`<br><span class="muted">${esc(p.notes)}</span>`:""}</td>
+    <td><span class="badge">${esc(p.service_type||"Outro")}</span></td>
+    <td>${p.cnpj?esc(formatCNPJ(p.cnpj)):'<span class="muted">cadastrar</span>'}</td>
+    <td>${partnerContactHtml(p)||'<span class="muted">cadastrar contato</span>'}</td>
+    <td>${esc(p.city||"-")}</td>
+    <td>${p.active===false?'<span class="badge out">Inativo</span>':'<span class="badge ok">Ativo</span>'}</td>
+    <td style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>
+      <button class="btn sec small" onclick="partnerToggleActive('${p.id}')">${p.active===false?"Reativar":"Desativar"}</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" onclick="partnerDeleteAsk('${p.id}')">Excluir</button>`:""}</td></tr>`).join("")}
+  </table>`;
+}
+function renderPartnersSection(){
+  let h=`<div class="panel"><h2>🤝 Parceiros terceirizados</h2>
+  <p class="muted">Empresas onde terceirizamos <b>Usinagem</b>, <b>Corte e Dobra</b> e <b>Pintura e Jateamento</b>. Complete CNPJ e contato de cada parceiro. Aqui não entram preços.</p>`;
+  if(partnersSchemaMissing){
+    h+=`<div class="alert"><b>⚠ Tabela de parceiros ainda não criada no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
+    return h;
+  }
+  h+=`<div class="toolbar">
+    <input placeholder="Buscar parceiro, CNPJ, contato ou cidade..." value="${esc(partnerSearch)}" oninput="partnerSearch=this.value;renderPartnerListOnly()">
+    <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os processos")}</select>
+    ${canWrite()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>':'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+  </div>
+  <div id="partnerList">${partnerListHtml()}</div></div>`;
+  return h;
+}
+function renderPartnerListOnly(){
+  const el=$("partnerList");if(el)el.innerHTML=partnerListHtml();
+}
+function partnerForm(id){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const p=id?partnerById(id):{service_type:"Usinagem",active:true};
+  if(id&&!p)return;
+  openModal(`<h2>${id?"Editar":"Novo"} parceiro terceirizado</h2>
+  <form id="partnerF"><div class="grid2">
+  ${field("Nome / empresa","name","text",p.name||"","required")}
+  ${field("Processo","service_type","select",options(PARTNER_TYPES,p.service_type||"Usinagem"))}
+  <div class="field"><label>CNPJ</label><input name="cnpj" value="${esc(p.cnpj?formatCNPJ(p.cnpj):"")}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="maskCNPJInput(this)"></div>
+  ${field("Nome do contato","contact_name","text",p.contact_name||"")}
+  ${field("Telefone / WhatsApp","phone","tel",p.phone||"",'placeholder="(11) 99999-9999"')}
+  ${field("E-mail","email","email",p.email||"")}
+  ${field("Cidade","city","text",p.city||"")}
+  <div class="field"><label>Situação</label>
+    <label style="font-weight:400"><input type="checkbox" name="active" style="width:auto" ${p.active!==false?"checked":""}> Parceiro ativo</label></div>
+  </div>
+  ${field("Observações","notes","textarea",p.notes||"")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar parceiro</button>
+  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("partnerF").onsubmit=async e=>{
+    e.preventDefault();
+    const o=formData(e.target);
+    if(!o.name){toast("Informe o nome do parceiro.");return}
+    if(o.cnpj&&!validCNPJ(o.cnpj)){toast("CNPJ inválido. Confira os 14 dígitos ou deixe em branco.");return}
+    if(o.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)){toast("E-mail inválido.");return}
+    const obj={name:o.name,service_type:o.service_type||"Outro",
+      cnpj:o.cnpj?formatCNPJ(o.cnpj):null,contact_name:o.contact_name||null,
+      phone:o.phone||null,email:o.email||null,city:o.city||null,
+      notes:o.notes||null,active:!!e.target.querySelector('input[name="active"]').checked};
+    let res;
+    if(id)res=await sb.from("outsourcing_partners").update(obj).eq("id",id).select().single();
+    else res=await sb.from("outsourcing_partners").insert(obj).select().single();
+    if(res.error){
+      toast(/duplicate|unique/i.test(res.error.message)
+        ?"Já existe um parceiro com esse nome."
+        :"Erro ao salvar parceiro: "+res.error.message);
+      return;
+    }
+    await audit(id?"editar_parceiro":"criar_parceiro","outsourcing_partners",res.data.id,
+      {parceiro:obj.name,processo:obj.service_type});
+    closeModal();await loadAll();toast("Parceiro salvo com sucesso.");
+  };
+}
+async function partnerToggleActive(id){
+  if(!canWrite())return;
+  const p=partnerById(id);if(!p)return;
+  const active=p.active===false;
+  const {error}=await sb.from("outsourcing_partners").update({active}).eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit(active?"reativar_parceiro":"desativar_parceiro","outsourcing_partners",id,{parceiro:p.name});
+  await loadAll();toast(active?"Parceiro reativado.":"Parceiro desativado.");
+}
+function partnerDeleteAsk(id){
+  if(!isAdmin()){toast("Somente o Administrador pode excluir parceiro.");return}
+  const p=partnerById(id);if(!p)return;
+  openModal(`<h2>Excluir parceiro?</h2>
+  <p>Excluir <b>${esc(p.name)}</b> do cadastro de parceiros terceirizados?</p>
+  <p class="muted">Etapas já vinculadas a ele ficam sem parceiro (o histórico da ordem é mantido). Para só tirar da lista de seleção, prefira <b>Desativar</b>.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn danger" onclick="partnerDeleteConfirm('${id}')">Excluir parceiro</button>
+    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function partnerDeleteConfirm(id){
+  if(!isAdmin())return;
+  const p=partnerById(id);
+  const {error}=await sb.from("outsourcing_partners").delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_parceiro","outsourcing_partners",id,{parceiro:p?p.name:""});
+  closeModal();await loadAll();toast("Parceiro excluído.");
+}
+function pcpToggleExecution(stepId){
+  const sel=$("step-exec-"+stepId),box=$("step-partner-box-"+stepId);
+  if(sel&&box)box.style.display=sel.value==="Terceirizado"?"block":"none";
+}
+
 function renderPCP(){
   if(pcpOrderId)return renderPCPDetail(pcpOrderId);
   let h="";
   if(pcpSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
+  if(partnersSchemaMissing)h+=`<div class="alert"><b>⚠ Parceiros terceirizados ainda não criados no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div>`;
   h+=`<div class="panel"><h2>Importar Lista de Fornecimento (LF)</h2>
-  <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e as etapas de produção no banco compartilhado.</p>
+  <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e os 3 processos de produção (Usinagem, Corte e Dobra, Pintura e Jateamento) no banco compartilhado.</p>
   ${canWrite()?`<div class="toolbar">
     <label class="btn" style="margin:0">📄 Importar PDF da LF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="importLF(this)"></label>
     <button class="btn sec" onclick="manualLF()">Preencher manualmente</button>
@@ -1127,6 +1290,7 @@ function renderPCP(){
     <select onchange="pcpStatusFilter=this.value;render()">${options(PCP_ORDER_STATUS,pcpStatusFilter,"Todos os status")}</select>
   </div>
   <div id="pcpList">${pcpListHtml(list)}</div></div>`;
+  h+=renderPartnersSection();
   $("view").innerHTML=h;
 }
 function renderPCPListOnly(){
@@ -1197,11 +1361,254 @@ function renderLFConference(){
   </div>`;
   return h;
 }
+/* ---------- serviços prestados na base da LF (PCP) ---------- */
+const SERVICE_STATUS=["Planejado","Orçado","Aprovado","Em execução","Concluído","Cancelado"];
+function budgetByService(serviceId){
+  if(!canSeePrices())return null;
+  return (D.production_service_budgets||[]).find(b=>b.service_id===serviceId)||null;
+}
+function partnerOptions(process,selectedId){
+  const all=(D.outsourcing_partners||[]).slice()
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const usable=p=>p.active!==false||p.id===selectedId;
+  const opt=p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(p.name)}${p.active===false?" (inativo)":""}</option>`;
+  const doProcesso=all.filter(p=>usable(p)&&p.service_type===process);
+  const outros=all.filter(p=>usable(p)&&p.service_type!==process);
+  return `<option value="">Selecione o parceiro...</option>`+
+    (doProcesso.length?`<optgroup label="Parceiros de ${esc(process)}">${doProcesso.map(opt).join("")}</optgroup>`:"")+
+    (outros.length?`<optgroup label="Outros processos (ver todos)">${outros.map(opt).join("")}</optgroup>`:"");
+}
+function serviceBudgetTotals(orderId){
+  // Só é chamado para quem pode ver preços; sem acesso, nada é calculado/exibido.
+  const services=(D.production_services||[]).filter(s=>s.order_id===orderId&&s.status!=="Cancelado");
+  const amount=s=>{const b=budgetByService(s.id);return b?num(b.budgeted_amount):0};
+  const total=services.reduce((sum,s)=>sum+amount(s),0);
+  const byProcess={},byItem={};
+  for(const s of services){
+    byProcess[s.process||"Outro"]=(byProcess[s.process||"Outro"]||0)+amount(s);
+    const key=s.item_id||"sem-item";
+    byItem[key]=(byItem[key]||0)+amount(s);
+  }
+  return {total,byProcess,byItem};
+}
+function renderOrderServices(o,items){
+  const services=(D.production_services||[]).filter(s=>s.order_id===o.id)
+    .slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  const itemLabel=id=>{
+    const i=items.find(x=>x.id===id);
+    return i?esc(i.item_code||"-")+" · "+esc(i.description):'<span class="muted">ordem (geral)</span>';
+  };
+  let h=`<div class="panel"><h2>🛠 Serviços prestados — base da LF</h2>
+  <p class="muted">Serviço lançado por item da LF e por processo (Usinagem, Corte e Dobra, Pintura e Jateamento), interno ou com parceiro terceirizado.${canSeePrices()?" O orçamento/valor de cada serviço aparece só para o Administrador e quem ele autorizar.":""}</p>`;
+  if(partnersSchemaMissing){
+    h+=`<div class="alert"><b>⚠ Tabelas de parceiros/serviços ainda não criadas no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
+    return h;
+  }
+  if(canWrite()){
+    h+=`<div class="toolbar">
+      <button class="btn" onclick="serviceForm('${o.id}',null)">+ Lançar serviço</button>
+      <button class="btn sec" onclick="serviceGenerateAsk('${o.id}')">Gerar serviços dos itens da LF</button>
+    </div>`;
+  }
+  if(!services.length){
+    h+='<p class="muted">Nenhum serviço lançado nesta ordem ainda. Gere a partir dos itens da LF ou lance manualmente.</p>';
+  }else{
+    h+=`<table><tr><th>Item da LF</th><th>Processo</th><th>Serviço prestado</th><th>Parceiro</th><th>Qtd</th><th>Status</th><th>Envio / retorno</th>${canSeePrices()?"<th>Orçamento</th>":""}<th>Ações</th></tr>
+    ${services.map(s=>{
+      const p=partnerById(s.partner_id);
+      const b=budgetByService(s.id);
+      return `<tr>
+      <td>${itemLabel(s.item_id)}</td>
+      <td><span class="badge">${esc(s.process||"Outro")}</span><br><span class="muted">${esc(s.execution_type||"Interno")}</span></td>
+      <td><b>${esc(s.service_description)}</b>${s.notes?`<br><span class="muted">${esc(s.notes)}</span>`:""}</td>
+      <td>${p?`<b>${esc(p.name)}</b><br>${partnerContactHtml(p)}`:'<span class="muted">interno / sem parceiro</span>'}</td>
+      <td>${s.quantity!=null?num(s.quantity):"-"} ${esc(s.unit||"")}</td>
+      <td><span class="badge ${s.status==="Concluído"?"ok":s.status==="Cancelado"?"out":s.status==="Em execução"?"low":""}">${esc(s.status)}</span></td>
+      <td>${s.sent_at?"Envio "+fmtD(s.sent_at)+"<br>":""}${s.expected_return?"Prev. "+fmtD(s.expected_return)+"<br>":""}${s.returned_at?"Retorno "+fmtD(s.returned_at):""}${!s.sent_at&&!s.expected_return&&!s.returned_at?"-":""}</td>
+      ${canSeePrices()?`<td>${b&&b.budgeted_amount!=null?`<b>${money(b.budgeted_amount)}</b>${b.quote_reference?`<br><span class="muted">${esc(b.quote_reference)}</span>`:""}${b.approved?' <span class="badge ok">Aprovado</span>':""}`:'<span class="muted">sem valor</span>'}</td>`:""}
+      <td style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="serviceForm('${o.id}','${s.id}')">Editar</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" onclick="serviceDeleteAsk('${s.id}')">Excluir</button>`:""}</td></tr>`;
+    }).join("")}</table>`;
+    if(canSeePrices()){
+      const t=serviceBudgetTotals(o.id);
+      const procRows=Object.entries(t.byProcess).filter(([,v])=>v)
+        .map(([k,v])=>`${esc(k)}: <b>${money(v)}</b>`).join(" · ");
+      const itemRows=Object.entries(t.byItem).filter(([,v])=>v)
+        .map(([k,v])=>`${itemLabel(k==="sem-item"?null:k)}: <b>${money(v)}</b>`).join("<br>");
+      h+=`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fafc;margin-top:12px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <b>Total orçado dos serviços desta LF/ordem</b><b style="color:var(--navy)">${money(t.total)}</b>
+        </div>
+        ${procRows?`<div class="muted" style="margin-top:6px">Por processo: ${procRows}</div>`:""}
+        ${itemRows?`<div class="muted" style="margin-top:6px">Por item da LF:<br>${itemRows}</div>`:""}
+        <div class="muted" style="margin-top:6px">Valores visíveis só para o Administrador e quem ele autorizar.</div>
+      </div>`;
+    }
+  }
+  h+="</div>";
+  return h;
+}
+function serviceForm(orderId,serviceId){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const items=D.production_items.filter(i=>i.order_id===orderId);
+  const s=serviceId?(D.production_services||[]).find(x=>x.id===serviceId):null;
+  if(serviceId&&!s)return;
+  const b=s?budgetByService(s.id):null;
+  const process=s?s.process||"Usinagem":"Usinagem";
+  openModal(`<h2>${s?"Editar":"Lançar"} serviço prestado</h2>
+  <form id="serviceF"><div class="grid2">
+  <div class="field"><label>Item da LF</label><select name="item_id">
+    <option value="">Ordem inteira (geral)</option>
+    ${items.map(i=>`<option value="${i.id}" ${s&&s.item_id===i.id?"selected":""}>${esc(i.item_code||"-")} · ${esc(i.description)}</option>`).join("")}
+  </select></div>
+  <div class="field"><label>Processo</label><select name="process" id="svcProcess"
+    onchange="document.getElementById('svcPartner').innerHTML=partnerOptions(this.value,document.getElementById('svcPartner').value)">
+    ${options([...PCP_STEPS,"Outro"],process)}</select></div>
+  ${field("Serviço prestado","service_description","text",s?s.service_description:"","required")}
+  <div class="field"><label>Execução</label><select name="execution_type" id="svcExec"
+    onchange="document.getElementById('svcPartnerBox').style.display=this.value==='Terceirizado'?'block':'none'">
+    ${options(["Interno","Terceirizado"],s?s.execution_type||"Interno":"Interno")}</select></div>
+  <div class="field" id="svcPartnerBox" style="display:${s&&s.execution_type==="Terceirizado"?"block":"none"}">
+    <label>Parceiro terceirizado</label>
+    <select name="partner_id" id="svcPartner">${partnerOptions(process,s?s.partner_id:null)}</select></div>
+  ${field("Quantidade","quantity","number",s&&s.quantity!=null?s.quantity:"",'step="any" min="0"')}
+  ${field("Unidade","unit","text",s?s.unit||"":"",'placeholder="peça, hora, kg..."')}
+  ${field("Status","status","select",options(SERVICE_STATUS,s?s.status:"Planejado"))}
+  ${field("Data de envio","sent_at","date",s?s.sent_at||"":"")}
+  ${field("Previsão de retorno","expected_return","date",s?s.expected_return||"":"")}
+  ${field("Data de retorno","returned_at","date",s?s.returned_at||"":"")}
+  </div>
+  ${canSeePrices()?`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fafc;margin-bottom:12px">
+    <h2 style="margin-bottom:4px">Orçamento do serviço</h2>
+    <p class="muted">Valor visível só para o Administrador e quem ele autorizar.</p>
+    <div class="grid2">
+    <div class="field"><label>Valor orçado (R$)</label>
+      <input name="budgeted_amount" value="${b&&b.budgeted_amount!=null?esc(String(num(b.budgeted_amount)).replace(".",",")):""}" placeholder="0,00" inputmode="decimal"></div>
+    ${field("Referência do orçamento","quote_reference","text",b?b.quote_reference||"":"",'placeholder="nº da proposta / e-mail"')}
+    </div>
+    <label style="font-weight:400"><input type="checkbox" name="budget_approved" style="width:auto" ${b&&b.approved?"checked":""}> Orçamento aprovado</label>
+  </div>`:""}
+  ${field("Observações","notes","textarea",s?s.notes||"":"")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar serviço</button>
+  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("serviceF").onsubmit=async e=>{
+    e.preventDefault();
+    const o=formData(e.target);
+    if(!o.service_description){toast("Descreva o serviço prestado.");return}
+    if(o.execution_type==="Terceirizado"&&!o.partner_id){
+      toast("Selecione o parceiro terceirizado ou cadastre um novo na aba PCP.");return;
+    }
+    const step=D.production_steps.find(x=>x.order_id===orderId&&x.step_name===o.process);
+    const obj={order_id:orderId,item_id:o.item_id||null,step_id:step?step.id:null,
+      partner_id:o.execution_type==="Terceirizado"?(o.partner_id||null):null,
+      process:o.process,service_description:o.service_description,
+      quantity:o.quantity===""?null:Number(o.quantity),unit:o.unit||null,
+      execution_type:o.execution_type,status:o.status,
+      sent_at:o.sent_at||null,expected_return:o.expected_return||null,
+      returned_at:o.returned_at||null,notes:o.notes||null};
+    let res;
+    if(serviceId)res=await sb.from("production_services").update(obj).eq("id",serviceId).select().single();
+    else res=await sb.from("production_services").insert(obj).select().single();
+    if(res.error){toast("Erro ao salvar serviço: "+res.error.message);return}
+    const savedId=res.data.id;
+    if(canSeePrices()){
+      const amount=o.budgeted_amount===""?null:parseBRNumber(o.budgeted_amount);
+      const existing=budgetByService(savedId);
+      if(amount!=null||existing){
+        const budget={service_id:savedId,budgeted_amount:amount,
+          quote_reference:o.quote_reference||null,
+          approved:!!e.target.querySelector('input[name="budget_approved"]').checked};
+        const br=await sb.from("production_service_budgets")
+          .upsert(budget,{onConflict:"service_id"}).select().single();
+        if(br.error){
+          toast("Serviço salvo, mas o orçamento falhou: "+br.error.message);
+          await loadAll();return;
+        }
+      }
+    }
+    // Auditoria sem registrar valor/orçamento nos detalhes.
+    await audit(serviceId?"editar_servico_pcp":"criar_servico_pcp",
+      "production_services",savedId,
+      {processo:obj.process,servico:obj.service_description,
+       execucao:obj.execution_type,status:obj.status,
+       parceiro:obj.partner_id?(partnerById(obj.partner_id)||{}).name||"":""});
+    closeModal();await loadAll();toast("Serviço salvo na ordem da LF.");
+  };
+}
+function serviceGenerateAsk(orderId){
+  if(!canWrite())return;
+  const items=D.production_items.filter(i=>i.order_id===orderId);
+  if(!items.length){toast("Esta ordem não tem itens da LF para gerar serviços.");return}
+  openModal(`<h2>Gerar serviços dos itens da LF</h2>
+  <p>Será criada <b>uma linha de serviço por item da LF</b> (${items.length} item(ns)), no processo escolhido, com descrição sugerida editável depois e <b>sem valor preenchido</b>. Item que já tiver serviço nesse processo é pulado, sem duplicar.</p>
+  <div class="grid2">
+  <div class="field"><label>Processo</label><select id="genProcess"
+    onchange="document.getElementById('genPartner').innerHTML=partnerOptions(this.value,'')">
+    ${options(PCP_STEPS,"Usinagem")}</select></div>
+  <div class="field"><label>Parceiro (opcional)</label>
+    <select id="genPartner">${partnerOptions("Usinagem",null)}</select>
+    <span class="muted">Com parceiro, entra como terceirizado; sem parceiro, interno.</span></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="serviceGenerateConfirm('${orderId}')">Gerar serviços</button>
+    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function serviceGenerateConfirm(orderId){
+  if(!canWrite())return;
+  const process=$("genProcess").value;
+  const partnerId=$("genPartner").value||null;
+  const items=D.production_items.filter(i=>i.order_id===orderId);
+  const existing=(D.production_services||[]).filter(s=>s.order_id===orderId);
+  const step=D.production_steps.find(x=>x.order_id===orderId&&x.step_name===process);
+  const rows=items
+    .filter(i=>!existing.some(s=>s.item_id===i.id&&s.process===process))
+    .map(i=>({order_id:orderId,item_id:i.id,step_id:step?step.id:null,
+      partner_id:partnerId,process,
+      service_description:process+" — "+i.description,
+      quantity:i.quantity,unit:i.unit||null,
+      execution_type:partnerId?"Terceirizado":"Interno",
+      status:"Planejado",notes:null}));
+  closeModal();
+  if(!rows.length){
+    toast("Todos os itens já têm serviço de "+process+" nesta ordem. Nada duplicado.");
+    return;
+  }
+  const {error}=await sb.from("production_services").insert(rows);
+  if(error){toast("Erro ao gerar serviços: "+error.message);return}
+  await audit("gerar_servicos_lf","production_services",null,
+    {ordem:orderId,processo:process,servicos_gerados:rows.length,
+     parceiro:partnerId?(partnerById(partnerId)||{}).name||"":""});
+  await loadAll();
+  toast(rows.length+" serviço(s) de "+process+" gerado(s) a partir dos itens da LF.");
+}
+function serviceDeleteAsk(serviceId){
+  if(!isAdmin()){toast("Somente o Administrador pode excluir serviço.");return}
+  const s=(D.production_services||[]).find(x=>x.id===serviceId);if(!s)return;
+  openModal(`<h2>Excluir serviço?</h2>
+  <p>Excluir <b>${esc(s.service_description)}</b> (${esc(s.process||"")}) desta ordem?</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn danger" onclick="serviceDeleteConfirm('${serviceId}')">Excluir serviço</button>
+    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function serviceDeleteConfirm(serviceId){
+  if(!isAdmin())return;
+  const s=(D.production_services||[]).find(x=>x.id===serviceId);
+  const {error}=await sb.from("production_services").delete().eq("id",serviceId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_servico_pcp","production_services",serviceId,
+    {processo:s?s.process:"",servico:s?s.service_description:""});
+  closeModal();await loadAll();toast("Serviço excluído.");
+}
+
 function renderPCPDetail(orderId){
   const o=D.production_orders.find(x=>x.id===orderId);
   if(!o){pcpOrderId=null;return renderPCP()}
   const items=D.production_items.filter(i=>i.order_id===orderId);
-  const steps=D.production_steps.filter(s=>s.order_id===orderId).sort((a,b)=>(a.sequence||0)-(b.sequence||0));
+  const allSteps=D.production_steps.filter(s=>s.order_id===orderId);
+  const steps=PCP_STEPS.map(name=>allSteps.find(s=>s.step_name===name)).filter(Boolean);
+  const legacySteps=allSteps.filter(s=>!PCP_STEPS.includes(s.step_name));
   const pct=pcpProgress(orderId);
   const d=daysUntil(o.delivery_date);
   const late=d!==null&&d<0&&!["Concluída","Expedida","Cancelada"].includes(o.status);
@@ -1231,22 +1638,40 @@ function renderPCPDetail(orderId){
   <td>${esc(i.packaging||"-")}</td><td>${esc(i.supplier||"-")}</td></tr>`).join("")}</table>`
   :'<p class="muted">Nenhum item nesta ordem.</p>'}
   </div>
-  <div class="panel"><h2>Etapas de produção — apontamento</h2>
+  ${renderOrderServices(o,items)}
+  <div class="panel"><h2>Processos de produção — apontamento</h2>
+  <p class="muted">Somente Usinagem, Corte e Dobra e Pintura e Jateamento — interno ou terceirizado com parceiro.</p>
   ${steps.length?steps.map(s=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <b>${s.sequence||""}. ${esc(s.step_name)}</b>
       <span class="badge ${s.status==="Concluída"?"ok":s.status==="Bloqueada"?"out":s.status==="Em andamento"?"low":""}">${esc(s.status)}</span>
     </div>
     <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(s.responsible):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
+    ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0">🤝 <b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
     ${canWrite()?`<div class="grid3">
       <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
       <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(s.responsible||"")}"></div>
       <div class="field"><label>Quantidade feita</label><input id="step-qty-${s.id}" type="number" step="any" value="${num(s.quantity_done)}"></div>
     </div>
-    <div class="field"><label>Observação</label><input id="step-notes-${s.id}" value="${esc(s.notes||"")}"></div>
+    <div class="grid3">
+      <div class="field"><label>Execução</label><select id="step-exec-${s.id}" onchange="pcpToggleExecution('${s.id}')">${options(["Interno","Terceirizado"],s.execution_type||"Interno")}</select></div>
+      <div class="field"><label>Observação</label><input id="step-notes-${s.id}" value="${esc(s.notes||"")}"></div>
+    </div>
+    <div id="step-partner-box-${s.id}" style="display:${s.execution_type==="Terceirizado"?"block":"none"}">
+      <div class="grid3">
+        <div class="field"><label>Parceiro terceirizado</label><select id="step-partner-${s.id}">${partnerOptions(s.step_name,s.partner_id)}</select></div>
+        <div class="field"><label>Data de envio</label><input id="step-sent-${s.id}" type="date" value="${esc(s.sent_at||"")}"></div>
+        <div class="field"><label>Previsão de retorno</label><input id="step-expected-${s.id}" type="date" value="${esc(s.expected_return||"")}"></div>
+        <div class="field"><label>Data de retorno</label><input id="step-returned-${s.id}" type="date" value="${esc(s.returned_at||"")}"></div>
+      </div>
+    </div>
     <button class="btn" onclick="pcpSaveStep('${s.id}')">Salvar apontamento</button>`
     :'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
-  </div>`).join(""):'<p class="muted">Nenhuma etapa nesta ordem.</p>'}
+  </div>`).join(""):'<p class="muted">Nenhum processo nesta ordem. Rode o parceiros-schema.sql para normalizar as etapas.</p>'}
+  ${legacySteps.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Histórico de etapas antigas com apontamento (${legacySteps.length})</summary>
+    <table><tr><th>Etapa antiga</th><th>Status</th><th>Responsável</th><th>Qtd feita</th><th>Início / fim</th></tr>
+    ${legacySteps.map(s=>`<tr><td>${esc(s.step_name)}</td><td>${esc(s.status)}</td><td>${esc(s.responsible||"-")}</td><td>${num(s.quantity_done)}</td><td>${fmtDT(s.started_at)} → ${fmtDT(s.finished_at)}</td></tr>`).join("")}
+    </table><p class="muted">Somente leitura: não entra no progresso dos 3 processos atuais.</p></details>`:""}
   </div>`;
   $("view").innerHTML=h;
 }
@@ -1265,11 +1690,30 @@ async function pcpSaveStep(stepId){
   const patch={status,responsible:$("step-resp-"+stepId).value.trim()||null,
     quantity_done:Number($("step-qty-"+stepId).value||0),
     notes:$("step-notes-"+stepId).value.trim()||null};
+  if(!partnersSchemaMissing){
+    const execEl=$("step-exec-"+stepId);
+    const execution=execEl?execEl.value:"Interno";
+    const partnerId=execution==="Terceirizado"?($("step-partner-"+stepId).value||null):null;
+    if(execution==="Terceirizado"&&!partnerId){
+      toast("Selecione o parceiro terceirizado ou cadastre um novo na aba PCP.");return;
+    }
+    patch.execution_type=execution;
+    patch.partner_id=partnerId;
+    patch.sent_at=execution==="Terceirizado"?($("step-sent-"+stepId).value||null):null;
+    patch.expected_return=execution==="Terceirizado"?($("step-expected-"+stepId).value||null):null;
+    patch.returned_at=execution==="Terceirizado"?($("step-returned-"+stepId).value||null):null;
+    if(patch.sent_at&&patch.returned_at&&patch.returned_at<patch.sent_at){
+      toast("Data de retorno não pode ser antes da data de envio.");return;
+    }
+  }
   if(status==="Em andamento"&&!step.started_at)patch.started_at=new Date().toISOString();
   if(status==="Concluída"){if(!step.started_at)patch.started_at=new Date().toISOString();patch.finished_at=new Date().toISOString()}
   const {error}=await sb.from("production_steps").update(patch).eq("id",stepId);
   if(error){toast("Erro: "+error.message);return}
-  await audit("apontar_etapa","production_steps",stepId,{etapa:step.step_name,status,responsavel:patch.responsible,quantidade_feita:patch.quantity_done});
+  await audit("apontar_etapa","production_steps",stepId,{etapa:step.step_name,status,responsavel:patch.responsible,quantidade_feita:patch.quantity_done,
+    execucao:patch.execution_type||"Interno",
+    parceiro:patch.partner_id?(partnerById(patch.partner_id)||{}).name||"":"",
+    envio:patch.sent_at||null,previsao_retorno:patch.expected_return||null,retorno:patch.returned_at||null});
   await loadAll();toast("Apontamento salvo.");
 }
 
@@ -1966,6 +2410,8 @@ function exportBackup(){
     materials:D.materials,employees:D.employees,epi_deliveries:D.epi_deliveries,
     movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log,
     production_orders:D.production_orders,production_items:D.production_items,production_steps:D.production_steps,
+    outsourcing_partners:D.outsourcing_partners,production_services:D.production_services,
+    production_service_budgets:D.production_service_budgets,
     service_rates:D.service_rates,quotes:D.quotes,quote_items:D.quote_items,quote_cost_lines:D.quote_cost_lines,
     app_functions:D.app_functions};
   download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
@@ -1976,7 +2422,7 @@ async function importBackup(input){
   if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","production_orders","production_items","production_steps","service_rates","quotes","quote_items","quote_cost_lines","app_functions"]){
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions"]){
       if(Array.isArray(data[t])&&data[t].length){
         const {error}=await sb.from(t).upsert(data[t]);
         if(error)throw new Error(t+": "+error.message);
