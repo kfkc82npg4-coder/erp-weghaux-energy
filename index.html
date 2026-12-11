@@ -414,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.2</button>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.2</button>
   </div>
 </section>
 
@@ -437,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.2</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.2</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +466,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.2.1";
+const APP_VERSION="1.2.2";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.2.2",date:"11/12/2026",title:"Excluir da fila de importação",items:[
+    "Excluir arquivo da fila de conferência e limpar a fila: cada arquivo da fila de importação tem botão Excluir, e dá para limpar concluídos, cancelados e erros de uma vez, para não ficar enchendo a tela.",
+    "Excluir da fila só tira o arquivo da fila — não apaga nada que já foi salvo no sistema. Na conferência, cada linha/item também tem botão Excluir para tirar o item errado antes de salvar."
+  ]},
   {version:"1.2.1",date:"11/12/2026",title:"Importação respeita a aba",items:[
     "Arquivo jogado no Estoque já entra como estoque, sem perguntar destino. O mesmo vale nas outras abas: arquivo no PCP é LF, em Compras é lista de separação, em Colaboradores é colaborador e em Orçamentos é orçamento. Só no Painel o sistema reconhece sozinho e pergunta se não tiver certeza.",
     "Se a lista jogada no Estoque tiver EPI e material misturados, o sistema separa automaticamente item a item: luva, capacete, óculos, bota, máscara, protetor, cinto, avental e item com CA entram como EPI; o resto entra como material. Na conferência os itens aparecem agrupados Material x EPI e o tipo de cada item pode ser trocado antes de salvar."
@@ -1333,7 +1337,7 @@ function renderMaterialImportReview(){
       ${item._type==="epi"?`<div class="field"><label>CA</label><input class="imp-ca" value="${esc(item.ca)}"></div><div class="field"><label>Tamanho</label><input class="imp-size" value="${esc(item.size)}"></div>`:`<input type="hidden" class="imp-ca" value="${esc(item.ca)}"><input type="hidden" class="imp-size" value="${esc(item.size)}">`}
       <div class="field wide"><label>Observações</label><input class="imp-notes" value="${esc(item.notes)}"></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">Remover linha</button>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">🗑 Excluir linha</button>
     </div>`;
   };
   const groupHtml=(title,type)=>{
@@ -2695,7 +2699,7 @@ function lfItemCardHtml(i,idx){
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
     </div>
-    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕ Remover item</button></div>
+    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">🗑 Excluir item</button></div>
   </div>`;
 }
 function renderLFConference(){
@@ -3364,7 +3368,7 @@ function renderQuoteEditor(){
     <td><input class="qi-weight" value="${i.weight_kg!=null?esc(String(i.weight_kg).replace(".",",")):""}" style="min-width:84px"></td>
     <td><input class="qi-notes" value="${esc(i.notes||"")}" style="min-width:120px"></td>
     <td id="qi-cost-${i.key}"><b>-</b></td>
-    <td><button class="btn danger small" onclick="quoteRemoveItem('${i.key}')">✕</button></td></tr>`).join("")}
+    <td><button class="btn danger small" title="Excluir este item do orçamento (antes de salvar)" onclick="quoteRemoveItem('${i.key}')">🗑 Excluir</button></td></tr>`).join("")}
   </table>
   <button class="btn sec" style="margin-top:10px" onclick="quoteAddItem()">+ Adicionar item</button>
   <h2 style="margin-top:18px">Linhas de custo — material e serviços</h2>
@@ -3385,7 +3389,7 @@ function renderQuoteEditor(){
     <td><input class="ql-unit" value="${esc(l.unit||"")}" style="min-width:70px"></td>
     <td><input class="ql-price" value="${esc(String(l.unit_price??0).replace(".",","))}" style="min-width:100px" oninput="quoteRecalc()"></td>
     <td id="ql-total-${l.key}" style="white-space:nowrap"><b>${money(num(l.quantity)*num(l.unit_price))}</b></td>
-    <td><button class="btn danger small" onclick="quoteRemoveLine('${l.key}')">✕</button></td></tr>`).join("")}
+    <td><button class="btn danger small" title="Excluir esta linha de custo (antes de salvar)" onclick="quoteRemoveLine('${l.key}')">🗑 Excluir</button></td></tr>`).join("")}
   </table>
   <button class="btn sec" style="margin-top:10px" onclick="quoteAddLine()">+ Adicionar linha de custo</button>
   <div id="quoteTotals" style="margin-top:16px">${quoteTotalsHtml(hd,quoteEdit.lines)}</div>
@@ -4302,7 +4306,7 @@ function renderSeparationReview(){
       <div class="field"><label>Quantidade pedida</label><input class="sep-i-qty" value="${i.quantity_requested!=null?esc(String(i.quantity_requested).replace(".",",")):""}" inputmode="decimal"></div>
       <div class="field"><label>Unidade</label><input class="sep-i-unit" value="${esc(i.unit||"un")}"></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">Remover item</button></div>`;
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">🗑 Excluir item</button></div>`;
   }).join("");
   const checks=sepImport.items.filter(i=>i.description).map(i=>stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested}));
   const missingItems=sepImport.items.filter(i=>i.description).map(i=>({item:i,check:stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})})).filter(x=>num(x.check.missing)>0);
@@ -4712,7 +4716,7 @@ function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFi
 function uniPanelHtml(context,compact){
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
   const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
-    <div style="margin-top:10px"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button></div>`:"";
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
     <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item.",
@@ -4729,6 +4733,94 @@ function uniPanelHtml(context,compact){
 function uniStatusLabel(e){
   return {aguardando:"Aguardando",lendo:"Lendo",reconhecendo:"Reconhecendo",pronto:"Pronto para conferir",escolha:"Escolher destino",erro:"Erro",conferindo:"Em conferência",concluido:"Concluído",cancelado:"Cancelado"}[e.status]||e.status;
 }
+/* Excluir da fila: só tira o arquivo da fila de conferência, para não
+   ficar enchendo a tela. NUNCA apaga registro já salvo no banco. */
+function uniDomState(){
+  const modalOpen=$("modalWrap")&&$("modalWrap").style.display==="flex";
+  const root=modalOpen?$("modalBox"):$("view");
+  if(!root)return "";
+  const parts=[];
+  root.querySelectorAll("input,select,textarea").forEach(el=>{
+    if(el.type==="file")return;
+    if(el.type==="checkbox"||el.type==="radio")parts.push((el.id||el.className)+"="+(el.checked?"1":"0"));
+    else parts.push((el.id||el.className)+"="+el.value);
+  });
+  return parts.join("\n");
+}
+function uniEntryEdited(entry){
+  if(!entry||entry.id!==uniActiveId||entry.status!=="conferindo")return false;
+  if(uniModalOpen)return false; // conferência não está aberta (está na fila)
+  if(entry._confSnapshot==null)return false;
+  return uniDomState()!==entry._confSnapshot;
+}
+function uniShowConfirm(title,body,confirmLabel,confirmOnclick){
+  let w=$("confirmWrap");
+  if(!w){w=document.createElement("div");w.id="confirmWrap";document.body.appendChild(w)}
+  w.innerHTML=`<div class="confirm-box" role="alertdialog" aria-label="${esc(title)}">
+    <h2>${esc(title)}</h2>
+    <p class="muted">${body}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn sec" onclick="hideDiscardConfirm()">Continuar conferindo</button>
+      <button type="button" class="btn danger" onclick="${confirmOnclick}">${esc(confirmLabel)}</button>
+    </div></div>`;
+  w.style.display="flex";
+}
+function uniCloseConference(entry){
+  const kind=entry&&entry.payload?entry.payload.kind:"";
+  if(kind==="lf")pcpImport=null;
+  else if(kind==="separation")sepImport=null;
+  else if(kind==="employees")empImport=null;
+  else if(kind==="quote")quoteEdit=null;
+  else if(kind==="materials")matImport=null;
+  closeModal();
+}
+function uniRefreshAfterQueueChange(wasActive,entry){
+  if(wasActive){uniCloseConference(entry);render();return}
+  if(uniModalOpen&&$("modalWrap")&&$("modalWrap").style.display==="flex"){renderUniQueue();return}
+  // Conferência inline aberta (LF/orçamento): guardar o digitado antes de redesenhar.
+  if(pcpImport&&view==="pcp")collectLF();
+  if(typeof quoteEdit!=="undefined"&&quoteEdit&&view==="quotes")collectQuote();
+  render();
+}
+function uniDeleteEntry(id,confirmed){
+  const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
+  if(!confirmed&&uniEntryEdited(entry)){
+    uniShowConfirm("Excluir este arquivo da fila?",
+      `Você fez alterações na conferência de <b>${esc(entry.fileName)}</b> e ainda não salvou. Excluir <b>só tira o arquivo da fila</b> e fecha a conferência — <b>não apaga nada que já foi salvo</b> no sistema.`,
+      "🗑 Excluir da fila",`hideDiscardConfirm();uniDeleteEntry('${entry.id}',true)`);
+    return;
+  }
+  const wasActive=id===uniActiveId;
+  entry._deleted=true;entry.file=null;
+  uniQueue=uniQueue.filter(e=>e.id!==id);
+  if(wasActive)uniActiveId=null;
+  uniRefreshAfterQueueChange(wasActive,entry);
+  toast("Arquivo excluído da fila. Nada que já foi salvo foi apagado.");
+}
+const UNI_CLEARABLE=["concluido","cancelado","erro"];
+function uniClearButtonsHtml(){
+  const n=uniQueue.filter(e=>UNI_CLEARABLE.includes(e.status)).length;
+  return `${n?`<button type="button" class="btn sec small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(false)">🧹 Limpar concluídos, cancelados e erros (${n})</button>`:""}
+  ${uniQueue.length?`<button type="button" class="btn danger small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(true)">🗑 Limpar fila (${uniQueue.length})</button>`:""}`;
+}
+function uniClearQueue(all,confirmed){
+  const active=uniQueue.find(e=>e.id===uniActiveId&&e.status==="conferindo");
+  if(all&&!confirmed&&active&&uniEntryEdited(active)){
+    uniShowConfirm("Limpar a fila inteira?",
+      `Você fez alterações na conferência de <b>${esc(active.fileName)}</b> e ainda não salvou. Limpar a fila fecha essa conferência e <b>só tira os arquivos da fila</b> — <b>não apaga nada que já foi salvo</b> no sistema.`,
+      "🗑 Limpar fila","hideDiscardConfirm();uniClearQueue(true,true)");
+    return;
+  }
+  const before=uniQueue.length;
+  const removed=uniQueue.filter(e=>all||UNI_CLEARABLE.includes(e.status));
+  removed.forEach(e=>{e._deleted=true;e.file=null});
+  uniQueue=all?[]:uniQueue.filter(e=>!UNI_CLEARABLE.includes(e.status));
+  const wasActive=!!(active&&removed.includes(active));
+  if(wasActive)uniActiveId=null;
+  if(!removed.length){toast("Nada para limpar na fila.");return}
+  uniRefreshAfterQueueChange(wasActive,active);
+  toast(`${removed.length} arquivo(s) removido(s) da fila. Nada que já foi salvo foi apagado.`);
+}
 function uniResultRowHtml(e,compact){
   const pct=e.status==="pronto"||e.status==="escolha"||e.status==="concluido"||e.status==="cancelado"||e.status==="erro"?100:Math.max(0,Math.min(100,e.progress||0));
   const action=e.status==="pronto"||e.status==="conferindo"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Conferir</button>`
@@ -4740,7 +4832,8 @@ function uniResultRowHtml(e,compact){
     ${e.message?`<span class="${e.status==="erro"?"import-error":"muted"}">${esc(e.message)}</span>`:""}
     ${compact?"":`<div class="progress" style="margin-top:7px"><div style="width:${pct}%"></div></div>`}</div>
     <span class="badge ${e.status==="erro"?"out":e.status==="pronto"||e.status==="concluido"?"ok":e.status==="escolha"?"low":""}">${esc(uniStatusLabel(e))}</span>
-    ${action}</div>`;
+    ${action}
+    <button type="button" class="btn danger small" title="Excluir da fila — só tira da fila, não apaga o que já foi salvo" onclick="uniDeleteEntry('${e.id}')">🗑 Excluir</button></div>`;
 }
 function renderUniQueue(){
   uniModalOpen=true;
@@ -4749,7 +4842,9 @@ function renderUniQueue(){
   openModal(`<h2>Importação automática de arquivos</h2>
   <p class="muted">O sistema lê e reconhece cada arquivo sozinho. <b>Salvar é só depois da conferência editável</b>, para documento errado não entrar direto no banco.</p>
   <div class="progress"><div style="width:${pct}%"></div></div>
-  <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}</p>
+  <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}<br>
+  <b>🗑 Excluir</b> só tira o arquivo da fila — <b>não apaga nada que já foi salvo</b> no sistema.</p>
+  ${uniQueue.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${uniClearButtonsHtml()}</div>`:""}
   <div class="uni-results">${uniQueue.length?uniQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila ainda.</p>'}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <label class="btn sec" style="margin:0">Importar mais arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${uniQueueContext}')"></label>
@@ -4792,8 +4887,8 @@ async function uniProcessQueue(){
   if(uniProcessing)return;
   uniProcessing=true;
   try{
-    for(const entry of uniQueue){
-      if(entry.status!=="aguardando")continue;
+    for(const entry of [...uniQueue]){
+      if(entry._deleted||entry.status!=="aguardando")continue;
       try{await uniProcessEntry(entry)}
       catch(e){
         entry.status="erro";entry.progress=100;
@@ -5346,6 +5441,7 @@ function uniOpenResult(id){
     estoqueFilter=matImport.onlyEpi?"epis":(matImport.items.some(i=>i._type==="epi")?"todos":"materiais");view="estoque";render();
     renderMaterialImportReview();
   }
+  entry._confSnapshot=uniDomState();
 }
 function renderUniChoice(entry){
   uniModalOpen=false;
@@ -5430,7 +5526,7 @@ function renderEmployeeImportReview(){
       <div class="field"><label>Admissão</label><input class="emp-admission_date" type="date" value="${esc(item.admission_date||"")}"></div>
       <div class="field"><label>Situação</label><select class="emp-status">${options(["Ativo","Desligado"],item.status)}</select></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="employeeImportRemoveRow(${idx})">Remover linha</button>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="employeeImportRemoveRow(${idx})">🗑 Excluir linha</button>
     </div>`;
   }).join("");
   openModal(`<h2>Conferir colaboradores — importação</h2>
