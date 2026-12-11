@@ -356,6 +356,18 @@ canvas#sig{border-radius:12px}
 .uni-result-main{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 @media(max-width:700px){.uni-pick{width:100%;justify-content:center}.uni-drop{padding:16px 12px}.uni-result{align-items:flex-start}}
 
+/* ---------- estoque unificado ---------- */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#e8eff6;border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--navy);font-weight:700;padding:9px 14px;border-radius:9px;cursor:pointer;min-height:42px}
+.seg button:hover{background:rgba(255,255,255,.75)}
+.seg button.active{background:var(--navy);color:#fff;box-shadow:var(--shadow-sm)}
+.badge.tipo-material{background:#e0ecfa;color:#0e4d8f}
+.badge.tipo-epi{background:#fef3c7;color:#92400e}
+.badge.tipo-ferramenta{background:#e6f4ea;color:#166534}
+.new-item-choices{display:grid;gap:10px;margin-top:6px}
+.new-item-choices .btn{text-align:left;min-height:52px}
+@media(max-width:700px){.seg{display:flex;width:100%}.seg button{flex:1 1 40%}}
+
 /* ---------- versão do sistema ---------- */
 .app-version{display:block;margin:16px auto 0;padding:6px 10px;background:transparent;border:0;color:#7d93ab;font-size:12px;font-weight:600;letter-spacing:.2px;cursor:pointer;border-radius:8px;min-height:36px}
 .app-version:hover{color:var(--navy);background:#eef4fb;text-decoration:underline}
@@ -402,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
   </div>
 </section>
 
@@ -415,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
   </div>
 </section>
 
@@ -425,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.3</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.1.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -440,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.1.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -454,9 +466,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.0.3";
+const APP_VERSION="1.1.0";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.1.0",date:"11/12/2026",title:"Estoque unificado",items:[
+    "Estoque unificado: materiais, EPIs e ferramentas em uma aba só.",
+    "Na aba Estoque, filtre por Todos, Materiais, EPIs ou Ferramentas, cadastre item novo escolhendo o tipo e continue entregando EPI com assinatura, emprestando ferramenta e lançando entrada e saída."
+  ]},
   {version:"1.0.3",date:"11/12/2026",title:"Leitura da LF",items:[
     "Leitura da LF: cliente em palavra única (ex.: INTERCEMENT) agora é reconhecido.",
     "Na conferência da LF, botão para copiar o texto lido e enviar para ajuste se algum campo vier errado."
@@ -632,21 +648,27 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
+const NAV=[["dashboard","▦ Painel"],["estoque","📦 Estoque"],["movements","⇅ Entradas e saídas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
 function buildNav(){
   // Orçamentos: só Adm e quem ele autorizar. Acesso e funções: só Adm.
   const items=NAV.filter(([k])=>(k!=="quotes"||canSeePrices())&&(k!=="admin"||isAdmin()));
   $("nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
-function go(v){view=v;$("sidebar").classList.remove("open");render()}
+function go(v){
+  // Abas antigas (Materiais/EPIs/Ferramentas) agora vivem dentro do Estoque.
+  if(v==="materials"){estoqueFilter="materiais";v="estoque"}
+  else if(v==="epis"){estoqueFilter="epis";v="estoque"}
+  else if(v==="tools"){estoqueFilter="ferramentas";v="estoque"}
+  view=v;$("sidebar").classList.remove("open");render();
+}
 function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:"Estoque",movements:"Entradas e saídas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:"Materiais, EPIs e ferramentas em uma aba só",movements:"Controle de entradas e saídas do almoxarifado",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
-  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,estoque:renderEstoque,movements:renderMovements,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -814,34 +836,117 @@ async function deleteRow(table,id,label){
   await audit("excluir",table,id,{resumo:label});await loadAll();toast("Excluído.");
 }
 
-/* ---------- materiais e EPIs ---------- */
-function renderMaterials(onlyEpi){
-  const list=D.materials.filter(m=>!onlyEpi||m.category==="EPIs");
-  let h=uniPanelHtml(onlyEpi?"epis":"materials",true);
-  h+=`<div class="panel"><div class="toolbar">
-    <input id="q" placeholder="Pesquisa rápida por nome ou código..." oninput="filterTable(this.value)">
-    ${onlyEpi?"":`<select id="catFilter" onchange="filterCat(this.value)">${options(CATS,"","Todas as categorias")}</select>`}
-    ${writeBtn(onlyEpi?"+ Novo EPI":"+ Novo material",`materialForm(null,${onlyEpi})`)}
-    ${canWrite()?`<button class="btn sec" onclick="pickImportFile('sheet',${onlyEpi})">Importar planilha</button>
-    <button class="btn sec" onclick="pickImportFile('invoice',${onlyEpi})">Importar nota fiscal</button>
-    <button class="btn sec" onclick="downloadMaterialTemplate()">Baixar modelo de planilha</button>`:""}
-    ${onlyEpi&&canWrite()?'<button class="btn" onclick="epiDeliveryForm()">Entregar EPI</button>':""}
-  </div>
-  <table id="mainTable"><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Local</th>${onlyEpi?"<th>CA / validade</th>":canSeePrices()?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
-  ${list.map(m=>`<tr data-search="${esc((m.code+" "+m.description+" "+m.category).toLowerCase())}" data-cat="${esc(m.category)}">
-    <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
-    <td>${esc(m.code||"-")}</td><td><b>${esc(m.description)}</b><br><span class="muted">${esc(m.brand||m.manufacturer||"")} ${esc(m.size||"")}</span></td>
-    <td>${esc(m.category)}</td><td>${num(m.quantity)} ${esc(m.unit||"")}</td><td>${num(m.min_stock)}</td><td>${esc(m.location||"-")}</td>
-    ${onlyEpi?`<td>${esc(m.ca||"-")}<br>${fmtD(m.ca_validity)}</td>`:canSeePrices()?`<td>${money(m.unit_value)}</td>`:""}<td>${stockBadge(m)}</td>
-    <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
-    ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${onlyEpi})">Editar</button>`:""}
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`).join("")}
-  </table>${list.length?"":'<p class="muted">Nenhum item cadastrado ainda.</p>'}</div>`;
-  if(onlyEpi)h+=renderEpiDeliveries();
-  $("view").innerHTML=h;
+/* ---------- estoque unificado: materiais, EPIs e ferramentas ----------
+   Uma aba só. EPIs continuam sendo materiais com categoria "EPIs" e
+   ferramentas continuam na tabela tools — nenhuma tabela mudou. */
+let estoqueFilter="todos", estoqueQuery="";
+function estoqueSetFilter(f){estoqueFilter=f;renderEstoque()}
+function estoqueSearch(q){
+  estoqueQuery=q;
+  const needle=String(q||"").toLowerCase();
+  document.querySelectorAll("#estoqueTable tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(needle)?"":"none");
 }
-function filterTable(q){q=q.toLowerCase();document.querySelectorAll("#mainTable tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
-function filterCat(c){document.querySelectorAll("#mainTable tr[data-cat]").forEach(r=>r.style.display=!c||r.dataset.cat===c?"":"none")}
+function isEpiMaterial(m){return m.category==="EPIs"}
+function caBadge(m){
+  const d=daysUntil(m.ca_validity);
+  if(d===null)return "";
+  if(d<0)return ' <span class="badge out">CA vencido</span>';
+  if(d<=30)return ' <span class="badge low">CA vence em '+d+'d</span>';
+  return "";
+}
+function toolStatusBadge(t){
+  const st=t.status||"Disponível";
+  const cls=st==="Disponível"?"ok":(st==="Danificada"||st==="Extraviada")?"out":"low";
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+function newStockItemForm(){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  openModal(`<h2>Novo item de estoque</h2>
+  <p class="muted">Escolha o tipo do item. Material, EPI e ferramenta ficam todos na aba Estoque.</p>
+  <div class="new-item-choices">
+    <button type="button" class="btn" onclick="materialForm(null,false)">▤ Material — matéria-prima, consumível, manutenção...</button>
+    <button type="button" class="btn" onclick="materialForm(null,true)">⛑ EPI — com CA, validade e entrega assinada</button>
+    <button type="button" class="btn" onclick="toolForm(null)">🔧 Ferramenta — com empréstimo e devolução</button>
+  </div>`);
+  modalDirtyFlag=false;
+}
+function renderEstoque(){
+  const mats=D.materials.filter(m=>!isEpiMaterial(m));
+  const epis=D.materials.filter(isEpiMaterial);
+  const tools=D.tools;
+  const low=D.materials.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
+  const out=D.materials.filter(m=>num(m.quantity)<=0);
+  const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
+  const loaned=D.tool_loans.filter(l=>l.status==="Emprestada");
+  const totalQty=D.materials.reduce((sum,m)=>sum+num(m.quantity),0)+tools.reduce((sum,t)=>sum+num(t.quantity_available),0);
+  const cards=[[totalQty,"Quantidade total em estoque"],[low.length,"Estoque baixo"],[out.length,"Sem estoque"],[caAlerts.length,"EPIs com CA a vencer (30 dias)"],[loaned.length,"Ferramentas emprestadas"]];
+  const showPrices=canSeePrices();
+  const onlyEpiImport=estoqueFilter==="epis";
+  let h=uniPanelHtml("estoque",true);
+  h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
+  if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  const seg=[["todos","Todos",mats.length+epis.length+tools.length],["materiais","Materiais",mats.length],["epis","EPIs",epis.length],["ferramentas","Ferramentas",tools.length]];
+  h+=`<div class="panel"><div class="toolbar">
+    <div class="seg" role="tablist" aria-label="Tipo de item do estoque">${seg.map(([k,l,n])=>`<button type="button" class="${estoqueFilter===k?"active":""}" onclick="estoqueSetFilter('${k}')">${l} (${n})</button>`).join("")}</div>
+    <input id="estoqueQ" placeholder="Pesquisa rápida por nome ou código..." value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)">
+    ${writeBtn("+ Novo item","newStockItemForm()")}
+    ${canWrite()?`<button class="btn sec" onclick="epiDeliveryForm()">Entregar EPI</button>
+    <button class="btn sec" onclick="loanForm()">Emprestar ferramenta</button>
+    <button class="btn sec" onclick="movementForm('entrada')">+ Entrada</button>
+    <button class="btn sec" onclick="movementForm('saida')">+ Saída</button>
+    <button class="btn sec" onclick="pickImportFile('sheet',${onlyEpiImport})">Importar planilha</button>
+    <button class="btn sec" onclick="pickImportFile('invoice',${onlyEpiImport})">Importar nota fiscal</button>
+    <button class="btn sec" onclick="downloadMaterialTemplate()">Baixar modelo de planilha</button>`:""}
+  </div>`;
+  const matRow=m=>{
+    const epi=isEpiMaterial(m);
+    const search=(m.code+" "+m.description+" "+m.category+" "+(epi?"epi":"material")).toLowerCase();
+    const detail=epi
+      ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}<br><span class="muted">${esc(m.location||"-")}${m.size?" · tam. "+esc(m.size):""}</span>`
+      : `${esc(m.category)}<br><span class="muted">${esc(m.location||"-")} · mínimo ${num(m.min_stock)}</span>`;
+    return `<tr data-search="${esc(search)}" data-type="${epi?"epis":"materiais"}">
+    <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
+    <td><span class="badge ${epi?"tipo-epi":"tipo-material"}">${epi?"EPI":"Material"}</span></td>
+    <td>${esc(m.code||"-")}</td>
+    <td><b>${esc(m.description)}</b><br><span class="muted">${esc(m.brand||m.manufacturer||"")} ${esc(m.size||"")}</span></td>
+    <td>${num(m.quantity)} ${esc(m.unit||"")}</td>
+    <td>${detail}</td>
+    ${showPrices?`<td>${money(m.unit_value)}</td>`:""}
+    <td>${stockBadge(m)}</td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
+    ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${epi})">Editar</button>
+    ${epi?`<button class="btn sec small" onclick="epiDeliveryForm('${m.id}')">Entregar</button>`
+         :`<button class="btn sec small" onclick="movementForm('entrada','${m.id}')">Entrada</button><button class="btn sec small" onclick="movementForm('saida','${m.id}')">Saída</button>`}`:""}
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`;
+  };
+  const toolRow=t=>{
+    const search=(t.code+" "+t.description+" ferramenta").toLowerCase();
+    return `<tr data-search="${esc(search)}" data-type="ferramentas">
+    <td>${t.photo_url?`<img class="thumb" src="${t.photo_url}">`:"—"}</td>
+    <td><span class="badge tipo-ferramenta">Ferramenta</span></td>
+    <td>${esc(t.code||"-")}</td>
+    <td><b>${esc(t.description)}</b></td>
+    <td>${num(t.quantity_available)} / ${num(t.quantity_total)}</td>
+    <td>Estado: ${esc(t.condition||"-")}</td>
+    ${showPrices?"<td>—</td>":""}
+    <td>${toolStatusBadge(t)}</td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="toolDetail('${t.id}')">Ver</button>
+    ${canWrite()?`<button class="btn sec small" onclick="toolForm('${t.id}')">Editar</button>
+    <button class="btn sec small" onclick="loanForm('${t.id}')">Emprestar</button>`:""}
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('tools','${t.id}','${esc(t.description)}')">Excluir</button>`:""}</td></tr>`;
+  };
+  let rows=[];
+  if(estoqueFilter==="todos"||estoqueFilter==="materiais")rows=rows.concat(mats.map(matRow));
+  if(estoqueFilter==="todos"||estoqueFilter==="epis")rows=rows.concat(epis.map(matRow));
+  if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")rows=rows.concat(tools.map(toolRow));
+  h+=`<table id="estoqueTable"><tr><th>Foto</th><th>Tipo</th><th>Código</th><th>Descrição</th><th>Estoque / saldo</th><th>Local / detalhe</th>${showPrices?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
+  ${rows.join("")}
+  </table>${rows.length?"":'<p class="muted">Nenhum item neste filtro ainda. Use “+ Novo item” ou importe uma planilha/nota fiscal.</p>'}</div>`;
+  if(estoqueFilter==="todos"||estoqueFilter==="epis")h+=renderEpiDeliveries();
+  if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")h+=renderToolLoans();
+  $("view").innerHTML=h;
+  if(estoqueQuery)estoqueSearch(estoqueQuery);
+}
 function materialDetail(id){
   const m=matById(id);if(!m)return;
   openModal(`<h2>${esc(m.description)}</h2>
@@ -1321,12 +1426,12 @@ function renderEpiDeliveries(){
 }
 function filterTable2(q,id){q=q.toLowerCase();document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
 let sigCtx=null,sigDrawing=false;
-function epiDeliveryForm(){
+function epiDeliveryForm(preselectMaterialId){
   const epis=D.materials.filter(m=>m.category==="EPIs");
   if(!epis.length||!D.employees.length){toast("Cadastre ao menos um EPI e um colaborador antes da entrega.");return}
   openModal(`<h2>Entrega de EPI</h2><form id="f"><div class="grid2">
   ${field("Colaborador","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
-  ${field("EPI entregue","material_id","select",options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),""))}
+  ${field("EPI entregue","material_id","select",options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),preselectMaterialId||""))}
   ${field("Quantidade","quantity","number",1,'step="any" min="0.01" required')}
   ${field("Responsável pela entrega","responsible","text",profile.name||"")}
   </div>
@@ -1382,11 +1487,11 @@ function renderMovements(){
   <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">🖨 Assinatura</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
 }
-function movementForm(type){
+function movementForm(type,preselectMaterialId){
   if(!D.materials.length){toast("Cadastre um material primeiro.");return}
   const isIn=type==="entrada";
   openModal(`<h2>${isIn?"Entrada":"Saída"} de estoque</h2><form id="f"><div class="grid2">
-  ${field("Produto","material_id","select",options(D.materials.map(m=>[m.id,m.code+" · "+m.description+" (estoque "+num(m.quantity)+")"]),""))}
+  ${field("Produto","material_id","select",options(D.materials.map(m=>[m.id,m.code+" · "+m.description+" (estoque "+num(m.quantity)+")"]),preselectMaterialId||""))}
   ${field("Quantidade","quantity","number","","step=\"any\" min=\"0.01\" required")}
   ${isIn?field("Fornecedor","supplier")+field("Número da nota fiscal","invoice_number")
        :field("Colaborador solicitante","employee_id","select",options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
@@ -1412,31 +1517,15 @@ function movementForm(type){
   };
 }
 
-/* ---------- ferramentas ---------- */
-function renderTools(){
-  const list=D.tools;
-  let h=`<div class="panel"><div class="toolbar">
-    <input placeholder="Pesquisar ferramenta por nome ou código..." oninput="filterTable2(this.value,'toolTable')">
-    ${writeBtn("+ Nova ferramenta","toolForm(null)")}
-    ${canWrite()?'<button class="btn" onclick="loanForm()">Emprestar ferramenta</button>':""}
-  </div>
-  <table id="toolTable"><tr><th>Foto</th><th>Código</th><th>Ferramenta</th><th>Disponível/Total</th><th>Estado</th><th>Situação</th><th>Ações</th></tr>
-  ${list.map(t=>`<tr data-search="${esc((t.code+" "+t.description).toLowerCase())}">
-    <td>${t.photo_url?`<img class="thumb" src="${t.photo_url}">`:"—"}</td><td>${esc(t.code||"-")}</td>
-    <td><b>${esc(t.description)}</b></td><td>${num(t.quantity_available)} / ${num(t.quantity_total)}</td>
-    <td>${esc(t.condition||"-")}</td><td><span class="badge">${esc(t.status||"Disponível")}</span></td>
-    <td style="white-space:nowrap"><button class="btn sec small" onclick="toolDetail('${t.id}')">Ver</button>
-    ${canWrite()?`<button class="btn sec small" onclick="toolForm('${t.id}')">Editar</button>`:""}
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('tools','${t.id}','${esc(t.description)}')">Excluir</button>`:""}</td></tr>`).join("")}
-  </table>${list.length?"":'<p class="muted">Nenhuma ferramenta cadastrada.</p>'}</div>`;
-  h+=`<div class="panel"><h2>Empréstimos e histórico de utilização</h2>
+/* ---------- ferramentas (dentro do Estoque) ---------- */
+function renderToolLoans(){
+  return `<div class="panel"><h2>Empréstimos de ferramentas e histórico de utilização</h2>
   <table><tr><th>Ferramenta</th><th>Colaborador</th><th>Retirada</th><th>Previsão</th><th>Devolução</th><th>Estado</th><th>Situação</th><th></th></tr>
   ${D.tool_loans.map(l=>`<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empById(l.employee_id)?.full_name||"-")}</td>
   <td>${fmtDT(l.checkout_at)}</td><td>${fmtD(l.expected_return)}</td><td>${l.returned_at?fmtDT(l.returned_at):"-"}</td>
   <td>${esc(l.condition||"-")}</td><td><span class="badge">${esc(l.status)}</span></td>
   <td>${canWrite()&&l.status==="Emprestada"?`<button class="btn sec small" onclick="returnLoan('${l.id}')">Devolver</button>`:""}</td></tr>`).join("")}
   </table>${D.tool_loans.length?"":'<p class="muted">Nenhum empréstimo registrado.</p>'}</div>`;
-  $("view").innerHTML=h;
 }
 function toolDetail(id){
   const t=toolById(id);if(!t)return;
@@ -1464,10 +1553,10 @@ function toolForm(id){
     o=await applyPhoto(e.target,o,t.photo_url);await saveRow("tools",o,id,o.description);
   };
 }
-function loanForm(){
+function loanForm(preselectToolId){
   if(!D.tools.length||!D.employees.length){toast("Cadastre ferramenta e colaborador antes do empréstimo.");return}
   openModal(`<h2>Emprestar ferramenta</h2><form id="f"><div class="grid2">
-  ${field("Ferramenta","tool_id","select",options(D.tools.map(t=>[t.id,t.code+" · "+t.description+" (disp. "+num(t.quantity_available)+")"]),""))}
+  ${field("Ferramenta","tool_id","select",options(D.tools.map(t=>[t.id,t.code+" · "+t.description+" (disp. "+num(t.quantity_available)+")"]),preselectToolId||""))}
   ${field("Colaborador responsável","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),""))}
   ${field("Previsão de devolução","expected_return","date","")}
   ${field("Estado na retirada","condition","select",options(["Boa","Regular","Danificada"],"Boa"))}
@@ -4466,9 +4555,10 @@ async function movementReceiptConfirm(movementId){
    entrar no banco sem conferência. */
 let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0;
 const UNI_ACCEPT=".pdf,.xlsx,.xls,.csv,.docx,.doc,.xml,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*";
-const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Materiais · Nota fiscal",materials:"Materiais",epis:"EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
+const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Estoque · Nota fiscal",materials:"Estoque · Materiais",epis:"Estoque · EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
 function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
-function uniContextLabel(ctx){return {dashboard:"Painel",materials:"Materiais",epis:"EPIs",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
+function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",materials:"Estoque",epis:"Estoque",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
+function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
 function uniPanelHtml(context,compact){
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
   const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
@@ -4768,7 +4858,7 @@ function uniGenericMaterialItems(text,rows,onlyEpi){
   return rowsToImportItems(uniTextToRows(text),onlyEpi);
 }
 function uniPrepareDestination(entry,destination){
-  const fileName=entry.fileName,onlyEpi=destination==="epis"||entry.context==="epis";
+  const fileName=entry.fileName,onlyEpi=destination==="epis"||uniContextOnlyEpi(entry.context);
   const text=entry.rawText||uniRowsToText(entry.rows);
   if(destination==="lf"){
     entry.payload={kind:"lf",data:uniMakeLfImport(text,fileName,entry.rows)};
@@ -4832,7 +4922,7 @@ function uniApplyClassification(entry,classification){
     return entry;
   }
   let dest=classification.type;
-  if(dest==="materials"&&entry.context==="epis")dest="epis";
+  if(dest==="materials"&&uniContextOnlyEpi(entry.context))dest="epis";
   return uniPrepareDestination(entry,dest);
 }
 async function uniReadSpreadsheetRows(file){
@@ -5005,22 +5095,22 @@ async function uniProcessEntry(entry){
   if(ext==="xml"||/xml/i.test(file.type||"")){
     const text=await file.text();entry.rawText=text;
     if(/<det[\s>]/.test(text)&&/<infNFe[\s>]|<NFe[\s>]/.test(text)){
-      const parsed=parseNFeXml(text,entry.context==="epis");
+      const parsed=parseNFeXml(text,uniContextOnlyEpi(entry.context));
       entry.payload={kind:"materials",data:uniMakeMatImport(parsed.items,
         {source:"Nota fiscal",fileName:name,supplier:parsed.meta.supplier,invoiceNumber:parsed.meta.invoiceNumber,invoiceDate:parsed.meta.invoiceDate},
-        "invoice",entry.context==="epis","")};
+        "invoice",uniContextOnlyEpi(entry.context),"")};
       entry.destination="invoice";entry.typeLabel="Nota fiscal / NF-e";entry.confidence="alta";
       entry.status="pronto";entry.progress=100;
       entry.message=parsed.items.length+" item(ns) da NF-e identificado(s). Confira antes de salvar.";
       return entry;
     }
-    const generic=uniGenericXmlItems(text,entry.context==="epis");
+    const generic=uniGenericXmlItems(text,uniContextOnlyEpi(entry.context));
     entry.rawText=generic.text;
     if(generic.items.length){
       entry.payload={kind:"materials",data:uniMakeMatImport(generic.items,
         {source:"Materiais (XML)",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},
-        "sheet",entry.context==="epis",generic.text)};
-      entry.destination=entry.context==="epis"?"epis":"materials";entry.typeLabel="Lista de materiais (XML)";
+        "sheet",uniContextOnlyEpi(entry.context),generic.text)};
+      entry.destination=uniContextOnlyEpi(entry.context)?"epis":"materials";entry.typeLabel="Lista de materiais (XML)";
       entry.confidence="média";entry.status="pronto";entry.progress=100;
       entry.message=generic.items.length+" item(ns) identificado(s) no XML. Confira antes de salvar.";
       return entry;
@@ -5065,6 +5155,8 @@ function uniOpenResult(id){
     renderEmployeeImportReview();
   }else{
     matImport=entry.payload.data;
+    // Material/EPI importado cai na aba Estoque, já no filtro do tipo certo.
+    estoqueFilter=matImport.onlyEpi?"epis":"materiais";view="estoque";render();
     renderMaterialImportReview();
   }
 }
@@ -5092,7 +5184,7 @@ document.addEventListener("drop",ev=>{
   ev.preventDefault();
   if(!canWrite())return;
   if($("modalWrap")&&$("modalWrap").style.display==="flex")return;
-  if(!["dashboard","materials","epis","pcp","employees","compras","quotes"].includes(view))return;
+  if(!["dashboard","estoque","pcp","employees","compras","quotes"].includes(view))return;
   if(ev.target.closest&&ev.target.closest(".uni-drop"))return;
   uniEnqueue([...ev.dataTransfer.files],view);
 });
