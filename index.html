@@ -402,7 +402,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
   </div>
 </section>
 
@@ -415,7 +415,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
   </div>
 </section>
 
@@ -425,12 +425,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.1</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -440,7 +440,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -454,9 +454,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.0.0";
+const APP_VERSION="1.0.1";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.0.1",date:"11/12/2026",title:"Cancelar importação da LF",items:[
+    "Cancelar na conferência da LF cancela a importação e tira a LF da lista."
+  ]},
   {version:"1.0.0",date:"11/12/2026",title:"Compras e separação",items:[
     "Item comercial da LF vai direto para Compras, sem virar produção no PCP.",
     "Lista de separação de material confere o estoque e o que faltar vai para Compras da obra.",
@@ -747,6 +750,7 @@ document.addEventListener("keydown",e=>{
   const w=$("confirmWrap");
   if(w&&w.style.display==="flex"){hideDiscardConfirm();return}
   if($("modalWrap").style.display==="flex")requestCloseModal();
+  else if(pcpImport&&view==="pcp")lfCancelAsk();
 });
 function field(label,name,type="text",value="",extra=""){
   if(type==="select")return `<div class="field"><label>${label}</label><select name="${name}" ${extra}>${value}</select></div>`;
@@ -1818,7 +1822,103 @@ function collectLF(){
 }
 function lfAddItem(){collectLF();pcpImport.items.push({item_code:"",quantity:null,unit:"PÇ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""});render()}
 function lfRemoveItem(i){collectLF();pcpImport.items.splice(i,1);render()}
-function lfCancel(){pcpImport=null;render()}
+/* Cancelar na conferência cancela a importação: a LF não fica na lista.
+   Antes o Cancelar só limpava a conferência da memória; se um salvamento
+   parcial já tinha criado a ordem/itens/etapas ou a requisição de Compras
+   (erro no meio do lfSave), esses registros ficavam no banco e a LF
+   aparecia na lista ao atualizar. Agora o cancelamento exclui somente os
+   registros criados por esta importação e confirma a exclusão no banco. */
+function lfConferenceSnapshot(imp){
+  const o=imp.order||{};
+  const txt=v=>String(v??"").trim();
+  const n=v=>v==null||v===""?null:num(v);
+  return JSON.stringify({
+    order:[txt(o.cost_center||o.reference),txt(o.sub_number),txt(o.client),txt(o.equipment),
+      txt(o.detail),txt(o.drawing_number),txt(o.order_date),txt(o.delivery_date),n(o.total_weight),txt(o.notes)],
+    items:(imp.items||[]).map(i=>[txt(i.item_code),n(i.quantity),txt(i.unit),txt(i.description),
+      txt(i.drawing_number),n(i.weight),txt(i.acquisition),txt(i.packaging),txt(i.supplier),
+      i._dest||lfItemDestination(i)])
+  });
+}
+function lfHasSavedRecords(imp){
+  return !!(imp&&(imp.savedOrderId||imp.createdPurchaseRequestId||
+    (imp.addedPurchaseItemIds&&imp.addedPurchaseItemIds.length)));
+}
+function lfCancelAsk(){
+  if(!pcpImport)return;
+  if(pcpImport.saving){toast("Aguarde: a LF está sendo salva agora.");return}
+  collectLF();
+  const edited=pcpImport._snapshot!=null&&lfConferenceSnapshot(pcpImport)!==pcpImport._snapshot;
+  if(!edited&&!lfHasSavedRecords(pcpImport)){lfCancelConfirm();return}
+  openModal(`<h2>Cancelar a importação desta LF?</h2>
+  <p>Ela não ficará na lista de LFs do PCP${lfHasSavedRecords(pcpImport)?" e os registros já criados por esta importação (ordem, itens, etapas e itens de Compras vinculados) serão excluídos":""}.</p>
+  <p class="muted">Se quiser só corrigir algum campo, volte e continue conferindo.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn sec" onclick="closeModal()">Continuar conferindo</button>
+    <button class="btn danger" onclick="lfCancelConfirm()">Cancelar importação</button>
+  </div>`);
+}
+async function lfDeleteRows(table,ids,label){
+  if(!ids.length)return;
+  const {data,error}=await sb.from(table).delete().in("id",ids).select("id");
+  if(error)throw new Error(label+": "+error.message);
+  // Sem permissão de exclusão o banco não apaga e também não dá erro:
+  // conferir as linhas apagadas para não fingir que cancelou.
+  if(!data||data.length<ids.length)
+    throw new Error(label+": a exclusão não foi permitida para o seu nível de acesso (somente o Administrador exclui registros). Peça ao Administrador para excluir esta LF.");
+}
+async function lfCancelConfirm(){
+  const imp=pcpImport;
+  if(!imp){closeModal();return}
+  if(imp.saving){toast("Aguarde: a LF está sendo salva agora.");return}
+  try{
+    const addedIds=[...(imp.addedPurchaseItemIds||[])];
+    await lfDeleteRows("purchase_items",addedIds,"itens de Compras da LF");
+    if(addedIds.length){
+      D.purchase_items=(D.purchase_items||[]).filter(i=>!addedIds.includes(i.id));
+      D.purchase_item_budgets=(D.purchase_item_budgets||[]).filter(b=>!addedIds.includes(b.item_id));
+      imp.addedPurchaseItemIds=[];
+    }
+    if(imp.createdPurchaseRequestId){
+      const reqId=imp.createdPurchaseRequestId;
+      const {data:rest,error:qErr}=await sb.from("purchase_items").select("id").eq("request_id",reqId);
+      if(qErr)throw new Error("requisição de Compras da LF: "+qErr.message);
+      // Só apaga a requisição se ela foi criada por esta importação e não
+      // sobrou item de outra origem nela.
+      if(!rest||!rest.length){
+        await lfDeleteRows("purchase_requests",[reqId],"requisição de Compras da LF");
+        D.purchase_requests=(D.purchase_requests||[]).filter(r=>r.id!==reqId);
+      }
+      imp.createdPurchaseRequestId=null;
+    }
+    if(imp.savedOrderId){
+      const orderId=imp.savedOrderId;
+      // Itens, etapas, serviços e orçamentos da ordem caem em cascata.
+      await lfDeleteRows("production_orders",[orderId],"ordem da LF no PCP");
+      const svcIds=(D.production_services||[]).filter(x=>x.order_id===orderId).map(x=>x.id);
+      D.production_orders=D.production_orders.filter(o=>o.id!==orderId);
+      D.production_items=D.production_items.filter(i=>i.order_id!==orderId);
+      D.production_steps=D.production_steps.filter(x=>x.order_id!==orderId);
+      D.production_services=(D.production_services||[]).filter(x=>x.order_id!==orderId);
+      D.production_service_budgets=(D.production_service_budgets||[]).filter(b=>!svcIds.includes(b.service_id));
+      imp.savedOrderId=null;imp.itemsSaved=false;imp.stepsSaved=false;
+      if(pcpOrderId===orderId)pcpOrderId=null;
+    }
+    const o=imp.order||{};
+    await audit("cancelar_importacao_lf","production_orders",null,
+      {centro_custo:o.cost_center||o.reference||null,sub:o.sub_number||null,
+       cliente:o.client||null,arquivo:o.source_file_name||null});
+    pcpImport=null;
+    uniMarkActiveCancelled(imp);
+    closeModal();view="pcp";pcpOrderId=null;
+    await loadAll();
+    toast("Importação cancelada. A LF não ficou na lista.");
+  }catch(e){
+    closeModal();render();
+    toast("Não foi possível cancelar a importação: "+e.message+" A conferência foi mantida.");
+  }
+}
+function lfCancel(){lfCancelAsk()}
 async function lfSave(){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   collectLF();
@@ -1832,6 +1932,7 @@ async function lfSave(){
   const buyItems=classified.filter(i=>i._dest==="compras");
   const stockItems=classified.filter(i=>i._dest==="estoque");
   const stockMissing=stockItems.filter(i=>num(i._cls.stock.missing)>0);
+  pcpImport.saving=true;
   try{
     let orderId=pcpImport.savedOrderId||null;
     if(fabItems.length&&!orderId){
@@ -1874,6 +1975,9 @@ async function lfSave(){
         source_reference:"LF-"+(o.cost_center||o.reference||"")+"-SUB"+(o.sub_number||"")},
         toBuy);
       purchaseAdded=res.added;pcpImport.purchaseDone=true;
+      pcpImport.purchaseRequestId=res.request.id;
+      if(res.created)pcpImport.createdPurchaseRequestId=res.request.id;
+      pcpImport.addedPurchaseItemIds=[...(pcpImport.addedPurchaseItemIds||[]),...(res.addedIds||[])];
     }
     await audit("importar_lf",orderId?"production_orders":"purchase_requests",orderId,
       {centro_custo:o.cost_center||o.reference,sub:o.sub_number,cliente:o.client,
@@ -1887,7 +1991,16 @@ async function lfSave(){
       ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) em Compras":"")+"."
       :"Nenhum item de fabricação nesta LF: foi tudo para Compras/Estoque, sem criar ordem PCP vazia.");
   }catch(e){
-    toast("Erro ao salvar a LF: "+e.message+" — a conferência foi mantida, corrija e tente de novo sem duplicar.");
+    // Se Compras foi criada antes do erro, guardar os ids para o
+    // Cancelar conseguir excluir o que esta importação criou.
+    if(e.purchaseRequestId){
+      pcpImport.purchaseRequestId=e.purchaseRequestId;
+      if(e.purchaseRequestCreated)pcpImport.createdPurchaseRequestId=e.purchaseRequestId;
+      pcpImport.addedPurchaseItemIds=[...(pcpImport.addedPurchaseItemIds||[]),...(e.addedPurchaseItemIds||[])];
+    }
+    toast("Erro ao salvar a LF: "+e.message+" — a conferência foi mantida, corrija e tente de novo sem duplicar. Se cancelar, a LF sai da lista.");
+  }finally{
+    if(pcpImport)pcpImport.saving=false;
   }
 }
 
@@ -2156,6 +2269,7 @@ function lfItemCardHtml(i,idx){
   </div>`;
 }
 function renderLFConference(){
+  if(pcpImport._snapshot==null)pcpImport._snapshot=lfConferenceSnapshot(pcpImport);
   const o=pcpImport.order;
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
   let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
@@ -2184,11 +2298,12 @@ function renderLFConference(){
       :'<p class="muted">Nenhum item neste destino.</p>';
   }
   h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn sec" onclick="lfCancelAsk()">← Voltar</button>
     <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
     <button class="btn" onclick="lfSave()">✔ Confirmar e salvar (PCP + Compras)</button>
-    <button class="btn sec" onclick="lfCancel()">Cancelar</button>
+    <button class="btn danger" onclick="lfCancelAsk()">✕ Cancelar importação</button>
   </div>
-  <p class="muted">Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a requisição em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
+  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a requisição em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
   ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
@@ -3353,6 +3468,7 @@ async function ensurePurchaseRequest(meta,items){
   // Cria ou reaproveita a requisição da obra; itens já existentes
   // (mesmo código+descrição) não duplicam ao confirmar de novo.
   const ref=meta.source_reference||"";
+  let created=false;
   let req=(D.purchase_requests||[]).find(r=>r.status!=="Cancelado"&&ref&&r.source_reference===ref)
     ||(D.purchase_requests||[]).find(r=>r.status!=="Cancelado"&&!ref&&meta.cost_center&&r.cost_center===meta.cost_center&&r.source===meta.source);
   if(!req){
@@ -3362,11 +3478,12 @@ async function ensurePurchaseRequest(meta,items){
       source_reference:ref||null,status:"Pendente",needed_date:meta.needed_date||null,
       notes:meta.notes||null,created_by:currentUser.id}).select().single();
     if(error)throw new Error("requisição de compras: "+error.message);
-    req=data;D.purchase_requests.unshift(req);
+    req=data;created=true;D.purchase_requests.unshift(req);
   }
   const existing=(D.purchase_items||[]).filter(i=>i.request_id===req.id);
   const fresh=items.filter(i=>num(i.quantity_to_buy)>0&&!existing.some(e=>
     normKey(e.item_code)===normKey(i.item_code)&&normKey(e.description)===normKey(i.description)));
+  let addedIds=[];
   if(fresh.length){
     const {data,error}=await sb.from("purchase_items").insert(fresh.map(i=>({
       request_id:req.id,item_code:i.item_code||null,description:i.description,
@@ -3374,10 +3491,15 @@ async function ensurePurchaseRequest(meta,items){
       quantity_in_stock:num(i.quantity_in_stock),quantity_to_buy:num(i.quantity_to_buy),
       unit:i.unit||null,supplier:i.supplier||null,acquisition:i.acquisition||"Compra",
       status:"Pendente",notes:i.notes||null}))).select();
-    if(error)throw new Error("itens de compras: "+error.message);
+    if(error){
+      const err=new Error("itens de compras: "+error.message);
+      err.purchaseRequestId=req.id;err.purchaseRequestCreated=created;err.addedPurchaseItemIds=[];
+      throw err;
+    }
+    addedIds=(data||[]).map(i=>i.id);
     D.purchase_items.push(...(data||[]));
   }
-  return {request:req,added:fresh.length};
+  return {request:req,added:fresh.length,created,addedIds};
 }
 function signatureLinesHtml(leftLabel,rightLabel){
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px">
@@ -4063,10 +4185,10 @@ function uniPanelHtml(context,compact){
     </div>${results}</div>`;
 }
 function uniStatusLabel(e){
-  return {aguardando:"Aguardando",lendo:"Lendo",reconhecendo:"Reconhecendo",pronto:"Pronto para conferir",escolha:"Escolher destino",erro:"Erro",conferindo:"Em conferência",concluido:"Concluído"}[e.status]||e.status;
+  return {aguardando:"Aguardando",lendo:"Lendo",reconhecendo:"Reconhecendo",pronto:"Pronto para conferir",escolha:"Escolher destino",erro:"Erro",conferindo:"Em conferência",concluido:"Concluído",cancelado:"Cancelado"}[e.status]||e.status;
 }
 function uniResultRowHtml(e,compact){
-  const pct=e.status==="pronto"||e.status==="escolha"||e.status==="concluido"||e.status==="erro"?100:Math.max(0,Math.min(100,e.progress||0));
+  const pct=e.status==="pronto"||e.status==="escolha"||e.status==="concluido"||e.status==="cancelado"||e.status==="erro"?100:Math.max(0,Math.min(100,e.progress||0));
   const action=e.status==="pronto"||e.status==="conferindo"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Conferir</button>`
     :e.status==="escolha"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Escolher destino</button>`:"";
   return `<div class="uni-result ${e.status==="erro"?"has-error":""}">
@@ -4079,7 +4201,7 @@ function uniResultRowHtml(e,compact){
 }
 function renderUniQueue(){
   uniModalOpen=true;
-  const done=uniQueue.filter(e=>["pronto","escolha","erro","concluido","conferindo"].includes(e.status)).length;
+  const done=uniQueue.filter(e=>["pronto","escolha","erro","concluido","cancelado","conferindo"].includes(e.status)).length;
   const pct=uniQueue.length?Math.round(done/uniQueue.length*100):0;
   openModal(`<h2>Importação automática de arquivos</h2>
   <p class="muted">O sistema lê e reconhece cada arquivo sozinho. <b>Salvar é só depois da conferência editável</b>, para documento errado não entrar direto no banco.</p>
@@ -4154,6 +4276,14 @@ function uniMarkActiveDone(){
   const e=uniQueue.find(x=>x.id===uniActiveId);
   if(e){e.status="concluido";e.progress=100;e.message="Conferido e salvo."}
   uniActiveId=null;
+}
+function uniMarkActiveCancelled(imp){
+  const e=uniQueue.find(x=>x.id===uniActiveId);
+  if(e&&e.payload&&e.payload.kind==="lf"&&e.payload.data===imp){
+    e.status="cancelado";e.progress=100;
+    e.message="Importação cancelada na conferência. Nada foi salvo e a LF não ficou na lista.";
+    uniActiveId=null;
+  }
 }
 const uniScriptCache={};
 function uniLoadScript(src,globalName,errorMessage){
