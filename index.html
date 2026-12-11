@@ -402,7 +402,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.2</button>
   </div>
 </section>
 
@@ -415,7 +415,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.2</button>
   </div>
 </section>
 
@@ -425,12 +425,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.2</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.2</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -440,7 +440,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -454,9 +454,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.0.1";
+const APP_VERSION="1.0.2";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.0.2",date:"11/12/2026",title:"Leitura da LF",items:[
+    "Leitura da LF: cliente não vem mais como WEGHAUX e equipamento/detalhe não vêm mesclados."
+  ]},
   {version:"1.0.1",date:"11/12/2026",title:"Cancelar importação da LF",items:[
     "Cancelar na conferência da LF cancela a importação e tira a LF da lista."
   ]},
@@ -1586,10 +1589,25 @@ function lfCutAtNextLabel(s){
   const m=n.match(/\b(CLIENTE|OBJETO\s*\/\s*EQUIPAMENTO|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|SUB|DATA|ENTREGA|PRAZO|EMISSAO|PESO\s+TOTAL|OBSERVACOES?|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|APROV\.?|RAMAL)\b\s*[:\-]/);
   return m&&m.index>0?s.slice(0,m.index):s;
 }
-function lfValidTextValue(s,minWords){
+// Campos circulados da LF: cliente/equipamento/detalhe nunca podem ser a
+// própria WEGHAUX nem texto de outros campos da LF (armazém, previsão,
+// fabricante/fornecedor, legenda, rótulos). Candidato assim é rejeitado e a
+// busca continua; se só houver candidato inválido, o campo fica em branco.
+const LF_FORBIDDEN_RE=/\b(WEGHAUX|ARMAZ\w*|PREVISAO|FABRICACAO|FABRICANTE|FORNECEDOR)\b|\bREAL\s+NR\b|LISTA\s+DE\s+FORNECIMENTO/;
+const LF_LABEL_IN_VALUE_RE=/\b(CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|ENTREGA|DATA|SUB|REF)\b|CENTRO\s+DE\s+CUSTO/;
+// Equipamento não é cliente: evita pegar a linha do equipamento como cliente.
+const LF_EQUIP_STARTER_RE=/^(PRECIPITADOR|FILTRO\s+DE\s+MANGAS|TORRE\s+DE|CALDEIRA|CICLONE|LAVADOR\s+DE\s+GASES|MOINHO|FORNO\s+ROTATIVO)\b/;
+function lfValidTextValue(s,minWords,kind){
+  const raw=String(s||"").trim();
   const v=lfCleanValue(s),n=lfNorm(v);
   if(v.length<3||lfIsLegend(v)||lfIsLabelOnly(v))return false;
   if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|ITEM|QUANT|UNIDADE|DENOMINACAO|DESCRICAO|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|NOME|APROV|RAMAL|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  if(kind){
+    // Cliente/equipamento/detalhe: nada de WEGHAUX, armazém, previsão,
+    // fabricante/fornecedor nem rótulo da LF dentro do valor.
+    if(LF_FORBIDDEN_RE.test(n)||LF_LABEL_IN_VALUE_RE.test(n))return false;
+    if(kind==="client"&&(/^\//.test(raw)||LF_EQUIP_STARTER_RE.test(n)))return false;
+  }
   // Fabricante/fornecedor e responsaveis da LF nao sao cliente/cabecalho:
   // ex. "PARA FABRICACAO - WEGHAUX ENERGY", "ENG/Luis Fernando", "Aprov.: F. GOUVEIA".
   if(/PARA\s+FABRICACAO/.test(n)||/^WEGHAUX\s+ENERGY$/.test(n))return false;
@@ -1599,12 +1617,44 @@ function lfValidTextValue(s,minWords){
   const words=v.split(/\s+/).filter(w=>/[A-Za-zÀ-ÿ]{2,}/.test(w));
   return words.length>=(minWords||1);
 }
-function lfValueAfterLabel(lines,labelPatterns,minWords){
+// Limpa um candidato a campo do cabeçalho: corta no próximo rótulo e em
+// texto proibido que vazou da coluna vizinha (ex.: "INTERCEMENT (CAJATI)
+// WEGHAUX ARMAZ..." vira só o cliente; "/ WEGHAUX ARMAZ..." é rejeitado).
+function lfHeaderValue(raw,kind,minWords){
+  let s=String(raw||"").trim();
+  if(!s)return "";
+  if(kind==="client"&&/^\//.test(s))return "";
+  s=lfCutAtNextLabel(s);
+  const forb=lfNorm(s).match(LF_FORBIDDEN_RE);
+  if(forb){
+    if(forb.index<=2)return "";
+    s=s.slice(0,forb.index);
+  }
+  const lab=lfNorm(s).match(/\b(CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|CENTRO\s+DE\s+CUSTO|DATA\s+DE\s+ENTREGA)\b/);
+  if(lab&&lab.index>0)s=s.slice(0,lab.index);
+  const v=lfCleanValue(s).replace(/[\s\/\-–—]+$/,"").trim();
+  return lfValidTextValue(v,minWords,kind)?v:"";
+}
+// Linha com colunas separadas por "|" (extração do PDF): cada coluna é um
+// candidato próprio, para equipamento e detalhe não virem mesclados.
+function lfHeaderSegments(raw,kind,minWords){
+  return String(raw||"").split("|")
+    .map((seg,idx)=>({value:lfHeaderValue(seg,kind,minWords),seg:idx}))
+    .filter(x=>x.value);
+}
+function lfValuesAfterLabel(lines,labelPatterns,minWords,kind){
   const candidates=[];
-  const score=(v,base,distance)=>{
+  const score=(v,base,distance,seg)=>{
     const letters=v.replace(/[^A-Za-zÀ-ÿ]/g,"");
     const upper=letters?letters.replace(/[^A-ZÀ-Þ]/g,"").length/letters.length:0;
-    return base-distance*3+Math.min(v.split(/\s+/).length,6)+(upper>0.7?8:0);
+    const words=v.split(/\s+/).length;
+    // Detalhe costuma ser a coluna seguinte à do equipamento na mesma linha.
+    const segBonus=kind==="detail"?seg*4:-seg*4;
+    return base-distance*3+Math.min(words,6)+(upper>0.7?8:0)+segBonus-Math.max(0,words-8)*2;
+  };
+  const push=(raw,base,distance)=>{
+    lfHeaderSegments(raw,kind,minWords).forEach(x=>
+      candidates.push({value:x.value,score:score(x.value,base,distance,x.seg)}));
   };
   lines.forEach((line,i)=>{
     const norm=lfNorm(line);
@@ -1612,27 +1662,125 @@ function lfValueAfterLabel(lines,labelPatterns,minWords){
       const re=new RegExp("\\b(?:"+pattern+")\\b","g");
       let m;
       while((m=re.exec(norm))!==null){
-        const rest=lfCleanValue(lfCutAtNextLabel(line.slice(m.index+m[0].length)));
-        if(lfValidTextValue(rest,minWords)){
-          candidates.push({value:rest,score:score(rest,100,0),index:i});
-          continue;
-        }
+        const rest=line.slice(m.index+m[0].length);
+        if(lfHeaderSegments(rest,kind,minWords).length){push(rest,100,0);continue}
         // O valor pode estar algumas linhas depois, com legenda/fragmentos
-        // da extração em colunas no meio. Pula o que não é valor válido.
+        // da extração em colunas no meio. Pula o que não é valor válido
+        // (ex.: linha "/ WEGHAUX ARMAZ. PREVISÃO REAL Nr.") e segue procurando.
         for(let j=i+1;j<Math.min(lines.length,i+16);j++){
-          const cand=lfCleanValue(lfCutAtNextLabel(lines[j]));
-          if(/^(ITEM|QUANT|DENOMINACAO|DESCRICAO)\b/.test(lfNorm(cand)))break;
-          if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(cand))break;
-          if(lfValidTextValue(cand,minWords)){
-            candidates.push({value:cand,score:score(cand,82,j-i),index:i});
-            break;
-          }
+          const candLine=lines[j];
+          if(/^(ITEM|QUANT|DENOMINACAO|DESCRICAO)\b/.test(lfNorm(candLine)))break;
+          if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(candLine.trim()))break;
+          // Outro campo com valor na mesma linha encerra a região deste campo.
+          if(/\b(OBJETO|EQUIPAMENTO|DETALHE|DESENHO|FABRICANTE|FORNECEDOR)\b\s*[:\-]/.test(lfNorm(candLine))&&
+             !new RegExp("\\b(?:"+pattern+")\\b").test(lfNorm(candLine)))break;
+          if(lfHeaderSegments(candLine,kind,minWords).length){push(candLine,82,j-i);break}
         }
       }
     }
   });
-  candidates.sort((a,b)=>b.score-a.score||a.index-b.index);
-  return candidates.length?candidates[0].value:"";
+  candidates.sort((a,b)=>b.score-a.score);
+  const seen=new Set(),out=[];
+  for(const c of candidates){
+    const k=lfNorm(c.value);
+    if(seen.has(k))continue;
+    seen.add(k);out.push(c.value);
+  }
+  return out;
+}
+function lfValueAfterLabel(lines,labelPatterns,minWords,kind){
+  const values=lfValuesAfterLabel(lines,labelPatterns,minWords,kind);
+  return values.length?values[0]:"";
+}
+function lfNormWords(s){return lfNorm(s).split(/\s+/).filter(Boolean)}
+// Remove o prefixo/sufixo (por palavras, sem acento) de um texto mesclado.
+function lfStripPrefixWords(text,prefix){
+  const words=String(text||"").split(/\s+/).filter(Boolean);
+  const pw=lfNormWords(prefix),tw=lfNormWords(text);
+  if(!pw.length||tw.length<=pw.length)return "";
+  return pw.every((w,k)=>tw[k]===w)?words.slice(pw.length).join(" "):"";
+}
+function lfStripSuffixWords(text,suffix){
+  const words=String(text||"").split(/\s+/).filter(Boolean);
+  const sw=lfNormWords(suffix),tw=lfNormWords(text);
+  if(!sw.length||tw.length<=sw.length)return "";
+  return sw.every((w,k)=>tw[tw.length-sw.length+k]===w)?words.slice(0,words.length-sw.length).join(" "):"";
+}
+// Separa equipamento + detalhe que vieram juntos na mesma linha, ex.:
+// "PRECIPITADOR ELETROSTÁTICO SECO VIGA SUPORTE DAS PLACAS COLETORAS".
+function lfSplitMergedEquipDetail(text){
+  const segs=String(text||"").split("|").map(x=>x.trim()).filter(Boolean);
+  if(segs.length>=2)return[segs[0],segs.slice(1).join(" ")];
+  const words=String(text||"").split(/\s+/).filter(Boolean);
+  const norm=lfNormWords(text);
+  const equipEnd=new Set(["SECO","UMIDO","MANGAS","ELETROSTATICO","CICLONE","ROTATIVO","INDUSTRIAL"]);
+  const detailStart=new Set(["VIGA","SUPORTE","ISOLADOR","ISOLADORES","PLACA","PLACAS","EIXO","ESTRUTURA","CONJUNTO","CHAPA","BARRA","TUBO","CARCACA","DUTO","TAMPA","PORTA","ESCADA","PLATAFORMA","GRELHA","ELETRODO","SISTEMA","KIT","JOGO"]);
+  let best=null;
+  for(let k=2;k<=words.length-2;k++){
+    let sc=0;
+    if(equipEnd.has(norm[k-1]))sc+=2;
+    if(detailStart.has(norm[k]))sc+=2;
+    if(sc>=2&&(!best||sc>best.sc))best={k,sc};
+  }
+  if(!best)return null;
+  return[words.slice(0,best.k).join(" "),words.slice(best.k).join(" ")];
+}
+// Equipamento e detalhe nunca iguais/mesclados: escolhe candidatos distintos
+// e, se só houver o texto junto, separa; sem separação segura, o detalhe
+// fica em branco (com aviso na conferência), nunca duplicado.
+function lfPickEquipmentDetail(equipCandidates,detailCandidates){
+  let equipment=equipCandidates[0]||"",detail="";
+  for(const cand of detailCandidates){
+    if(lfNorm(cand)===lfNorm(equipment))continue;
+    const stripped=equipment?lfStripPrefixWords(cand,equipment):"";
+    detail=stripped||cand;
+    if(lfNorm(detail)!==lfNorm(equipment))break;
+    detail="";
+  }
+  if(equipment&&detail){
+    const eqStripped=lfStripSuffixWords(equipment,detail);
+    if(eqStripped)equipment=eqStripped;
+  }
+  if(equipment&&!detail){
+    const split=lfSplitMergedEquipDetail(equipment);
+    if(split){equipment=split[0];detail=split[1]}
+  }
+  if(!equipment&&detail){
+    const split=lfSplitMergedEquipDetail(detail);
+    if(split){equipment=split[0];detail=split[1]}
+  }
+  if(lfNorm(detail)===lfNorm(equipment))detail="";
+  return{equipment,detail};
+}
+// Cliente: primeiro candidato que não seja o equipamento/detalhe nem texto
+// proibido; candidato mesclado com equipamento/detalhe é cortado.
+function lfPickClient(candidates,equipment,detail){
+  for(const cand of candidates){
+    let v=cand;
+    for(const other of[equipment,detail]){
+      if(!other)continue;
+      if(lfNorm(v)===lfNorm(other)){v="";break}
+      v=lfStripSuffixWords(v,other)||lfStripPrefixWords(v,other)||v;
+    }
+    if(v&&lfValidTextValue(v,1,"client"))return v;
+  }
+  return "";
+}
+// Reserva: procura o cliente no cabeçalho (antes dos itens) só aceitando
+// nome com cara de empresa, para nunca preencher WEGHAUX/equipamento.
+function lfClientFallback(lines,equipment,detail){
+  const companyRe=/\b(S\.?\s?A\.?|LTDA|EIRELI|EPP|UTE|USINA|CIMENT\w*|ENERGIA|INDUSTRIA\w*|SIDERURG\w*|MINERACAO|CELULOSE|ETANOL|PETROQUIM\w*|QUIMICA|ALIMENTOS)\b|\([^)]+\)/;
+  for(const line of lines.slice(0,30)){
+    if(/^(ITEM|QUANT|DENOMINACAO|DESCRICAO)\b/.test(lfNorm(line)))break;
+    if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(line.trim()))break;
+    for(const seg of lfHeaderSegments(line,"client",1)){
+      const v=seg.value;
+      if(!companyRe.test(lfNorm(v)))continue;
+      if([equipment,detail].some(o=>o&&(lfNorm(v)===lfNorm(o)||lfNorm(v).includes(lfNorm(o)))))continue;
+      return v;
+    }
+  }
+  return "";
 }
 function lfExtractSub(text,fileName){
   const re=/\bSUB\s*(?:N\s*[Oº°.]?|NUMERO|NRO\.?)?\s*[:\-.]?\s*(\d{1,4})\b/i;
@@ -1701,9 +1849,13 @@ function parseLFText(rawText,fileName){
   const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/)||String(fileName||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
   if(ref){order.reference=ref[1];order.cost_center=ref[1]}
   order.sub_number=lfExtractSub(flat,fileName);
-  order.client=lfValueAfterLabel(lines,["CLIENTE"],1);
-  order.equipment=lfValueAfterLabel(lines,["OBJETO\\s*\\/\\s*EQUIPAMENTO","OBJETO","EQUIPAMENTO"],2);
-  order.detail=lfValueAfterLabel(lines,["DETALHE"],2);
+  const equipDetail=lfPickEquipmentDetail(
+    lfValuesAfterLabel(lines,["OBJETO\\s*\\/\\s*EQUIPAMENTO","OBJETO","EQUIPAMENTO"],2,"equipment"),
+    lfValuesAfterLabel(lines,["DETALHE"],2,"detail"));
+  order.equipment=equipDetail.equipment;
+  order.detail=equipDetail.detail;
+  order.client=lfPickClient(lfValuesAfterLabel(lines,["CLIENTE"],1,"client"),order.equipment,order.detail)
+    ||lfClientFallback(lines,order.equipment,order.detail);
   const dw=flatNorm.match(/DESENHO\s*(?:N\s*[Oº°.]?)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
   if(dw)order.drawing_number=dw[1];
   const dates=lfExtractDates(lines,flat);
@@ -1733,7 +1885,7 @@ function parseLFText(rawText,fileName){
     const tail=lfNorm(afterDraw);
     const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
     const acqM=tail.match(/(?:^|\s)(F|C|I|E)(?:\s|$)/);
-    return {description:description.replace(/\s+/g," ").trim(),drawing,weight,
+    return {description:description.replace(/\|/g," ").replace(/\s+/g," ").trim(),drawing,weight,
       acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:""};
   };
   for(let idx=0;idx<lines.length;idx++){
@@ -1774,10 +1926,20 @@ async function extractPdfText(file){
     for(const it of tc.items){
       if(!it.str||!it.str.trim())continue;
       const y=Math.round(it.transform[5]/2)*2;
-      (rows[y]=rows[y]||[]).push({x:it.transform[4],s:it.str});
+      (rows[y]=rows[y]||[]).push({x:it.transform[4],w:it.width||0,s:it.str});
     }
     Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{
-      out.push(rows[y].sort((a,b)=>a.x-b.x).map(o=>o.s).join(" ").replace(/\s+/g," ").trim());
+      // Colunas distantes na mesma linha viram segmentos separados por "|",
+      // para cliente/equipamento/detalhe não virem mesclados na leitura.
+      const cells=rows[y].sort((a,b)=>a.x-b.x);
+      let line="",prevEnd=null;
+      for(const cell of cells){
+        if(prevEnd!=null&&cell.x-prevEnd>18)line+=" | ";
+        else if(line)line+=" ";
+        line+=cell.s;
+        prevEnd=cell.x+(cell.w||cell.s.length*5);
+      }
+      out.push(line.replace(/\s+/g," ").trim());
     });
   }
   return out.join("\n");
@@ -2276,7 +2438,7 @@ function renderLFConference(){
   <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>
   <p class="muted">Somente o essencial da LF. Item <b>F</b> (fabricação) vai ao PCP; item <b>C/I</b> (compra/importação) é comercial e vai para <b>Compras</b>; item <b>E</b> confere o estoque e o faltante vai para Compras. Você pode trocar o destino de cada item.</p>`;
   if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
-  const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento"].filter(Boolean);
+  const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento",!o.detail&&"Detalhe"].filter(Boolean);
   if(missingFields.length)h+=`<div class="alert"><b>⚠ Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
   h+=`<div class="grid3">
     ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
