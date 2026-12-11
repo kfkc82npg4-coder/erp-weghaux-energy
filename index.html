@@ -414,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
   </div>
 </section>
 
@@ -437,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.1.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.1.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.1.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +466,14 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.2.0";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.2.0",date:"11/12/2026",title:"Lista de separação de obra",items:[
+    "Lista de separação de obra: confere o estoque automaticamente e o que faltar gera relatório de compra com item e quantidade.",
+    "Um almoxarifado só, independente de fábrica ou obra: botão Lista de separação de obra no Estoque e em Compras, aceitando PDF, Excel, Word, CSV e foto, além de lançamento manual.",
+    "Se tiver tudo em estoque, nenhuma compra é gerada."
+  ]},
   {version:"1.1.0",date:"11/12/2026",title:"Estoque unificado",items:[
     "Estoque unificado: materiais, EPIs e ferramentas em uma aba só.",
     "Na aba Estoque, filtre por Todos, Materiais, EPIs ou Ferramentas, cadastre item novo escolhendo o tipo e continue entregando EPI com assinatura, emprestando ferramenta e lançando entrada e saída."
@@ -890,6 +895,8 @@ function renderEstoque(){
     <div class="seg" role="tablist" aria-label="Tipo de item do estoque">${seg.map(([k,l,n])=>`<button type="button" class="${estoqueFilter===k?"active":""}" onclick="estoqueSetFilter('${k}')">${l} (${n})</button>`).join("")}</div>
     <input id="estoqueQ" placeholder="Pesquisa rápida por nome ou código..." value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)">
     ${writeBtn("+ Novo item","newStockItemForm()")}
+    ${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque','separation')"></label>
+    <button class="btn sec" onclick="separationManual()">Separação manual</button>`:""}
     ${canWrite()?`<button class="btn sec" onclick="epiDeliveryForm()">Entregar EPI</button>
     <button class="btn sec" onclick="loanForm()">Emprestar ferramenta</button>
     <button class="btn sec" onclick="movementForm('entrada')">+ Entrada</button>
@@ -2689,7 +2696,7 @@ function renderLFConference(){
     <button class="btn" onclick="lfSave()">✔ Confirmar e salvar (PCP + Compras)</button>
     <button class="btn danger" onclick="lfCancelAsk()">✕ Cancelar importação</button>
   </div>
-  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a requisição em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
+  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a ordem de compra em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
   ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="lfCopyRawText()">📋 Copiar texto lido</button> <span class="muted">Se algum campo vier errado, copie e envie o texto exato para ajuste da leitura.</span></div><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
@@ -3778,6 +3785,14 @@ async function importBackup(input){
           const stripped=data[t].map(row=>{const r={...row};delete r.cost_center;return r});
           ({error}=await sb.from(t).upsert(stripped));
         }
+        // Backup antigo pode trazer coluna que o banco não tem: tira a coluna citada e tenta de novo.
+        for(let tries=0;error&&tries<4;tries++){
+          const m=String(error.message||"").match(/'([a-z_]+)' column|column "([a-z_]+)"/i);
+          const col=m&&(m[1]||m[2]);if(!col)break;
+          const stripped=data[t].map(row=>{const r={...row};delete r[col];return r});
+          data[t]=stripped;
+          ({error}=await sb.from(t).upsert(stripped));
+        }
         if(error)throw new Error(t+": "+error.message);
       }
     }
@@ -3800,31 +3815,42 @@ const LF_DEST_LABEL={pcp:"🏭 Fabricação (PCP)",compras:"🛒 Compras (comerc
 const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
 function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
 function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
-function findMaterialForItem(code,description,materials){
+function findMaterialsForItem(code,description,materials){
+  // Um almoxarifado só: soma todas as linhas que casam com o item.
   const list=materials||D.materials||[];
   const c=normKey(code);
-  if(c){const exact=list.find(m=>normKey(m.code)===c);if(exact)return{material:exact,match:"codigo"}}
-  const target=normKey(description);if(!target)return{material:null,match:""};
-  const tt=descTokens(description);let best=null,bestScore=0;
-  for(const m of list){
-    const md=normKey(m.description);if(!md)continue;
-    if(md===target)return{material:m,match:"descricao"};
+  if(c){
+    const exact=list.filter(m=>normKey(m.code)===c);
+    if(exact.length)return{materials:exact,match:"codigo"};
+  }
+  const target=normKey(description);if(!target)return{materials:[],match:""};
+  const tt=descTokens(description);
+  const scored=list.map(m=>{
+    const md=normKey(m.description);if(!md)return{m,score:0};
+    if(md===target)return{m,score:1};
     const mt=descTokens(m.description);
     const inter=tt.filter(w=>mt.includes(w)).length;
     const score=tt.length&&mt.length?inter/Math.max(tt.length,mt.length):0;
     const containment=md.includes(target)||target.includes(md)?0.85:0;
-    const s=Math.max(score,containment);
-    if(s>bestScore){bestScore=s;best=m}
-  }
-  return bestScore>=0.75?{material:best,match:"descricao"}:{material:null,match:""};
+    return{m,score:Math.max(score,containment)};
+  }).filter(x=>x.score>=0.75);
+  if(!scored.length)return{materials:[],match:""};
+  const best=Math.max(...scored.map(x=>x.score));
+  const mats=scored.filter(x=>x.score>=best-0.001).map(x=>x.m);
+  return{materials:mats,match:"descricao"};
+}
+function findMaterialForItem(code,description,materials){
+  const found=findMaterialsForItem(code,description,materials);
+  return{material:found.materials[0]||null,match:found.match};
 }
 function stockCheckItem(item,materials){
-  const found=findMaterialForItem(item.item_code||item.code,item.description,materials);
-  const inStock=found.material?num(found.material.quantity):0;
+  const found=findMaterialsForItem(item.item_code||item.code,item.description,materials);
+  const inStock=found.materials.reduce((sum,m)=>sum+num(m.quantity),0);
   const qty=num(item.quantity!=null?item.quantity:item.quantity_requested);
   const missing=Math.max(0,qty-inStock);
-  return {material:found.material,match:found.match,inStock,missing,
-    status:!found.material||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
+  return {material:found.materials[0]||null,materials:found.materials,
+    match:found.match,inStock,missing,
+    status:!found.materials.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
 }
 function isCommercialDescription(description){
   const n=normKey(description);
@@ -3901,6 +3927,14 @@ function printPanelHtml(title,bodyHtml,backView){
 
 /* ---------- módulo Compras ---------- */
 function purchaseItemsOf(reqId){return (D.purchase_items||[]).filter(i=>i.request_id===reqId)}
+function ocCodeOf(r){
+  // Código da ordem de compra, estável a partir da data e do id.
+  if(!r)return "OC";
+  const d=r.created_at?new Date(r.created_at):new Date();
+  const ymd=isNaN(d)?"":String(d.getFullYear())+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const tail=String(r.id||"").replace(/[^a-zA-Z0-9]/g,"").slice(-6).toUpperCase()||"000000";
+  return "OC-"+(ymd?ymd+"-":"")+tail;
+}
 function purchaseBadge(status){
   const cls=status==="Recebido"?"ok":status==="Cancelado"?"out":status==="Pendente"?"low":"";
   return `<span class="badge ${cls}">${esc(status)}</span>`;
@@ -3909,18 +3943,18 @@ function renderPurchases(){
   if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
   if(separationDetailId)return renderSeparationDetail(separationDetailId);
   let h="";
-  if(comprasSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase (por último) e toque em Atualizar. Sem isso, requisições e separações não serão salvas.</div>`;
+  if(comprasSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens de compra e separações não serão salvas.</div>`;
   h+=uniPanelHtml("compras",true);
   const q=purchaseSearch.toLowerCase();
   const list=(D.purchase_requests||[]).filter(r=>
     (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
-    (!q||[r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
-  h+=`<div class="panel"><h2>🛒 Compras — requisições por obra</h2>
-  <p class="muted">Itens comerciais da LF, faltantes da separação e compras manuais, vinculados ao centro de custo/obra. Preços só para Administrador e quem ele autorizar.</p>
+    (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+  h+=`<div class="panel"><h2>🛒 Compras — ordens de compra por obra</h2>
+  <p class="muted">Ordens de compra geradas dos itens comerciais da LF, dos faltantes da lista de separação e de compras manuais, vinculadas ao centro de custo/obra. Preços só para Administrador e quem ele autorizar.</p>
   <div class="toolbar">
     <input placeholder="Buscar por centro de custo, SUB ou cliente..." value="${esc(purchaseSearch)}" oninput="purchaseSearch=this.value;renderPurchaseListOnly()" id="purchaseSearchInput">
     <select onchange="purchaseStatusFilter=this.value;render()">${options(PURCHASE_STATUS,purchaseStatusFilter,"Todos os status")}</select>
-    ${canWrite()?'<button class="btn" onclick="purchaseRequestForm(null)">+ Nova requisição</button>':""}
+    ${canWrite()?'<button class="btn" onclick="purchaseRequestForm(null)">+ Nova ordem de compra</button>':""}
   </div><div id="purchaseList">${purchaseListHtml(list)}</div></div>`;
   h+=renderSeparationsSection();
   $("view").innerHTML=h;
@@ -3929,27 +3963,27 @@ function renderPurchaseListOnly(){
   const q=purchaseSearch.toLowerCase();
   const list=(D.purchase_requests||[]).filter(r=>
     (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
-    (!q||[r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+    (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
   const el=$("purchaseList");if(el)el.innerHTML=purchaseListHtml(list);
 }
 function purchaseListHtml(list){
-  if(!list.length)return '<p class="muted">Nenhuma requisição de compras ainda. Itens comerciais da LF e faltantes da separação caem aqui automaticamente.</p>';
-  return `<table><tr><th>Centro de custo / SUB</th><th>Cliente / obra</th><th>Origem</th><th>Prazo</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
+  if(!list.length)return '<p class="muted">Nenhuma ordem de compra ainda. Itens comerciais da LF e faltantes da separação geram ordem de compra aqui automaticamente.</p>';
+  return `<table><tr><th>Ordem de compra</th><th>Centro de custo / SUB</th><th>Cliente / obra</th><th>Origem</th><th>Prazo</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
   ${list.map(r=>{const items=purchaseItemsOf(r.id);
     const missing=items.filter(i=>!["Recebido","Cancelado"].includes(i.status)).length;
-    return `<tr><td><b>${esc(r.cost_center||"-")}</b><br><span class="muted">SUB ${esc(r.sub_number||"-")}</span></td>
+    return `<tr><td><b>${esc(ocCodeOf(r))}</b></td><td><b>${esc(r.cost_center||"-")}</b><br><span class="muted">SUB ${esc(r.sub_number||"-")}</span></td>
     <td>${esc(r.client||"-")}<br><span class="muted">${esc(r.equipment||"")} ${esc(r.detail||"")}</span></td>
     <td>${esc(r.source||"Manual")}</td><td>${fmtD(r.needed_date)}</td>
     <td>${items.length} item(ns)${missing?" · "+missing+" pendente(s)":""}</td>
     <td>${purchaseBadge(r.status)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="purchaseDetailId='${r.id}';render()">Abrir</button>
-    <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Relatório</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','requisição centro de custo ${esc(r.cost_center||"")}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
+    <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Imprimir OC</button>
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','ordem de compra ${esc(ocCodeOf(r))}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
 }
 function purchaseRequestForm(id){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   const r=id?(D.purchase_requests||[]).find(x=>x.id===id):{};
-  openModal(`<h2>${id?"Editar":"Nova"} requisição de compras</h2><form id="f"><div class="grid2">
+  openModal(`<h2>${id?"Editar":"Nova"} ordem de compra</h2><form id="f"><div class="grid2">
   ${field("Centro de custo / obra","cost_center","text",r.cost_center||"")}
   ${field("SUB Nº","sub_number","text",r.sub_number||"")}
   ${field("Cliente","client","text",r.client||"")}
@@ -3963,7 +3997,7 @@ function purchaseRequestForm(id){
   $("f").onsubmit=async e=>{
     e.preventDefault();const o=cleanDates(formData(e.target),["needed_date"]);
     if(!id){o.source="Manual";o.created_by=currentUser.id}
-    const saved=await saveRow("purchase_requests",o,id,"requisição de compras");
+    const saved=await saveRow("purchase_requests",o,id,"ordem de compra");
     if(saved&&!id)purchaseDetailId=saved.id;
     render();
   };
@@ -3976,10 +4010,10 @@ function renderPurchaseDetail(id){
   const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
   let h=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
-    ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar requisição</button>
+    ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
-    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Relatório de compras da obra</button></div>
-  <h2>🛒 Compras — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
+    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Imprimir relatório de compra</button></div>
+  <h2>🛒 Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
   <p class="muted">${esc(r.client||"")} ${r.equipment?"· "+esc(r.equipment):""} ${r.detail?"· "+esc(r.detail):""}<br>
   Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""} · Prazo: ${fmtD(r.needed_date)}${r.notes?"<br>"+esc(r.notes):""}</p>
   <div class="lf-items">${items.map(i=>{const b=purchaseBudgetOf(i.id);
@@ -3999,8 +4033,8 @@ function renderPurchaseDetail(id){
       <button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
       ${i.status!=="Recebido"?`<button class="btn small" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido — lançar entrada</button>`:'<span class="badge ok">Entrada lançada</span>'}
       ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description)}')">Excluir</button>`:""}
-    </div>`:""}</div>`}).join("")||'<p class="muted">Nenhum item nesta requisição ainda.</p>'}</div>
-  ${showPrices&&total?`<p style="margin-top:12px"><b>Total orçado da requisição: ${money(total)}</b> <span class="muted">(só Adm/autorizado vê valores)</span></p>`:""}
+    </div>`:""}</div>`}).join("")||'<p class="muted">Nenhum item nesta ordem de compra ainda.</p>'}</div>
+  ${showPrices&&total?`<p style="margin-top:12px"><b>Total orçado da ordem de compra: ${money(total)}</b> <span class="muted">(só Adm/autorizado vê valores)</span></p>`:""}
   </div>`;
   $("view").innerHTML=h;
 }
@@ -4057,28 +4091,30 @@ async function purchaseReceiveItem(itemId){
   const qty=num(i.quantity_to_buy)||num(i.quantity_needed);
   if(qty<=0){toast("Quantidade a comprar está zerada.");return}
   try{
+    const req=(D.purchase_requests||[]).find(r=>r.id===i.request_id);
     const found=findMaterialForItem(i.item_code,i.description);
     let mat=found.material;
     if(!mat){
-      const {data,error}=await sb.from("materials").insert({
+      // Material comprado entra no estoque único do almoxarifado.
+      const payload={
         code:i.item_code||("CMP-"+Date.now().toString(36).toUpperCase()),
         description:i.description,category:"Outros",unit:i.unit||"un",quantity:0,min_stock:0,
-        supplier:i.supplier||null,notes:"Cadastrado pelo recebimento de compras."}).select().single();
+        supplier:i.supplier||null,notes:"Cadastrado pelo recebimento da compra."};
+      const {data,error}=await sb.from("materials").insert(payload).select().single();
       if(error)throw new Error("cadastrar material: "+error.message);
       mat=data;D.materials.unshift(mat);
     }
-    const req=(D.purchase_requests||[]).find(r=>r.id===i.request_id);
     const {data:mov,error}=await sb.from("movements").insert({
       material_id:mat.id,type:"entrada",quantity:qty,supplier:i.supplier||null,
       invoice_number:null,responsible:profile.name||currentUser.email,
-      reason:"Recebimento de compras — centro de custo "+((req&&req.cost_center)||"-")}).select().single();
+      reason:"Recebimento da compra "+ocCodeOf(req)+" — centro de custo "+((req&&req.cost_center)||"-")}).select().single();
     if(error)throw new Error("entrada: "+error.message);
     await sb.from("materials").update({quantity:num(mat.quantity)+qty}).eq("id",mat.id);
     const up=await sb.from("purchase_items").update({status:"Recebido",stock_entry_movement_id:mov.id}).eq("id",i.id);
     if(up.error)throw new Error("atualizar item: "+up.error.message);
     if(req&&purchaseItemsOf(req.id).every(x=>x.id===i.id||["Recebido","Cancelado"].includes(x.status)))
       await sb.from("purchase_requests").update({status:"Recebido"}).eq("id",req.id);
-    await audit("receber_compra","purchase_items",i.id,{descricao:i.description,quantidade:qty});
+    await audit("receber_compra","purchase_items",i.id,{descricao:i.description,quantidade:qty,ordem_compra:ocCodeOf(req)});
     await loadAll();toast("Item recebido e entrada lançada no estoque.");
   }catch(e){toast("Erro ao receber: "+e.message)}
 }
@@ -4086,7 +4122,8 @@ function printPurchaseReport(requestId){
   const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
   const items=purchaseItemsOf(requestId),showPrices=canSeePrices();
   const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
-  const body=`<p><b>Obra / centro de custo:</b> ${esc(r.cost_center||"-")} · <b>SUB:</b> ${esc(r.sub_number||"-")}<br>
+  const body=`<p><b>Relatório de compra / Ordem de compra:</b> ${esc(ocCodeOf(r))} · <b>Emitida em:</b> ${fmtDT(r.created_at)}<br>
+  <b>Obra / centro de custo:</b> ${esc(r.cost_center||"-")} · <b>SUB:</b> ${esc(r.sub_number||"-")}<br>
   <b>Cliente:</b> ${esc(r.client||"-")} ${r.equipment?"· <b>Equipamento:</b> "+esc(r.equipment):""} ${r.detail?"· <b>Detalhe:</b> "+esc(r.detail):""}<br>
   <b>Origem:</b> ${esc(r.source||"Manual")} · <b>Prazo:</b> ${fmtD(r.needed_date)} · <b>Status:</b> ${esc(r.status)}</p>
   <table><tr><th>Item</th><th>Peça / material</th><th>Desenho</th><th>Necessário</th><th>Em estoque</th><th>A comprar</th><th>Fornecedor</th>${showPrices?"<th>Valor unit.</th><th>Total</th>":""}<th>Status</th></tr>
@@ -4099,9 +4136,10 @@ function printPurchaseReport(requestId){
     ${showPrices?`<td>${b&&num(b.unit_price)?money(b.unit_price):"-"}</td><td>${b&&num(b.unit_price)?money(num(b.unit_price)*num(i.quantity_to_buy)):"-"}</td>`:""}
     <td>${esc(i.status)}</td></tr>`}).join("")}</table>
   ${showPrices&&total?`<p><b>Total orçado: ${money(total)}</b></p>`:""}
-  ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras")}`;
+  ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras")}
+  <p class="muted" style="margin-top:18px">Ordem de compra ${esc(ocCodeOf(r))} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   purchaseDetailId=null;
-  $("view").innerHTML=printPanelHtml("Relatório de compras da obra — centro de custo "+(r.cost_center||"-"),body,"compras");
+  $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,"compras");
 }
 
 /* ---------- lista de separação de material para obra/service ---------- */
@@ -4116,9 +4154,10 @@ function itemStockBadge(status){
 }
 function renderSeparationsSection(){
   const list=D.material_separations||[];
-  return `<div class="panel"><h2>📦 Separação de material para obra / service</h2>
-  <p class="muted">Jogue a lista de separação no importador automático ou cadastre manualmente: o sistema confere o estoque, mostra disponível/parcial/em falta e manda o faltante para Compras da obra.</p>
-  <div class="toolbar">${canWrite()?'<button class="btn" onclick="separationManual()">+ Nova separação</button>':""}</div>
+  return `<div class="panel"><h2>📋 Lista de separação de obra</h2>
+  <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a lista de separação de material da obra em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta e o que não tiver gera o <b>relatório de compra</b> da obra, especificando item e quantidade. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
+  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'compras','separation')"></label>
+  <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
   ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
   ${list.map(s=>{const items=separationItemsOf(s.id);
     const missing=items.filter(i=>num(i.quantity_missing)>0&&!["Separado","Entregue"].includes(i.status)).length;
@@ -4180,8 +4219,7 @@ function parseSeparationText(text,fileName,rows){
       }
     }
   }
-  items=items.filter(i=>i.description).map(i=>({...i,...stockCheckItem(
-    {item_code:i.item_code,description:i.description,quantity:i.quantity_requested})}));
+  items=items.filter(i=>i.description).map(i=>({...i,...stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})}));
   return {header:head,items,rawText:String(text||""),fileName:fileName||""};
 }
 function separationManual(){
@@ -4215,12 +4253,12 @@ function renderSeparationReview(){
   const hd=sepImport.header;
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
   const cards=sepImport.items.map((i,idx)=>{
-    const check=i.status?i:stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested});
+    const check=stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested});
     return `<div class="import-card sep-item-row">
     <div class="import-card-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Material sem descrição")}</div>
     <span class="lf-item-qty">${i.quantity_requested!=null?num(i.quantity_requested).toLocaleString("pt-BR"):"-"} ${esc(i.unit||"")}</span></div>
     <div style="margin-top:7px">${itemStockBadge(check.status)}
-    <span class="muted"> em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" · faltam <b>"+num(check.missing).toLocaleString("pt-BR")+"</b> (vai para Compras)":""}${check.material?" · "+esc(check.material.code||"")+" "+esc(check.material.description):" · não encontrado no almoxarifado"}</span></div>
+    <span class="muted"> pedido: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · faltante: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.material?" · "+esc(check.material.code||"")+" "+esc(check.material.description):" · não encontrado no estoque"}</span></div>
     <div class="import-fields">
       <div class="field wide"><label>Nome / descrição do material</label><input class="sep-i-desc" value="${esc(i.description||"")}"></div>
       <div class="field"><label>Código</label><input class="sep-i-code" value="${esc(i.item_code||"")}"></div>
@@ -4229,9 +4267,17 @@ function renderSeparationReview(){
     </div>
     <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">Remover item</button></div>`;
   }).join("");
-  openModal(`<h2>Conferir lista de separação — obra / service</h2>
+  const checks=sepImport.items.filter(i=>i.description).map(i=>stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested}));
+  const missingItems=sepImport.items.filter(i=>i.description).map(i=>({item:i,check:stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})})).filter(x=>num(x.check.missing)>0);
+  const missingCount=missingItems.length;
+  const okCount=checks.filter(c=>c.status==="Disponível").length;
+  const partialCount=checks.filter(c=>c.status==="Parcial").length;
+  const outCount=checks.filter(c=>c.status==="Em falta").length;
+  const summary=!checks.length?"":`<div class="alert" style="${missingCount?"":"background:#e6f4ea;border-color:#a7d7b5"}"><b>Conferência do estoque:</b> ${okCount} disponível(is) · ${partialCount} parcial(is) · ${outCount} em falta.${missingCount?`<br><b>⚠ Vai para o relatório de compra da obra${hd.cost_center?" (centro de custo "+esc(hd.cost_center)+")":""}:</b> ${missingItems.map(x=>esc(x.item.description)+" — comprar <b>"+num(x.check.missing).toLocaleString("pt-BR")+" "+esc(x.item.unit||"")+"</b>").join(" · ")}`:"<br><b>✔ Tudo disponível em estoque.</b> Nenhuma compra será gerada."}</div>`;
+  openModal(`<h2>Conferir lista de separação de obra</h2>
   <p class="muted">${sepImport.fileName?"Arquivo: <b>"+esc(sepImport.fileName)+"</b><br>":""}
-  O sistema já conferiu o estoque de cada item. <b>O que faltar vai automaticamente para Compras</b> da obra ao confirmar. O estoque só baixa quando você separar/entregar.</p>
+  O sistema já conferiu o estoque de cada item no almoxarifado. <b>O que não tiver gera o relatório de compra</b> da obra ao confirmar, especificando item e quantidade. O estoque só baixa quando você separar/entregar.</p>
+  ${summary}
   <div class="grid3">
     ${f("Centro de custo / obra","sep_cost_center","text",hd.cost_center)}
     ${f("Cliente","sep_client","text",hd.client)}
@@ -4254,7 +4300,9 @@ async function saveSeparation(){
   if(!sepImport||sepImport.saving)return;
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   collectSeparation();
-  const items=sepImport.items.filter(i=>i.description);
+  // Confere o estoque de novo ao salvar, item a item.
+  const items=sepImport.items.filter(i=>i.description).map(i=>({...i,
+    ...stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})}));
   if(!items.length){toast("Informe pelo menos um item.");return}
   sepImport.saving=true;
   try{
@@ -4269,16 +4317,18 @@ async function saveSeparation(){
     }
     const sepId=sepImport.savedId;
     if(!sepImport.itemsSaved){
-      const {data,error}=await sb.from("separation_items").insert(items.map(i=>({
+      const rows=items.map(i=>({
         separation_id:sepId,material_id:i.material?i.material.id:null,
         item_code:i.item_code||null,description:i.description,
         quantity_requested:num(i.quantity_requested),quantity_available:num(i.inStock),
-        quantity_missing:num(i.missing),unit:i.unit||null,status:i.status}))).select();
+        quantity_missing:num(i.missing),unit:i.unit||null,status:i.status}));
+      const {data,error}=await sb.from("separation_items").insert(rows).select();
       if(error)throw new Error("itens da separação: "+error.message);
       D.separation_items.push(...(data||[]));sepImport.itemsSaved=true;
     }
-    let purchaseMsg="";
+    let purchaseMsg="",ocCode="";
     const missing=items.filter(i=>num(i.missing)>0);
+    if(!missing.length)purchaseMsg=" Tudo disponível em estoque — nenhuma compra gerada.";
     if(missing.length&&!sepImport.purchaseDone){
       const res=await ensurePurchaseRequest({
         cost_center:hd.cost_center,client:hd.client,detail:hd.service_name,
@@ -4287,12 +4337,13 @@ async function saveSeparation(){
         missing.map(i=>({item_code:i.item_code,description:i.description,
           quantity_needed:num(i.quantity_requested),quantity_in_stock:num(i.inStock),
           quantity_to_buy:num(i.missing),unit:i.unit,acquisition:"Compra",
-          notes:"Faltante da lista de separação"})));
+          notes:"Faltante da lista de separação — relatório de compra da obra"})));
       sepImport.purchaseDone=true;
-      purchaseMsg=" "+missing.length+" item(ns) em falta foram para Compras da obra.";
+      ocCode=ocCodeOf(res.request);
+      purchaseMsg=" Relatório de compra "+ocCode+" gerado com "+missing.length+" item(ns) faltante(s) da obra.";
     }
     await audit("criar_separacao","material_separations",sepId,
-      {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length});
+      {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length,ordem_compra:ocCode||null});
     sepImport=null;uniMarkActiveDone();
     closeModal();view="compras";separationDetailId=sepId;
     await loadAll();toast("Separação salva."+purchaseMsg);
@@ -4305,6 +4356,7 @@ function renderSeparationDetail(id){
   const s=(D.material_separations||[]).find(x=>x.id===id);
   if(!s){separationDetailId=null;return renderPurchases()}
   const items=separationItemsOf(id);
+  const oc=(D.purchase_requests||[]).find(r=>r.source_reference==="SEP-"+id&&r.status!=="Cancelado");
   $("view").innerHTML=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="separationDetailId=null;render()">← Voltar</button>
     <button class="btn sec" onclick="printSeparation('${s.id}')">🖨 Imprimir lista de separação</button>
@@ -4312,31 +4364,49 @@ function renderSeparationDetail(id){
   </div>
   <h2>📦 Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
   <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}</p>
+  ${oc?`<div class="alert"><b>🛒 Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação.
+    <button class="btn sec small" onclick="separationDetailId=null;purchaseDetailId='${oc.id}';render()">Abrir relatório de compra</button>
+    <button class="btn sec small" onclick="printPurchaseReport('${oc.id}')">Imprimir relatório de compra</button></div>`
+    :items.length&&items.every(i=>num(i.quantity_missing)<=0)?`<div class="alert" style="background:#e6f4ea;border-color:#a7d7b5"><b>✔ Tudo disponível em estoque</b> — nenhuma compra foi gerada para esta separação.</div>`:""}
   <div class="lf-items">${items.map(i=>`<div class="lf-item-card">
     <div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
     <span class="lf-item-qty">${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
     <div class="lf-item-meta">${itemStockBadge(i.status)}
-    <span>Em estoque: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
-    ${num(i.quantity_missing)>0?`<span>Faltam: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (em Compras)</span>`:""}
+    <span>Disponível: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
+    ${num(i.quantity_missing)>0?`<span>Faltam: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (relatório de compra)</span>`:""}
     </div></div>`).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
 }
 async function deliverSeparation(id){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
-  const items=separationItemsOf(id).filter(i=>!i.movement_id&&i.material_id&&num(i.quantity_available)>0);
+  const items=separationItemsOf(id).filter(i=>!i.movement_id&&num(i.quantity_available)>0);
   if(!items.length){toast("Nenhum item disponível para separar/entregar.");return}
   try{
     for(const i of items){
-      const mat=matById(i.material_id);if(!mat)continue;
-      const qty=Math.min(num(i.quantity_requested),num(mat.quantity));
-      if(qty<=0)continue;
-      const {data:mov,error}=await sb.from("movements").insert({
-        material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
-        reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
-      if(error)throw new Error("saída "+i.description+": "+error.message);
-      await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
-      await sb.from("separation_items").update({
-        status:qty>=num(i.quantity_requested)?"Entregue":"Separado",movement_id:mov.id}).eq("id",i.id);
+      // Baixa do estoque único do almoxarifado, até completar o pedido.
+      const check=stockCheckItem({item_code:i.item_code,description:i.description,
+        quantity:i.quantity_requested});
+      let sources=check.materials.filter(m=>num(m.quantity)>0);
+      if(!sources.length&&i.material_id){const m=matById(i.material_id);if(m&&num(m.quantity)>0)sources=[m]}
+      let remaining=num(i.quantity_requested),delivered=0,firstMovementId=null;
+      for(const mat of sources){
+        if(remaining<=0)break;
+        const qty=Math.min(remaining,num(mat.quantity));
+        if(qty<=0)continue;
+        const {data:mov,error}=await sb.from("movements").insert({
+          material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
+          reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
+        if(error)throw new Error("saída "+i.description+": "+error.message);
+        if(!firstMovementId)firstMovementId=mov.id;
+        await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
+        mat.quantity=num(mat.quantity)-qty;
+        remaining-=qty;delivered+=qty;
+      }
+      if(delivered>0){
+        const upd={status:delivered>=num(i.quantity_requested)?"Entregue":"Separado",movement_id:firstMovementId};
+        const res=await sb.from("separation_items").update(upd).eq("id",i.id);
+        if(res.error)throw new Error("atualizar item da separação: "+res.error.message);
+      }
     }
     await sb.from("material_separations").update({status:"Entregue"}).eq("id",id);
     await audit("entregar_separacao","material_separations",id,{centro_custo:s.cost_center});
@@ -4349,7 +4419,7 @@ function printSeparation(id){
   const body=`<p><b>Obra / centro de custo:</b> ${esc(s.cost_center||"-")} · <b>Cliente:</b> ${esc(s.client||"-")}
   ${s.service_name?"· <b>Service:</b> "+esc(s.service_name):""}<br>
   <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}</p>
-  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Pedido</th><th>Em estoque</th><th>Falta</th><th>Situação</th></tr>
+  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Pedido</th><th>Em estoque</th><th>Faltante</th><th>Situação</th></tr>
   ${items.map(i=>`<tr><td>☐</td><td>${esc(i.item_code||"-")}</td><td><b>${esc(i.description)}</b></td>
     <td>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
     <td>${num(i.quantity_available).toLocaleString("pt-BR")}</td>
@@ -4616,16 +4686,16 @@ function uniDrop(ev,context){
   const files=ev.dataTransfer&&ev.dataTransfer.files?[...ev.dataTransfer.files]:[];
   if(files.length)uniEnqueue(files,context);
 }
-function uniPickFiles(input,context){
+function uniPickFiles(input,context,forceDestination){
   const files=input.files?[...input.files]:[];
   input.value="";
-  if(files.length)uniEnqueue(files,context);
+  if(files.length)uniEnqueue(files,context,forceDestination);
 }
-function uniEnqueue(files,context){
+function uniEnqueue(files,context,forceDestination){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   files.forEach(file=>{
     uniQueue.push({id:"uni"+(++uniSeq)+Date.now().toString(36),file,fileName:file.name||"arquivo",
-      context:context||view,status:"aguardando",progress:0,typeLabel:"",destination:"",confidence:"",
+      context:context||view,forceDestination:forceDestination||"",status:"aguardando",progress:0,typeLabel:"",destination:"",confidence:"",
       message:"Na fila.",payload:null,rawText:"",rows:null,options:null});
   });
   renderUniQueue();
@@ -4884,7 +4954,7 @@ function uniPrepareDestination(entry,destination){
     entry.payload={kind:"separation",data:{...parsed,savedId:null,itemsSaved:false,purchaseDone:false,saving:false}};
     entry.destination="separation";entry.typeLabel="Lista de separação de material";
     const missing=parsed.items.filter(i=>num(i.missing)>0).length;
-    entry.message=`${parsed.items.length} item(ns) · ${missing} com falta (vai para Compras). Confira estoque e quantidades.`;
+    entry.message=`${parsed.items.length} item(ns) · ${missing} com falta (gera relatório de compra). Confira as quantidades.`;
   }else if(destination==="quote"){
     if(!canSeePrices()){
       entry.payload=null;entry.destination="quote";entry.typeLabel="Orçamento / proposta";
@@ -4907,6 +4977,8 @@ function uniPrepareDestination(entry,destination){
   return entry;
 }
 function uniApplyClassification(entry,classification){
+  // Botão "Lista de separação de obra": o arquivo é separação, sem adivinhar.
+  if(entry.forceDestination)return uniPrepareDestination(entry,entry.forceDestination);
   entry.confidence=classification.confidence||"";
   if(classification.type==="unknown"){
     entry.status="escolha";entry.destination="unknown";entry.typeLabel="Documento não reconhecido";
@@ -5094,6 +5166,7 @@ async function uniProcessEntry(entry){
   }
   if(ext==="xml"||/xml/i.test(file.type||"")){
     const text=await file.text();entry.rawText=text;
+    if(entry.forceDestination)return uniPrepareDestination(entry,entry.forceDestination);
     if(/<det[\s>]/.test(text)&&/<infNFe[\s>]|<NFe[\s>]/.test(text)){
       const parsed=parseNFeXml(text,uniContextOnlyEpi(entry.context));
       entry.payload={kind:"materials",data:uniMakeMatImport(parsed.items,
