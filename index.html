@@ -263,6 +263,34 @@ canvas#sig{border-radius:12px}
 .lf-item-fields .wide{grid-column:span 2}
 .lf-item-fields input{width:100%;min-width:0}
 @media(max-width:700px){.lf-item-fields{grid-template-columns:1fr 1fr}.lf-item-fields .wide{grid-column:1/-1}.lf-item-title{flex-basis:100%}}
+
+/* ---------- modal com Voltar fixo (celular e PC) ---------- */
+#modalWrap{align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden}
+.modal{padding:0;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden;margin:0}
+.modal-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,#fff,#f4f8fc);border-bottom:1px solid var(--line)}
+.modal-head h2{flex:1;margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.modal-back,.modal-x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-weight:750;cursor:pointer;touch-action:manipulation}
+.modal-back{background:#e8f3fd;color:var(--navy);border:1px solid #c7def5;padding:8px 14px}
+.modal-x{background:#fff;color:var(--navy);border:1px solid var(--line);font-size:20px;padding:8px 12px}
+.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 22px 22px}
+.modal-actions{position:sticky;bottom:-22px;z-index:4;display:flex;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 0 4px;margin-top:14px}
+.modal-actions .btn{min-height:46px;flex:1 1 140px}
+#confirmWrap{display:none;position:fixed;inset:0;background:rgba(6,22,42,.62);z-index:90;align-items:center;justify-content:center;padding:16px}
+.confirm-box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:440px;box-shadow:var(--shadow-lg)}
+.confirm-box .btn{min-height:46px;flex:1 1 150px}
+.import-card{border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:14px;padding:14px;margin-bottom:12px;background:rgba(255,255,255,.97)}
+.import-card.has-error{border-left-color:var(--bad);background:#fff7f7}
+.import-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.import-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:10px}
+.import-fields .field{margin:0;min-width:0}.import-fields .wide{grid-column:span 2}
+.import-error{color:#991b1b;font-weight:700;font-size:13px;margin-top:8px}
+@media(max-width:700px){
+  .modal{max-height:calc(100dvh - 16px);border-radius:16px}
+  .modal-body{padding:14px 14px 18px}
+  .modal-actions{bottom:-18px}
+  .modal-head{padding:8px 10px}.modal-head h2{font-size:16px}
+  .import-fields{grid-template-columns:1fr 1fr}.import-fields .wide{grid-column:1/-1}
+}
 /* ---------- celular ---------- */
 @media(max-width:860px){
   aside{width:min(284px,87vw);box-shadow:18px 0 44px rgba(7,29,56,.35)}
@@ -562,9 +590,88 @@ function renderDashboard(){
 }
 
 /* ---------- modal / formulário genérico ---------- */
-function openModal(html){$("modalBox").innerHTML=html;$("modalWrap").style.display="flex"}
-function closeModal(){$("modalWrap").style.display="none";$("modalBox").innerHTML=""}
-$("modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal()});
+/* Voltar sempre visível: cabeçalho fixo com ← Voltar + título + X,
+   rolagem só no corpo e Cancelar/Salvar fixos no rodapé do formulário.
+   Antes o modal era uma caixa longa sem voltar: o Cancelar ficava só
+   no fim do cadastro, fora da tela no celular. */
+let modalSnapshot=null, modalDirtyFlag=false;
+function modalFormState(){
+  const form=$("modalBox").querySelector("form");
+  if(!form)return null;
+  const parts=[];
+  form.querySelectorAll("input,select,textarea").forEach(el=>{
+    if(el.type==="file")parts.push(el.name+"=file:"+(el.files&&el.files[0]?el.files[0].name:""));
+    else if(el.type==="checkbox"||el.type==="radio")parts.push(el.name+"="+(el.checked?"1":"0")+":"+el.value);
+    else parts.push(el.name+"="+el.value);
+  });
+  return parts.join("\n");
+}
+function modalIsDirty(){
+  if(modalDirtyFlag)return true;
+  if(modalSnapshot===null)return false;
+  return modalFormState()!==modalSnapshot;
+}
+function openModal(html){
+  const tmp=document.createElement("div");tmp.innerHTML=html;
+  const h2=tmp.querySelector("h2");
+  const title=h2?h2.textContent.trim():"Detalhes";
+  if(h2)h2.remove();
+  // Cancelar/Fechar dos formulários passam pela confirmação de descarte.
+  tmp.querySelectorAll("[onclick]").forEach(el=>{
+    const oc=el.getAttribute("onclick")||"";
+    if(oc.trim()==="closeModal()")el.setAttribute("onclick","requestCloseModal()");
+  });
+  const form=tmp.querySelector("form");
+  if(form){
+    const rows=[...form.querySelectorAll(":scope > div")].filter(d=>d.querySelector("button"));
+    const actions=rows[rows.length-1];
+    if(actions)actions.classList.add("modal-actions");
+  }
+  $("modalBox").innerHTML=
+    `<div class="modal-head"><button type="button" class="modal-back" onclick="requestCloseModal()" aria-label="Voltar">← Voltar</button>`+
+    `<h2>${esc(title)}</h2>`+
+    `<button type="button" class="modal-x" onclick="requestCloseModal()" aria-label="Fechar">×</button></div>`+
+    `<div class="modal-body">${tmp.innerHTML}</div>`;
+  $("modalWrap").style.display="flex";
+  document.body.style.overflow="hidden";
+  modalDirtyFlag=false;
+  modalSnapshot=modalFormState();
+  const sig=$("sig");
+  if(sig)sig.addEventListener("pointerdown",()=>{modalDirtyFlag=true});
+  const body=$("modalBox").querySelector(".modal-body");
+  if(body)body.scrollTop=0;
+}
+function closeModal(){
+  hideDiscardConfirm();
+  $("modalWrap").style.display="none";$("modalBox").innerHTML="";$("modalBox").style.maxWidth="";
+  document.body.style.overflow="";
+  modalSnapshot=null;modalDirtyFlag=false;
+}
+function requestCloseModal(){
+  if($("modalWrap").style.display!=="flex")return;
+  if(modalIsDirty()){showDiscardConfirm();return}
+  closeModal();
+}
+function showDiscardConfirm(){
+  let w=$("confirmWrap");
+  if(!w){w=document.createElement("div");w.id="confirmWrap";document.body.appendChild(w)}
+  w.innerHTML=`<div class="confirm-box" role="alertdialog" aria-label="Descartar alterações">
+    <h2>Descartar o que foi digitado?</h2>
+    <p class="muted">Você fez alterações neste cadastro e ainda não salvou. Se voltar agora, elas serão perdidas.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn sec" onclick="hideDiscardConfirm()">Continuar editando</button>
+      <button type="button" class="btn danger" onclick="closeModal()">Descartar e voltar</button>
+    </div></div>`;
+  w.style.display="flex";
+}
+function hideDiscardConfirm(){const w=$("confirmWrap");if(w){w.style.display="none";w.innerHTML=""}}
+$("modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")requestCloseModal()});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const w=$("confirmWrap");
+  if(w&&w.style.display==="flex"){hideDiscardConfirm();return}
+  if($("modalWrap").style.display==="flex")requestCloseModal();
+});
 function field(label,name,type="text",value="",extra=""){
   if(type==="select")return `<div class="field"><label>${label}</label><select name="${name}" ${extra}>${value}</select></div>`;
   if(type==="textarea")return `<div class="field"><label>${label}</label><textarea name="${name}" rows="2" ${extra}>${esc(value)}</textarea></div>`;
@@ -627,6 +734,9 @@ function renderMaterials(onlyEpi){
     <input id="q" placeholder="Pesquisa rápida por nome ou código..." oninput="filterTable(this.value)">
     ${onlyEpi?"":`<select id="catFilter" onchange="filterCat(this.value)">${options(CATS,"","Todas as categorias")}</select>`}
     ${writeBtn(onlyEpi?"+ Novo EPI":"+ Novo material",`materialForm(null,${onlyEpi})`)}
+    ${canWrite()?`<button class="btn sec" onclick="pickImportFile('sheet',${onlyEpi})">Importar planilha</button>
+    <button class="btn sec" onclick="pickImportFile('invoice',${onlyEpi})">Importar nota fiscal</button>
+    <button class="btn sec" onclick="downloadMaterialTemplate()">Baixar modelo de planilha</button>`:""}
     ${onlyEpi&&canWrite()?'<button class="btn" onclick="epiDeliveryForm()">Entregar EPI</button>':""}
   </div>
   <table id="mainTable"><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Local</th>${onlyEpi?"<th>CA / validade</th>":canSeePrices()?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
@@ -689,6 +799,421 @@ function materialForm(id,onlyEpi){
     await saveRow("materials",o,id,o.description);
   };
 }
+/* ---------- importar materiais: planilha e nota fiscal ---------- */
+let matImport=null;
+const IMPORT_FIELDS=["code","description","category","unit","quantity","min_stock","location","supplier","brand","unit_value","notes","ca","size"];
+const IMPORT_HEADER_ALIASES={
+  code:["codigo","cod","codigo interno","cod produto","codigo produto","cprod","referencia","sku","codigo material"],
+  description:["descricao","material","produto","descricao material","descricao do material","nome","item","xprod","denominacao","descricao produto"],
+  category:["categoria","grupo","tipo"],
+  unit:["unidade","un","und","ucom","unidade medida"],
+  quantity:["quantidade","qtd","qtde","estoque","saldo","quantidade atual","qcom"],
+  min_stock:["estoque minimo","minimo","estoque min","qtd minima","quantidade minima"],
+  location:["localizacao","local","prateleira","endereco","posicao"],
+  supplier:["fornecedor","emitente","empresa"],
+  brand:["marca","fabricante"],
+  unit_value:["valor unitario","valor","preco","preco unitario","valor unit","vuncom","custo unitario","custo"],
+  notes:["observacoes","observacao","obs","nota"],
+  ca:["ca","certificado aprovacao","numero ca"],
+  size:["tamanho","tam","numeracao"]
+};
+function importNormHeader(v){return stripAccents(String(v??"")).toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+function importHeaderField(v){
+  const n=importNormHeader(v);
+  for(const [field,aliases] of Object.entries(IMPORT_HEADER_ALIASES))if(aliases.includes(n))return field;
+  return null;
+}
+function importNumber(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="number")return isFinite(v)?v:null;
+  return parseBRNumber(String(v).replace(/R\$/gi,"").trim());
+}
+function importCategory(v,onlyEpi){
+  const raw=String(v??"").trim();
+  if(!raw)return {category:onlyEpi?"EPIs":"Outros",warning:""};
+  const n=importNormHeader(raw);
+  const found=CATS.find(c=>importNormHeader(c)===n);
+  if(found)return {category:found,warning:""};
+  const syn={"epi":"EPIs","epis":"EPIs","equipamento de protecao":"EPIs","materia prima":"Matéria-prima","consumivel":"Consumíveis","consumiveis":"Consumíveis","manutencao":"Materiais de manutenção","escritorio":"Materiais de escritório","ferramenta":"Ferramentas","epc":"EPCs","epcs":"EPCs"};
+  if(syn[n])return {category:syn[n],warning:""};
+  return {category:onlyEpi?"EPIs":"Outros",warning:'Categoria "'+raw+'" não reconhecida; entrou como '+(onlyEpi?"EPIs":"Outros")+"."};
+}
+function normalizeImportItem(raw,onlyEpi){
+  const cat=importCategory(raw.category,onlyEpi);
+  const item={
+    code:String(raw.code??"").trim(),
+    description:String(raw.description??"").trim(),
+    category:onlyEpi&&(!raw.category||cat.category==="Outros")?"EPIs":cat.category,
+    unit:String(raw.unit??"").trim()||"un",
+    quantity:importNumber(raw.quantity),
+    min_stock:importNumber(raw.min_stock),
+    location:String(raw.location??"").trim(),
+    supplier:String(raw.supplier??"").trim(),
+    brand:String(raw.brand??"").trim(),
+    unit_value:importNumber(raw.unit_value),
+    notes:String(raw.notes??"").trim(),
+    ca:String(raw.ca??"").trim(),
+    size:String(raw.size??"").trim(),
+    _warning:cat.warning||raw._warning||""
+  };
+  if(item.quantity==null)item.quantity=0;
+  if(item.min_stock==null)item.min_stock=0;
+  return item;
+}
+function importItemErrors(item){
+  const errs=[];
+  if(!item.description)errs.push("sem descrição");
+  if(item.quantity==null||isNaN(item.quantity)||item.quantity<0)errs.push("quantidade inválida");
+  if(item.min_stock==null||isNaN(item.min_stock)||item.min_stock<0)errs.push("estoque mínimo inválido");
+  if(item.unit_value!=null&&(isNaN(item.unit_value)||item.unit_value<0))errs.push("valor unitário inválido");
+  return errs;
+}
+function isImportExample(item){
+  return /^exemplo\b/i.test(item.code||"")||/^exemplo\b/i.test(item.description||"");
+}
+function rowsToImportItems(rows,onlyEpi){
+  const clean=(rows||[]).filter(r=>Array.isArray(r)&&r.some(c=>String(c??"").trim()!==""));
+  if(!clean.length)return [];
+  let headerIdx=-1,map=null;
+  for(let i=0;i<Math.min(clean.length,10);i++){
+    const m=clean[i].map(importHeaderField);
+    if(m.includes("description")||m.filter(Boolean).length>=3){headerIdx=i;map=m;break}
+  }
+  const order=["code","description","category","unit","quantity","min_stock","location","supplier","brand","unit_value","notes"];
+  const dataRows=headerIdx>=0?clean.slice(headerIdx+1):clean;
+  const items=[];
+  for(const row of dataRows){
+    const raw={};
+    row.forEach((cell,idx)=>{
+      const field=map?map[idx]:order[idx];
+      if(field&&raw[field]==null)raw[field]=cell;
+    });
+    const item=normalizeImportItem(raw,onlyEpi);
+    if(isImportExample(item))continue;
+    if(!item.code&&!item.description)continue;
+    items.push(item);
+  }
+  return items;
+}
+function parseCsvText(text){
+  const firstLine=String(text||"").split(/\r?\n/).find(l=>l.trim())||"";
+  const semi=(firstLine.match(/;/g)||[]).length, comma=(firstLine.match(/,/g)||[]).length;
+  const delim=semi>=comma?";":",";
+  const rows=[];let row=[],cell="",quoted=false;
+  const src=String(text||"").replace(/^\uFEFF/,"");
+  for(let i=0;i<src.length;i++){
+    const ch=src[i],next=src[i+1];
+    if(quoted){
+      if(ch==='"'&&next==='"'){cell+='"';i++}
+      else if(ch==='"')quoted=false;
+      else cell+=ch;
+    }else if(ch==='"')quoted=true;
+    else if(ch===delim){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&next==="\n")i++;
+      row.push(cell);rows.push(row);row=[];cell="";
+    }else cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+function downloadMaterialTemplate(){
+  const lines=[
+    "codigo;descricao;categoria;unidade;quantidade;estoque_minimo;localizacao;fornecedor;marca;valor_unitario;observacoes",
+    "EXEMPLO-001;EXEMPLO - APAGAR ESTA LINHA - Luva de vaqueta;EPIs;par;10;2;Prateleira A1;Fornecedor exemplo;Marca exemplo;25,90;Apague as linhas de exemplo antes de importar",
+    "EXEMPLO-002;EXEMPLO - APAGAR ESTA LINHA - Disco de corte 4.1/2;Consumíveis;un;50;10;Prateleira B2;Fornecedor exemplo;Marca exemplo;7,50;Apague as linhas de exemplo antes de importar"
+  ];
+  download("modelo-importacao-materiais.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
+  toast("Modelo baixado. Apague as linhas de exemplo e preencha seus itens.");
+}
+function loadSheetJS(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  return new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error("biblioteca de planilha não carregou"));
+    sc.onerror=()=>reject(new Error("biblioteca de planilha não carregou. Verifique a internet e tente de novo, ou salve como CSV."));
+    document.head.appendChild(sc);
+  });
+}
+function pickImportFile(kind,onlyEpi){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const input=document.createElement("input");
+  input.type="file";
+  input.accept=kind==="sheet"?".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel":".xml,.pdf,text/xml,application/xml,application/pdf";
+  input.style.display="none";
+  document.body.appendChild(input);
+  input.onchange=async()=>{const f=input.files&&input.files[0];input.remove();if(f)await handleMaterialImportFile(f,kind,onlyEpi)};
+  input.click();
+}
+async function handleMaterialImportFile(file,kind,onlyEpi){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const name=file.name||"arquivo";
+  try{
+    toast("Lendo "+name+"...");
+    let items=[],meta={source:kind==="sheet"?"Planilha":"Nota fiscal",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},rawText="";
+    if(kind==="sheet"&&/\.csv$/i.test(name)){
+      items=rowsToImportItems(parseCsvText(await file.text()),onlyEpi);
+    }else if(kind==="sheet"){
+      const XLSX=await loadSheetJS();
+      const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true});
+      items=rowsToImportItems(rows,onlyEpi);
+    }else if(/\.xml$/i.test(name)||/xml/i.test(file.type||"")){
+      const parsed=parseNFeXml(await file.text(),onlyEpi);
+      items=parsed.items;meta={...meta,...parsed.meta};
+    }else if(/\.pdf$/i.test(name)||/pdf/i.test(file.type||"")){
+      rawText=await extractPdfText(file);
+      const parsed=parseInvoicePdfText(rawText,onlyEpi);
+      items=parsed.items;meta={...meta,...parsed.meta};
+    }else{
+      toast(kind==="sheet"?"Envie uma planilha .xlsx, .xls ou .csv.":"Envie o XML da NF-e ou o PDF da nota/DANFE.");
+      return;
+    }
+    matImport={kind,onlyEpi:!!onlyEpi,items,meta,rawText,duplicateMode:"sum",
+      stockEntry:kind==="invoice",saving:false,materialsSaved:false,movementsSaved:false,plan:null};
+    renderMaterialImportReview();
+    if(!items.length)toast("Nenhum item foi identificado. Confira o arquivo ou use o XML da NF-e / planilha modelo.");
+  }catch(e){toast("Erro ao ler o arquivo: "+e.message)}
+}
+function xmlLocal(root,local){
+  return [...root.getElementsByTagName("*")].filter(el=>el.localName===local);
+}
+function xmlText(root,local){
+  const el=xmlLocal(root,local)[0];
+  return el?el.textContent.trim():"";
+}
+function parseNFeXml(text,onlyEpi){
+  const doc=new DOMParser().parseFromString(text,"text/xml");
+  if(doc.querySelector("parsererror"))throw new Error("XML inválido. Envie o XML original da NF-e.");
+  const emit=xmlLocal(doc,"emit")[0];
+  const supplier=emit?xmlText(emit,"xNome"):"";
+  const invoiceNumber=xmlText(doc,"nNF");
+  const invoiceDate=(xmlText(doc,"dhEmi")||xmlText(doc,"dEmi")||"").slice(0,10);
+  const items=xmlLocal(doc,"det").map(det=>{
+    const prod=xmlLocal(det,"prod")[0]||det;
+    const ncm=xmlText(prod,"NCM");
+    const notes=["NF-e "+(invoiceNumber||"—"),ncm?"NCM "+ncm:""].filter(Boolean).join(" · ");
+    return normalizeImportItem({
+      code:xmlText(prod,"cProd"),description:xmlText(prod,"xProd"),
+      category:onlyEpi?"EPIs":"Outros",unit:xmlText(prod,"uCom")||"un",
+      quantity:xmlText(prod,"qCom"),min_stock:0,supplier,
+      unit_value:xmlText(prod,"vUnCom"),notes
+    },onlyEpi);
+  }).filter(i=>i.description||i.code);
+  return {items,meta:{supplier,invoiceNumber,invoiceDate}};
+}
+function parseInvoicePdfText(text,onlyEpi){
+  const lines=String(text||"").split(/\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  let invoiceNumber="",supplier="";
+  for(const line of lines){
+    if(!invoiceNumber){
+      const m=line.match(/(?:NF-?e|NOTA FISCAL|N[ÚU]MERO|N[º°])\D{0,20}(\d{3,})/i);
+      if(m)invoiceNumber=m[1];
+    }
+    if(!supplier){
+      const m=line.match(/(?:EMITENTE|FORNECEDOR|RAZ[ÃA]O SOCIAL)\s*[:\-]?\s*(.+)/i);
+      if(m&&m[1].length>2)supplier=m[1].trim();
+    }
+  }
+  const items=[];
+  const units="UN|PC|PÇ|KG|M|MT|CX|LT|L|PAR|CJ|RL|GL|BD|SC|FD";
+  const danfeRe=new RegExp("^(\\S{1,24})\\s+(.+?)\\s+(\\d{8})\\s+\\S+\\s+\\S+\\s+("+units+")\\s+([\\d.,]+)\\s+([\\d.,]+)\\s+([\\d.,]+)$","i");
+  const simpleRe=new RegExp("^(\\S{1,24})\\s+(.+?)\\s+([\\d.,]+)\\s+("+units+")\\s+([\\d.,]+)(?:\\s+([\\d.,]+))?$","i");
+  for(const line of lines){
+    if(/^(C[ÓO]DIGO|DESCRI|PRODUTO|ITEM|TOTAL|VALOR TOTAL|BASE DE C)/i.test(line))continue;
+    let m=line.match(danfeRe),raw=null;
+    if(m)raw={code:m[1],description:m[2],unit:m[4],quantity:m[5],unit_value:m[6],notes:"NF-e "+(invoiceNumber||"—")+" · NCM "+m[3]};
+    else{
+      m=line.match(simpleRe);
+      if(m&&/[A-Za-zÀ-ÿ]{3,}/.test(m[2]))raw={code:m[1],description:m[2],quantity:m[3],unit:m[4],unit_value:m[5],notes:"NF-e "+(invoiceNumber||"—")};
+    }
+    if(!raw)continue;
+    const item=normalizeImportItem({...raw,category:onlyEpi?"EPIs":"Outros",supplier},onlyEpi);
+    if(!items.some(i=>i.code===item.code&&i.description===item.description))items.push(item);
+  }
+  return {items,meta:{supplier,invoiceNumber,invoiceDate:""}};
+}
+function importDuplicateOf(item){
+  const code=String(item.code||"").trim().toLowerCase();
+  if(!code)return null;
+  return D.materials.find(m=>String(m.code||"").trim().toLowerCase()===code)||null;
+}
+function collectMaterialImport(){
+  if(!matImport)return;
+  const mode=$("impDuplicateMode");if(mode)matImport.duplicateMode=mode.value;
+  const stock=$("impStockEntry");if(stock)matImport.stockEntry=stock.checked;
+  const rows=document.querySelectorAll(".import-row");
+  if(rows.length){
+    matImport.items=[...rows].map((r,idx)=>{
+      const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      const prev=matImport.items[idx]||{};
+      return normalizeImportItem({
+        code:g("imp-code"),description:g("imp-description"),category:g("imp-category"),
+        unit:g("imp-unit"),quantity:g("imp-quantity"),min_stock:g("imp-min_stock"),
+        location:g("imp-location"),supplier:g("imp-supplier"),brand:g("imp-brand"),
+        unit_value:canSeePrices()?g("imp-unit_value"):prev.unit_value,
+        notes:g("imp-notes"),ca:g("imp-ca"),size:g("imp-size"),_warning:prev._warning||""
+      },matImport.onlyEpi);
+    });
+  }
+}
+function importRemoveRow(i){collectMaterialImport();matImport.items.splice(i,1);matImport.plan=null;matImport.materialsSaved=false;matImport.movementsSaved=false;renderMaterialImportReview()}
+function renderMaterialImportReview(){
+  if(!matImport)return;
+  const m=matImport,showPrices=canSeePrices();
+  const dupCount=m.items.filter(i=>importDuplicateOf(i)).length;
+  const errCount=m.items.filter(i=>importItemErrors(i).length).length;
+  const head=`<h2>Conferir importação — ${esc(m.meta.source)}</h2>
+  <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(m.meta.supplier)+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
+  ${m.items.length} item(ns) lido(s)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
+  ${m.kind==="invoice"?'<div class="alert">Nota fiscal em PDF pode exigir ajuste manual conforme o layout do DANFE. O XML da NF-e é a leitura mais confiável.</div>':""}
+  ${!m.items.length?'<div class="alert"><b>Nenhum item identificado.</b> Confira o arquivo. Para nota fiscal, prefira o XML da NF-e; para planilha, use o modelo baixado na aba.</div>':""}
+  <form id="importForm">
+  <div class="grid2">
+    ${field("Se o código já existir","duplicate_mode","select",options([["sum","Atualizar quantidade somando"],["replace","Substituir dados pelo arquivo"],["skip","Pular duplicado"]],m.duplicateMode),'id="impDuplicateMode"')}
+    ${m.kind==="invoice"?`<div class="field"><label>Estoque</label><label style="font-weight:400"><input type="checkbox" id="impStockEntry" style="width:auto" ${m.stockEntry?"checked":""}> Lançar entrada no estoque ao salvar</label></div>`:""}
+  </div>`;
+  const cards=m.items.map((item,idx)=>{
+    const errs=importItemErrors(item),dup=importDuplicateOf(item);
+    return `<div class="import-card import-row ${errs.length?"has-error":""}">
+    <div class="import-card-head"><div class="lf-item-title">${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
+    <span class="lf-item-qty">${item.quantity??0} ${esc(item.unit||"un")}</span></div>
+    ${dup?`<div style="margin-top:6px"><span class="badge low">código já cadastrado</span> <span class="muted">${esc(dup.description)} · estoque atual ${num(dup.quantity)} ${esc(dup.unit||"")}</span></div>`:""}
+    ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
+    ${errs.length?`<div class="import-error">Corrigir: ${esc(errs.join(", "))}</div>`:""}
+    <div class="import-fields">
+      <div class="field"><label>Código</label><input class="imp-code" value="${esc(item.code)}"></div>
+      <div class="field wide"><label>Descrição *</label><input class="imp-description" value="${esc(item.description)}"></div>
+      <div class="field"><label>Categoria</label><select class="imp-category">${options(CATS,item.category)}</select></div>
+      <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
+      <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
+      <div class="field"><label>Estoque mínimo</label><input class="imp-min_stock" type="number" step="any" min="0" value="${item.min_stock??0}"></div>
+      <div class="field"><label>Localização</label><input class="imp-location" value="${esc(item.location)}"></div>
+      <div class="field"><label>Fornecedor</label><input class="imp-supplier" value="${esc(item.supplier)}"></div>
+      <div class="field"><label>Marca</label><input class="imp-brand" value="${esc(item.brand)}"></div>
+      ${showPrices?`<div class="field"><label>Valor unitário (R$)</label><input class="imp-unit_value" type="number" step="0.01" min="0" value="${item.unit_value??""}"></div>`:""}
+      ${m.onlyEpi?`<div class="field"><label>CA</label><input class="imp-ca" value="${esc(item.ca)}"></div><div class="field"><label>Tamanho</label><input class="imp-size" value="${esc(item.size)}"></div>`:`<input type="hidden" class="imp-ca" value="${esc(item.ca)}"><input type="hidden" class="imp-size" value="${esc(item.size)}">`}
+      <div class="field wide"><label>Observações</label><input class="imp-notes" value="${esc(item.notes)}"></div>
+    </div>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">Remover linha</button>
+    </div>`;
+  }).join("");
+  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do PDF</b></summary><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
+  openModal(head+cards+raw+
+    `<div style="display:flex;gap:10px"><button type="button" class="btn" id="impSaveBtn" onclick="saveMaterialImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>`+
+    `<button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
+  $("modalBox").style.maxWidth="980px";
+  modalDirtyFlag=true;
+}
+function materialImportPayload(item,existing,mode,showPrices){
+  const base={
+    code:item.code||null,description:item.description,category:item.category,unit:item.unit||"un",
+    quantity:num(item.quantity),min_stock:num(item.min_stock),location:item.location||null,
+    supplier:item.supplier||null,brand:item.brand||null,notes:item.notes||null,
+    ca:item.ca||null,size:item.size||null
+  };
+  if(existing&&mode==="sum")return {action:"sum",payload:{quantity:num(existing.quantity)+num(item.quantity)}};
+  if(existing&&mode==="skip")return {action:"skip",payload:null};
+  if(existing&&mode==="replace"){
+    base.unit_value=(showPrices&&item.unit_value!=null)?item.unit_value:(existing.unit_value??null);
+    return {action:"replace",payload:base};
+  }
+  base.unit_value=showPrices?(item.unit_value??null):null;
+  return {action:"insert",payload:base};
+}
+function buildMaterialImportPlan(items,existingList,mode,showPrices){
+  const byCode=new Map();
+  (existingList||[]).forEach(m=>{
+    const c=String(m.code||"").trim().toLowerCase();
+    if(c&&!byCode.has(c))byCode.set(c,m);
+  });
+  const plan=[],plannedByCode=new Map();
+  items.forEach((item,idx)=>{
+    const code=String(item.code||"").trim().toLowerCase();
+    if(code&&plannedByCode.has(code)){
+      const prev=plannedByCode.get(code);
+      if(mode==="skip"){plan.push({idx,item,action:"skip",payload:null,existing:prev.existing||null});return}
+      if(mode==="sum"){
+        prev.item={...prev.item,quantity:num(prev.item.quantity)+num(item.quantity)};
+        if(prev.action==="insert")prev.payload.quantity=num(prev.payload.quantity)+num(item.quantity);
+        else if(prev.action==="sum")prev.payload.quantity=num(prev.payload.quantity)+num(item.quantity);
+        else if(prev.action==="replace")prev.payload.quantity=num(prev.payload.quantity)+num(item.quantity);
+        plan.push({idx,item,action:"folded",payload:null,existing:prev.existing||null});
+        return;
+      }
+      // replace dentro do arquivo: última linha manda nos dados
+      const repl=materialImportPayload(item,prev.existing||null,prev.existing?"replace":"insert",showPrices);
+      prev.item=item;prev.action=repl.action;prev.payload=repl.payload;
+      plan.push({idx,item,action:"folded",payload:null,existing:prev.existing||null});
+      return;
+    }
+    const existing=code?byCode.get(code)||null:null;
+    const r=materialImportPayload(item,existing,mode,showPrices);
+    const entry={idx,item,action:r.action,payload:r.payload,existing,materialId:existing?existing.id:null};
+    plan.push(entry);
+    if(code&&r.action!=="skip")plannedByCode.set(code,entry);
+  });
+  return plan;
+}
+async function saveMaterialImport(){
+  if(!matImport||matImport.saving)return;
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  collectMaterialImport();
+  const invalid=matImport.items.map((i,idx)=>[idx,importItemErrors(i)]).filter(x=>x[1].length);
+  if(invalid.length){renderMaterialImportReview();toast("Corrija ou remova as linhas com erro antes de importar.");return}
+  if(!matImport.items.length){toast("Nenhum item para importar.");return}
+  matImport.saving=true;
+  const btn=$("impSaveBtn");if(btn){btn.disabled=true;btn.textContent="Importando..."}
+  try{
+    if(!matImport.plan)matImport.plan=buildMaterialImportPlan(matImport.items,D.materials,matImport.duplicateMode,canSeePrices());
+    const plan=matImport.plan;
+    if(!matImport.materialsSaved){
+      const inserts=plan.filter(e=>e.action==="insert");
+      for(let i=0;i<inserts.length;i+=100){
+        const chunk=inserts.slice(i,i+100);
+        const {data,error}=await sb.from("materials").insert(chunk.map(e=>e.payload)).select();
+        if(error)throw new Error(error.message);
+        chunk.forEach((e,j)=>{e.materialId=data&&data[j]?data[j].id:null});
+      }
+      for(const e of plan.filter(x=>x.action==="sum"||x.action==="replace")){
+        const {error}=await sb.from("materials").update(e.payload).eq("id",e.existing.id);
+        if(error)throw new Error(error.message);
+        e.materialId=e.existing.id;
+      }
+      matImport.materialsSaved=true;
+    }
+    if(matImport.kind==="invoice"&&matImport.stockEntry&&!matImport.movementsSaved){
+      const movs=plan.filter(e=>["insert","sum","replace"].includes(e.action)&&e.materialId&&num(e.item.quantity)>0)
+        .map(e=>({material_id:e.materialId,type:"entrada",quantity:num(e.item.quantity),
+          supplier:e.item.supplier||matImport.meta.supplier||null,
+          invoice_number:matImport.meta.invoiceNumber||null,
+          reason:"Importação de nota fiscal",responsible:profile.name||currentUser.email}));
+      if(movs.length){
+        const {error}=await sb.from("movements").insert(movs);
+        if(error)throw new Error("entrada de estoque: "+error.message);
+      }
+      matImport.movementsSaved=true;
+    }
+    const counts={insert:0,sum:0,replace:0,skip:0,folded:0};
+    plan.forEach(e=>{if(counts[e.action]!=null)counts[e.action]++});
+    await audit("importar_materiais","materials",null,{
+      origem:matImport.meta.source,arquivo:matImport.meta.fileName||"",
+      nota_fiscal:matImport.meta.invoiceNumber||"",fornecedor:matImport.meta.supplier||"",
+      novos:counts.insert,somados:counts.sum,substituidos:counts.replace,pulados:counts.skip,
+      entrada_estoque:!!(matImport.kind==="invoice"&&matImport.stockEntry)
+    });
+    const msg=`Importação concluída: ${counts.insert} novo(s), ${counts.sum} somado(s), ${counts.replace} substituído(s), ${counts.skip} pulado(s).`;
+    matImport=null;
+    closeModal();await loadAll();toast(msg);
+  }catch(e){
+    matImport.saving=false;
+    const b=$("impSaveBtn");if(b){b.disabled=false;b.textContent="Tentar confirmar de novo"}
+    toast("Erro na importação: "+e.message+" Confira e tente de novo sem fechar, para não duplicar.");
+  }
+}
+
 function renderEpiDeliveries(){
   const list=D.epi_deliveries;
   return `<div class="panel"><h2>Entregas de EPI</h2>
