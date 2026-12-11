@@ -342,6 +342,19 @@ canvas#sig{border-radius:12px}
   a{color:var(--navy);text-decoration:none}
 }
 
+/* ---------- importação automática universal ---------- */
+.uni-panel{border-left:5px solid var(--sky)}
+.uni-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.uni-head h2{margin-bottom:4px}.uni-pick{margin:0;min-height:46px;display:inline-flex;align-items:center;cursor:pointer}
+.uni-drop{margin-top:14px;border:2px dashed #9fc3e5;background:#f2f8fe;border-radius:14px;padding:20px 16px;text-align:center;color:var(--navy);display:flex;flex-direction:column;gap:5px;transition:.15s}
+.uni-drop span{color:var(--mut);font-size:13.5px}
+.uni-drop.dragging{border-color:var(--blue);background:#e1f0fd;transform:scale(1.005)}
+.uni-results{display:grid;gap:9px;margin-top:13px}
+.uni-result{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.97)}
+.uni-result.has-error{border-left-color:var(--bad);background:#fff7f7}
+.uni-result-main{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+@media(max-width:700px){.uni-pick{width:100%;justify-content:center}.uni-drop{padding:16px 12px}.uni-result{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -578,7 +591,8 @@ function renderDashboard(){
   const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
   const totalQty=mats.reduce((s,m)=>s+num(m.quantity),0);
   const cards=[[mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],[low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"],[D.epi_deliveries.length,"Entregas de EPI"]];
-  let h='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
+  let h=uniPanelHtml("dashboard");
+  h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
   if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
   if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
   const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
@@ -730,7 +744,8 @@ async function deleteRow(table,id,label){
 /* ---------- materiais e EPIs ---------- */
 function renderMaterials(onlyEpi){
   const list=D.materials.filter(m=>!onlyEpi||m.category==="EPIs");
-  let h=`<div class="panel"><div class="toolbar">
+  let h=uniPanelHtml(onlyEpi?"epis":"materials",true);
+  h+=`<div class="panel"><div class="toolbar">
     <input id="q" placeholder="Pesquisa rápida por nome ou código..." oninput="filterTable(this.value)">
     ${onlyEpi?"":`<select id="catFilter" onchange="filterCat(this.value)">${options(CATS,"","Todas as categorias")}</select>`}
     ${writeBtn(onlyEpi?"+ Novo EPI":"+ Novo material",`materialForm(null,${onlyEpi})`)}
@@ -1014,7 +1029,7 @@ function parseInvoicePdfText(text,onlyEpi){
     }
     if(!supplier){
       const m=line.match(/(?:EMITENTE|FORNECEDOR|RAZ[ÃA]O SOCIAL)\s*[:\-]?\s*(.+)/i);
-      if(m&&m[1].length>2)supplier=m[1].trim();
+      if(m&&m[1].length>2)supplier=m[1].replace(/\s*CNPJ\b.*$/i,"").trim();
     }
   }
   const items=[];
@@ -1025,6 +1040,11 @@ function parseInvoicePdfText(text,onlyEpi){
     if(/^(C[ÓO]DIGO|DESCRI|PRODUTO|ITEM|TOTAL|VALOR TOTAL|BASE DE C)/i.test(line))continue;
     let m=line.match(danfeRe),raw=null;
     if(m)raw={code:m[1],description:m[2],unit:m[4],quantity:m[5],unit_value:m[6],notes:"NF-e "+(invoiceNumber||"—")+" · NCM "+m[3]};
+    if(!raw){
+      const danfeRe2=new RegExp("^(\\S{1,24})\\s+(.+?)\\s+(\\d{8})\\s+\\S+\\s+("+units+")\\s+([\\d.,]+)\\s+([\\d.,]+)\\s+([\\d.,]+)$","i");
+      m=line.match(danfeRe2);
+      if(m)raw={code:m[1],description:m[2],unit:m[4],quantity:m[5],unit_value:m[6],notes:"NF-e "+(invoiceNumber||"—")+" · NCM "+m[3]};
+    }
     else{
       m=line.match(simpleRe);
       if(m&&/[A-Za-zÀ-ÿ]{3,}/.test(m[2]))raw={code:m[1],description:m[2],quantity:m[3],unit:m[4],unit_value:m[5],notes:"NF-e "+(invoiceNumber||"—")};
@@ -1100,7 +1120,7 @@ function renderMaterialImportReview(){
     <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">Remover linha</button>
     </div>`;
   }).join("");
-  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do PDF</b></summary><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
+  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
   openModal(head+cards+raw+
     `<div style="display:flex;gap:10px"><button type="button" class="btn" id="impSaveBtn" onclick="saveMaterialImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>`+
     `<button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
@@ -1205,7 +1225,7 @@ async function saveMaterialImport(){
       entrada_estoque:!!(matImport.kind==="invoice"&&matImport.stockEntry)
     });
     const msg=`Importação concluída: ${counts.insert} novo(s), ${counts.sum} somado(s), ${counts.replace} substituído(s), ${counts.skip} pulado(s).`;
-    matImport=null;
+    matImport=null;uniMarkActiveDone();
     closeModal();await loadAll();toast(msg);
   }catch(e){
     matImport.saving=false;
@@ -1397,7 +1417,7 @@ async function returnLoan(id){
 
 /* ---------- colaboradores ---------- */
 function renderEmployees(){
-  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+  $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
     <input placeholder="Pesquisar por nome, matrícula, setor ou cargo..." oninput="filterTable2(this.value,'empTable')">
     ${writeBtn("+ Novo colaborador","employeeForm(null)")}
   </div>
@@ -1487,17 +1507,23 @@ function lfIsLabelOnly(s){
   return words.length>1&&words.every(w=>labelWords.has(w));
 }
 function lfCleanValue(s){
-  return String(s||"").replace(/^[\s:\-–—|]+/,"").replace(/[\s;|]+$/,"").replace(/\s+/g," ").trim();
+  return String(s||"").replace(/^[\s:\-–—|]+/,"")
+    .replace(/^\/\s*(?:Equipamento|Objeto)\b[\s:\-]*/i,"")
+    .replace(/[\s;|]+$/,"").replace(/\s+/g," ").trim();
 }
 function lfCutAtNextLabel(s){
   const n=lfNorm(s);
-  const m=n.match(/\b(CLIENTE|OBJETO\s*\/\s*EQUIPAMENTO|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|SUB|DATA|ENTREGA|PRAZO|EMISSAO|PESO\s+TOTAL|OBSERVACOES?)\b\s*[:\-]/);
+  const m=n.match(/\b(CLIENTE|OBJETO\s*\/\s*EQUIPAMENTO|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|SUB|DATA|ENTREGA|PRAZO|EMISSAO|PESO\s+TOTAL|OBSERVACOES?|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|APROV\.?|RAMAL)\b\s*[:\-]/);
   return m&&m.index>0?s.slice(0,m.index):s;
 }
 function lfValidTextValue(s,minWords){
   const v=lfCleanValue(s),n=lfNorm(v);
   if(v.length<3||lfIsLegend(v)||lfIsLabelOnly(v))return false;
-  if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|ITEM|QUANT|UNIDADE|DENOMINACAO|DESCRICAO|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FORNECEDOR|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|ITEM|QUANT|UNIDADE|DENOMINACAO|DESCRICAO|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|NOME|APROV|RAMAL|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  // Fabricante/fornecedor e responsaveis da LF nao sao cliente/cabecalho:
+  // ex. "PARA FABRICACAO - WEGHAUX ENERGY", "ENG/Luis Fernando", "Aprov.: F. GOUVEIA".
+  if(/PARA\s+FABRICACAO/.test(n)||/^WEGHAUX\s+ENERGY$/.test(n))return false;
+  if(/\bRAMAL\b/.test(n)||/\bAPROV\b/.test(n)||/^ENG\b/.test(n))return false;
   if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)||/^[\d.,\s]+$/.test(v)||/^\d{3}\.\d{3}\.\d{3}/.test(v))return false;
   if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(v))return false;
   const words=v.split(/\s+/).filter(w=>/[A-Za-zÀ-ÿ]{2,}/.test(w));
@@ -1756,7 +1782,7 @@ async function lfSave(){
       pcpImport.stepsSaved=true;
     }
     await audit("importar_lf","production_orders",orderId,{centro_custo:o.cost_center||o.reference,referencia:o.reference,sub:o.sub_number,cliente:o.client,arquivo:o.source_file_name,itens:items.length});
-    pcpImport=null;pcpOrderId=orderId;
+    pcpImport=null;pcpOrderId=orderId;uniMarkActiveDone();
     await loadAll();
     toast("LF salva no PCP com sucesso.");
   }catch(e){
@@ -1935,6 +1961,7 @@ function renderPCP(){
   if(pcpSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
   if(partnersSchemaMissing)h+=`<div class="alert"><b>⚠ Parceiros terceirizados ainda não criados no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div>`;
   if(costCenterSchemaMissing)h+=`<div class="alert"><b>⚠ Centro de custo ainda não criado no banco.</b> Rode o arquivo <b>centro-custo-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, o sistema usa a referência da LF como centro de custo.</div>`;
+  h+=uniPanelHtml("pcp",true);
   h+=`<div class="panel"><h2>Importar Lista de Fornecimento (LF)</h2>
   <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e os 3 processos de produção (Usinagem, Corte e Dobra, Pintura e Jateamento) no banco compartilhado.</p>
   ${canWrite()?`<div class="toolbar">
@@ -3136,6 +3163,740 @@ async function importBackup(input){
     await audit("restaurar_backup","backup",null,{arquivo:file.name});
     await loadAll();toast("Backup restaurado.");
   }catch(e){toast("Erro ao restaurar: "+e.message)}
+}
+
+/* ---------- importação automática universal ----------
+   O usuário joga o arquivo (PDF, Word, Excel, CSV, XML, TXT ou foto):
+   o sistema lê, reconhece o tipo, sugere o destino e abre a conferência
+   editável já existente. Nada é salvo direto: documento errado não pode
+   entrar no banco sem conferência. */
+let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0;
+const UNI_ACCEPT=".pdf,.xlsx,.xls,.csv,.docx,.doc,.xml,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*";
+const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Materiais · Nota fiscal",materials:"Materiais",epis:"EPIs",employees:"Colaboradores",unknown:"Não reconhecido",choice:"Escolher destino"};
+function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
+function uniContextLabel(ctx){return {dashboard:"Painel",materials:"Materiais",epis:"EPIs",pcp:"PCP",employees:"Colaboradores"}[ctx]||"Painel"}
+function uniPanelHtml(context,compact){
+  if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
+  const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
+    <div style="margin-top:10px"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button></div>`:"";
+  return `<div class="panel uni-panel">
+    <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
+    <p class="muted" style="margin:0">Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa. <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
+    <label class="btn uni-pick">Selecionar arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${context}')"></label></div>
+    <div class="uni-drop" ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="uniDrop(event,'${context}')">
+      <b>Arraste e solte aqui no PC</b><span>ou toque em Selecionar arquivo(s) no celular. Pode mandar vários de uma vez: eles entram em fila, um por um.</span>
+    </div>${results}</div>`;
+}
+function uniStatusLabel(e){
+  return {aguardando:"Aguardando",lendo:"Lendo",reconhecendo:"Reconhecendo",pronto:"Pronto para conferir",escolha:"Escolher destino",erro:"Erro",conferindo:"Em conferência",concluido:"Concluído"}[e.status]||e.status;
+}
+function uniResultRowHtml(e,compact){
+  const pct=e.status==="pronto"||e.status==="escolha"||e.status==="concluido"||e.status==="erro"?100:Math.max(0,Math.min(100,e.progress||0));
+  const action=e.status==="pronto"||e.status==="conferindo"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Conferir</button>`
+    :e.status==="escolha"?`<button class="btn small" onclick="uniOpenResult('${e.id}')">Escolher destino</button>`:"";
+  return `<div class="uni-result ${e.status==="erro"?"has-error":""}">
+    <div class="uni-result-main"><b>${esc(e.fileName)}</b>
+    <span class="muted">${esc(e.typeLabel||"Arquivo")} → ${esc(UNI_DEST_LABEL[e.destination]||e.destination||"—")}${e.confidence?" · confiança "+esc(e.confidence):""}</span>
+    ${e.message?`<span class="${e.status==="erro"?"import-error":"muted"}">${esc(e.message)}</span>`:""}
+    ${compact?"":`<div class="progress" style="margin-top:7px"><div style="width:${pct}%"></div></div>`}</div>
+    <span class="badge ${e.status==="erro"?"out":e.status==="pronto"||e.status==="concluido"?"ok":e.status==="escolha"?"low":""}">${esc(uniStatusLabel(e))}</span>
+    ${action}</div>`;
+}
+function renderUniQueue(){
+  uniModalOpen=true;
+  const done=uniQueue.filter(e=>["pronto","escolha","erro","concluido","conferindo"].includes(e.status)).length;
+  const pct=uniQueue.length?Math.round(done/uniQueue.length*100):0;
+  openModal(`<h2>Importação automática de arquivos</h2>
+  <p class="muted">O sistema lê e reconhece cada arquivo sozinho. <b>Salvar é só depois da conferência editável</b>, para documento errado não entrar direto no banco.</p>
+  <div class="progress"><div style="width:${pct}%"></div></div>
+  <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}</p>
+  <div class="uni-results">${uniQueue.length?uniQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila ainda.</p>'}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+    <label class="btn sec" style="margin:0">Importar mais arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'dashboard')"></label>
+    <button class="btn sec" onclick="uniModalOpen=false;requestCloseModal()">Fechar</button>
+  </div>`);
+  $("modalBox").style.maxWidth="900px";
+  modalDirtyFlag=false;
+}
+let uniLastModalUpdate=0;
+function uniUpdateQueueModal(){
+  if(!uniModalOpen||!$("modalWrap")||$("modalWrap").style.display!=="flex")return;
+  const now=Date.now(),terminal=uniQueue.some(e=>["pronto","escolha","erro"].includes(e.status));
+  if(!terminal&&now-uniLastModalUpdate<250)return;
+  uniLastModalUpdate=now;renderUniQueue();
+}
+function uniDragOver(ev){ev.preventDefault();ev.currentTarget.classList.add("dragging")}
+function uniDragLeave(ev){ev.currentTarget.classList.remove("dragging")}
+function uniDrop(ev,context){
+  ev.preventDefault();ev.currentTarget.classList.remove("dragging");
+  const files=ev.dataTransfer&&ev.dataTransfer.files?[...ev.dataTransfer.files]:[];
+  if(files.length)uniEnqueue(files,context);
+}
+function uniPickFiles(input,context){
+  const files=input.files?[...input.files]:[];
+  input.value="";
+  if(files.length)uniEnqueue(files,context);
+}
+function uniEnqueue(files,context){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  files.forEach(file=>{
+    uniQueue.push({id:"uni"+(++uniSeq)+Date.now().toString(36),file,fileName:file.name||"arquivo",
+      context:context||view,status:"aguardando",progress:0,typeLabel:"",destination:"",confidence:"",
+      message:"Na fila.",payload:null,rawText:"",rows:null,options:null});
+  });
+  renderUniQueue();
+  uniProcessQueue();
+}
+async function uniProcessQueue(){
+  if(uniProcessing)return;
+  uniProcessing=true;
+  try{
+    for(const entry of uniQueue){
+      if(entry.status!=="aguardando")continue;
+      try{await uniProcessEntry(entry)}
+      catch(e){
+        entry.status="erro";entry.progress=100;
+        entry.message=e&&e.message?e.message:"Não foi possível ler este arquivo.";
+      }
+      entry.file=null;
+      uniUpdateQueueModal();
+    }
+  }finally{
+    uniProcessing=false;
+    uniUpdateQueueModal();
+    const ready=uniQueue.filter(e=>e.status==="pronto").length;
+    const choice=uniQueue.filter(e=>e.status==="escolha").length;
+    const errors=uniQueue.filter(e=>e.status==="erro").length;
+    if(ready||choice||errors)toast(`Importação automática: ${ready} pronto(s) para conferir${choice?", "+choice+" para escolher destino":""}${errors?", "+errors+" com erro":""}.`);
+  }
+}
+function uniSetEntry(entry,status,message,progress){
+  entry.status=status;if(message!=null)entry.message=message;
+  if(progress!=null)entry.progress=progress;
+  uniUpdateQueueModal();
+}
+function uniMarkActiveDone(){
+  const e=uniQueue.find(x=>x.id===uniActiveId);
+  if(e){e.status="concluido";e.progress=100;e.message="Conferido e salvo."}
+  uniActiveId=null;
+}
+const uniScriptCache={};
+function uniLoadScript(src,globalName,errorMessage){
+  if(window[globalName])return Promise.resolve(window[globalName]);
+  if(uniScriptCache[src])return uniScriptCache[src];
+  uniScriptCache[src]=new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");sc.src=src;
+    sc.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error(errorMessage));
+    sc.onerror=()=>{delete uniScriptCache[src];reject(new Error(errorMessage))};
+    document.head.appendChild(sc);
+  });
+  return uniScriptCache[src];
+}
+function uniNormText(s){return stripAccents(String(s||"")).toUpperCase()}
+function uniClassifyText(text,fileName){
+  const t=uniNormText(text),name=uniNormText(fileName||"");
+  const has=(re)=>re.test(t);
+  const scores={lf:0,invoice:0,materials:0,employees:0};
+  if(has(/LISTA\s+DE\s+FORNECIMENTO/))scores.lf+=55;
+  if(/\bLF\b/.test(name)||/\bLF\b/.test(t.slice(0,500)))scores.lf+=12;
+  if(has(/\bSUB\s*(N|NUMERO)?\s*[:\-.]?\s*\d{1,4}\b/))scores.lf+=16;
+  if(has(/CENTRO\s+DE\s+CUSTO/)||/\b\d{4}\.\d{2}\.\d{3,4}\b/.test(t))scores.lf+=12;
+  if(has(/OBJETO|EQUIPAMENTO/)&&has(/DETALHE|DESENHO/))scores.lf+=14;
+  if(has(/PRECIPITADOR|FILTRO\s+DE\s+MANGAS|ISOLADOR/))scores.lf+=8;
+  try{const parsed=parseLFText(text,fileName);if(parsed.items.length)scores.lf+=Math.min(24,parsed.items.length*8)}catch(e){}
+  if(has(/DANFE|DOCUMENTO\s+AUXILIAR\s+DA\s+NOTA\s+FISCAL/))scores.invoice+=55;
+  if(has(/NF-?E|NOTA\s+FISCAL\s+ELETRONICA/))scores.invoice+=42;
+  if(has(/CHAVE\s+DE\s+ACESSO/))scores.invoice+=30;
+  if(has(/EMITENTE/)&&has(/CNPJ/))scores.invoice+=18;
+  if(has(/NATUREZA\s+DA\s+OPERACAO|INSCRICAO\s+ESTADUAL/))scores.invoice+=12;
+  if(has(/MATRICULA/)&&has(/SETOR|CARGO|FUNCAO/))scores.employees+=55;
+  if(has(/COLABORADOR|FUNCIONARIO/)&&has(/ADMISSAO|SETOR|CARGO/))scores.employees+=35;
+  if(has(/CODIGO/)&&has(/DESCRICAO/)&&has(/QUANTIDADE|QTD|ESTOQUE/))scores.materials+=45;
+  if(has(/LISTA\s+DE\s+MATERIAIS|INVENTARIO|ESTOQUE/)&&has(/QUANTIDADE|QTD/))scores.materials+=30;
+  if(has(/\bEPI\b|CERTIFICADO\s+DE\s+APROVACAO|\bCA\b/)&&has(/QUANTIDADE|QTD|DESCRICAO/))scores.materials+=18;
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const [type,score]=ranked[0],second=ranked[1][1];
+  const threshold={lf:50,invoice:42,employees:45,materials:40}[type];
+  if(score<threshold)return {type:"unknown",score,scores,confidence:"baixa"};
+  return {type,score,scores,confidence:score>=75&&score-second>=20?"alta":score-second>=10?"média":"baixa"};
+}
+function uniTextToRows(text){
+  return String(text||"").split(/\r?\n/).map(line=>{
+    const l=line.trim();if(!l)return null;
+    if(l.includes("\t"))return l.split("\t").map(c=>c.trim());
+    if((l.match(/;/g)||[]).length>=2)return l.split(";").map(c=>c.trim());
+    if((l.match(/\|/g)||[]).length>=2)return l.split("|").map(c=>c.trim());
+    if((l.match(/,/g)||[]).length>=3)return parseCsvText(l)[0]||[l];
+    return [l];
+  }).filter(Boolean);
+}
+function uniRowsToText(rows){return (rows||[]).map(r=>(r||[]).map(c=>String(c??"").trim()).filter(Boolean).join(" ")).filter(Boolean).join("\n")}
+const EMP_HEADER_ALIASES={
+  full_name:["nome completo","colaborador","funcionario","nome do colaborador","nome funcionario","nome"],
+  registration:["matricula","registro","codigo colaborador","codigo funcionario","re"],
+  sector:["setor","departamento","area"],
+  role_title:["cargo","funcao","ocupacao"],
+  admission_date:["data de admissao","admissao","data admissao","inicio"],
+  status:["situacao","status","ativo"]
+};
+function uniEmployeeHeaderField(v){
+  const n=importNormHeader(v);
+  for(const [field,aliases] of Object.entries(EMP_HEADER_ALIASES))if(aliases.includes(n))return field;
+  return null;
+}
+function uniHeaderInfo(rows){
+  const clean=(rows||[]).filter(r=>Array.isArray(r)&&r.some(c=>String(c??"").trim()!==""));
+  let best=null;
+  for(let i=0;i<Math.min(clean.length,12);i++){
+    const mat=clean[i].map(importHeaderField),emp=clean[i].map(uniEmployeeHeaderField);
+    const lf=clean[i].map(c=>{
+      const n=importNormHeader(c);
+      if(["item","posicao","pos"].includes(n))return "item_code";
+      if(["desenho","numero desenho","desenho numero","especificacao"].includes(n))return "drawing_number";
+      if(["peso","peso kg","peso total"].includes(n))return "weight";
+      if(["descricao","denominacao","peca","nome da peca","material"].includes(n))return "description";
+      if(["quantidade","qtd","quant"].includes(n))return "quantity";
+      if(["unidade","un","und"].includes(n))return "unit";
+      return null;
+    });
+    const info={index:i,rows:clean,mat,emp,lf,
+      matScore:mat.filter(Boolean).length,empScore:emp.filter(Boolean).length,lfScore:lf.filter(Boolean).length};
+    const total=Math.max(info.matScore,info.empScore,info.lfScore);
+    if(!best||total>best.total)best={...info,total};
+    if(total>=4)break;
+  }
+  return best;
+}
+function uniClassifyRows(rows,fileName){
+  const text=uniRowsToText(rows),byText=uniClassifyText(text,fileName);
+  const h=uniHeaderInfo(rows);
+  const scores={lf:byText.scores.lf,invoice:byText.scores.invoice,materials:byText.scores.materials,employees:byText.scores.employees};
+  if(h){
+    if(h.emp.includes("full_name")&&(h.emp.includes("registration")||h.emp.includes("sector")||h.emp.includes("role_title")))scores.employees=Math.max(scores.employees,55+h.empScore*6);
+    if(h.mat.includes("description")&&(h.mat.includes("quantity")||h.mat.includes("code")))scores.materials=Math.max(scores.materials,48+h.matScore*5);
+    if(h.lf.includes("description")&&h.lf.includes("quantity")&&(h.lf.includes("drawing_number")||h.lf.includes("weight")))scores.lf=Math.max(scores.lf,52+h.lfScore*6);
+  }
+  const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const [type,score]=ranked[0],second=ranked[1][1];
+  const threshold={lf:50,invoice:42,employees:45,materials:40}[type];
+  if(score<threshold)return {type:"unknown",score,scores,confidence:"baixa",header:h};
+  const ambiguous=second>=42&&score-second<=12&&ranked[1][0]!=="invoice";
+  return {type,score,scores,confidence:score>=75&&score-second>=20?"alta":score-second>=10?"média":"baixa",
+    ambiguous,options:ambiguous?[type,ranked[1][0]]:null,header:h};
+}
+function uniParseDateValue(v){
+  if(v==null||v==="")return null;
+  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+  if(typeof v==="number"&&v>20000&&v<80000){
+    const d=new Date(Date.UTC(1899,11,30)+v*86400000);
+    return isNaN(d)?null:d.toISOString().slice(0,10);
+  }
+  const s=String(v).trim();
+  const br=parseBRDate(s);if(br)return br;
+  const iso=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return iso[0];
+  return null;
+}
+function rowsToEmployees(rows){
+  const h=uniHeaderInfo(rows);if(!h)return [];
+  const data=h.empScore>=2?h.rows.slice(h.index+1):h.rows;
+  const order=["full_name","registration","sector","role_title","admission_date","status"];
+  const out=[];
+  for(const row of data){
+    const raw={};
+    row.forEach((cell,idx)=>{
+      const field=h.empScore>=2?h.emp[idx]:order[idx];
+      if(field&&raw[field]==null)raw[field]=cell;
+    });
+    const fullName=String(raw.full_name??"").trim();
+    if(!fullName||/^exemplo\b/i.test(fullName)||uniEmployeeHeaderField(fullName)==="full_name")continue;
+    const admissionRaw=raw.admission_date;
+    const admission=uniParseDateValue(admissionRaw);
+    const statusRaw=importNormHeader(raw.status||"");
+    out.push({
+      full_name:fullName,registration:String(raw.registration??"").trim(),
+      sector:String(raw.sector??"").trim(),role_title:String(raw.role_title??"").trim(),
+      admission_date:admission||"",
+      status:/deslig|inativ/.test(statusRaw)?"Desligado":"Ativo",
+      _warning:admissionRaw&&String(admissionRaw).trim()&&!admission?'Data de admissão "'+String(admissionRaw)+'" não reconhecida; complete na conferência.':""
+    });
+  }
+  return out;
+}
+function uniLfItemsFromRows(rows){
+  const h=uniHeaderInfo(rows);if(!h||h.lfScore<3)return [];
+  const out=[];
+  for(const row of h.rows.slice(h.index+1)){
+    const raw={};
+    row.forEach((cell,idx)=>{const f=h.lf[idx];if(f&&raw[f]==null)raw[f]=cell});
+    const description=String(raw.description??"").trim();
+    if(!description||/^exemplo\b/i.test(description))continue;
+    out.push({item_code:String(raw.item_code??"").trim(),quantity:importNumber(raw.quantity),
+      unit:String(raw.unit??"PÇ").trim()||"PÇ",description,
+      drawing_number:String(raw.drawing_number??"").trim(),weight:importNumber(raw.weight),
+      acquisition:"",packaging:"",supplier:"",status:"Pendente",notes:""});
+  }
+  return out;
+}
+function uniMakeMatImport(items,meta,kind,onlyEpi,rawText){
+  return {kind:kind||"sheet",onlyEpi:!!onlyEpi,items:items||[],meta:meta||{},
+    rawText:rawText||"",duplicateMode:"sum",stockEntry:kind==="invoice",
+    saving:false,materialsSaved:false,movementsSaved:false,plan:null};
+}
+function uniMakeLfImport(text,fileName,rows){
+  const parsed=parseLFText(text||"",fileName||"");
+  const rowItems=rows?uniLfItemsFromRows(rows):[];
+  if(rowItems.length>parsed.items.length)parsed.items=rowItems;
+  if(!parsed.items.length)parsed.items=[{item_code:"01",quantity:null,unit:"CJ",description:"",drawing_number:parsed.order.drawing_number||"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""}];
+  parsed.lowText=String(text||"").replace(/\s/g,"").length<80;
+  return parsed;
+}
+function uniGenericMaterialItems(text,rows,onlyEpi){
+  if(rows&&rows.length){
+    const fromRows=rowsToImportItems(rows,onlyEpi);
+    if(fromRows.length)return fromRows;
+  }
+  const parsed=parseInvoicePdfText(text||"",onlyEpi);
+  if(parsed.items.length)return parsed.items;
+  return rowsToImportItems(uniTextToRows(text),onlyEpi);
+}
+function uniPrepareDestination(entry,destination){
+  const fileName=entry.fileName,onlyEpi=destination==="epis"||entry.context==="epis";
+  const text=entry.rawText||uniRowsToText(entry.rows);
+  if(destination==="lf"){
+    entry.payload={kind:"lf",data:uniMakeLfImport(text,fileName,entry.rows)};
+    entry.destination="lf";entry.typeLabel="LF / Lista de Fornecimento";
+    const o=entry.payload.data.order;
+    entry.message=`Centro de custo ${o.cost_center||o.reference||"—"} · SUB ${o.sub_number||"—"} · ${o.client||"cliente a conferir"} · ${entry.payload.data.items.length} item(ns). Confira peça e quantidade.`;
+  }else if(destination==="invoice"){
+    const parsed=parseInvoicePdfText(text,onlyEpi);
+    entry.payload={kind:"materials",data:uniMakeMatImport(parsed.items,
+      {source:"Nota fiscal",fileName,supplier:parsed.meta.supplier,invoiceNumber:parsed.meta.invoiceNumber,invoiceDate:parsed.meta.invoiceDate},
+      "invoice",onlyEpi,text)};
+    entry.destination="invoice";entry.typeLabel="Nota fiscal / DANFE";
+    entry.message=`${parsed.items.length} item(ns) da nota identificado(s). Confira antes de salvar.`;
+  }else if(destination==="materials"||destination==="epis"){
+    const items=uniGenericMaterialItems(text,entry.rows,onlyEpi);
+    entry.payload={kind:"materials",data:uniMakeMatImport(items,
+      {source:destination==="epis"?"EPIs (arquivo)":"Materiais (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
+      "sheet",onlyEpi,text)};
+    entry.destination=destination;entry.typeLabel=destination==="epis"?"Lista de EPIs":"Lista de materiais";
+    entry.message=`${items.length} item(ns) identificado(s). Confira antes de salvar.`;
+  }else if(destination==="employees"){
+    const items=rowsToEmployees(entry.rows&&entry.rows.length?entry.rows:uniTextToRows(text));
+    entry.payload={kind:"employees",data:{items,meta:{source:"Colaboradores (arquivo)",fileName},
+      duplicateMode:"skip",saving:false,plan:null,saved:false}};
+    entry.destination="employees";entry.typeLabel="Lista de colaboradores";
+    entry.message=`${items.length} colaborador(es) identificado(s). Confira antes de salvar.`;
+  }
+  entry.status="pronto";entry.progress=100;
+  return entry;
+}
+function uniApplyClassification(entry,classification){
+  entry.confidence=classification.confidence||"";
+  if(classification.type==="unknown"){
+    entry.status="escolha";entry.destination="unknown";entry.typeLabel="Documento não reconhecido";
+    entry.progress=100;
+    entry.message="Não reconheci o tipo com segurança. Escolha o destino — o arquivo e o texto lido ficam guardados aqui.";
+    entry.options=["lf","materials","epis","employees"];
+    return entry;
+  }
+  if(classification.ambiguous){
+    entry.status="escolha";entry.destination="choice";entry.typeLabel="Documento ambíguo";
+    entry.progress=100;entry.options=classification.options;
+    entry.message="Pode ser "+classification.options.map(o=>UNI_DEST_LABEL[o]).join(" ou ")+". Escolha o destino para abrir a conferência certa.";
+    return entry;
+  }
+  let dest=classification.type;
+  if(dest==="materials"&&entry.context==="epis")dest="epis";
+  return uniPrepareDestination(entry,dest);
+}
+async function uniReadSpreadsheetRows(file){
+  if(/\.csv$/i.test(file.name||""))return parseCsvText(await file.text());
+  const XLSX=await loadSheetJS();
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  let best=null;
+  for(const sheetName of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:"",raw:true});
+    const cls=uniClassifyRows(rows,file.name);
+    if(!best||cls.score>best.cls.score)best={rows,cls,sheetName};
+  }
+  return best?best.rows:[];
+}
+function uniGenericXmlItems(text,onlyEpi){
+  const doc=new DOMParser().parseFromString(text,"text/xml");
+  if(doc.querySelector("parsererror"))throw new Error("XML inválido. Confira o arquivo ou envie o XML original.");
+  const fieldOf=local=>{
+    const n=importNormHeader(local);
+    if(["descricao","description","produto","material","nome","xprod"].includes(n))return "description";
+    if(["codigo","code","cprod","sku","referencia"].includes(n))return "code";
+    if(["quantidade","qtd","quantity","qcom"].includes(n))return "quantity";
+    if(["unidade","unit","un","ucom"].includes(n))return "unit";
+    if(["valor unitario","valor","preco","vuncom"].includes(n))return "unit_value";
+    if(["fornecedor","supplier","emitente"].includes(n))return "supplier";
+    return null;
+  };
+  const items=[];
+  [...doc.getElementsByTagName("*")].forEach(el=>{
+    const raw={};
+    [...el.children].forEach(child=>{
+      const f=fieldOf(child.localName);
+      if(f&&raw[f]==null)raw[f]=child.textContent.trim();
+    });
+    if(raw.description&&raw.quantity!=null){
+      const item=normalizeImportItem({...raw,category:onlyEpi?"EPIs":"Outros"},onlyEpi);
+      if(!items.some(i=>i.code===item.code&&i.description===item.description))items.push(item);
+    }
+  });
+  return {items,text:doc.documentElement?doc.documentElement.textContent.replace(/\s+/g," ").trim():""};
+}
+async function uniLoadMammoth(){
+  return uniLoadScript("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js","mammoth",
+    "A biblioteca de leitura de Word não carregou. Verifique a internet e tente de novo, ou salve o documento como PDF.");
+}
+async function uniReadDocx(file){
+  const mammoth=await uniLoadMammoth();
+  const buffer=await file.arrayBuffer();
+  const raw=await mammoth.extractRawText({arrayBuffer:buffer});
+  let rows=[];
+  try{
+    const html=await mammoth.convertToHtml({arrayBuffer:buffer});
+    const doc=new DOMParser().parseFromString(html.value||"","text/html");
+    rows=[...doc.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(td=>td.textContent.trim()))
+      .filter(r=>r.some(c=>c));
+  }catch(e){console.warn(e)}
+  return {text:raw.value||"",rows};
+}
+async function uniLoadTesseract(){
+  return uniLoadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","Tesseract",
+    "A biblioteca de leitura de foto (OCR) não carregou. Verifique a internet e tente de novo, ou envie o PDF/XML/planilha do documento.");
+}
+function uniOcrScore(text){
+  const cls=uniClassifyText(text,"");
+  const t=uniNormText(text);
+  const keywords=["LISTA DE FORNECIMENTO","CLIENTE","SUB","DESENHO","DANFE","NOTA FISCAL","CODIGO","DESCRICAO","QUANTIDADE","MATRICULA","SETOR"];
+  const hits=keywords.filter(k=>t.includes(k)).length;
+  const weird=(String(text||"").match(/[^\w\sÀ-ÿ.,\/\-:;()]/g)||[]).length;
+  return cls.score+Math.min(30,String(text||"").length/40)+hits*4-Math.min(25,weird/4);
+}
+async function uniOcrImage(image,entry,label){
+  const Tesseract=await uniLoadTesseract();
+  const result=await Tesseract.recognize(image,"por",{logger:m=>{
+    if(m&&m.status==="recognizing text"&&typeof m.progress==="number"){
+      uniSetEntry(entry,"reconhecendo",(label||"Lendo a foto")+"... "+Math.round(m.progress*100)+"%",35+Math.round(m.progress*55));
+    }
+  }});
+  return result&&result.data?result.data.text||"":"";
+}
+async function uniImageCanvas(file,rotation){
+  let bitmap=null,url=null;
+  try{bitmap=await createImageBitmap(file)}
+  catch(e){
+    url=URL.createObjectURL(file);
+    bitmap=await new Promise((resolve,reject)=>{
+      const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;
+    });
+  }
+  const maxDim=2000,scale=Math.min(1,maxDim/Math.max(bitmap.width,bitmap.height));
+  const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");
+  const rotated=rotation===90||rotation===270;
+  canvas.width=rotated?h:w;canvas.height=rotated?w:h;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.rotate((rotation||0)*Math.PI/180);
+  ctx.drawImage(bitmap,-w/2,-h/2,w,h);
+  if(bitmap.close)bitmap.close();
+  if(url)URL.revokeObjectURL(url);
+  return canvas;
+}
+async function uniOcrPhoto(file,entry){
+  uniSetEntry(entry,"lendo","Lendo a foto (OCR em português). Foto deitada é girada automaticamente se precisar.",25);
+  let best={text:"",score:-Infinity,rotation:0};
+  for(const rotation of [0,90,270]){
+    if(rotation!==0)uniSetEntry(entry,"reconhecendo","Reconhecimento fraco: tentando a foto girada "+rotation+"°...",30);
+    const canvas=await uniImageCanvas(file,rotation);
+    const text=await uniOcrImage(canvas,entry,rotation?"Lendo a foto girada "+rotation+"°":"Lendo a foto");
+    const score=uniOcrScore(text);
+    if(score>best.score)best={text,score,rotation};
+    const cls=uniClassifyText(best.text,file.name);
+    if(cls.type!=="unknown"&&best.score>=85)break;
+    if(rotation===0&&cls.type!=="unknown"&&String(best.text).replace(/\s/g,"").length>=250)break;
+  }
+  entry.ocrRotation=best.rotation;
+  return best.text;
+}
+async function uniOcrPdf(file,entry){
+  if(!window.pdfjsLib)throw new Error("Biblioteca de leitura de PDF (pdf.js) não carregou. Verifique a internet e recarregue a página.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages=Math.min(pdf.numPages,3),out=[];
+  for(let p=1;p<=pages;p++){
+    uniSetEntry(entry,"reconhecendo","PDF sem texto selecionável: lendo a página "+p+" de "+pages+" como foto (OCR)...",30+Math.round(p/pages*50));
+    const page=await pdf.getPage(p);
+    const base=page.getViewport({scale:1});
+    const scale=Math.min(2.2,2000/Math.max(base.width,base.height));
+    const viewport=page.getViewport({scale});
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+    await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+    out.push(await uniOcrImage(canvas,entry,"Lendo a página "+p+" do PDF"));
+  }
+  return out.join("\n");
+}
+async function uniProcessEntry(entry){
+  const file=entry.file,name=entry.fileName,ext=(name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||"";
+  uniSetEntry(entry,"lendo","Lendo "+name+"...",12);
+  if(ext==="doc"){
+    throw new Error("Arquivo .doc antigo não é lido aqui. Abra no Word e salve como .docx ou PDF, depois importe de novo.");
+  }
+  if(ext==="pdf"||/pdf/i.test(file.type||"")){
+    let text=await extractPdfText(file);
+    if(text.replace(/\s/g,"").length<80){
+      try{
+        const ocrText=await uniOcrPdf(file,entry);
+        if(ocrText.replace(/\s/g,"").length>text.replace(/\s/g,"").length)text=ocrText;
+      }catch(e){console.warn(e);entry.message="PDF com pouco texto e OCR não concluiu: "+e.message}
+    }
+    entry.rawText=text;
+    uniSetEntry(entry,"reconhecendo","Reconhecendo o tipo do documento...",88);
+    return uniApplyClassification(entry,uniClassifyText(text,name));
+  }
+  if(["xlsx","xls","csv"].includes(ext)){
+    entry.rows=await uniReadSpreadsheetRows(file);
+    entry.rawText=uniRowsToText(entry.rows);
+    uniSetEntry(entry,"reconhecendo","Reconhecendo as colunas da planilha...",88);
+    return uniApplyClassification(entry,uniClassifyRows(entry.rows,name));
+  }
+  if(ext==="docx"){
+    const docx=await uniReadDocx(file);
+    entry.rawText=docx.text;entry.rows=docx.rows;
+    uniSetEntry(entry,"reconhecendo","Reconhecendo o conteúdo do Word...",88);
+    const byText=uniClassifyText(docx.text,name);
+    if(byText.type==="lf"||byText.type==="invoice")return uniApplyClassification(entry,byText);
+    if(docx.rows.length)return uniApplyClassification(entry,uniClassifyRows(docx.rows,name));
+    return uniApplyClassification(entry,byText);
+  }
+  if(ext==="xml"||/xml/i.test(file.type||"")){
+    const text=await file.text();entry.rawText=text;
+    if(/<det[\s>]/.test(text)&&/<infNFe[\s>]|<NFe[\s>]/.test(text)){
+      const parsed=parseNFeXml(text,entry.context==="epis");
+      entry.payload={kind:"materials",data:uniMakeMatImport(parsed.items,
+        {source:"Nota fiscal",fileName:name,supplier:parsed.meta.supplier,invoiceNumber:parsed.meta.invoiceNumber,invoiceDate:parsed.meta.invoiceDate},
+        "invoice",entry.context==="epis","")};
+      entry.destination="invoice";entry.typeLabel="Nota fiscal / NF-e";entry.confidence="alta";
+      entry.status="pronto";entry.progress=100;
+      entry.message=parsed.items.length+" item(ns) da NF-e identificado(s). Confira antes de salvar.";
+      return entry;
+    }
+    const generic=uniGenericXmlItems(text,entry.context==="epis");
+    entry.rawText=generic.text;
+    if(generic.items.length){
+      entry.payload={kind:"materials",data:uniMakeMatImport(generic.items,
+        {source:"Materiais (XML)",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},
+        "sheet",entry.context==="epis",generic.text)};
+      entry.destination=entry.context==="epis"?"epis":"materials";entry.typeLabel="Lista de materiais (XML)";
+      entry.confidence="média";entry.status="pronto";entry.progress=100;
+      entry.message=generic.items.length+" item(ns) identificado(s) no XML. Confira antes de salvar.";
+      return entry;
+    }
+    return uniApplyClassification(entry,uniClassifyText(generic.text,name));
+  }
+  if(["jpg","jpeg","png","webp"].includes(ext)||/^image\//.test(file.type||"")){
+    const text=await uniOcrPhoto(file,entry);
+    entry.rawText=text;
+    uniSetEntry(entry,"reconhecendo","Reconhecendo o documento da foto...",92);
+    const result=uniApplyClassification(entry,uniClassifyText(text,name));
+    if(entry.ocrRotation)result.message=(result.message||"")+" Foto lida girada "+entry.ocrRotation+"°.";
+    result.message=(result.message||"")+" Foto pode exigir ajuste na conferência.";
+    return result;
+  }
+  if(ext==="txt"||/^text\//.test(file.type||"")){
+    entry.rawText=await file.text();
+    entry.rows=uniTextToRows(entry.rawText);
+    const byText=uniClassifyText(entry.rawText,name);
+    if(byText.type==="lf"||byText.type==="invoice")return uniApplyClassification(entry,byText);
+    return uniApplyClassification(entry,uniClassifyRows(entry.rows,name));
+  }
+  throw new Error("Formato não aceito. Envie PDF, Word (.docx), Excel, CSV, XML, TXT ou foto (jpg/png).");
+}
+function uniOpenResult(id){
+  const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  uniActiveId=id;uniModalOpen=false;
+  if(entry.status==="escolha"||!entry.payload){renderUniChoice(entry);return}
+  entry.status="conferindo";
+  if(entry.payload.kind==="lf"){
+    pcpImport=entry.payload.data;pcpOrderId=null;view="pcp";
+    closeModal();render();
+    toast("LF reconhecida. Confira centro de custo, cliente, peças e quantidades antes de salvar.");
+  }else if(entry.payload.kind==="employees"){
+    empImport=entry.payload.data;
+    renderEmployeeImportReview();
+  }else{
+    matImport=entry.payload.data;
+    renderMaterialImportReview();
+  }
+}
+function renderUniChoice(entry){
+  uniModalOpen=false;
+  const options=entry.options&&entry.options.length?entry.options:["lf","materials","epis","employees"];
+  openModal(`<h2>Para onde vai este arquivo?</h2>
+  <p class="muted"><b>${esc(entry.fileName)}</b><br>${esc(entry.message||"Escolha o destino para abrir a conferência certa. Nada é salvo sem conferir.")}</p>
+  <div style="display:grid;gap:10px">
+    ${options.map(o=>`<button class="btn sec" style="text-align:left" onclick="uniChooseDestination('${entry.id}','${o}')">${esc(UNI_DEST_LABEL[o]||o)}</button>`).join("")}
+    <button class="btn sec" onclick="renderUniQueue()">← Voltar para a fila</button>
+  </div>
+  ${entry.rawText?`<details style="margin-top:14px"><summary><b>Texto lido do arquivo</b></summary><pre class="raw">${esc(entry.rawText)}</pre></details>`:""}`);
+  $("modalBox").style.maxWidth="760px";
+  modalDirtyFlag=false;
+}
+function uniChooseDestination(id,destination){
+  const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
+  uniPrepareDestination(entry,destination);
+  uniOpenResult(id);
+}
+document.addEventListener("dragover",ev=>{if(ev.dataTransfer&&[...(ev.dataTransfer.types||[])].includes("Files"))ev.preventDefault()});
+document.addEventListener("drop",ev=>{
+  if(!ev.dataTransfer||!ev.dataTransfer.files||!ev.dataTransfer.files.length)return;
+  ev.preventDefault();
+  if(!canWrite())return;
+  if($("modalWrap")&&$("modalWrap").style.display==="flex")return;
+  if(!["dashboard","materials","epis","pcp","employees"].includes(view))return;
+  if(ev.target.closest&&ev.target.closest(".uni-drop"))return;
+  uniEnqueue([...ev.dataTransfer.files],view);
+});
+
+/* ---------- colaboradores em lote (importação automática) ---------- */
+let empImport=null;
+function employeeImportErrors(item){
+  const errs=[];
+  if(!item.full_name)errs.push("sem nome");
+  if(item.admission_date&&!/^\d{4}-\d{2}-\d{2}$/.test(item.admission_date))errs.push("data de admissão inválida");
+  return errs;
+}
+function employeeDuplicateOf(item,list){
+  const reg=String(item.registration||"").trim().toLowerCase();
+  const name=importNormHeader(item.full_name||"");
+  return (list||D.employees).find(e=>
+    (reg&&String(e.registration||"").trim().toLowerCase()===reg)||
+    (name&&importNormHeader(e.full_name||"")===name))||null;
+}
+function collectEmployeeImport(){
+  if(!empImport)return;
+  const mode=$("empDuplicateMode");if(mode)empImport.duplicateMode=mode.value;
+  const rows=document.querySelectorAll(".emp-import-row");
+  if(rows.length){
+    empImport.items=[...rows].map((r,idx)=>{
+      const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      const prev=empImport.items[idx]||{};
+      return {full_name:g("emp-full_name"),registration:g("emp-registration"),sector:g("emp-sector"),
+        role_title:g("emp-role_title"),admission_date:g("emp-admission_date"),
+        status:g("emp-status")||"Ativo",_warning:prev._warning||""};
+    });
+  }
+}
+function employeeImportRemoveRow(i){
+  collectEmployeeImport();empImport.items.splice(i,1);empImport.plan=null;empImport.saved=false;
+  renderEmployeeImportReview();
+}
+function renderEmployeeImportReview(){
+  if(!empImport)return;
+  const m=empImport;
+  const dupCount=m.items.filter(i=>employeeDuplicateOf(i)).length;
+  const errCount=m.items.filter(i=>employeeImportErrors(i).length).length;
+  const cards=m.items.map((item,idx)=>{
+    const errs=employeeImportErrors(item),dup=employeeDuplicateOf(item);
+    return `<div class="import-card emp-import-row ${errs.length?"has-error":""}">
+    <div class="import-card-head"><div class="lf-item-title">${esc(item.full_name||"sem nome")}</div>
+    <span class="lf-item-qty">Matrícula ${esc(item.registration||"—")}</span></div>
+    ${dup?`<div style="margin-top:6px"><span class="badge low">já cadastrado</span> <span class="muted">${esc(dup.full_name)} · ${esc(dup.sector||"")} ${esc(dup.role_title||"")}</span></div>`:""}
+    ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
+    ${errs.length?`<div class="import-error">Corrigir: ${esc(errs.join(", "))}</div>`:""}
+    <div class="import-fields">
+      <div class="field wide"><label>Nome completo *</label><input class="emp-full_name" value="${esc(item.full_name)}"></div>
+      <div class="field"><label>Matrícula</label><input class="emp-registration" value="${esc(item.registration)}"></div>
+      <div class="field"><label>Setor</label><input class="emp-sector" value="${esc(item.sector)}"></div>
+      <div class="field"><label>Cargo</label><input class="emp-role_title" value="${esc(item.role_title)}"></div>
+      <div class="field"><label>Admissão</label><input class="emp-admission_date" type="date" value="${esc(item.admission_date||"")}"></div>
+      <div class="field"><label>Situação</label><select class="emp-status">${options(["Ativo","Desligado"],item.status)}</select></div>
+    </div>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="employeeImportRemoveRow(${idx})">Remover linha</button>
+    </div>`;
+  }).join("");
+  openModal(`<h2>Conferir colaboradores — importação</h2>
+  <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b><br>
+  ${m.items.length} colaborador(es) lido(s)${dupCount?" · "+dupCount+" já cadastrado(s)":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
+  ${!m.items.length?'<div class="alert"><b>Nenhum colaborador identificado.</b> Confira se a planilha tem colunas de nome, matrícula, setor e cargo.</div>':""}
+  <form id="empImportForm">
+  <div class="field"><label>Se a matrícula ou o nome já existir</label>
+  <select id="empDuplicateMode">${options([["skip","Pular duplicado"],["update","Atualizar cadastro existente"]],m.duplicateMode)}</select></div>
+  ${cards}
+  <div style="display:flex;gap:10px"><button type="button" class="btn" id="empImpSaveBtn" onclick="saveEmployeeImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>
+  <button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
+  $("modalBox").style.maxWidth="980px";
+  modalDirtyFlag=true;
+}
+function buildEmployeeImportPlan(items,existingList,mode){
+  const plan=[],seen=new Map();
+  items.forEach((item,idx)=>{
+    const key=(String(item.registration||"").trim().toLowerCase()||importNormHeader(item.full_name||""));
+    if(key&&seen.has(key)){
+      const prev=seen.get(key);
+      if(mode==="update"){prev.item=item;prev.payload=employeeImportPayload(item)}
+      plan.push({idx,item,action:"folded",existing:prev.existing||null});
+      return;
+    }
+    const existing=employeeDuplicateOf(item,existingList);
+    let action="insert";
+    if(existing)action=mode==="update"?"update":"skip";
+    const entry={idx,item,action,existing,payload:action==="skip"?null:employeeImportPayload(item)};
+    plan.push(entry);
+    if(key)seen.set(key,entry);
+  });
+  return plan;
+}
+function employeeImportPayload(item){
+  return {full_name:item.full_name,registration:item.registration||null,sector:item.sector||null,
+    role_title:item.role_title||null,admission_date:item.admission_date||null,status:item.status||"Ativo"};
+}
+async function saveEmployeeImport(){
+  if(!empImport||empImport.saving)return;
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  collectEmployeeImport();
+  const invalid=empImport.items.map((i,idx)=>[idx,employeeImportErrors(i)]).filter(x=>x[1].length);
+  if(invalid.length){renderEmployeeImportReview();toast("Corrija ou remova as linhas com erro antes de importar.");return}
+  if(!empImport.items.length){toast("Nenhum colaborador para importar.");return}
+  empImport.saving=true;
+  const btn=$("empImpSaveBtn");if(btn){btn.disabled=true;btn.textContent="Importando..."}
+  try{
+    if(!empImport.plan)empImport.plan=buildEmployeeImportPlan(empImport.items,D.employees,empImport.duplicateMode);
+    const plan=empImport.plan;
+    if(!empImport.saved){
+      const inserts=plan.filter(e=>e.action==="insert");
+      for(let i=0;i<inserts.length;i+=100){
+        const {error}=await sb.from("employees").insert(inserts.slice(i,i+100).map(e=>e.payload));
+        if(error)throw new Error(error.message);
+      }
+      for(const e of plan.filter(x=>x.action==="update")){
+        const {error}=await sb.from("employees").update(e.payload).eq("id",e.existing.id);
+        if(error)throw new Error(error.message);
+      }
+      empImport.saved=true;
+    }
+    const counts={insert:0,update:0,skip:0,folded:0};
+    plan.forEach(e=>{if(counts[e.action]!=null)counts[e.action]++});
+    await audit("importar_colaboradores","employees",null,{
+      arquivo:empImport.meta.fileName||"",novos:counts.insert,
+      atualizados:counts.update,pulados:counts.skip});
+    const msg=`Colaboradores importados: ${counts.insert} novo(s), ${counts.update} atualizado(s), ${counts.skip} pulado(s).`;
+    empImport=null;uniMarkActiveDone();
+    closeModal();await loadAll();toast(msg);
+  }catch(e){
+    empImport.saving=false;
+    const b=$("empImpSaveBtn");if(b){b.disabled=false;b.textContent="Tentar confirmar de novo"}
+    toast("Erro na importação: "+e.message+" Confira e tente de novo sem fechar, para não duplicar.");
+  }
 }
 
 init();
