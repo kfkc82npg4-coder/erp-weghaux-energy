@@ -414,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
   </div>
 </section>
 
@@ -437,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.4</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.3.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.3.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +466,15 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.2.4";
+const APP_VERSION="1.3.0";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.3.0",date:"11/12/2026",title:"Planilha de obra automática",items:[
+    "Planilha de obra automática: jogue o arquivo da obra no Estoque, em Compras ou no Painel e o sistema lê só as abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas), já com cliente, local da obra, centro de custo e data da parada preenchidos.",
+    "Cada item é conferido no estoque na hora — ferramenta nas ferramentas, EPI/consumível nos materiais — mostrando disponível, parcial ou em falta, a rua onde fica e o saldo para compra (solicitado menos em estoque). Item zerado ou sem quantidade é ignorado e contado no resumo; item duplicado na planilha é sinalizado para conferir, sem somar escondido.",
+    "Uniformes calculados sozinhos: a aba UNIFORMES vira camisa, calça e botina por tamanho (quem já tem não entra), com o nome de quem usa cada tamanho para montar o kit.",
+    "O que faltar gera o relatório de compra da obra em Compras para o setor ir atrás, com botão Baixar planilha (CSV sem preços) para enviar ao compras, além da impressão. A lista de separação impressa mostra tipo, rua, solicitado, em estoque e saldo para compra, e separar ferramenta baixa a quantidade disponível dela."
+  ]},
   {version:"1.2.4",date:"11/12/2026",title:"Rastreabilidade por ruas",items:[
     "Rastreabilidade por ruas no Estoque: campo Rua em cada item, filtro e busca por rua.",
     "Material, EPI e ferramenta mostram a rua onde ficam no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2), editável no cadastro e direto na lista pelo botão Rua, para preencher na mão item a item. Item sem rua aparece no filtro Sem rua para completar.",
@@ -1304,10 +1310,30 @@ async function handleMaterialImportFile(file,kind,onlyEpi){
     toast("Lendo "+name+"...");
     let items=[],meta={source:kind==="sheet"?"Planilha":"Nota fiscal",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},rawText="";
     if(kind==="sheet"&&/\.csv$/i.test(name)){
-      items=rowsToImportItems(parseCsvText(await file.text()),onlyEpi);
+      const rows=parseCsvText(await file.text());
+      // Planilha de obra não entra como cadastro de estoque: confere o
+      // estoque e o faltante gera relatório de compra.
+      if(isObraToolsRows(rows)){
+        sepImport={...parseObraSeparation([{name:"LISTA FERRAMENTAS",kind:"tools",rows}],name),
+          savedId:null,itemsSaved:false,purchaseDone:false,saving:false};
+        renderSeparationReview();
+        toast("Planilha de obra reconhecida: conferindo o estoque item a item.");
+        return;
+      }
+      items=rowsToImportItems(rows,onlyEpi);
     }else if(kind==="sheet"){
       const XLSX=await loadSheetJS();
       const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+      const obraSheets=wb.SheetNames.map(n=>({name:n,kind:obraSheetKind(n)})).filter(sh=>sh.kind);
+      if(obraSheets.some(sh=>sh.kind==="tools")){
+        const sheets=obraSheets.map(sh=>({name:sh.name,kind:sh.kind,
+          rows:XLSX.utils.sheet_to_json(wb.Sheets[sh.name],{header:1,defval:"",raw:true})}));
+        sepImport={...parseObraSeparation(sheets,name),
+          savedId:null,itemsSaved:false,purchaseDone:false,saving:false};
+        renderSeparationReview();
+        toast("Planilha de obra reconhecida (LISTA FERRAMENTAS + UNIFORMES): conferindo o estoque item a item.");
+        return;
+      }
       const ws=wb.Sheets[wb.SheetNames[0]];
       const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true});
       items=rowsToImportItems(rows,onlyEpi);
@@ -4057,14 +4083,52 @@ function findMaterialForItem(code,description,materials){
   const found=findMaterialsForItem(code,description,materials);
   return{material:found.materials[0]||null,match:found.match};
 }
+/* Tipo do item da planilha de obra (FER/EPI/EPC/CONS/IMOB/ADM). Nos itens
+   já salvos o tipo vai nas notes ("Tipo: FER"), pois separation_items não
+   tem coluna de tipo — assim detalhe/entrega/impressão recuperam o tipo. */
+const SEP_TYPE_LABEL={FER:"Ferramenta",EPI:"EPI",EPC:"EPC",CONS:"Consumível",IMOB:"Patrimônio",ADM:"Administrativo"};
+function sepItemType(item){
+  const raw=String((item&&(item.item_type||item.type))||"").trim().toUpperCase();
+  if(SEP_TYPE_LABEL[raw])return raw;
+  const m=String((item&&item.notes)||"").match(/Tipo:\s*(FER|EPI|EPC|CONS|IMOB|ADM)\b/i);
+  return m?m[1].toUpperCase():"";
+}
+function sepTypeLabel(type){return SEP_TYPE_LABEL[type]?type+" · "+SEP_TYPE_LABEL[type]:(type||"")}
 function stockCheckItem(item,materials){
-  const found=findMaterialsForItem(item.item_code||item.code,item.description,materials);
-  const inStock=found.materials.reduce((sum,m)=>sum+num(m.quantity),0);
+  // Ferramenta (FER) confere em D.tools pela quantidade DISPONÍVEL;
+  // EPI/EPC/CONS/IMOB/ADM conferem em D.materials. Sem tipo, confere nos
+  // dois sem contar o mesmo registro duas vezes. Se o tipo aponta para um
+  // lado e nada casa lá, tenta o outro (cadastro antigo pode estar trocado).
+  const type=sepItemType(item);
+  const code=item.item_code||item.code,desc=item.description;
+  const matList=materials||D.materials||[];
+  const toolList=D.tools||[];
+  const fromMaterials=()=>findMaterialsForItem(code,desc,matList).materials
+    .map(m=>({kind:"material",record:m,quantity:num(m.quantity)}));
+  const fromTools=()=>findMaterialsForItem(code,desc,toolList).materials
+    .map(t=>({kind:"tool",record:t,quantity:num(t.quantity_available)}));
+  let stockItems=[];
+  if(type==="FER"){stockItems=fromTools();if(!stockItems.length)stockItems=fromMaterials()}
+  else if(type){stockItems=fromMaterials();if(!stockItems.length)stockItems=fromTools()}
+  else{
+    // Sem tipo: confere nos dois, mas usa um lado só (o de maior saldo)
+    // para o mesmo item cadastrado nos dois lugares não contar dobrado.
+    const matsFound=fromMaterials(),toolsFound=fromTools();
+    const sumQty=list=>list.reduce((sum,x)=>sum+num(x.quantity),0);
+    stockItems=sumQty(toolsFound)>sumQty(matsFound)?toolsFound:matsFound;
+  }
+  const inStock=stockItems.reduce((sum,s)=>sum+num(s.quantity),0);
   const qty=num(item.quantity!=null?item.quantity:item.quantity_requested);
   const missing=Math.max(0,qty-inStock);
-  return {material:found.materials[0]||null,materials:found.materials,
-    match:found.match,inStock,missing,
-    status:!found.materials.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
+  const mats=stockItems.filter(s=>s.kind==="material").map(s=>s.record);
+  const tools=stockItems.filter(s=>s.kind==="tool").map(s=>s.record);
+  const first=stockItems[0]?stockItems[0].record:null;
+  const withRua=stockItems.map(s=>s.record).find(r=>ruaOf(r));
+  return {material:mats[0]||null,materials:mats,tool:tools[0]||null,tools,stockItems,
+    match:stockItems.length?"descricao":"",inStock,missing,
+    rua:withRua?ruaOf(withRua):"",
+    stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":"Material")+" · "+(first.code||"-")+" "+first.description):"",
+    status:!stockItems.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
 }
 function isCommercialDescription(description){
   const n=normKey(description);
@@ -4192,6 +4256,7 @@ function purchaseListHtml(list){
     <td>${purchaseBadge(r.status)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="purchaseDetailId='${r.id}';render()">Abrir</button>
     <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Imprimir OC</button>
+    <button class="btn sec small" onclick="downloadPurchaseReportCsv('${r.id}')">Baixar planilha</button>
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','ordem de compra ${esc(ocCodeOf(r))}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
 }
 function purchaseRequestForm(id){
@@ -4226,7 +4291,8 @@ function renderPurchaseDetail(id){
     <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
-    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Imprimir relatório de compra</button></div>
+    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Imprimir relatório de compra</button>
+    <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">⬇ Baixar planilha</button></div>
   <h2>🛒 Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
   <p class="muted">${esc(r.client||"")} ${r.equipment?"· "+esc(r.equipment):""} ${r.detail?"· "+esc(r.detail):""}<br>
   Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""} · Prazo: ${fmtD(r.needed_date)}${r.notes?"<br>"+esc(r.notes):""}</p>
@@ -4243,6 +4309,7 @@ function renderPurchaseDetail(id){
       <span>${purchaseBadge(i.status)}</span>
       ${showPrices&&b&&num(b.unit_price)?`<span>Valor: <b>${money(b.unit_price)}</b>/un · total <b>${money(num(b.unit_price)*num(i.quantity_to_buy))}</b>${b.quote_reference?" · "+esc(b.quote_reference):""}</span>`:""}
     </div>
+    ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
     ${canWrite()?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
       ${i.status!=="Recebido"?`<button class="btn small" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido — lançar entrada</button>`:'<span class="badge ok">Entrada lançada</span>'}
@@ -4342,7 +4409,7 @@ function printPurchaseReport(requestId){
   <b>Origem:</b> ${esc(r.source||"Manual")} · <b>Prazo:</b> ${fmtD(r.needed_date)} · <b>Status:</b> ${esc(r.status)}</p>
   <table><tr><th>Item</th><th>Peça / material</th><th>Desenho</th><th>Necessário</th><th>Em estoque</th><th>A comprar</th><th>Fornecedor</th>${showPrices?"<th>Valor unit.</th><th>Total</th>":""}<th>Status</th></tr>
   ${items.map(i=>{const b=purchaseBudgetOf(i.id);return `<tr><td>${esc(i.item_code||"-")}</td>
-    <td><b>${esc(i.description)}</b></td><td>${esc(i.drawing_number||"-")}</td>
+    <td><b>${esc(i.description)}</b>${i.notes?'<br><span class="muted">'+esc(i.notes)+"</span>":""}</td><td>${esc(i.drawing_number||"-")}</td>
     <td>${num(i.quantity_needed).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
     <td>${num(i.quantity_in_stock).toLocaleString("pt-BR")}</td>
     <td><b>${num(i.quantity_to_buy).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></td>
@@ -4354,6 +4421,42 @@ function printPurchaseReport(requestId){
   <p class="muted" style="margin-top:18px">Ordem de compra ${esc(ocCodeOf(r))} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   purchaseDetailId=null;
   $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,"compras");
+}
+
+/* Planilha do relatório de compra para enviar ao setor de compras:
+   CSV com ; e BOM (abre direto no Excel), SEM preços para ninguém. */
+function purchaseCsvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function purchaseCsvQty(v){return String(num(v)).replace(".",",")}
+function purchaseItemPlanilhaNo(item,idx){
+  const m=String((item&&item.notes)||"").match(/Item\s+(\S+)\s+da planilha/i);
+  return (item&&item.item_code)||(m?m[1]:String(idx+1));
+}
+function downloadPurchaseCsv(meta,items,fileBase){
+  const head=["Centro de custo","Cliente","Item","Descrição","Tipo/Observação","Unidade","Necessário","Em estoque","A comprar","Prazo","Status"];
+  const lines=[head.map(purchaseCsvCell).join(";")].concat(items.map((i,idx)=>
+    [meta.cost_center||"",meta.client||"",purchaseItemPlanilhaNo(i,idx),i.description||"",
+     i.notes||"",i.unit||"",purchaseCsvQty(i.quantity_needed),purchaseCsvQty(i.quantity_in_stock),
+     purchaseCsvQty(i.quantity_to_buy),meta.needed_date?fmtD(meta.needed_date):"",i.status||"Pendente"]
+    .map(purchaseCsvCell).join(";")));
+  const safe=String(fileBase||"relatorio-compra").replace(/[^a-zA-Z0-9._-]+/g,"-");
+  download(safe+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
+  toast("Planilha de compras baixada ("+items.length+" item(ns), sem preços). Envie para o compras ir atrás.");
+}
+function downloadPurchaseReportCsv(requestId){
+  const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
+  downloadPurchaseCsv(r,purchaseItemsOf(requestId),
+    "relatorio-compra-"+(r.cost_center||ocCodeOf(r)));
+}
+function downloadSeparationPurchaseCsv(sepId){
+  const s=(D.material_separations||[]).find(x=>x.id===sepId);if(!s)return;
+  const oc=(D.purchase_requests||[]).find(r=>r.source_reference==="SEP-"+sepId&&r.status!=="Cancelado");
+  if(oc)return downloadPurchaseReportCsv(oc.id);
+  const missing=separationItemsOf(sepId).filter(i=>num(i.quantity_missing)>0)
+    .map(i=>({item_code:i.item_code,description:i.description,notes:i.notes,unit:i.unit,
+      quantity_needed:i.quantity_requested,quantity_in_stock:i.quantity_available,
+      quantity_to_buy:i.quantity_missing,status:i.status}));
+  if(!missing.length){toast("Nada faltando nesta separação — nenhuma compra para baixar.");return}
+  downloadPurchaseCsv(s,missing,"relatorio-compra-"+(s.cost_center||"obra"));
 }
 
 /* ---------- lista de separação de material para obra/service ---------- */
@@ -4369,7 +4472,7 @@ function itemStockBadge(status){
 function renderSeparationsSection(){
   const list=D.material_separations||[];
   return `<div class="panel"><h2>📋 Lista de separação de obra</h2>
-  <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a lista de separação de material da obra em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta e o que não tiver gera o <b>relatório de compra</b> da obra, especificando item e quantidade. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
+  <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a <b>planilha de obra</b> (o sistema lê só as abas <b>LISTA FERRAMENTAS</b> e <b>UNIFORMES</b>, calcula os uniformes por tamanho e ignora as outras abas) ou a lista de separação em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta com a rua e o <b>saldo para compra</b>, e o que não tiver gera o <b>relatório de compra</b> da obra para o compras ir atrás. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
   <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'compras','separation')"></label>
   <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
   ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
@@ -4385,7 +4488,198 @@ function renderSeparationsSection(){
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('material_separations','${s.id}','separação centro de custo ${esc(s.cost_center||"")}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`
   :'<p class="muted">Nenhuma lista de separação ainda.</p>'}</div>`;
 }
+/* ---------- planilha de obra (LISTA FERRAMENTAS + UNIFORMES) ----------
+   A planilha arcaica da obra entra automática: só as abas LISTA
+   FERRAMENTAS e UNIFORMES são lidas — AÇÕES, EFETIVO, HOTEL e qualquer
+   outra aba são ignoradas por completo. O número do ITEM da planilha
+   NÃO é código de estoque: vai nas notes junto de tipo/NCM/observação. */
+function obraNormCell(v){return stripAccents(String(v??"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
+function obraSheetKind(name){
+  const n=obraNormCell(name);
+  if(n==="LISTA FERRAMENTAS"||n.includes("LISTA FERRAMENTAS")||n.includes("FERRAMENTAS PARA OBRA"))return "tools";
+  if(n==="UNIFORMES"||n==="UNIFORME"||n.includes("UNIFORMES"))return "uniforms";
+  return "";
+}
+function obraHeaderRow(rows,kind){
+  const clean=(rows||[]).map(r=>Array.isArray(r)?r:[]);
+  for(let i=0;i<Math.min(clean.length,25);i++){
+    const cells=clean[i].map(obraNormCell);
+    if(kind==="tools"&&cells.includes("DESCRICAO")
+      &&cells.some(c=>c.includes("SOLICITADA"))
+      &&cells.includes("TIPO"))return i;
+    if(kind==="uniforms"&&cells.includes("NOME")
+      &&cells.some(c=>c.startsWith("CAMISA"))
+      &&cells.some(c=>c.startsWith("CALCA")||c.startsWith("BOTINA")))return i;
+  }
+  return -1;
+}
+function isObraToolsRows(rows){return obraHeaderRow(rows,"tools")>=0}
+function obraColMap(headerCells,spec){
+  const map={};
+  headerCells.forEach((cell,idx)=>{
+    const n=obraNormCell(cell);
+    for(const [field,tests] of Object.entries(spec)){
+      if(map[field]!=null)continue;
+      if(tests.some(t=>typeof t==="function"?t(n):n===t))map[field]=idx;
+    }
+  });
+  return map;
+}
+function obraHeaderInfo(rows,headerIdx){
+  // Cabeçalho da obra acima da tabela: rótulo numa célula, valor na
+  // próxima célula preenchida à direita (CLIENTE: | INTERCEMENT).
+  const head={cost_center:"",client:"",service_name:"",responsible:"",needed_date:null};
+  const limit=headerIdx>=0?headerIdx:Math.min((rows||[]).length,15);
+  for(let i=0;i<limit;i++){
+    const row=Array.isArray(rows[i])?rows[i]:[];
+    row.forEach((cell,idx)=>{
+      const n=obraNormCell(cell);
+      if(!n)return;
+      const value=()=>{for(let j=idx+1;j<row.length;j++){const v=row[j];if(v!=null&&String(v).trim()!=="")return v}return ""};
+      if(n==="CLIENTE"&&!head.client)head.client=String(value()||"").trim();
+      else if((n.startsWith("LOCAL DA OBRA")||n==="LOCAL")&&!head.service_name)head.service_name=String(value()||"").trim();
+      else if(n.startsWith("CENTRO DE CUSTO")&&!head.cost_center)head.cost_center=String(value()||"").trim();
+      else if(n.includes("PARADA")&&n.includes("INICIO")&&!head.needed_date)head.needed_date=uniParseDateValue(value());
+    });
+  }
+  return head;
+}
+function parseObraToolsRows(rows){
+  const headerIdx=obraHeaderRow(rows,"tools");
+  const stats={totalRows:0,ignoredZero:0,ignoredBlank:0,typeCounts:{}};
+  if(headerIdx<0)return {header:obraHeaderInfo(rows,-1),items:[],stats};
+  const cols=obraColMap(rows[headerIdx],{
+    item:["ITEM"],description:["DESCRICAO"],ncm:["NCM"],type:["TIPO"],
+    unit:[n=>n.startsWith("UNID")],quantity:[n=>n.includes("SOLICITADA")],
+    separated:[n=>n.includes("SEPARADA")],balance:[n=>n.includes("SALDO")],
+    notes:[n=>n.startsWith("OBSERVACAO")||n==="OBS"],purchase:[n=>n.includes("PED")&&n.includes("COMPRA")]
+  });
+  const cell=(row,field)=>cols[field]!=null?row[cols[field]]:"";
+  const items=[];
+  for(const row of rows.slice(headerIdx+1)){
+    if(!Array.isArray(row))continue;
+    const description=String(cell(row,"description")??"").trim();
+    if(!description||obraNormCell(description)==="DESCRICAO")continue;
+    stats.totalRows++;
+    const type=String(cell(row,"type")??"").trim().toUpperCase();
+    if(type)stats.typeCounts[type]=(stats.typeCounts[type]||0)+1;
+    const qty=importNumber(cell(row,"quantity"));
+    if(qty==null){stats.ignoredBlank++;continue}
+    if(qty<=0){stats.ignoredZero++;continue}
+    const itemNo=String(cell(row,"item")??"").trim();
+    const ncm=String(cell(row,"ncm")??"").trim();
+    const obs=String(cell(row,"notes")??"").trim();
+    const sepQty=importNumber(cell(row,"separated"));
+    const ped=String(cell(row,"purchase")??"").trim();
+    const notes=[
+      itemNo?"Item "+itemNo+" da planilha":"",
+      type?"Tipo: "+type:"",
+      ncm?"NCM "+ncm:"",
+      sepQty!=null&&sepQty>0?"Qde. separada na planilha: "+sepQty:"",
+      ped?"Ped. compras: "+ped:"",
+      obs?"Obs.: "+obs:""
+    ].filter(Boolean).join(" · ");
+    items.push({item_code:"",description,quantity_requested:qty,
+      unit:String(cell(row,"unit")??"").trim()||"PÇ",item_type:type,notes});
+  }
+  return {header:obraHeaderInfo(rows,headerIdx),items,stats};
+}
+function parseObraUniformRows(rows){
+  const headerIdx=obraHeaderRow(rows,"uniforms");
+  const stats={people:0,jaTem:0,generatedItems:0,pieces:0};
+  if(headerIdx<0)return {header:obraHeaderInfo(rows,-1),items:[],stats};
+  const cols=obraColMap(rows[headerIdx],{
+    name:["NOME"],role:[n=>n.startsWith("CARGO")],
+    camisa:[n=>n.startsWith("CAMISA")],calca:[n=>n.startsWith("CALCA")],
+    botina:[n=>n.startsWith("BOTINA")],notes:[n=>n.startsWith("OBS")]
+  });
+  const cell=(row,field)=>cols[field]!=null?row[cols[field]]:"";
+  const groups=new Map();
+  const add=(kind,size,name)=>{
+    const s=String(size??"").trim().toUpperCase();
+    if(!s)return;
+    const key=kind+"|"+s;
+    if(!groups.has(key))groups.set(key,{kind,size:s,names:[]});
+    groups.get(key).names.push(name);
+  };
+  for(const row of rows.slice(headerIdx+1)){
+    if(!Array.isArray(row))continue;
+    const name=String(cell(row,"name")??"").trim();
+    if(!name||obraNormCell(name)==="NOME")continue;
+    stats.people++;
+    if(obraNormCell(cell(row,"notes")).includes("JA TEM")){stats.jaTem++;continue}
+    add("camisa",cell(row,"camisa"),name);
+    add("calca",cell(row,"calca"),name);
+    const botina=importNumber(cell(row,"botina"));
+    add("botina",botina!=null?String(Math.round(botina)):cell(row,"botina"),name);
+  }
+  const sizeOrder=["PP","P","M","G","GG","XG","XGG","EG","EGG"];
+  const sizeRank=s=>{const i=sizeOrder.indexOf(s);return i>=0?i:100+(parseInt(s,10)||0)};
+  const kindOrder={camisa:0,calca:1,botina:2};
+  const items=[...groups.values()]
+    .sort((a,b)=>kindOrder[a.kind]-kindOrder[b.kind]||sizeRank(a.size)-sizeRank(b.size)||a.size.localeCompare(b.size))
+    .map(g=>{
+      const description=g.kind==="botina"?"Botina de segurança nº "+g.size
+        :"Uniforme - "+(g.kind==="camisa"?"Camisa":"Calça")+' "'+g.size+'"';
+      const notes=["Uniformes (aba UNIFORMES)","Tipo: EPI",
+        g.kind==="botina"?"":"conferir padrão NR10/WEGHAUX",
+        "Quem usa: "+g.names.join(", ")].filter(Boolean).join(" · ");
+      return {item_code:"",description,quantity_requested:g.names.length,
+        unit:"PÇ",item_type:"EPI",notes};
+    });
+  stats.generatedItems=items.length;
+  stats.pieces=items.reduce((s,i)=>s+num(i.quantity_requested),0);
+  return {header:obraHeaderInfo(rows,headerIdx),items,stats};
+}
+function parseObraSeparation(sheets,fileName){
+  // sheets: [{name,rows}] SOMENTE das abas LISTA FERRAMENTAS/UNIFORMES.
+  let tools=null,uniforms=null;
+  for(const sheet of sheets||[]){
+    const kind=sheet.kind||obraSheetKind(sheet.name);
+    if(kind==="tools"&&!tools)tools=parseObraToolsRows(sheet.rows);
+    else if(kind==="uniforms"&&!uniforms)uniforms=parseObraUniformRows(sheet.rows);
+  }
+  if(!tools&&sheets&&sheets.length===1&&isObraToolsRows(sheets[0].rows))
+    tools=parseObraToolsRows(sheets[0].rows);
+  if(!tools)return null;
+  const header={...tools.header};
+  if(uniforms)for(const k of Object.keys(header))if(!header[k]&&uniforms.header[k])header[k]=uniforms.header[k];
+  const rawItems=[...tools.items,...(uniforms?uniforms.items:[])];
+  const descCounts={};
+  rawItems.forEach(i=>{const k=normKey(i.description);descCounts[k]=(descCounts[k]||0)+1});
+  const items=rawItems.map(i=>({...i,_duplicate:descCounts[normKey(i.description)]>1,
+    ...stockCheckItem({item_code:i.item_code,description:i.description,
+      quantity:i.quantity_requested,item_type:i.item_type,notes:i.notes})}));
+  const stats={
+    obra:true,totalRows:tools.stats.totalRows,
+    ignoredZero:tools.stats.ignoredZero,ignoredBlank:tools.stats.ignoredBlank,
+    typeCounts:tools.stats.typeCounts,
+    uniformItems:uniforms?uniforms.stats.generatedItems:0,
+    uniformPieces:uniforms?uniforms.stats.pieces:0,
+    uniformJaTem:uniforms?uniforms.stats.jaTem:0,
+    duplicateDescriptions:Object.values(descCounts).filter(n=>n>1).length,
+    duplicateItems:items.filter(i=>i._duplicate).length,
+    hasUniforms:!!uniforms
+  };
+  const rawText=[
+    "Planilha de obra — abas lidas: LISTA FERRAMENTAS"+(uniforms?" + UNIFORMES":"")+" (outras abas ignoradas)",
+    "Cliente: "+(header.client||"-")+" · Local da obra: "+(header.service_name||"-")
+      +" · Centro de custo: "+(header.cost_center||"-")
+      +" · Início da parada: "+(header.needed_date?fmtD(header.needed_date):"-"),
+    tools.stats.totalRows+" linha(s) na LISTA FERRAMENTAS · "+tools.items.length+" com quantidade"
+      +" · "+tools.stats.ignoredZero+" zerada(s) e "+tools.stats.ignoredBlank+" em branco ignoradas",
+    uniforms?("UNIFORMES: "+uniforms.stats.generatedItems+" item(ns) gerado(s) por tamanho, "
+      +uniforms.stats.pieces+" peça(s)"+(uniforms.stats.jaTem?", "+uniforms.stats.jaTem+" pessoa(s) já tem":"")):""
+  ].filter(Boolean).join("\n");
+  return {header,items,stats,rawText,fileName:fileName||""};
+}
 function parseSeparationText(text,fileName,rows){
+  // Planilha de obra (aba LISTA FERRAMENTAS sozinha, ex.: CSV exportado):
+  // mesmo parser da planilha completa, com tipos e ignorados contados.
+  if(rows&&rows.length&&isObraToolsRows(rows)){
+    const obra=parseObraSeparation([{name:"LISTA FERRAMENTAS",kind:"tools",rows}],fileName);
+    if(obra)return obra;
+  }
   const lines=String(text||"").split(/\r?\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
   const head={cost_center:"",client:"",service_name:"",responsible:"",needed_date:null};
   const cc=String(text||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
@@ -4439,7 +4733,7 @@ function parseSeparationText(text,fileName,rows){
 function separationManual(){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   sepImport={header:{cost_center:"",client:"",service_name:"",responsible:profile.name||"",needed_date:null},
-    items:[{item_code:"",description:"",quantity_requested:null,unit:"un"}],
+    items:[{item_code:"",description:"",quantity_requested:null,unit:"un",item_type:"",notes:""}],
     rawText:"",fileName:"",savedId:null,itemsSaved:false,purchaseDone:false};
   renderSeparationReview();
 }
@@ -4451,53 +4745,87 @@ function collectSeparation(){
     responsible:v("sep_responsible"),needed_date:v("sep_needed_date")||null});
   const rows=document.querySelectorAll(".sep-item-row");
   if(rows.length){
-    sepImport.items=[...rows].map(r=>{
+    const prev=sepImport.items||[];
+    sepImport.items=[...rows].map((r,idx)=>{
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      const old=prev[idx]||{};
       const item={item_code:g("sep-i-code"),description:g("sep-i-desc"),
-        quantity_requested:parseBRNumber(g("sep-i-qty")),unit:g("sep-i-unit")||"un"};
-      return {...item,...stockCheckItem({item_code:item.item_code,description:item.description,quantity:item.quantity_requested})};
+        quantity_requested:parseBRNumber(g("sep-i-qty")),unit:g("sep-i-unit")||"un",
+        item_type:g("sep-i-type")||old.item_type||"",
+        notes:r.querySelector(".sep-i-notes")?g("sep-i-notes"):(old.notes||"")};
+      // Tipo editado na conferência manda nas notes (é onde ele fica salvo).
+      if(item.item_type){
+        item.notes=/Tipo:\s*(FER|EPI|EPC|CONS|IMOB|ADM)\b/i.test(item.notes)
+          ?item.notes.replace(/Tipo:\s*(FER|EPI|EPC|CONS|IMOB|ADM)\b/i,"Tipo: "+item.item_type)
+          :("Tipo: "+item.item_type+(item.notes?" · "+item.notes:""));
+      }
+      return {...item,...stockCheckItem({item_code:item.item_code,description:item.description,
+        quantity:item.quantity_requested,item_type:item.item_type,notes:item.notes})};
     });
   }
 }
-function sepAddItem(){collectSeparation();sepImport.items.push({item_code:"",description:"",quantity_requested:null,unit:"un"});renderSeparationReview()}
+function sepAddItem(){collectSeparation();sepImport.items.push({item_code:"",description:"",quantity_requested:null,unit:"un",item_type:"",notes:""});renderSeparationReview()}
 function sepRemoveItem(i){collectSeparation();sepImport.items.splice(i,1);renderSeparationReview()}
 function sepRecheck(){collectSeparation();renderSeparationReview()}
 function renderSeparationReview(){
   if(!sepImport)return;
-  const hd=sepImport.header;
+  const hd=sepImport.header,stats=sepImport.stats||null;
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
-  const cards=sepImport.items.map((i,idx)=>{
-    const check=stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested});
+  // Duplicado é sinalizado, nunca somado escondido: ele exclui a linha errada.
+  const descCounts={};
+  sepImport.items.forEach(i=>{if(i.description){const k=normKey(i.description);descCounts[k]=(descCounts[k]||0)+1}});
+  const isDup=i=>!!i.description&&descCounts[normKey(i.description)]>1;
+  const typeOptions=cur=>[["","— sem tipo —"],"FER","EPI","EPC","CONS","IMOB","ADM"]
+    .map(o=>Array.isArray(o)?`<option value="${o[0]}" ${cur===o[0]?"selected":""}>${o[1]}</option>`
+      :`<option value="${o}" ${cur===o?"selected":""}>${esc(sepTypeLabel(o))}</option>`).join("");
+  const withCheck=sepImport.items.map(i=>({item:i,
+    check:stockCheckItem({item_code:i.item_code,description:i.description,
+      quantity:i.quantity_requested,item_type:sepItemType(i),notes:i.notes})}));
+  const cards=withCheck.map(({item:i,check},idx)=>{
+    const type=sepItemType(i);
     return `<div class="import-card sep-item-row">
     <div class="import-card-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Material sem descrição")}</div>
     <span class="lf-item-qty">${i.quantity_requested!=null?num(i.quantity_requested).toLocaleString("pt-BR"):"-"} ${esc(i.unit||"")}</span></div>
     <div style="margin-top:7px">${itemStockBadge(check.status)}
-    <span class="muted"> pedido: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · faltante: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.material?" · "+esc(check.material.code||"")+" "+esc(check.material.description):" · não encontrado no estoque"}</span></div>
+    ${type?`<span class="badge">${esc(sepTypeLabel(type))}</span>`:""}
+    ${isDup(i)?'<span class="badge low">⚠ duplicado na planilha — confira</span>':""}
+    <span class="muted"> solicitado: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · saldo para compra: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.stockLabel?" · "+esc(check.stockLabel)+" · Rua: <b>"+esc(check.rua||"Sem rua")+"</b>":" · não encontrado no estoque"}</span></div>
+    ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
     <div class="import-fields">
       <div class="field wide"><label>Nome / descrição do material</label><input class="sep-i-desc" value="${esc(i.description||"")}"></div>
       <div class="field"><label>Código</label><input class="sep-i-code" value="${esc(i.item_code||"")}"></div>
-      <div class="field"><label>Quantidade pedida</label><input class="sep-i-qty" value="${i.quantity_requested!=null?esc(String(i.quantity_requested).replace(".",",")):""}" inputmode="decimal"></div>
+      <div class="field"><label>Quantidade solicitada</label><input class="sep-i-qty" value="${i.quantity_requested!=null?esc(String(i.quantity_requested).replace(".",",")):""}" inputmode="decimal"></div>
       <div class="field"><label>Unidade</label><input class="sep-i-unit" value="${esc(i.unit||"un")}"></div>
+      <div class="field"><label>Tipo (onde confere o estoque)</label><select class="sep-i-type">${typeOptions(type)}</select></div>
+      <div class="field wide"><label>Observações</label><input class="sep-i-notes" value="${esc(i.notes||"")}"></div>
     </div>
     <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">🗑 Excluir item</button></div>`;
   }).join("");
-  const checks=sepImport.items.filter(i=>i.description).map(i=>stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested}));
-  const missingItems=sepImport.items.filter(i=>i.description).map(i=>({item:i,check:stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})})).filter(x=>num(x.check.missing)>0);
-  const missingCount=missingItems.length;
-  const okCount=checks.filter(c=>c.status==="Disponível").length;
-  const partialCount=checks.filter(c=>c.status==="Parcial").length;
-  const outCount=checks.filter(c=>c.status==="Em falta").length;
-  const summary=!checks.length?"":`<div class="alert" style="${missingCount?"":"background:#e6f4ea;border-color:#a7d7b5"}"><b>Conferência do estoque:</b> ${okCount} disponível(is) · ${partialCount} parcial(is) · ${outCount} em falta.${missingCount?`<br><b>⚠ Vai para o relatório de compra da obra${hd.cost_center?" (centro de custo "+esc(hd.cost_center)+")":""}:</b> ${missingItems.map(x=>esc(x.item.description)+" — comprar <b>"+num(x.check.missing).toLocaleString("pt-BR")+" "+esc(x.item.unit||"")+"</b>").join(" · ")}`:"<br><b>✔ Tudo disponível em estoque.</b> Nenhuma compra será gerada."}</div>`;
+  const described=withCheck.filter(x=>x.item.description);
+  const missingItems=described.filter(x=>num(x.check.missing)>0);
+  const okCount=described.filter(x=>x.check.status==="Disponível").length;
+  const partialCount=described.filter(x=>x.check.status==="Parcial").length;
+  const outCount=described.filter(x=>x.check.status==="Em falta").length;
+  const dupCount=described.filter(x=>isDup(x.item)).length;
+  const ignored=stats?(num(stats.ignoredZero)+num(stats.ignoredBlank)):0;
+  const summary=!described.length?"":`<div class="alert" style="${missingItems.length?"":"background:#e6f4ea;border-color:#a7d7b5"}">
+    <b>Conferência do estoque:</b> ${described.length} item(ns) no total · ${okCount} disponível(is) · ${partialCount} parcial(is) · ${outCount} em falta.
+    ${stats?`<br>Planilha de obra: ${num(stats.totalRows)} linha(s) na LISTA FERRAMENTAS${stats.hasUniforms?" + UNIFORMES calculados ("+num(stats.uniformItems)+" item(ns) por tamanho, "+num(stats.uniformPieces)+" peça(s)"+(stats.uniformJaTem?", "+num(stats.uniformJaTem)+" pessoa(s) já tem":"")+")":""}. <b>${ignored} ignorado(s)</b> (${num(stats.ignoredZero)} zerado(s) + ${num(stats.ignoredBlank)} em branco). Outras abas da planilha foram ignoradas.`:""}
+    ${dupCount?`<br><b>⚠ ${dupCount} item(ns) duplicado(s) na planilha</b> — sinalizados abaixo, sem somar. Exclua a linha errada antes de confirmar.`:""}
+    ${missingItems.length?`<br><b>⚠ Vai para o relatório de compra da obra${hd.cost_center?" (centro de custo "+esc(hd.cost_center)+")":""}:</b> ${missingItems.length} item(ns) faltante(s) — saldo para compra = solicitado − em estoque.
+      <details style="margin-top:6px"><summary><b>Ver o que vai para compras (${missingItems.length})</b></summary>
+      <div style="margin-top:6px">${missingItems.map(x=>esc(x.item.description)+" — comprar <b>"+num(x.check.missing).toLocaleString("pt-BR")+" "+esc(x.item.unit||"")+"</b>").join("<br>")}</div></details>`
+      :"<br><b>✔ Tudo disponível em estoque.</b> Nenhuma compra será gerada."}</div>`;
   openModal(`<h2>Conferir lista de separação de obra</h2>
   <p class="muted">${sepImport.fileName?"Arquivo: <b>"+esc(sepImport.fileName)+"</b><br>":""}
-  O sistema já conferiu o estoque de cada item no almoxarifado. <b>O que não tiver gera o relatório de compra</b> da obra ao confirmar, especificando item e quantidade. O estoque só baixa quando você separar/entregar.</p>
+  O sistema já conferiu o estoque de cada item no almoxarifado. <b>O que não tiver gera o relatório de compra</b> da obra ao confirmar, especificando item e quantidade para o compras ir atrás. O estoque só baixa quando você separar/entregar. Nada é salvo sem confirmar.</p>
   ${summary}
   <div class="grid3">
     ${f("Centro de custo / obra","sep_cost_center","text",hd.cost_center)}
     ${f("Cliente","sep_client","text",hd.client)}
-    ${f("Service / obra","sep_service","text",hd.service_name)}
+    ${f("Local da obra / service","sep_service","text",hd.service_name)}
     ${f("Responsável","sep_responsible","text",hd.responsible)}
-    ${f("Data necessária","sep_needed_date","date",hd.needed_date||"")}
+    ${f("Data necessária (início da parada)","sep_needed_date","date",hd.needed_date||"")}
   </div>
   ${cards||'<div class="alert"><b>Nenhum item identificado.</b> Adicione os itens manualmente abaixo.</div>'}
   <div class="modal-actions">
@@ -4506,7 +4834,7 @@ function renderSeparationReview(){
     <button type="button" class="btn" onclick="saveSeparation()">✔ Confirmar separação</button>
     <button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button>
   </div>
-  ${sepImport.rawText?`<details style="margin-top:12px"><summary><b>Texto lido do arquivo</b></summary><pre class="raw">${esc(sepImport.rawText)}</pre></details>`:""}`);
+  ${sepImport.rawText?`<details style="margin-top:12px"><summary><b>Resumo da leitura do arquivo</b></summary><pre class="raw">${esc(sepImport.rawText)}</pre></details>`:""}`);
   $("modalBox").style.maxWidth="980px";
   modalDirtyFlag=true;
 }
@@ -4516,16 +4844,23 @@ async function saveSeparation(){
   collectSeparation();
   // Confere o estoque de novo ao salvar, item a item.
   const items=sepImport.items.filter(i=>i.description).map(i=>({...i,
-    ...stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested})}));
+    ...stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested,
+      item_type:sepItemType(i),notes:i.notes})}));
   if(!items.length){toast("Informe pelo menos um item.");return}
   sepImport.saving=true;
   try{
     const hd=sepImport.header;
     if(!sepImport.savedId){
+      const st=sepImport.stats;
+      const sepNotes=st&&st.obra?("Planilha de obra (LISTA FERRAMENTAS"+(st.hasUniforms?" + UNIFORMES":"")
+        +"): "+num(st.totalRows)+" linha(s), "+(num(st.ignoredZero)+num(st.ignoredBlank))
+        +" ignorada(s) por quantidade zerada/em branco"
+        +(st.duplicateItems?", "+num(st.duplicateItems)+" item(ns) duplicado(s) sinalizado(s)":"")
+        +(st.uniformItems?", "+num(st.uniformItems)+" item(ns) de uniforme por tamanho ("+num(st.uniformPieces)+" peça(s))":"")+"."):null;
       const {data,error}=await sb.from("material_separations").insert({
         cost_center:hd.cost_center||null,client:hd.client||null,service_name:hd.service_name||null,
         responsible:hd.responsible||null,needed_date:hd.needed_date||null,status:"Pendente",
-        source_file_name:sepImport.fileName||null,created_by:currentUser.id}).select().single();
+        source_file_name:sepImport.fileName||null,notes:sepNotes,created_by:currentUser.id}).select().single();
       if(error)throw new Error("separação: "+error.message);
       sepImport.savedId=data.id;D.material_separations.unshift(data);
     }
@@ -4535,7 +4870,8 @@ async function saveSeparation(){
         separation_id:sepId,material_id:i.material?i.material.id:null,
         item_code:i.item_code||null,description:i.description,
         quantity_requested:num(i.quantity_requested),quantity_available:num(i.inStock),
-        quantity_missing:num(i.missing),unit:i.unit||null,status:i.status}));
+        quantity_missing:num(i.missing),unit:i.unit||null,status:i.status,
+        notes:i.notes||null}));
       const {data,error}=await sb.from("separation_items").insert(rows).select();
       if(error)throw new Error("itens da separação: "+error.message);
       D.separation_items.push(...(data||[]));sepImport.itemsSaved=true;
@@ -4551,13 +4887,14 @@ async function saveSeparation(){
         missing.map(i=>({item_code:i.item_code,description:i.description,
           quantity_needed:num(i.quantity_requested),quantity_in_stock:num(i.inStock),
           quantity_to_buy:num(i.missing),unit:i.unit,acquisition:"Compra",
-          notes:"Faltante da lista de separação — relatório de compra da obra"})));
+          notes:[i.notes,"Faltante da lista de separação — saldo para compra (solicitado − em estoque)"].filter(Boolean).join(" · ")})));
       sepImport.purchaseDone=true;
       ocCode=ocCodeOf(res.request);
       purchaseMsg=" Relatório de compra "+ocCode+" gerado com "+missing.length+" item(ns) faltante(s) da obra.";
     }
     await audit("criar_separacao","material_separations",sepId,
-      {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length,ordem_compra:ocCode||null});
+      {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length,ordem_compra:ocCode||null,
+       ignorados:sepImport.stats?(num(sepImport.stats.ignoredZero)+num(sepImport.stats.ignoredBlank)):0});
     sepImport=null;uniMarkActiveDone();
     closeModal();view="compras";separationDetailId=sepId;
     await loadAll();toast("Separação salva."+purchaseMsg);
@@ -4568,6 +4905,10 @@ async function saveSeparation(){
 }
 function separationItemRua(i){
   const byId=i.material_id?matById(i.material_id):null;
+  if(byId&&ruaOf(byId))return ruaOf(byId);
+  const check=stockCheckItem({item_code:i.item_code,description:i.description,
+    quantity:i.quantity_requested,item_type:sepItemType(i),notes:i.notes});
+  if(check.rua)return check.rua;
   if(byId)return ruaOf(byId);
   const code=String(i.item_code||"").trim().toLowerCase();
   const desc=String(i.description||"").trim().toLowerCase();
@@ -4580,76 +4921,115 @@ function renderSeparationDetail(id){
   if(!s){separationDetailId=null;return renderPurchases()}
   const items=separationItemsOf(id);
   const oc=(D.purchase_requests||[]).find(r=>r.source_reference==="SEP-"+id&&r.status!=="Cancelado");
+  const missing=items.filter(i=>num(i.quantity_missing)>0);
   $("view").innerHTML=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="separationDetailId=null;render()">← Voltar</button>
     <button class="btn sec" onclick="printSeparation('${s.id}')">🖨 Imprimir lista de separação</button>
+    ${missing.length?`<button class="btn sec" onclick="downloadSeparationPurchaseCsv('${s.id}')">⬇ Baixar planilha de compras</button>`:""}
     ${canWrite()&&s.status!=="Entregue"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
   </div>
   <h2>📦 Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
-  <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}</p>
-  ${oc?`<div class="alert"><b>🛒 Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação.
+  <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}${s.notes?"<br>"+esc(s.notes):""}</p>
+  ${oc?`<div class="alert"><b>🛒 Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação (saldo para compra = solicitado − em estoque), para o compras ir atrás.
     <button class="btn sec small" onclick="separationDetailId=null;purchaseDetailId='${oc.id}';render()">Abrir relatório de compra</button>
-    <button class="btn sec small" onclick="printPurchaseReport('${oc.id}')">Imprimir relatório de compra</button></div>`
+    <button class="btn sec small" onclick="printPurchaseReport('${oc.id}')">Imprimir relatório de compra</button>
+    <button class="btn sec small" onclick="downloadPurchaseReportCsv('${oc.id}')">⬇ Baixar planilha</button></div>`
     :items.length&&items.every(i=>num(i.quantity_missing)<=0)?`<div class="alert" style="background:#e6f4ea;border-color:#a7d7b5"><b>✔ Tudo disponível em estoque</b> — nenhuma compra foi gerada para esta separação.</div>`:""}
-  <div class="lf-items">${items.map(i=>`<div class="lf-item-card">
+  <div class="lf-items">${items.map(i=>{const type=sepItemType(i);return `<div class="lf-item-card">
     <div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
     <span class="lf-item-qty">${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
     <div class="lf-item-meta">${itemStockBadge(i.status)}
+    ${type?`<span class="badge">${esc(sepTypeLabel(type))}</span>`:""}
     <span>Rua: <b>${esc(separationItemRua(i)||"Sem rua")}</b></span>
-    <span>Disponível: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
-    ${num(i.quantity_missing)>0?`<span>Faltam: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (relatório de compra)</span>`:""}
-    </div></div>`).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
+    <span>Solicitado: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></span>
+    <span>Em estoque: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
+    ${num(i.quantity_missing)>0?`<span>Saldo para compra: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (relatório de compra)</span>`:""}
+    </div>
+    ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
+    </div>`}).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
 }
 async function deliverSeparation(id){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
-  const items=separationItemsOf(id).filter(i=>!i.movement_id&&num(i.quantity_available)>0);
-  if(!items.length){toast("Nenhum item disponível para separar/entregar.");return}
+  // Item já Separado/Entregue não baixa de novo (ferramenta não gera
+  // movimentação, então o status é a trava contra baixa dupla).
+  const items=separationItemsOf(id).filter(i=>!["Separado","Entregue"].includes(i.status));
+  if(!items.length){toast("Nenhum item pendente para separar/entregar.");return}
   try{
+    let deliveredItems=0;
     for(const i of items){
-      // Baixa do estoque único do almoxarifado, até completar o pedido.
+      // Baixa do estoque único do almoxarifado, até completar o pedido:
+      // material/EPI gera saída; ferramenta baixa o disponível (o total fica).
       const check=stockCheckItem({item_code:i.item_code,description:i.description,
-        quantity:i.quantity_requested});
-      let sources=check.materials.filter(m=>num(m.quantity)>0);
-      if(!sources.length&&i.material_id){const m=matById(i.material_id);if(m&&num(m.quantity)>0)sources=[m]}
+        quantity:i.quantity_requested,item_type:sepItemType(i),notes:i.notes});
+      let sources=check.stockItems.filter(x=>num(x.quantity)>0);
+      if(!sources.length&&i.material_id){const m=matById(i.material_id);if(m&&num(m.quantity)>0)sources=[{kind:"material",record:m,quantity:num(m.quantity)}]}
       let remaining=num(i.quantity_requested),delivered=0,firstMovementId=null;
-      for(const mat of sources){
+      for(const src of sources){
         if(remaining<=0)break;
-        const qty=Math.min(remaining,num(mat.quantity));
+        const qty=Math.min(remaining,num(src.quantity));
         if(qty<=0)continue;
-        const {data:mov,error}=await sb.from("movements").insert({
-          material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
-          reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
-        if(error)throw new Error("saída "+i.description+": "+error.message);
-        if(!firstMovementId)firstMovementId=mov.id;
-        await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
-        mat.quantity=num(mat.quantity)-qty;
+        if(src.kind==="tool"){
+          const tool=src.record;
+          const available=Math.max(0,num(tool.quantity_available)-qty);
+          const {error}=await sb.from("tools").update({quantity_available:available,
+            status:available<=0?"Emprestada":(tool.status==="Emprestada"?"Disponível":tool.status)}).eq("id",tool.id);
+          if(error)throw new Error("baixar ferramenta "+i.description+": "+error.message);
+          tool.quantity_available=available;
+          if(available<=0)tool.status="Emprestada";
+        }else{
+          const mat=src.record;
+          const {data:mov,error}=await sb.from("movements").insert({
+            material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
+            reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
+          if(error)throw new Error("saída "+i.description+": "+error.message);
+          if(!firstMovementId)firstMovementId=mov.id;
+          await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
+          mat.quantity=num(mat.quantity)-qty;
+        }
         remaining-=qty;delivered+=qty;
       }
       if(delivered>0){
-        const upd={status:delivered>=num(i.quantity_requested)?"Entregue":"Separado",movement_id:firstMovementId};
+        deliveredItems++;
+        const full=delivered>=num(i.quantity_requested);
+        const upd={status:full?"Entregue":"Separado"};
+        if(firstMovementId)upd.movement_id=firstMovementId;
         const res=await sb.from("separation_items").update(upd).eq("id",i.id);
         if(res.error)throw new Error("atualizar item da separação: "+res.error.message);
+        i.status=upd.status;
       }
     }
-    await sb.from("material_separations").update({status:"Entregue"}).eq("id",id);
-    await audit("entregar_separacao","material_separations",id,{centro_custo:s.cost_center});
-    await loadAll();toast("Separação entregue e estoque baixado.");
+    if(!deliveredItems){toast("Nenhum item disponível em estoque para separar/entregar.");return}
+    const previous=separationItemsOf(id);
+    const done=previous.length&&previous.every(i=>i.status==="Entregue");
+    await sb.from("material_separations").update({status:done?"Entregue":"Separado"}).eq("id",id);
+    await audit("entregar_separacao","material_separations",id,{centro_custo:s.cost_center,itens_baixados:deliveredItems});
+    await loadAll();toast(done?"Separação entregue e estoque baixado.":"Itens disponíveis separados e estoque baixado. O faltante continua no relatório de compra.");
   }catch(e){toast("Erro ao entregar: "+e.message)}
 }
 function printSeparation(id){
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
-  const items=separationItemsOf(id);
+  const typeOrder={FER:0,EPI:1,EPC:2,CONS:3,IMOB:4,ADM:5};
+  const items=[...separationItemsOf(id)].sort((a,b)=>{
+    const ta=typeOrder[sepItemType(a)]??9,tb=typeOrder[sepItemType(b)]??9;
+    return ta-tb||String(a.description).localeCompare(String(b.description),"pt-BR");
+  });
+  const missing=items.filter(i=>num(i.quantity_missing)>0);
   const body=`<p><b>Obra / centro de custo:</b> ${esc(s.cost_center||"-")} · <b>Cliente:</b> ${esc(s.client||"-")}
-  ${s.service_name?"· <b>Service:</b> "+esc(s.service_name):""}<br>
-  <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}</p>
-  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Rua</th><th>Pedido</th><th>Em estoque</th><th>Faltante</th><th>Situação</th></tr>
-  ${items.map(i=>`<tr><td>☐</td><td>${esc(i.item_code||"-")}</td><td><b>${esc(i.description)}</b></td><td>${esc(separationItemRua(i)||"Sem rua")}</td>
+  ${s.service_name?"· <b>Local da obra:</b> "+esc(s.service_name):""}<br>
+  <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}<br>
+  <b>${items.length} item(ns)</b>${missing.length?" · <b>"+missing.length+" com saldo para compra</b> (relatório de compra em Compras)":" · tudo disponível em estoque"}</p>
+  <table><tr><th>☐</th><th>Tipo</th><th>Material</th><th>Rua</th><th>Solicitado</th><th>Em estoque</th><th>Saldo para compra</th><th>Situação</th></tr>
+  ${items.map(i=>{const type=sepItemType(i);return `<tr><td>☐</td>
+    <td>${esc(type?sepTypeLabel(type):"-")}</td>
+    <td><b>${esc(i.description)}</b>${i.item_code?'<br><span class="muted">Código '+esc(i.item_code)+"</span>":""}${i.notes?'<br><span class="muted">'+esc(i.notes)+"</span>":""}</td>
+    <td>${esc(separationItemRua(i)||"Sem rua")}</td>
     <td>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
     <td>${num(i.quantity_available).toLocaleString("pt-BR")}</td>
-    <td>${num(i.quantity_missing)>0?num(i.quantity_missing).toLocaleString("pt-BR"):"-"}</td>
-    <td>${esc(i.status)}</td></tr>`).join("")}</table>
-  ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)")}`;
+    <td>${num(i.quantity_missing)>0?"<b>"+num(i.quantity_missing).toLocaleString("pt-BR")+" "+esc(i.unit||"")+"</b>":"-"}</td>
+    <td>${esc(i.status)}</td></tr>`}).join("")}</table>
+  ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)")}
+  <p class="muted" style="margin-top:18px">Lista de separação — centro de custo ${esc(s.cost_center||"-")} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   separationDetailId=null;
   $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,"compras");
 }
@@ -4903,9 +5283,9 @@ function uniPanelHtml(context,compact){
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
-    <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item.",
+    <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item. <b>Planilha de obra</b> (LISTA FERRAMENTAS + UNIFORMES) é reconhecida sozinha: confere o estoque e o faltante gera relatório de compra.",
       pcp:"Jogue o arquivo aqui: nesta aba ele entra como <b>LF do PCP</b> e abre a conferência da LF.",
-      compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra.",
+      compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra. A <b>planilha de obra</b> entra automática pelas abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas).",
       employees:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de colaboradores</b>.",
       quotes:"Jogue o arquivo aqui: nesta aba ele entra como <b>orçamento</b> e abre o editor para conferência."}[context]||
       "Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, separação de material, orçamento, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa."} <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
@@ -5137,6 +5517,7 @@ function uniClassifyText(text,fileName){
   if(has(/CHAVE\s+DE\s+ACESSO/))scores.invoice+=30;
   if(has(/EMITENTE/)&&has(/CNPJ/))scores.invoice+=18;
   if(has(/NATUREZA\s+DA\s+OPERACAO|INSCRICAO\s+ESTADUAL/))scores.invoice+=12;
+  if(has(/LISTA\s+DE\s+FERRAMENTAS\s+E\s+EQUIPAMENTOS\s+PARA\s+OBRA/)||has(/SALDO\s+PARA\s+COMPRA/)&&has(/QDE\.?\s+SOLICITADA/))scores.separation+=70;
   if(has(/LISTA\s+DE\s+SEPARACAO|SEPARACAO\s+DE\s+MATERIA/))scores.separation+=60;
   if(has(/REQUISICAO\s+DE\s+MATERIA/))scores.separation+=50;
   if(has(/SEPARACAO/)&&has(/OBRA|SERVICE|SERVICO/))scores.separation+=35;
@@ -5332,11 +5713,18 @@ function uniPrepareDestination(entry,destination){
     entry.typeLabel="Estoque · Materiais, EPIs e Ferramentas";
     entry.message=`${items.length} item(ns) de estoque: ${items.length-epiCount-toolCount} material(is), ${epiCount} EPI(s) e ${toolCount} ferramenta(s), separados automaticamente. Confira antes de salvar.`;
   }else if(destination==="separation"){
-    const parsed=parseSeparationText(text,fileName,entry.rows);
+    const parsed=entry.obraSeparation||parseSeparationText(text,fileName,entry.rows);
     entry.payload={kind:"separation",data:{...parsed,savedId:null,itemsSaved:false,purchaseDone:false,saving:false}};
-    entry.destination="separation";entry.typeLabel="Lista de separação de material";
+    entry.destination="separation";
     const missing=parsed.items.filter(i=>num(i.missing)>0).length;
-    entry.message=`${parsed.items.length} item(ns) · ${missing} com falta (gera relatório de compra). Confira as quantidades.`;
+    if(parsed.stats&&parsed.stats.obra){
+      entry.typeLabel="Planilha de obra (LISTA FERRAMENTAS"+(parsed.stats.hasUniforms?" + UNIFORMES":"")+")";
+      const ignored=num(parsed.stats.ignoredZero)+num(parsed.stats.ignoredBlank);
+      entry.message=`Obra ${parsed.header.cost_center||"—"} · ${parsed.header.client||"cliente a conferir"} · ${parsed.items.length} item(ns) conferido(s) no estoque · ${missing} com falta (gera relatório de compra)${ignored?" · "+ignored+" ignorado(s) por quantidade zerada/em branco":""}. Confira antes de confirmar.`;
+    }else{
+      entry.typeLabel="Lista de separação de material";
+      entry.message=`${parsed.items.length} item(ns) · ${missing} com falta (gera relatório de compra). Confira as quantidades.`;
+    }
   }else if(destination==="quote"){
     if(!canSeePrices()){
       entry.payload=null;entry.destination="quote";entry.typeLabel="Orçamento / proposta";
@@ -5359,6 +5747,10 @@ function uniPrepareDestination(entry,destination){
   return entry;
 }
 function uniApplyClassification(entry,classification){
+  // Planilha de obra (LISTA FERRAMENTAS + UNIFORMES) é inequívoca: confere
+  // o estoque e o faltante gera relatório de compra, caia ela no Estoque,
+  // em Compras ou no Painel.
+  if(entry.obraSeparation)return uniPrepareDestination(entry,"separation");
   // Aba manda no destino (inclui o botão "Lista de separação de obra"):
   // sem pergunta e sem cair em outra área. Só o Painel classifica/pergunta.
   const fixed=uniFixedDestination(entry,classification);
@@ -5382,9 +5774,26 @@ function uniApplyClassification(entry,classification){
   return uniPrepareDestination(entry,dest);
 }
 async function uniReadSpreadsheetRows(file,entry){
-  if(/\.csv$/i.test(file.name||""))return parseCsvText(await file.text());
+  if(/\.csv$/i.test(file.name||"")){
+    const rows=parseCsvText(await file.text());
+    if(entry&&isObraToolsRows(rows))
+      entry.obraSeparation=parseObraSeparation([{name:"LISTA FERRAMENTAS",kind:"tools",rows}],file.name);
+    return rows;
+  }
   const XLSX=await loadSheetJS();
   const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  // Planilha de obra: lê SOMENTE LISTA FERRAMENTAS e UNIFORMES, juntas.
+  // As outras abas (AÇÕES, EFETIVO, HOTEL...) nem são convertidas/lidas.
+  const obraSheets=wb.SheetNames
+    .map(name=>({name,kind:obraSheetKind(name)}))
+    .filter(sh=>sh.kind);
+  if(entry&&obraSheets.some(sh=>sh.kind==="tools")){
+    const sheets=obraSheets.map(sh=>({name:sh.name,kind:sh.kind,
+      rows:XLSX.utils.sheet_to_json(wb.Sheets[sh.name],{header:1,defval:"",raw:true})}));
+    entry.obraSeparation=parseObraSeparation(sheets,file.name);
+    const tools=sheets.find(sh=>sh.kind==="tools");
+    return tools?tools.rows:[];
+  }
   const fixed=entry?uniFixedDestination(entry,null):null;
   let best=null;
   for(const sheetName of wb.SheetNames){
