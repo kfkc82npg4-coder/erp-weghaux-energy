@@ -86,6 +86,18 @@ pre.raw{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px
   </div>
 </section>
 
+<section id="accessGate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,var(--navy),var(--blue))">
+  <div class="authbox">
+    <div class="brand">WEGHAUX ENERGY<small>ERP de Almoxarifado Industrial</small></div>
+    <h2 id="accessGateTitle" style="margin-top:18px">Aguardando aprovação do administrador</h2>
+    <p class="muted" id="accessGateMsg"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
+      <button class="btn sec" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+</section>
+
 <div id="app">
   <aside id="sidebar">
     <div class="brand">WEGHAUX ENERGY<small>Almoxarifado Industrial</small></div>
@@ -111,7 +123,7 @@ pre.raw{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:1px
 <script>
 "use strict";
 let sb=null, currentUser=null, profile=null, view="dashboard";
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[]};
 const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -199,6 +211,8 @@ async function enterApp(user){
     if(ins.error) console.warn(ins.error);
   }
   profile=prof||{name:user.email,role:"Consulta"};
+  if(profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  $("accessGate").style.display="none";
   $("auth").style.display="none";$("app").style.display="block";
   $("userInfo").innerHTML=esc(profile.name||user.email)+"<br><b>"+esc(profile.role)+"</b>";
   buildNav(); await loadAll();
@@ -207,30 +221,45 @@ async function enterApp(user){
 /* ---------- dados ---------- */
 async function loadAll(){
   if(!sb)return;
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps"];
+  if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;
+  const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions",...quoteTables];
   for(const t of tables){
+    // Preços/orçamentos: quem não tem acesso nem tenta carregar
+    // (sem erro feio, sem dado de preço no aparelho).
+    if(quoteTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
-    if(error){console.warn(t,error);if(t.startsWith("production_")){pcpSchemaMissing=true}else{toast("Erro ao carregar "+t+": "+error.message)}D[t]=[]}
+    if(error){console.warn(t,error);
+      if(t.startsWith("production_"))pcpSchemaMissing=true;
+      else if(quoteTables.includes(t))quotesSchemaMissing=true;
+      else if(t==="app_functions")accessSchemaMissing=true;
+      else toast("Erro ao carregar "+t+": "+error.message);
+      D[t]=[]}
     else D[t]=data||[];
   }
-  // perfil pode ter mudado de nível
+  // perfil pode ter mudado de nível/acesso/autorização
   const mine=D.profiles.find(p=>p.id===currentUser.id);
   if(mine){profile=mine;$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
+  if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  buildNav();
   render();
 }
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["reports","📊 Relatórios"],["admin","🛡 Usuários e auditoria"]];
+const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
 function buildNav(){
-  $("nav").innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
+  // Orçamentos: só Adm e quem ele autorizar. Acesso e funções: só Adm.
+  const items=NAV.filter(([k])=>(k!=="quotes"||canSeePrices())&&(k!=="admin"||isAdmin()));
+  $("nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
 function go(v){view=v;$("sidebar").classList.remove("open");render()}
 function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",reports:"Relatórios",admin:"Usuários e auditoria"};
+  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
   $("pageTitle").textContent=titles[view]||"Painel";
-  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -324,12 +353,12 @@ function renderMaterials(onlyEpi){
     ${writeBtn(onlyEpi?"+ Novo EPI":"+ Novo material",`materialForm(null,${onlyEpi})`)}
     ${onlyEpi&&canWrite()?'<button class="btn" onclick="epiDeliveryForm()">Entregar EPI</button>':""}
   </div>
-  <table id="mainTable"><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Local</th>${onlyEpi?"<th>CA / validade</th>":"<th>Valor unit.</th>"}<th>Situação</th><th>Ações</th></tr>
+  <table id="mainTable"><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Categoria</th><th>Estoque</th><th>Mínimo</th><th>Local</th>${onlyEpi?"<th>CA / validade</th>":canSeePrices()?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
   ${list.map(m=>`<tr data-search="${esc((m.code+" "+m.description+" "+m.category).toLowerCase())}" data-cat="${esc(m.category)}">
     <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
     <td>${esc(m.code||"-")}</td><td><b>${esc(m.description)}</b><br><span class="muted">${esc(m.brand||m.manufacturer||"")} ${esc(m.size||"")}</span></td>
     <td>${esc(m.category)}</td><td>${num(m.quantity)} ${esc(m.unit||"")}</td><td>${num(m.min_stock)}</td><td>${esc(m.location||"-")}</td>
-    <td>${onlyEpi?esc(m.ca||"-")+"<br>"+fmtD(m.ca_validity):money(m.unit_value)}</td><td>${stockBadge(m)}</td>
+    ${onlyEpi?`<td>${esc(m.ca||"-")}<br>${fmtD(m.ca_validity)}</td>`:canSeePrices()?`<td>${money(m.unit_value)}</td>`:""}<td>${stockBadge(m)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
     ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${onlyEpi})">Editar</button>`:""}
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`).join("")}
@@ -347,7 +376,7 @@ function materialDetail(id){
   <tr><th>Código</th><td>${esc(m.code||"-")}</td><th>Categoria</th><td>${esc(m.category)}</td></tr>
   <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Localização</th><td>${esc(m.location||"-")}</td></tr>
   <tr><th>Fornecedor</th><td>${esc(m.supplier||"-")}</td><th>Marca/Fabricante</th><td>${esc(m.brand||m.manufacturer||"-")}</td></tr>
-  <tr><th>Valor unitário</th><td>${money(m.unit_value)}</td><th>Cadastro</th><td>${fmtDT(m.created_at)}</td></tr>
+  ${canSeePrices()?`<tr><th>Valor unitário</th><td>${money(m.unit_value)}</td><th>Cadastro</th><td>${fmtDT(m.created_at)}</td></tr>`:`<tr><th>Cadastro</th><td colspan="3">${fmtDT(m.created_at)}</td></tr>`}
   <tr><th>CA</th><td>${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}</td><th>Validade do produto</th><td>${fmtD(m.product_validity)}</td></tr>
   </table><p>${esc(m.notes||"")}</p>
   <button class="btn sec" onclick="closeModal()">Fechar</button>`);
@@ -365,7 +394,7 @@ function materialForm(id,onlyEpi){
   ${field("Localização no almoxarifado","location","text",m.location||"")}
   ${field("Fornecedor","supplier","text",m.supplier||"")}
   ${field("Marca","brand","text",m.brand||"")}
-  ${field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"')}
+  ${canSeePrices()?field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"'):""}
   </div>
   <h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
   ${field("CA (Certificado de Aprovação)","ca","text",m.ca||"")}
@@ -379,7 +408,7 @@ function materialForm(id,onlyEpi){
   <div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async e=>{
     e.preventDefault();let o=formData(e.target);
-    o=cleanNums(o,["quantity","min_stock","unit_value"]);o=cleanDates(o,["ca_validity","product_validity"]);
+    o=cleanNums(o,["quantity","min_stock","unit_value"]);if(!canSeePrices())o.unit_value=m.unit_value??null;o=cleanDates(o,["ca_validity","product_validity"]);
     o=await applyPhoto(e.target,o,m.photo_url);
     await saveRow("materials",o,id,o.description);
   };
@@ -985,6 +1014,426 @@ async function pcpSaveStep(stepId){
   await loadAll();toast("Apontamento salvo.");
 }
 
+/* ---------- Orçamentos (só Adm e quem ele autorizar) ---------- */
+let quoteEdit=null, quoteSearch="", quoteStatusFilter="", quotesSchemaMissing=false, accessSchemaMissing=false, quoteConverting=null;
+const QUOTE_STATUS=["Rascunho","Enviado","Aprovado","Recusado"];
+const COST_TYPES=["Material","Serviço","Terceirizado","Setup","Transporte","Outro"];
+const SERVICE_UNITS=["hora","peça","kg","m","serviço","un"];
+function canSeePrices(){return !!(profile&&(profile.role==="Administrador"||profile.can_access_quotes===true))}
+function quoteKey(){return "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function quoteTotals(header,lines){
+  const sum=types=>lines.filter(l=>types.includes(l.cost_type)).reduce((s,l)=>s+num(l.quantity)*num(l.unit_price),0);
+  const material=sum(["Material"]), servicos=sum(["Serviço"]), outros=sum(["Terceirizado","Setup","Transporte","Outro"]);
+  const subtotal=material+servicos+outros;
+  const margem=subtotal*num(header.margin_percent)/100;
+  const impostos=(subtotal+margem)*num(header.tax_percent)/100;
+  const total=subtotal+margem+impostos;
+  const qty=num(header.quantity)||1;
+  return {material,servicos,outros,subtotal,margem,impostos,total,
+    custoUnitario:subtotal/qty,precoUnitario:total/qty};
+}
+function quoteTotalsHtml(header,lines){
+  const t=quoteTotals(header,lines);
+  const row=(label,val,bold)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;${bold?"font-weight:800;color:var(--navy)":""}"><span>${label}</span><span>${money(val)}</span></div>`;
+  return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:#f8fafc">
+  <h2 style="margin-bottom:6px">Totais do orçamento</h2>
+  ${row("Subtotal material",t.material)}
+  ${row("Subtotal serviços (usinagem, corte, dobra etc.)",t.servicos)}
+  ${row("Subtotal outros (terceirizado, setup, transporte)",t.outros)}
+  ${row("CUSTO TOTAL do item/lote (sem margem e impostos)",t.subtotal,true)}
+  ${row("Custo por unidade",t.custoUnitario,true)}
+  ${row("Margem ("+num(header.margin_percent).toLocaleString("pt-BR")+"%)",t.margem)}
+  ${row("Impostos ("+num(header.tax_percent).toLocaleString("pt-BR")+"% sobre custo + margem)",t.impostos)}
+  ${row("PREÇO FINAL (custo + margem + impostos)",t.total,true)}
+  ${row("Preço final por unidade",t.precoUnitario,true)}
+  <p class="muted" style="margin:8px 0 0">Custo é o que a WEGHAUX gasta para produzir. Preço final é o custo acrescido de margem e impostos.</p></div>`;
+}
+function quoteBadge(status){
+  const cls=status==="Aprovado"?"ok":status==="Recusado"?"out":status==="Enviado"?"low":"";
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+function renderQuotes(){
+  if(!canSeePrices()){
+    $("view").innerHTML=`<div class="panel"><h2>💰 Orçamentos</h2><p class="muted">Acesso restrito: orçamentos e preços de produção são só para o Administrador e quem ele autorizar individualmente.</p></div>`;
+    return;
+  }
+  if(quoteEdit)return renderQuoteEditor();
+  let h="";
+  if(quotesSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de orçamentos ainda não criadas no banco.</b> Rode o arquivo <b>orcamentos-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, orçamentos não serão salvos.</div>`;
+  const q=quoteSearch.toLowerCase();
+  const list=D.quotes.filter(x=>(!quoteStatusFilter||x.status===quoteStatusFilter)&&
+    (!q||[x.code,x.client,x.title,x.drawing_number].join(" ").toLowerCase().includes(q)));
+  h+=`<div class="panel"><h2>💰 Orçamentos</h2>
+  <p class="muted">Custo total do item com material e serviços (usinagem, corte, dobra etc.). Acesso só para Administrador e quem ele autorizar.</p>
+  <div class="toolbar">
+    <button class="btn" onclick="quoteNew()">+ Novo orçamento</button>
+    <input placeholder="Buscar por código, cliente, item ou desenho..." value="${esc(quoteSearch)}" oninput="quoteSearch=this.value;renderQuoteListOnly()" id="quoteSearchInput">
+    <select onchange="quoteStatusFilter=this.value;render()">${options(QUOTE_STATUS,quoteStatusFilter,"Todos os status")}</select>
+  </div>
+  <div id="quoteList">${quoteListHtml(list)}</div></div>`;
+  h+=renderServiceRates();
+  $("view").innerHTML=h;
+}
+function renderQuoteListOnly(){
+  const q=quoteSearch.toLowerCase();
+  const list=D.quotes.filter(x=>(!quoteStatusFilter||x.status===quoteStatusFilter)&&
+    (!q||[x.code,x.client,x.title,x.drawing_number].join(" ").toLowerCase().includes(q)));
+  const el=$("quoteList");if(el)el.innerHTML=quoteListHtml(list);
+}
+function quoteListHtml(list){
+  if(!list.length)return '<p class="muted">Nenhum orçamento ainda. Cadastre os valores dos serviços abaixo e crie o primeiro orçamento.</p>';
+  return `<table><tr><th>Código</th><th>Cliente</th><th>Item / título</th><th>Qtd</th><th>Status</th><th>Custo total</th><th>Preço final</th><th>Ações</th></tr>
+  ${list.map(x=>{
+    const lines=D.quote_cost_lines.filter(l=>l.quote_id===x.id);
+    const t=quoteTotals(x,lines);
+    return `<tr><td><b>${esc(x.code||"-")}</b></td><td>${esc(x.client||"-")}</td>
+    <td>${esc(x.title||"-")}<br><span class="muted">${esc(x.drawing_number||"")}</span></td>
+    <td>${num(x.quantity)}</td><td>${quoteBadge(x.status)}${x.production_order_id?' <span class="badge ok">No PCP</span>':""}</td>
+    <td><b>${money(t.subtotal)}</b><br><span class="muted">${money(t.custoUnitario)}/un</span></td>
+    <td>${money(t.total)}<br><span class="muted">${money(t.precoUnitario)}/un</span></td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="quoteOpen('${x.id}')">Abrir</button>
+    ${x.production_order_id?`<button class="btn sec small" onclick="pcpOrderId='${x.production_order_id}';go('pcp')">Ver no PCP</button>`
+      :`<button class="btn small" onclick="quoteConvertAsk('${x.id}')">Converter p/ PCP</button>`}
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('quotes','${x.id}','orçamento ${esc(x.code||"")}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</table>`;
+}
+function renderServiceRates(){
+  const rows=D.service_rates.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  return `<div class="panel"><h2>Tabela de serviços e valores</h2>
+  <p class="muted">Cadastre os valores reais de vocês. Serviço com valor R$ 0,00 ainda está <b>sem valor cadastrado</b> — nenhum preço foi inventado pelo sistema.</p>
+  <table><tr><th>Serviço</th><th>Unidade</th><th>Valor (R$)</th><th>Observação</th><th>Ativo</th><th></th></tr>
+  ${rows.map(s=>`<tr>
+    <td><input id="svc-name-${s.id}" value="${esc(s.name)}" style="min-width:150px">${num(s.rate)===0?' <span class="badge low">cadastrar valor</span>':""}</td>
+    <td><select id="svc-unit-${s.id}">${options(SERVICE_UNITS,s.unit||"hora")}</select></td>
+    <td><input id="svc-rate-${s.id}" value="${num(s.rate)?esc(String(num(s.rate)).replace(".",",")):""}" placeholder="0,00" style="min-width:100px"></td>
+    <td><input id="svc-notes-${s.id}" value="${esc(s.notes||"")}" style="min-width:130px"></td>
+    <td><input type="checkbox" id="svc-active-${s.id}" ${s.active?"checked":""} style="width:auto"></td>
+    <td style="white-space:nowrap"><button class="btn small" onclick="serviceRateSave('${s.id}')">Salvar</button>
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('service_rates','${s.id}','serviço ${esc(s.name)}')">Excluir</button>`:""}</td></tr>`).join("")}
+  <tr>
+    <td><input id="svc-new-name" placeholder="Novo serviço" style="min-width:150px"></td>
+    <td><select id="svc-new-unit">${options(SERVICE_UNITS,"hora")}</select></td>
+    <td><input id="svc-new-rate" placeholder="0,00" style="min-width:100px"></td>
+    <td><input id="svc-new-notes" placeholder="Observação" style="min-width:130px"></td>
+    <td><input type="checkbox" id="svc-new-active" checked style="width:auto"></td>
+    <td><button class="btn sec small" onclick="serviceRateSave(null)">Adicionar</button></td></tr>
+  </table></div>`;
+}
+async function serviceRateSave(id){
+  if(!canSeePrices()){toast("Sem acesso a orçamentos.");return}
+  const p=id?"svc-":"svc-new-";
+  const name=$(p+(id?"name-"+id:"name")).value.trim();
+  if(!name){toast("Informe o nome do serviço.");return}
+  const obj={name,
+    unit:$(p+(id?"unit-"+id:"unit")).value,
+    rate:parseBRNumber($(p+(id?"rate-"+id:"rate")).value)||0,
+    notes:$(p+(id?"notes-"+id:"notes")).value.trim()||null,
+    active:$(p+(id?"active-"+id:"active")).checked};
+  let res;
+  if(id)res=await sb.from("service_rates").update(obj).eq("id",id).select().single();
+  else res=await sb.from("service_rates").insert(obj).select().single();
+  if(res.error){toast("Erro ao salvar serviço: "+res.error.message);return}
+  await audit(id?"editar":"criar","service_rates",res.data.id,{servico:name});
+  await loadAll();toast("Serviço salvo.");
+}
+function quoteNew(){
+  if(!canSeePrices())return;
+  const year=new Date().getFullYear();
+  const seq=String(D.quotes.length+1).padStart(4,"0");
+  quoteEdit={id:null,production_order_id:null,removedItemIds:[],removedLineIds:[],
+    header:{code:"ORC-"+year+"-"+seq,client:"",title:"",drawing_number:"",quantity:1,
+      status:"Rascunho",margin_percent:0,tax_percent:0,notes:""},
+    items:[{key:quoteKey(),id:null,description:"",drawing_number:"",quantity:1,unit:"peça",weight_kg:null,notes:""}],
+    lines:[{key:quoteKey(),id:null,item_key:"",cost_type:"Material",description:"",service_rate_id:"",
+      quantity:1,unit:"kg",unit_price:0,notes:""}]};
+  render();
+}
+function quoteOpen(id){
+  if(!canSeePrices())return;
+  const x=D.quotes.find(q=>q.id===id);if(!x)return;
+  const items=D.quote_items.filter(i=>i.quote_id===id).map(i=>({...i,key:i.id}));
+  const itemKeys=new Set(items.map(i=>i.id));
+  const lines=D.quote_cost_lines.filter(l=>l.quote_id===id).map(l=>({...l,key:l.id,
+    item_key:l.item_id&&itemKeys.has(l.item_id)?l.item_id:"",service_rate_id:l.service_rate_id||""}));
+  quoteEdit={id:x.id,production_order_id:x.production_order_id||null,removedItemIds:[],removedLineIds:[],
+    header:{code:x.code||"",client:x.client||"",title:x.title||"",drawing_number:x.drawing_number||"",
+      quantity:num(x.quantity)||1,status:x.status||"Rascunho",
+      margin_percent:num(x.margin_percent),tax_percent:num(x.tax_percent),notes:x.notes||""},
+    items:items.length?items:[{key:quoteKey(),id:null,description:"",drawing_number:"",quantity:1,unit:"peça",weight_kg:null,notes:""}],
+    lines};
+  render();
+}
+function collectQuote(){
+  if(!quoteEdit)return;
+  const v=id=>{const el=$(id);return el?el.value.trim():""};
+  if($("q_code"))Object.assign(quoteEdit.header,{code:v("q_code"),client:v("q_client"),title:v("q_title"),
+    drawing_number:v("q_drawing"),quantity:parseBRNumber(v("q_quantity"))||1,status:v("q_status")||"Rascunho",
+    margin_percent:parseBRNumber(v("q_margin"))||0,tax_percent:parseBRNumber(v("q_tax"))||0,notes:v("q_notes")});
+  const itemRows=document.querySelectorAll(".quote-item-row");
+  if(itemRows.length){
+    const oldByKey={};quoteEdit.items.forEach(i=>oldByKey[i.key]=i);
+    quoteEdit.items=[...itemRows].map(r=>{
+      const g=c=>{const el=r.querySelector("."+c);return el?el.value.trim():""};
+      const key=r.dataset.key,old=oldByKey[key]||{};
+      return {key,id:old.id||null,description:g("qi-desc"),drawing_number:g("qi-draw"),
+        quantity:parseBRNumber(g("qi-qty"))||0,unit:g("qi-unit"),
+        weight_kg:parseBRNumber(g("qi-weight")),notes:g("qi-notes")};
+    });
+  }
+  const lineRows=document.querySelectorAll(".quote-line-row");
+  if(lineRows.length){
+    const oldByKey={};quoteEdit.lines.forEach(l=>oldByKey[l.key]=l);
+    quoteEdit.lines=[...lineRows].map(r=>{
+      const g=c=>{const el=r.querySelector("."+c);return el?el.value.trim():""};
+      const key=r.dataset.key,old=oldByKey[key]||{};
+      return {key,id:old.id||null,item_key:g("ql-item"),cost_type:g("ql-type")||"Serviço",
+        description:g("ql-desc"),service_rate_id:g("ql-service"),
+        quantity:parseBRNumber(g("ql-qty"))||0,unit:g("ql-unit"),
+        unit_price:parseBRNumber(g("ql-price"))||0,notes:g("ql-notes")};
+    });
+  }
+}
+function quoteRecalc(){
+  collectQuote();
+  quoteEdit.lines.forEach(l=>{
+    const el=$("ql-total-"+l.key);
+    if(el)el.textContent=money(num(l.quantity)*num(l.unit_price));
+  });
+  quoteEdit.items.forEach(i=>{
+    const el=$("qi-cost-"+i.key);
+    if(el){
+      const c=quoteEdit.lines.filter(l=>l.item_key===i.key)
+        .reduce((s,l)=>s+num(l.quantity)*num(l.unit_price),0);
+      el.textContent=c?money(c):"-";
+    }
+  });
+  const box=$("quoteTotals");
+  if(box)box.innerHTML=quoteTotalsHtml(quoteEdit.header,quoteEdit.lines);
+}
+function quoteAddItem(){collectQuote();quoteEdit.items.push({key:quoteKey(),id:null,description:"",drawing_number:"",quantity:1,unit:"peça",weight_kg:null,notes:""});render()}
+function quoteRemoveItem(key){
+  collectQuote();
+  const it=quoteEdit.items.find(i=>i.key===key);
+  if(it&&it.id)quoteEdit.removedItemIds.push(it.id);
+  quoteEdit.lines.filter(l=>l.item_key===key).forEach(l=>{if(l.id)quoteEdit.removedLineIds.push(l.id)});
+  quoteEdit.lines=quoteEdit.lines.filter(l=>l.item_key!==key);
+  quoteEdit.items=quoteEdit.items.filter(i=>i.key!==key);
+  render();
+}
+function quoteAddLine(){collectQuote();quoteEdit.lines.push({key:quoteKey(),id:null,item_key:"",cost_type:"Serviço",description:"",service_rate_id:"",quantity:1,unit:"hora",unit_price:0,notes:""});render()}
+function quoteRemoveLine(key){
+  collectQuote();
+  const l=quoteEdit.lines.find(x=>x.key===key);
+  if(l&&l.id)quoteEdit.removedLineIds.push(l.id);
+  quoteEdit.lines=quoteEdit.lines.filter(x=>x.key!==key);
+  render();
+}
+function quoteServicePicked(key,serviceId){
+  collectQuote();
+  const line=quoteEdit.lines.find(l=>l.key===key);if(!line)return;
+  const svc=D.service_rates.find(s=>s.id===serviceId);
+  line.service_rate_id=serviceId||"";
+  if(svc){
+    line.cost_type="Serviço";
+    if(!line.description)line.description=svc.name;
+    line.unit=svc.unit||line.unit;
+    line.unit_price=num(svc.rate);
+    if(num(svc.rate)===0)toast("Serviço "+svc.name+" ainda está sem valor cadastrado (R$ 0,00). Informe o preço unitário ou cadastre na tabela de serviços.");
+  }
+  render();
+}
+function renderQuoteEditor(){
+  const hd=quoteEdit.header;
+  const f=(label,id,type,val,extra="")=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}" ${extra} oninput="quoteRecalc()"></div>`;
+  const activeServices=D.service_rates.filter(s=>s.active!==false);
+  let h=`<div class="panel">
+  <div class="toolbar"><button class="btn sec" onclick="quoteEdit=null;render()">← Voltar aos orçamentos</button>
+  ${quoteEdit.production_order_id?`<button class="btn sec" onclick="pcpOrderId='${quoteEdit.production_order_id}';go('pcp')">Ver ordem no PCP</button>`:""}</div>
+  <h2>${quoteEdit.id?"Editar orçamento":"Novo orçamento"} ${quoteBadge(hd.status)}${quoteEdit.production_order_id?' <span class="badge ok">Já convertido para o PCP</span>':""}</h2>
+  <div class="grid3">
+    ${f("Código","q_code","text",hd.code)}
+    ${f("Cliente","q_client","text",hd.client)}
+    ${f("Título / item principal","q_title","text",hd.title)}
+    ${f("Desenho nº","q_drawing","text",hd.drawing_number)}
+    ${f("Quantidade geral (lote)","q_quantity","text",String(hd.quantity).replace(".",","))}
+    <div class="field"><label>Status</label><select id="q_status" onchange="quoteRecalc()">${options(QUOTE_STATUS,hd.status)}</select></div>
+    ${f("Margem (%)","q_margin","text",String(hd.margin_percent).replace(".",","))}
+    ${f("Impostos (%)","q_tax","text",String(hd.tax_percent).replace(".",","))}
+    ${f("Observações","q_notes","text",hd.notes)}
+  </div>
+  <h2 style="margin-top:8px">Itens do orçamento</h2>
+  <table><tr><th>Descrição</th><th>Desenho</th><th>Qtd</th><th>Unidade</th><th>Peso (kg)</th><th>Observação</th><th>Custo do item</th><th></th></tr>
+  ${quoteEdit.items.map(i=>`<tr class="quote-item-row" data-key="${i.key}">
+    <td><input class="qi-desc" value="${esc(i.description||"")}" style="min-width:190px" oninput="quoteRecalc()"></td>
+    <td><input class="qi-draw" value="${esc(i.drawing_number||"")}" style="min-width:120px"></td>
+    <td><input class="qi-qty" value="${esc(String(i.quantity??1).replace(".",","))}" style="min-width:64px" oninput="quoteRecalc()"></td>
+    <td><input class="qi-unit" value="${esc(i.unit||"")}" style="min-width:70px"></td>
+    <td><input class="qi-weight" value="${i.weight_kg!=null?esc(String(i.weight_kg).replace(".",",")):""}" style="min-width:84px"></td>
+    <td><input class="qi-notes" value="${esc(i.notes||"")}" style="min-width:120px"></td>
+    <td id="qi-cost-${i.key}"><b>-</b></td>
+    <td><button class="btn danger small" onclick="quoteRemoveItem('${i.key}')">✕</button></td></tr>`).join("")}
+  </table>
+  <button class="btn sec" style="margin-top:10px" onclick="quoteAddItem()">+ Adicionar item</button>
+  <h2 style="margin-top:18px">Linhas de custo — material e serviços</h2>
+  <p class="muted">Exemplos: material em kg, usinagem em horas, corte em horas/peças, dobra por quantidade de dobras. Escolher um serviço da tabela preenche unidade e valor (editáveis).</p>
+  <table><tr><th>Item</th><th>Tipo</th><th>Serviço da tabela</th><th>Descrição</th><th>Qtd</th><th>Unidade</th><th>Preço unit. (R$)</th><th>Total da linha</th><th></th></tr>
+  ${quoteEdit.lines.map(l=>`<tr class="quote-line-row" data-key="${l.key}">
+    <td><select class="ql-item" style="min-width:130px" onchange="quoteRecalc()">
+      <option value="" ${!l.item_key?"selected":""}>Geral do orçamento</option>
+      ${quoteEdit.items.map((i,idx)=>`<option value="${i.key}" ${l.item_key===i.key?"selected":""}>${esc(i.description||("Item "+(idx+1)))}</option>`).join("")}
+    </select></td>
+    <td><select class="ql-type" onchange="quoteRecalc()">${options(COST_TYPES,l.cost_type)}</select></td>
+    <td><select class="ql-service" style="min-width:140px" onchange="quoteServicePicked('${l.key}',this.value)">
+      <option value="" ${!l.service_rate_id?"selected":""}>— manual —</option>
+      ${activeServices.map(s=>`<option value="${s.id}" ${l.service_rate_id===s.id?"selected":""}>${esc(s.name)} (${money(s.rate)}/${esc(s.unit||"un")})</option>`).join("")}
+    </select></td>
+    <td><input class="ql-desc" value="${esc(l.description||"")}" style="min-width:170px" oninput="quoteRecalc()"></td>
+    <td><input class="ql-qty" value="${esc(String(l.quantity??1).replace(".",","))}" style="min-width:70px" oninput="quoteRecalc()"></td>
+    <td><input class="ql-unit" value="${esc(l.unit||"")}" style="min-width:70px"></td>
+    <td><input class="ql-price" value="${esc(String(l.unit_price??0).replace(".",","))}" style="min-width:100px" oninput="quoteRecalc()"></td>
+    <td id="ql-total-${l.key}" style="white-space:nowrap"><b>${money(num(l.quantity)*num(l.unit_price))}</b></td>
+    <td><button class="btn danger small" onclick="quoteRemoveLine('${l.key}')">✕</button></td></tr>`).join("")}
+  </table>
+  <button class="btn sec" style="margin-top:10px" onclick="quoteAddLine()">+ Adicionar linha de custo</button>
+  <div id="quoteTotals" style="margin-top:16px">${quoteTotalsHtml(hd,quoteEdit.lines)}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+    <button class="btn" onclick="quoteSave()">💾 Salvar orçamento</button>
+    ${quoteEdit.id&&!quoteEdit.production_order_id?`<button class="btn sec" onclick="quoteConvertAsk('${quoteEdit.id}')">🏭 Converter em ordem do PCP</button>`:""}
+    ${!quoteEdit.id?'<span class="muted">Salve o orçamento para poder converter em ordem do PCP.</span>':""}
+  </div>
+  <p class="muted">Converter cria a ordem no PCP já como Aprovado, sem mostrar nenhum custo/preço no PCP.</p>
+  </div>`;
+  $("view").innerHTML=h;
+  quoteRecalc();
+}
+async function quoteSave(){
+  if(!canSeePrices()){toast("Sem acesso a orçamentos.");return}
+  collectQuote();
+  const hd=quoteEdit.header;
+  const items=quoteEdit.items.filter(i=>i.description);
+  if(!items.length){toast("Informe pelo menos um item com descrição.");return}
+  const lines=quoteEdit.lines.filter(l=>l.description||num(l.unit_price)>0);
+  try{
+    const payload={code:hd.code||null,client:hd.client||null,title:hd.title||null,
+      drawing_number:hd.drawing_number||null,quantity:hd.quantity,status:hd.status,
+      margin_percent:hd.margin_percent,tax_percent:hd.tax_percent,notes:hd.notes||null};
+    if(quoteEdit.id){
+      const {error}=await sb.from("quotes").update(payload).eq("id",quoteEdit.id);
+      if(error)throw new Error("orçamento: "+error.message);
+    }else{
+      const {data,error}=await sb.from("quotes").insert({...payload,created_by:currentUser.id}).select().single();
+      if(error)throw new Error("orçamento: "+error.message);
+      quoteEdit.id=data.id;
+    }
+    const quoteId=quoteEdit.id;
+    for(const rid of quoteEdit.removedLineIds){
+      const {error}=await sb.from("quote_cost_lines").delete().eq("id",rid);
+      if(error)throw new Error("remover linha de custo (exclusão é só do Administrador): "+error.message);
+    }
+    quoteEdit.removedLineIds=[];
+    for(const rid of quoteEdit.removedItemIds){
+      const {error}=await sb.from("quote_items").delete().eq("id",rid);
+      if(error)throw new Error("remover item (exclusão é só do Administrador): "+error.message);
+    }
+    quoteEdit.removedItemIds=[];
+    for(const i of items){
+      const obj={quote_id:quoteId,description:i.description,drawing_number:i.drawing_number||null,
+        quantity:i.quantity,unit:i.unit||null,weight_kg:i.weight_kg,notes:i.notes||null};
+      if(i.id){
+        const {error}=await sb.from("quote_items").update(obj).eq("id",i.id);
+        if(error)throw new Error("item "+i.description+": "+error.message);
+      }else{
+        const {data,error}=await sb.from("quote_items").insert(obj).select().single();
+        if(error)throw new Error("item "+i.description+": "+error.message);
+        i.id=data.id;
+      }
+    }
+    const itemIdByKey={};items.forEach(i=>itemIdByKey[i.key]=i.id);
+    for(const l of lines){
+      const obj={quote_id:quoteId,item_id:l.item_key?itemIdByKey[l.item_key]||null:null,
+        cost_type:l.cost_type,description:l.description||l.cost_type,
+        service_rate_id:l.service_rate_id||null,quantity:l.quantity,unit:l.unit||null,
+        unit_price:l.unit_price,total:num(l.quantity)*num(l.unit_price),notes:l.notes||null};
+      if(l.id){
+        const {error}=await sb.from("quote_cost_lines").update(obj).eq("id",l.id);
+        if(error)throw new Error("linha de custo "+obj.description+": "+error.message);
+      }else{
+        const {data,error}=await sb.from("quote_cost_lines").insert(obj).select().single();
+        if(error)throw new Error("linha de custo "+obj.description+": "+error.message);
+        l.id=data.id;
+      }
+    }
+    quoteEdit.items=items;quoteEdit.lines=lines;
+    await audit("salvar_orcamento","quotes",quoteId,{codigo:hd.code,cliente:hd.client,status:hd.status,itens:items.length,linhas:lines.length});
+    await loadAll();
+    toast("Orçamento salvo com sucesso.");
+  }catch(e){
+    toast("Erro ao salvar o orçamento: "+e.message+" — o que já foi salvo não duplica; corrija e salve de novo.");
+  }
+}
+function quoteConvertAsk(quoteId){
+  if(!canSeePrices()){toast("Sem acesso a orçamentos.");return}
+  const x=D.quotes.find(q=>q.id===quoteId);
+  const title=x?(x.code||"")+" "+(x.title||""):"orçamento";
+  if(x&&x.production_order_id){toast("Este orçamento já virou ordem no PCP.");pcpOrderId=x.production_order_id;go("pcp");return}
+  openModal(`<h2>Converter em ordem do PCP?</h2>
+  <p>O orçamento <b>${esc(title)}</b> será marcado como <b>Aprovado</b> e criará uma ordem de produção no PCP com os itens e as etapas padrão (${PCP_STEPS.join(" → ")}).</p>
+  <p class="muted">Nenhum custo, margem ou preço aparece no PCP — lá só operação: item, quantidade, etapa, responsável, prazo e status.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="quoteConvertConfirm('${quoteId}')">✔ Converter para o PCP</button>
+    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function quoteConvertConfirm(quoteId){
+  if(!canSeePrices()){toast("Sem acesso a orçamentos.");return}
+  closeModal();
+  const x=D.quotes.find(q=>q.id===quoteId);
+  if(!x){toast("Salve o orçamento antes de converter.");return}
+  if(x.production_order_id&&!(quoteConverting&&quoteConverting.quoteId===quoteId)){
+    toast("Este orçamento já virou ordem no PCP.");pcpOrderId=x.production_order_id;go("pcp");return;
+  }
+  if(!quoteConverting||quoteConverting.quoteId!==quoteId)
+    quoteConverting={quoteId,orderId:x.production_order_id||null,itemsSaved:false,stepsSaved:false};
+  try{
+    if(!quoteConverting.orderId){
+      const payload={reference:x.code||null,sub_number:null,client:x.client||null,equipment:null,
+        detail:x.title||null,drawing_number:x.drawing_number||null,order_date:today(),
+        delivery_date:null,total_weight:null,source_file_name:null,status:"Planejada",
+        notes:"Origem: orçamento "+(x.code||"")+(x.notes?" — "+x.notes:""),created_by:currentUser.id};
+      const {data,error}=await sb.from("production_orders").insert(payload).select().single();
+      if(error)throw new Error("ordem do PCP: "+error.message);
+      quoteConverting.orderId=data.id;
+      const up=await sb.from("quotes").update({production_order_id:data.id,status:"Aprovado"}).eq("id",quoteId);
+      if(up.error)throw new Error("vincular orçamento à ordem: "+up.error.message);
+    }
+    const orderId=quoteConverting.orderId;
+    if(!quoteConverting.itemsSaved){
+      const qItems=D.quote_items.filter(i=>i.quote_id===quoteId);
+      if(qItems.length){
+        const {error}=await sb.from("production_items").insert(qItems.map((i,idx)=>({
+          order_id:orderId,item_code:String(idx+1).padStart(2,"0"),quantity:i.quantity,
+          unit:i.unit,description:i.description,drawing_number:i.drawing_number,
+          weight:i.weight_kg,acquisition:"F",packaging:null,supplier:null,status:"Pendente",notes:i.notes})));
+        if(error)throw new Error("itens da ordem: "+error.message);
+      }
+      quoteConverting.itemsSaved=true;
+    }
+    if(!quoteConverting.stepsSaved){
+      const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
+      const {error}=await sb.from("production_steps").insert(steps);
+      if(error)throw new Error("etapas da ordem: "+error.message);
+      quoteConverting.stepsSaved=true;
+    }
+    await sb.from("quotes").update({production_order_id:orderId,status:"Aprovado"}).eq("id",quoteId);
+    await audit("converter_orcamento_pcp","quotes",quoteId,{codigo:x.code,ordem_pcp:orderId});
+    quoteConverting=null;quoteEdit=null;pcpOrderId=orderId;view="pcp";
+    await loadAll();
+    toast("Orçamento aprovado e ordem criada no PCP.");
+  }catch(e){
+    toast("Erro ao converter: "+e.message+" — tente de novo, sem duplicar a ordem.");
+  }
+}
+
 /* ---------- relatórios ---------- */
 let reportRows=[];
 function renderReports(){
@@ -1046,19 +1495,81 @@ function exportCSV(){
   download("weghaux-relatorio.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
 }
 
-/* ---------- usuários, auditoria e backup ---------- */
+/* ---------- Acesso e funções (só Administrador) ---------- */
+const ACCESS_STATUS=["Pendente","Aprovado","Bloqueado"];
+const BASE_ROLES=["Administrador","Almoxarife","Consulta"];
+let pendingAccessAction=null;
+function isApprovedProfile(p){return !p||p.access_status==null||p.access_status==="Aprovado"}
+function soleApprovedAdminId(){
+  const admins=D.profiles.filter(p=>p.role==="Administrador"&&isApprovedProfile(p));
+  return admins.length===1?admins[0].id:null;
+}
+function accessBadge(status){
+  const s=status||"Aprovado";
+  const cls=s==="Aprovado"?"ok":s==="Bloqueado"?"out":"low";
+  return `<span class="badge ${cls}">${esc(s)}</span>`;
+}
+function showAccessGate(){
+  const blocked=profile&&profile.access_status==="Bloqueado";
+  $("auth").style.display="none";$("app").style.display="none";
+  const gate=$("accessGate");gate.style.display="flex";
+  $("accessGateTitle").textContent=blocked?"Acesso bloqueado":"Aguardando aprovação do administrador";
+  $("accessGateMsg").textContent=blocked
+    ?"Seu acesso ao sistema foi bloqueado pelo administrador. Se isso foi um engano, fale com ele para reativar seu usuário."
+    :"Sua conta foi criada e o e-mail confirmado. Agora o administrador precisa aprovar seu acesso e definir sua função para você entrar no sistema.";
+}
+async function checkAccessAgain(){
+  if(!currentUser)return;
+  const {data}=await sb.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+  if(data)profile=data;
+  if(isApprovedProfile(profile)){
+    $("accessGate").style.display="none";
+    await enterApp(currentUser);
+  }else{
+    showAccessGate();
+    toast(profile.access_status==="Bloqueado"?"Seu acesso continua bloqueado.":"Ainda aguardando aprovação do administrador.");
+  }
+}
 function renderAdmin(){
-  let h=`<div class="panel"><h2>Usuários e níveis de acesso</h2>
-  <p class="muted">Administrador: acesso total. Almoxarife: cadastros e movimentações. Consulta: somente leitura. As permissões também são aplicadas no banco (RLS).</p>
-  <table><tr><th>Nome</th><th>Nível</th><th>Cadastro</th><th></th></tr>
-  ${D.profiles.map(p=>`<tr><td><b>${esc(p.name||"-")}</b>${p.id===currentUser.id?' <span class="badge ok">você</span>':""}</td>
-  <td>${isAdmin()?`<select onchange="changeRole('${p.id}',this.value)" style="width:auto">${options(["Administrador","Almoxarife","Consulta"],p.role)}</select>`:esc(p.role)}</td>
-  <td>${fmtDT(p.created_at)}</td><td></td></tr>`).join("")}</table></div>`;
+  if(!isAdmin()){
+    $("view").innerHTML=`<div class="panel"><h2>🔐 Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app e a função de cada pessoa.</p></div>`;
+    return;
+  }
+  let h="";
+  if(accessSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas/colunas de acesso ainda não criadas no banco.</b> Rode o arquivo <b>acesso-schema.sql</b> uma vez no SQL Editor do Supabase (depois dos schemas anteriores) e toque em Atualizar. Sem isso, aprovação/bloqueio e definições de função não serão salvos.</div>`;
+  const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
+  h+=`<div class="panel"><h2>🔐 Acesso e funções — quem entra no app</h2>
+  <p class="muted">Novo usuário entra como <b>Consulta / Pendente</b> e só acessa o sistema depois da sua aprovação aqui. Defina a função, o nível e se a pessoa pode ver <b>orçamentos e preços de produção</b> (só Adm e quem ele autorizar; Almoxarife sem autorização não vê preços).</p>
+  ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b></div>`:""}
+  <table><tr><th>Pessoa</th><th>Acesso</th><th>Função / cargo</th><th>Nível</th><th>Orçamentos e preços</th><th>Cadastro</th><th>Ações</th></tr>
+  ${D.profiles.map(p=>{
+    const isSelf=p.id===currentUser.id;
+    const funcs=(D.app_functions||[]).filter(fn=>fn.active!==false);
+    const funcOptions=`<option value="">— sem função definida —</option>`+
+      funcs.map(fn=>`<option value="${esc(fn.name)}" ${p.job_function===fn.name?"selected":""}>${esc(fn.name)}</option>`).join("")+
+      (p.job_function&&!funcs.some(fn=>fn.name===p.job_function)?`<option value="${esc(p.job_function)}" selected>${esc(p.job_function)}</option>`:"");
+    return `<tr>
+    <td><b>${esc(p.name||"-")}</b>${isSelf?' <span class="badge ok">você</span>':""}</td>
+    <td>${accessBadge(p.access_status)}<br>
+      <select id="acc-status-${p.id}" style="margin-top:6px">${options(ACCESS_STATUS,p.access_status||"Aprovado")}</select></td>
+    <td><select id="acc-func-${p.id}" style="min-width:150px" onchange="accessFunctionPicked('${p.id}',this.value)">${funcOptions}</select></td>
+    <td><select id="acc-role-${p.id}">${options(BASE_ROLES,p.role)}</select></td>
+    <td>${p.role==="Administrador"
+      ?'<span class="badge ok">Sempre (Adm)</span><input type="checkbox" id="acc-quotes-'+p.id+'" checked disabled style="width:auto;margin-left:6px">'
+      :`<label style="font-weight:400"><input type="checkbox" id="acc-quotes-${p.id}" ${p.can_access_quotes?"checked":""} style="width:auto"> Autorizado pelo Adm</label>`}</td>
+    <td>${fmtDT(p.created_at)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn small" onclick="accessSavePerson('${p.id}')">Salvar</button>
+      ${p.access_status!=="Aprovado"?`<button class="btn sec small" onclick="accessQuickStatus('${p.id}','Aprovado')">${p.access_status==="Bloqueado"?"Reativar":"Aprovar"}</button>`:""}
+      ${p.access_status!=="Bloqueado"?`<button class="btn danger small" onclick="accessQuickStatus('${p.id}','Bloqueado')">Bloquear</button>`:""}
+    </td></tr>`;
+  }).join("")}</table></div>`;
+  h+=renderAppFunctions();
   h+=`<div class="panel"><h2>Backup e restauração</h2>
-  <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos e auditoria. Guarde o arquivo em local seguro. A restauração importa os registros (Administrador) e fica registrada na auditoria.</p>
+  <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos, PCP, orçamentos e auditoria. Como contém preços, o backup é <b>só do Administrador</b>. Guarde o arquivo em local seguro.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="exportBackup()">Baixar backup JSON</button>
-    ${isAdmin()?'<label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>':""}
+    <label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>
   </div></div>`;
   h+=`<div class="panel"><h2>Histórico de auditoria</h2>
   <table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
@@ -1067,26 +1578,146 @@ function renderAdmin(){
   </table>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</div>`;
   $("view").innerHTML=h;
 }
-async function changeRole(id,role){
-  if(!isAdmin())return;
-  if(id===currentUser.id&&role!=="Administrador"&&!confirm("Você vai deixar de ser Administrador. Continuar?")){render();return}
-  const {error}=await sb.from("profiles").update({role}).eq("id",id);
-  if(error){toast("Erro: "+error.message);return}
-  await audit("alterar_nivel","profiles",id,{novo_nivel:role});await loadAll();toast("Nível atualizado.");
+function renderAppFunctions(){
+  const rows=(D.app_functions||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const rowHtml=fn=>`<tr>
+    <td><input id="fn-name-${fn.id}" value="${esc(fn.name)}" style="min-width:140px"></td>
+    <td><input id="fn-desc-${fn.id}" value="${esc(fn.description||"")}" style="min-width:180px"></td>
+    <td><select id="fn-role-${fn.id}">${options(BASE_ROLES,fn.base_role||"Consulta")}</select></td>
+    <td><label style="font-weight:400"><input type="checkbox" id="fn-quotes-${fn.id}" ${fn.can_access_quotes?"checked":""} style="width:auto"> Pode ver preços</label></td>
+    <td><input type="checkbox" id="fn-active-${fn.id}" ${fn.active!==false?"checked":""} style="width:auto"></td>
+    <td style="white-space:nowrap"><button class="btn small" onclick="appFunctionSave('${fn.id}')">Salvar</button>
+    <button class="btn danger small" onclick="deleteRow('app_functions','${fn.id}','função ${esc(fn.name)}')">Excluir</button></td></tr>`;
+  return `<div class="panel"><h2>Definições de função</h2>
+  <p class="muted">Crie funções como PCP, Produção, Qualidade etc. Ao atribuir uma função a uma pessoa, o nível base e a autorização de orçamentos da função são aplicados como <b>sugestão editável</b> antes de salvar.</p>
+  <table><tr><th>Função</th><th>Descrição</th><th>Nível base</th><th>Orçamentos</th><th>Ativa</th><th></th></tr>
+  ${rows.map(rowHtml).join("")}
+  <tr>
+    <td><input id="fn-new-name" placeholder="Nova função (ex.: Qualidade)" style="min-width:140px"></td>
+    <td><input id="fn-new-desc" placeholder="Descrição" style="min-width:180px"></td>
+    <td><select id="fn-new-role">${options(BASE_ROLES,"Consulta")}</select></td>
+    <td><label style="font-weight:400"><input type="checkbox" id="fn-new-quotes" style="width:auto"> Pode ver preços</label></td>
+    <td><input type="checkbox" id="fn-new-active" checked style="width:auto"></td>
+    <td><button class="btn sec small" onclick="appFunctionSave(null)">Adicionar função</button></td></tr>
+  </table></div>`;
 }
+async function appFunctionSave(id){
+  if(!isAdmin()){toast("Somente o Administrador define funções.");return}
+  const p=id?"fn-":"fn-new-";
+  const name=$(p+(id?"name-"+id:"name")).value.trim();
+  if(!name){toast("Informe o nome da função.");return}
+  const obj={name,
+    description:$(p+(id?"desc-"+id:"desc")).value.trim()||null,
+    base_role:$(p+(id?"role-"+id:"role")).value,
+    can_access_quotes:$(p+(id?"quotes-"+id:"quotes")).checked,
+    active:$(p+(id?"active-"+id:"active")).checked};
+  let res;
+  if(id)res=await sb.from("app_functions").update(obj).eq("id",id).select().single();
+  else res=await sb.from("app_functions").insert(obj).select().single();
+  if(res.error){toast("Erro ao salvar função: "+res.error.message);return}
+  await audit(id?"editar_funcao":"criar_funcao","app_functions",res.data.id,{funcao:name,nivel_base:obj.base_role,acesso_orcamentos:obj.can_access_quotes});
+  await loadAll();toast("Função salva.");
+}
+function accessFunctionPicked(profileId,funcName){
+  const fn=(D.app_functions||[]).find(f=>f.name===funcName);
+  if(!fn)return;
+  const roleEl=$("acc-role-"+profileId),quotesEl=$("acc-quotes-"+profileId);
+  if(roleEl)roleEl.value=fn.base_role||"Consulta";
+  if(quotesEl&&!quotesEl.disabled)quotesEl.checked=!!fn.can_access_quotes;
+  toast("Sugestão da função "+fn.name+" aplicada: nível "+(fn.base_role||"Consulta")+(fn.can_access_quotes?", com acesso a orçamentos.":", sem acesso a preços.")+" Confira e clique em Salvar.");
+}
+function accessGuardSoleAdmin(target,changes){
+  const soleId=soleApprovedAdminId();
+  if(!soleId||target.id!==soleId)return null;
+  if(changes.access_status&&changes.access_status!=="Aprovado")
+    return "Você é o único Administrador aprovado: não é possível bloquear ou deixar pendente o seu próprio acesso, senão ninguém mais consegue administrar o app. Aprove outro Administrador antes.";
+  if(changes.role&&changes.role!=="Administrador")
+    return "Você é o único Administrador aprovado: não é possível rebaixar o seu próprio nível, senão ninguém mais consegue administrar o app. Aprove outro Administrador antes.";
+  return null;
+}
+function accessConfirmModal(title,msg,action){
+  pendingAccessAction=action;
+  openModal(`<h2>${esc(title)}</h2><p>${esc(msg)}</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn danger" onclick="accessConfirmYes()">Confirmar</button>
+    <button class="btn sec" onclick="pendingAccessAction=null;closeModal()">Cancelar</button>
+  </div>`);
+}
+async function accessConfirmYes(){
+  const action=pendingAccessAction;pendingAccessAction=null;closeModal();
+  if(action)await action();
+}
+async function accessApplyPerson(profileId,changes,actionLabel){
+  const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
+  const guard=accessGuardSoleAdmin(target,changes);
+  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  const {error}=await sb.from("profiles").update(changes).eq("id",profileId);
+  if(error){toast("Erro ao salvar acesso: "+error.message);return}
+  await audit(actionLabel||"alterar_acesso","profiles",profileId,{
+    pessoa:target.name,antes:{acesso:target.access_status||"Aprovado",funcao:target.job_function||null,nivel:target.role,orcamentos:!!target.can_access_quotes},
+    depois:changes});
+  await loadAll();toast("Acesso atualizado.");
+}
+async function accessSavePerson(profileId){
+  if(!isAdmin()){toast("Somente o Administrador define quem entra no app.");return}
+  const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
+  const changes={
+    access_status:$("acc-status-"+profileId).value,
+    job_function:$("acc-func-"+profileId).value||null,
+    role:$("acc-role-"+profileId).value,
+    can_access_quotes:$("acc-role-"+profileId).value==="Administrador"?true
+      :target.role==="Administrador"?false:$("acc-quotes-"+profileId).checked};
+  const guard=accessGuardSoleAdmin(target,changes);
+  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  const risky=changes.access_status==="Bloqueado"||(target.role==="Administrador"&&changes.role!=="Administrador");
+  if(risky){
+    accessConfirmModal("Confirmar mudança de acesso",
+      "Você vai "+(changes.access_status==="Bloqueado"?"bloquear o acesso de ":"rebaixar o nível de ")+(target.name||"esta pessoa")+". Ela perde o acesso imediatamente. Continuar?",
+      ()=>accessApplyPerson(profileId,changes,"alterar_acesso"));
+    return;
+  }
+  await accessApplyPerson(profileId,changes,"alterar_acesso");
+}
+async function accessQuickStatus(profileId,status){
+  if(!isAdmin()){toast("Somente o Administrador define quem entra no app.");return}
+  const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
+  if(status==="Bloqueado"){
+    const guard=accessGuardSoleAdmin(target,{access_status:status});
+    if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+    accessConfirmModal("Bloquear acesso",
+      "Bloquear o acesso de "+(target.name||"esta pessoa")+" ao app? Ela não conseguirá ver nem lançar dados até ser reativada.",
+      ()=>accessApplyPerson(profileId,{access_status:"Bloqueado"},"bloquear_acesso"));
+    return;
+  }
+  await accessApplyPerson(profileId,{access_status:"Aprovado"},
+    target.access_status==="Bloqueado"?"reativar_acesso":"aprovar_acesso");
+}
+async function changeRole(id,role){
+  // Mantido por compatibilidade: nível agora é definido na aba Acesso e funções.
+  if(!isAdmin())return;
+  const target=D.profiles.find(p=>p.id===id);if(!target)return;
+  const guard=accessGuardSoleAdmin(target,{role});
+  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal();render()">Entendi</button>`);return}
+  await accessApplyPerson(id,{role},"alterar_nivel");
+}
+
 function exportBackup(){
+  if(!isAdmin()){toast("Backup contém preços: somente o Administrador pode baixar.");return}
   const data={empresa:"WEGHAUX ENERGY",exportado_em:new Date().toISOString(),
     materials:D.materials,employees:D.employees,epi_deliveries:D.epi_deliveries,
     movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log,
-    production_orders:D.production_orders,production_items:D.production_items,production_steps:D.production_steps};
+    production_orders:D.production_orders,production_items:D.production_items,production_steps:D.production_steps,
+    service_rates:D.service_rates,quotes:D.quotes,quote_items:D.quote_items,quote_cost_lines:D.quote_cost_lines,
+    app_functions:D.app_functions};
   download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
 }
 async function importBackup(input){
+  if(!isAdmin()){toast("Somente o Administrador pode restaurar backup.");return}
   const file=input.files[0];if(!file)return;
   if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","production_orders","production_items","production_steps"]){
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","production_orders","production_items","production_steps","service_rates","quotes","quote_items","quote_cost_lines","app_functions"]){
       if(Array.isArray(data[t])&&data[t].length){
         const {error}=await sb.from(t).upsert(data[t]);
         if(error)throw new Error(t+": "+error.message);
