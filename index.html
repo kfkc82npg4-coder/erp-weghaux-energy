@@ -250,6 +250,19 @@ canvas#sig{border-radius:12px}
   font-weight:600;border:1px solid rgba(147,197,253,.35);
 }
 .print-head,.print-foot{display:none}
+/* ---------- itens da LF: peça identificada junto da quantidade ---------- */
+.lf-items{display:grid;gap:12px}
+.lf-item-card{border:1px solid var(--line);border-left:4px solid var(--sky);border-radius:14px;padding:14px;background:rgba(255,255,255,.96);box-shadow:var(--shadow-sm)}
+.lf-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.lf-item-title{font-size:16px;font-weight:800;color:var(--navy);line-height:1.35;overflow-wrap:anywhere;flex:1 1 220px}
+.lf-item-title .muted{font-weight:650}
+.lf-item-qty{background:#e8f3fd;color:var(--navy);border:1px solid #c7def5;border-radius:999px;padding:6px 12px;font-weight:800;white-space:nowrap}
+.lf-item-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:#46617e;font-size:13.5px}
+.lf-item-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:12px}
+.lf-item-fields .field{margin:0;min-width:0}
+.lf-item-fields .wide{grid-column:span 2}
+.lf-item-fields input{width:100%;min-width:0}
+@media(max-width:700px){.lf-item-fields{grid-template-columns:1fr 1fr}.lf-item-fields .wide{grid-column:1/-1}.lf-item-title{flex-basis:100%}}
 /* ---------- celular ---------- */
 @media(max-width:860px){
   aside{width:min(284px,87vw);box-shadow:18px 0 44px rgba(7,29,56,.35)}
@@ -1444,6 +1457,22 @@ function pcpListHtml(list){
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('production_orders','${o.id}','ordem centro de custo ${esc(costCenterOf(o)||"")} SUB ${esc(o.sub_number||"")}')">Excluir</button>`:""}</td></tr>`;
   }).join("")}</table>`;
 }
+function lfQtyLabel(i){
+  const q=i&&i.quantity!=null&&i.quantity!==""?num(i.quantity).toLocaleString("pt-BR"):"-";
+  return q+(i&&i.unit?" "+i.unit:"");
+}
+function lfItemIdent(i){
+  if(!i)return "";
+  return esc(i.item_code||"-")+" · "+esc(i.description||"Peça sem descrição")+" — "+esc(lfQtyLabel(i));
+}
+function lfItemHeadSync(el){
+  const card=el.closest(".lf-item-row");if(!card)return;
+  const g=cls=>{const x=card.querySelector("."+cls);return x?x.value.trim():""};
+  const title=card.querySelector(".lf-item-title");
+  const qty=card.querySelector(".lf-item-qty");
+  if(title)title.innerHTML=esc(g("lf-i-code")||"-")+" · "+esc(g("lf-i-desc")||"Peça sem descrição");
+  if(qty)qty.textContent=(g("lf-i-qty")||"-")+(g("lf-i-unit")?" "+g("lf-i-unit"):"");
+}
 function renderLFConference(){
   const o=pcpImport.order;
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
@@ -1464,20 +1493,28 @@ function renderLFConference(){
     ${f("Peso total (kg)","lf_total_weight","text",o.total_weight!=null?String(o.total_weight).replace(".",","):"")}
   </div>
   <div class="field"><label>Observações</label><input id="lf_notes" value="${esc(o.notes||"")}"></div>
-  <h2 style="margin-top:10px">Itens da LF</h2>
-  <table><tr><th>Item</th><th>Qtd</th><th>Un</th><th>Descrição</th><th>Desenho / especificação</th><th>Peso (kg)</th><th>Aq.</th><th>Embal.</th><th>Fornecedor</th><th></th></tr>
-  ${pcpImport.items.map((i,idx)=>`<tr class="lf-item-row">
-    <td><input class="lf-i-code" value="${esc(i.item_code||"")}" style="min-width:52px"></td>
-    <td><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" style="min-width:64px"></td>
-    <td><input class="lf-i-unit" value="${esc(i.unit||"")}" style="min-width:52px"></td>
-    <td><input class="lf-i-desc" value="${esc(i.description||"")}" style="min-width:200px"></td>
-    <td><input class="lf-i-draw" value="${esc(i.drawing_number||"")}" style="min-width:150px"></td>
-    <td><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" style="min-width:84px"></td>
-    <td><input class="lf-i-acq" value="${esc(i.acquisition||"")}" style="min-width:44px" title="F=fabricação, C=compra, E=estoque"></td>
-    <td><input class="lf-i-pack" value="${esc(i.packaging||"")}" style="min-width:70px"></td>
-    <td><input class="lf-i-supplier" value="${esc(i.supplier||"")}" style="min-width:110px"></td>
-    <td><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕</button></td></tr>`).join("")}
-  </table>
+  <h2 style="margin-top:10px">Itens da LF — peça e quantidade</h2>
+  <p class="muted">Cada peça aparece identificada pelo código e nome, com a quantidade ao lado. Confira e corrija nos campos do cartão.</p>
+  <div class="lf-items">
+  ${pcpImport.items.map((i,idx)=>`<div class="lf-item-card lf-item-row">
+    <div class="lf-item-head">
+      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
+      <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
+    </div>
+    <div class="lf-item-fields">
+      <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
+      <div class="field"><label>Item</label><input class="lf-i-code" value="${esc(i.item_code||"")}" oninput="lfItemHeadSync(this)"></div>
+      <div class="field"><label>Quantidade</label><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" oninput="lfItemHeadSync(this)" inputmode="decimal"></div>
+      <div class="field"><label>Unidade</label><input class="lf-i-unit" value="${esc(i.unit||"")}" oninput="lfItemHeadSync(this)"></div>
+      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc(i.drawing_number||"")}"></div>
+      <div class="field"><label>Peso (kg)</label><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" inputmode="decimal"></div>
+      <div class="field"><label>Aquisição</label><input class="lf-i-acq" value="${esc(i.acquisition||"")}" title="F=fabricação, C=compra, E=estoque"></div>
+      <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
+      <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕ Remover item</button></div>
+  </div>`).join("")}
+  </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
     <button class="btn" onclick="lfSave()">✔ Confirmar e salvar no PCP</button>
@@ -1523,7 +1560,7 @@ function renderOrderServices(o,items){
     .slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
   const itemLabel=id=>{
     const i=items.find(x=>x.id===id);
-    return i?esc(i.item_code||"-")+" · "+esc(i.description):'<span class="muted">ordem (geral)</span>';
+    return i?"<b>"+lfItemIdent(i)+"</b>"+(i.drawing_number?'<br><span class="muted">Desenho '+esc(i.drawing_number)+"</span>":""):'<span class="muted">ordem (geral)</span>';
   };
   let h=`<div class="panel"><h2>🛠 Serviços prestados — base da LF</h2>
   <p class="muted">Serviço lançado por item da LF e por processo (Usinagem, Corte e Dobra, Pintura e Jateamento), interno ou com parceiro terceirizado.${canSeePrices()?" O orçamento/valor de cada serviço aparece só para o Administrador e quem ele autorizar.":""}</p>`;
@@ -1586,7 +1623,7 @@ function serviceForm(orderId,serviceId){
   <form id="serviceF"><div class="grid2">
   <div class="field"><label>Item da LF</label><select name="item_id">
     <option value="">Ordem inteira (geral)</option>
-    ${items.map(i=>`<option value="${i.id}" ${s&&s.item_id===i.id?"selected":""}>${esc(i.item_code||"-")} · ${esc(i.description)}</option>`).join("")}
+    ${items.map(i=>`<option value="${i.id}" ${s&&s.item_id===i.id?"selected":""}>${lfItemIdent(i)}</option>`).join("")}
   </select></div>
   <div class="field"><label>Processo</label><select name="process" id="svcProcess"
     onchange="document.getElementById('svcPartner').innerHTML=partnerOptions(this.value,document.getElementById('svcPartner').value)">
@@ -1668,6 +1705,7 @@ function serviceGenerateAsk(orderId){
   if(!items.length){toast("Esta ordem não tem itens da LF para gerar serviços.");return}
   openModal(`<h2>Gerar serviços dos itens da LF</h2>
   <p>Será criada <b>uma linha de serviço por item da LF</b> (${items.length} item(ns)), no processo escolhido, com descrição sugerida editável depois e <b>sem valor preenchido</b>. Item que já tiver serviço nesse processo é pulado, sem duplicar.</p>
+  <div class="lf-items" style="margin-bottom:12px">${items.map(i=>`<div class="lf-item-card"><div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div><span class="lf-item-qty">${esc(lfQtyLabel(i))}</span></div>${i.drawing_number?`<div class="lf-item-meta"><span>Desenho: <b>${esc(i.drawing_number)}</b></span></div>`:""}</div>`).join("")}</div>
   <div class="grid2">
   <div class="field"><label>Processo</label><select id="genProcess"
     onchange="document.getElementById('genPartner').innerHTML=partnerOptions(this.value,'')">
@@ -1758,12 +1796,21 @@ function renderPCPDetail(orderId){
   <div style="margin-top:10px"><span class="muted">Progresso das etapas: <b>${pct}%</b></span>
   <div class="progress" style="margin-top:6px"><div style="width:${pct}%"></div></div></div>
   </div>
-  <div class="panel"><h2>Itens da ordem</h2>
-  ${items.length?`<table><tr><th>Item</th><th>Qtd</th><th>Descrição</th><th>Desenho</th><th>Peso</th><th>Aq.</th><th>Embalagem</th><th>Fornecedor</th></tr>
-  ${items.map(i=>`<tr><td>${esc(i.item_code||"-")}</td><td>${i.quantity!=null?num(i.quantity):"-"} ${esc(i.unit||"")}</td>
-  <td><b>${esc(i.description)}</b></td><td>${esc(i.drawing_number||"-")}</td>
-  <td>${i.weight!=null?num(i.weight).toLocaleString("pt-BR")+" kg":"-"}</td><td>${esc(i.acquisition||"-")}</td>
-  <td>${esc(i.packaging||"-")}</td><td>${esc(i.supplier||"-")}</td></tr>`).join("")}</table>`
+  <div class="panel"><h2>Itens da ordem — peça e quantidade</h2>
+  ${items.length?`<div class="lf-items">${items.map(i=>`<div class="lf-item-card">
+    <div class="lf-item-head">
+      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
+      <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
+    </div>
+    <div class="lf-item-meta">
+      <span>Desenho: <b>${esc(i.drawing_number||"-")}</b></span>
+      <span>Peso: <b>${i.weight!=null?num(i.weight).toLocaleString("pt-BR")+" kg":"-"}</b></span>
+      <span>Aquisição: <b>${esc(i.acquisition||"-")}</b></span>
+      <span>Embalagem: <b>${esc(i.packaging||"-")}</b></span>
+      <span>Fornecedor: <b>${esc(i.supplier||"-")}</b></span>
+      ${i.notes?`<span>Obs.: ${esc(i.notes)}</span>`:""}
+    </div>
+  </div>`).join("")}</div>`
   :'<p class="muted">Nenhum item nesta ordem.</p>'}
   </div>
   ${renderOrderServices(o,items)}
