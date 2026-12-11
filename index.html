@@ -341,6 +341,40 @@ canvas#sig{border-radius:12px}
   tr:nth-child(even) td,tr:hover td{background:#fff}
   a{color:var(--navy);text-decoration:none}
 }
+/* ---------- listas compactas (compras / separação) ----------
+   Relatório de compra simples: agrupado por tipo, só o essencial,
+   impressão A4 paisagem com poucas páginas mesmo com ~200 itens. */
+@page compacta{size:A4 landscape;margin:10mm}
+.compact-head{font-size:13px;line-height:1.4;margin:0 0 9px;color:#33475e}
+table.compact{width:100%;border-collapse:collapse;font-size:13px;line-height:1.3}
+table.compact th,table.compact td{padding:5px 7px;border-bottom:1px solid #e4ebf2;text-align:left;vertical-align:top}
+table.compact th{background:#eef3f9;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+table.compact td.num,table.compact th.num{text-align:right;white-space:nowrap}
+table.compact td.buy{font-weight:800;background:#e8f3fd;color:var(--navy)}
+table.compact tr.group-row td{background:#dce8f5;color:var(--navy);font-weight:800;padding:5px 7px}
+table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
+.sig-compact{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:34px}
+@media(max-width:860px){.panel table.compact{min-width:640px}}
+@media print{
+  body.compact-print main{page:compacta}
+  body.compact-print .print-head{padding-bottom:5px;margin-bottom:7px;border-bottom-width:2px}
+  body.compact-print .print-head .brand-logo{width:132px;height:36px}
+  body.compact-print .print-head .ph-meta{font-size:10px;line-height:1.3}
+  body.compact-print .print-foot{margin-top:8px;padding-top:5px;font-size:9.5px}
+  .compact-report{font-size:9.5px;line-height:1.1}
+  .compact-report h2{font-size:14.5px;margin:0 0 3px}
+  .compact-report .compact-head{font-size:10.5px;margin:0 0 5px;line-height:1.3}
+  .panel.compact-report{border:0;padding:0}
+  .panel table.compact,table.compact{font-size:9.5px;line-height:1.1;min-width:0!important}
+  table.compact th,table.compact td{padding:1.1px 4px}
+  table.compact th{font-size:9.5px}
+  table.compact tr.group-row td{padding:2.2px 4px}
+  table.compact thead{display:table-header-group}
+  table.compact tr{break-inside:avoid}
+  table.compact tr.group-row{break-after:avoid}
+  .no-print{display:none!important}
+  .sig-compact{margin-top:22px}
+}
 
 
 /* ---------- importação automática universal ---------- */
@@ -414,7 +448,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
   </div>
 </section>
 
@@ -427,7 +461,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
   </div>
 </section>
 
@@ -437,12 +471,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.3.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.3.1</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +486,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.3.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.3.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +500,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.3.1";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.3.1",date:"11/12/2026",title:"Relatório de compra simplificado",items:[
+    "Relatório de compra simplificado: lista compacta agrupada por tipo (ferramentas, EPIs, EPCs, consumíveis, patrimônio/ADM e outros), só com item, unidade, necessário, em estoque e a quantidade a comprar em destaque — sem lista de nomes de uniformes nem observação longa. A impressão sai em A4 paisagem, em poucas páginas mesmo com centenas de itens.",
+    "A tela da ordem de compra virou tabela compacta (sem cards grandes) e a lista de separação impressa segue o mesmo formato enxuto, com rua, solicitado, em estoque e saldo para compra. A planilha de compras (CSV, sem preços) traz descrição e quantidade a comprar logo nas primeiras colunas."
+  ]},
   {version:"1.3.0",date:"11/12/2026",title:"Planilha de obra automática",items:[
     "Planilha de obra automática: jogue o arquivo da obra no Estoque, em Compras ou no Painel e o sistema lê só as abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas), já com cliente, local da obra, centro de custo e data da parada preenchidos.",
     "Cada item é conferido no estoque na hora — ferramenta nas ferramentas, EPI/consumível nos materiais — mostrando disponível, parcial ou em falta, a rua onde fica e o saldo para compra (solicitado menos em estoque). Item zerado ou sem quantidade é ignorado e contado no resumo; item duplicado na planilha é sinalizado para conferir, sem somar escondido.",
@@ -690,6 +728,7 @@ function go(v){
   view=v;$("sidebar").classList.remove("open");render();
 }
 function render(){
+  document.body.classList.remove("compact-print");
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const titles={dashboard:"Painel",estoque:"Estoque",movements:"Entradas e saídas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
   const contexts={dashboard:"Visão geral da operação industrial",estoque:"Materiais, EPIs e ferramentas em uma aba só",movements:"Controle de entradas e saídas do almoxarifado",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
@@ -4191,13 +4230,54 @@ async function ensurePurchaseRequest(meta,items){
   }
   return {request:req,added:fresh.length,created,addedIds};
 }
-function signatureLinesHtml(leftLabel,rightLabel){
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px">
+/* Lista simples de compras/separação: agrupa por tipo da planilha
+   (FER/EPI/EPC/CONS/IMOB/ADM nas notes) e encurta a observação —
+   sem "Item X da planilha · Tipo: Y" por extenso e sem os nomes de
+   quem usa cada uniforme (isso fica na conferência/kit, não no papel
+   do compras). */
+const ITEM_GROUPS=[["FER","Ferramentas"],["EPI","EPIs"],["EPC","EPCs"],
+  ["CONS","Consumíveis"],["PATR","Patrimônio / ADM"],["OUT","Outros"]];
+function itemGroupKey(item){
+  const t=sepItemType(item);
+  if(t==="IMOB"||t==="ADM")return "PATR";
+  if(t)return t;
+  const d=String((item&&item.description)||"").toLowerCase();
+  if(/uniforme|botina|luva|capacete|óculos|oculos|máscara|mascara|protetor|cinto de segurança|avental|macacão|perneira/.test(d))return "EPI";
+  return "OUT";
+}
+function groupItemsByType(items){
+  const rank=k=>ITEM_GROUPS.findIndex(g=>g[0]===k);
+  const sorted=[...(items||[])].sort((a,b)=>rank(itemGroupKey(a))-rank(itemGroupKey(b))
+    ||String(a.description||"").localeCompare(String(b.description||""),"pt-BR"));
+  const groups=[];
+  for(const item of sorted){
+    const key=itemGroupKey(item);
+    let g=groups.find(x=>x.key===key);
+    if(!g){g={key,label:(ITEM_GROUPS.find(x=>x[0]===key)||[])[1]||"Outros",items:[]};groups.push(g)}
+    g.items.push(item);
+  }
+  return groups;
+}
+function shortItemObs(item){
+  const notes=String((item&&item.notes)||"").split(/Quem usa:/i)[0];
+  const parts=notes.split("·").map(x=>x.trim()).filter(Boolean)
+    .filter(x=>!/^Item\s+\S+\s+da planilha$/i.test(x)&&!/^Tipo:/i.test(x)
+      &&!/^Uniformes \(aba UNIFORMES\)$/i.test(x)&&!/^Faltante da lista/i.test(x)
+      &&!/^Qde\. separada/i.test(x))
+    .map(x=>x.replace(/^Obs\.:\s*/i,""));
+  let obs=parts.join(" · ");
+  if(obs.length>90)obs=obs.slice(0,87).trim()+"…";
+  return obs;
+}
+function qtyFmt(v){return num(v).toLocaleString("pt-BR")}
+function signatureLinesHtml(leftLabel,rightLabel,compact){
+  return `<div class="${compact?"sig-compact":""}" style="${compact?"":"display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px"}">
     <div><div style="border-top:1.5px solid #33475e;padding-top:7px"><b>${esc(leftLabel)}</b><br><span class="muted">Nome / assinatura / data</span></div></div>
     <div><div style="border-top:1.5px solid #33475e;padding-top:7px"><b>${esc(rightLabel)}</b><br><span class="muted">Nome / assinatura / data</span></div></div></div>`;
 }
-function printPanelHtml(title,bodyHtml,backView){
-  return `<div class="panel"><div class="toolbar">
+function printPanelHtml(title,bodyHtml,backView,compact){
+  document.body.classList.toggle("compact-print",!!compact);
+  return `<div class="panel${compact?" compact-report":""}"><div class="toolbar">
     <button class="btn sec" onclick="go('${backView||view}')">← Voltar</button>
     <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button></div>
     <h2>${esc(title)}</h2>${bodyHtml}</div>`;
@@ -4284,9 +4364,28 @@ function purchaseRequestForm(id){
 function renderPurchaseDetail(id){
   const r=(D.purchase_requests||[]).find(x=>x.id===id);
   if(!r){purchaseDetailId=null;return renderPurchases()}
+  document.body.classList.add("compact-print");
   const items=purchaseItemsOf(id);
   const showPrices=canSeePrices();
+  const anyPrice=showPrices&&items.some(i=>{const b=purchaseBudgetOf(i.id);return b&&num(b.unit_price)>0});
   const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
+  const cols=anyPrice?10:8;
+  let seq=0;
+  const rows=groupItemsByType(items).map(g=>
+    `<tr class="group-row"><td colspan="${cols}">${esc(g.label)} — ${g.items.length} item(ns)</td></tr>`
+    +g.items.map(i=>{seq++;const b=purchaseBudgetOf(i.id),obs=shortItemObs(i);
+      return `<tr><td class="num">${seq}</td>
+      <td><b>${esc(i.description)}</b>${i.item_code?' <span class="obs">('+esc(i.item_code)+")</span>":""}${obs?' <span class="obs">— '+esc(obs)+"</span>":""}</td>
+      <td>${esc(i.unit||"")}</td>
+      <td class="num">${qtyFmt(i.quantity_needed)}</td>
+      <td class="num">${qtyFmt(i.quantity_in_stock)}</td>
+      <td class="num buy">${qtyFmt(i.quantity_to_buy)}</td>
+      ${anyPrice?`<td class="num">${b&&num(b.unit_price)?money(b.unit_price):"-"}</td><td class="num">${b&&num(b.unit_price)?money(num(b.unit_price)*num(i.quantity_to_buy)):"-"}</td>`:""}
+      <td>${purchaseBadge(i.status)}</td>
+      <td class="no-print" style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
+        ${i.status!=="Recebido"?`<button class="btn small" title="Recebido — lançar entrada no estoque" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido</button>`:'<span class="badge ok">Entrada lançada</span>'}
+        ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description).replace(/'/g,"\'")}')">Excluir</button>`:""}`:""}</td></tr>`}).join("")
+  ).join("");
   let h=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
@@ -4294,28 +4393,11 @@ function renderPurchaseDetail(id){
     <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Imprimir relatório de compra</button>
     <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">⬇ Baixar planilha</button></div>
   <h2>🛒 Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
-  <p class="muted">${esc(r.client||"")} ${r.equipment?"· "+esc(r.equipment):""} ${r.detail?"· "+esc(r.detail):""}<br>
-  Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""} · Prazo: ${fmtD(r.needed_date)}${r.notes?"<br>"+esc(r.notes):""}</p>
-  <div class="lf-items">${items.map(i=>{const b=purchaseBudgetOf(i.id);
-    return `<div class="lf-item-card"><div class="lf-item-head">
-      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
-      <span class="lf-item-qty">Comprar ${num(i.quantity_to_buy).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
-    <div class="lf-item-meta">
-      <span>Necessário: <b>${num(i.quantity_needed).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></span>
-      <span>Em estoque: <b>${num(i.quantity_in_stock).toLocaleString("pt-BR")}</b></span>
-      ${i.drawing_number?`<span>Desenho: <b>${esc(i.drawing_number)}</b></span>`:""}
-      <span>${esc(i.acquisition||"Compra")}</span>
-      <span>Fornecedor: <b>${esc(i.supplier||"-")}</b></span>
-      <span>${purchaseBadge(i.status)}</span>
-      ${showPrices&&b&&num(b.unit_price)?`<span>Valor: <b>${money(b.unit_price)}</b>/un · total <b>${money(num(b.unit_price)*num(i.quantity_to_buy))}</b>${b.quote_reference?" · "+esc(b.quote_reference):""}</span>`:""}
-    </div>
-    ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
-    ${canWrite()?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
-      ${i.status!=="Recebido"?`<button class="btn small" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido — lançar entrada</button>`:'<span class="badge ok">Entrada lançada</span>'}
-      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description)}')">Excluir</button>`:""}
-    </div>`:""}</div>`}).join("")||'<p class="muted">Nenhum item nesta ordem de compra ainda.</p>'}</div>
-  ${showPrices&&total?`<p style="margin-top:12px"><b>Total orçado da ordem de compra: ${money(total)}</b> <span class="muted">(só Adm/autorizado vê valores)</span></p>`:""}
+  <p class="compact-head">${esc(r.client||"")}${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""} · Prazo: <b>${fmtD(r.needed_date)}</b> · <b>${items.length} item(ns) a comprar</b><br>
+  Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""}${r.notes?" · "+esc(r.notes):""}</p>
+  ${items.length?`<table class="compact"><thead><tr><th class="num">#</th><th>Item a comprar</th><th>Un.</th><th class="num">Necessário</th><th class="num">Em estoque</th><th class="num">A comprar</th>${anyPrice?'<th class="num">Valor unit.</th><th class="num">Total</th>':""}<th>Status</th><th class="no-print">Ações</th></tr></thead>
+  <tbody>${rows}</tbody></table>`:'<p class="muted">Nenhum item nesta ordem de compra ainda.</p>'}
+  ${showPrices&&total?`<p style="margin-top:10px"><b>Total orçado da ordem de compra: ${money(total)}</b> <span class="muted">(só Adm/autorizado vê valores)</span></p>`:""}
   </div>`;
   $("view").innerHTML=h;
 }
@@ -4402,25 +4484,31 @@ async function purchaseReceiveItem(itemId){
 function printPurchaseReport(requestId){
   const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
   const items=purchaseItemsOf(requestId),showPrices=canSeePrices();
+  const anyPrice=showPrices&&items.some(i=>{const b=purchaseBudgetOf(i.id);return b&&num(b.unit_price)>0});
   const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
-  const body=`<p><b>Relatório de compra / Ordem de compra:</b> ${esc(ocCodeOf(r))} · <b>Emitida em:</b> ${fmtDT(r.created_at)}<br>
-  <b>Obra / centro de custo:</b> ${esc(r.cost_center||"-")} · <b>SUB:</b> ${esc(r.sub_number||"-")}<br>
-  <b>Cliente:</b> ${esc(r.client||"-")} ${r.equipment?"· <b>Equipamento:</b> "+esc(r.equipment):""} ${r.detail?"· <b>Detalhe:</b> "+esc(r.detail):""}<br>
-  <b>Origem:</b> ${esc(r.source||"Manual")} · <b>Prazo:</b> ${fmtD(r.needed_date)} · <b>Status:</b> ${esc(r.status)}</p>
-  <table><tr><th>Item</th><th>Peça / material</th><th>Desenho</th><th>Necessário</th><th>Em estoque</th><th>A comprar</th><th>Fornecedor</th>${showPrices?"<th>Valor unit.</th><th>Total</th>":""}<th>Status</th></tr>
-  ${items.map(i=>{const b=purchaseBudgetOf(i.id);return `<tr><td>${esc(i.item_code||"-")}</td>
-    <td><b>${esc(i.description)}</b>${i.notes?'<br><span class="muted">'+esc(i.notes)+"</span>":""}</td><td>${esc(i.drawing_number||"-")}</td>
-    <td>${num(i.quantity_needed).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
-    <td>${num(i.quantity_in_stock).toLocaleString("pt-BR")}</td>
-    <td><b>${num(i.quantity_to_buy).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></td>
-    <td>${esc(i.supplier||"-")}</td>
-    ${showPrices?`<td>${b&&num(b.unit_price)?money(b.unit_price):"-"}</td><td>${b&&num(b.unit_price)?money(num(b.unit_price)*num(i.quantity_to_buy)):"-"}</td>`:""}
-    <td>${esc(i.status)}</td></tr>`}).join("")}</table>
-  ${showPrices&&total?`<p><b>Total orçado: ${money(total)}</b></p>`:""}
-  ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras")}
-  <p class="muted" style="margin-top:18px">Ordem de compra ${esc(ocCodeOf(r))} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
+  const cols=anyPrice?8:6;
+  let seq=0;
+  const rows=groupItemsByType(items).map(g=>
+    `<tr class="group-row"><td colspan="${cols}">${esc(g.label)} — ${g.items.length} item(ns)</td></tr>`
+    +g.items.map(i=>{seq++;const b=purchaseBudgetOf(i.id),obs=shortItemObs(i);
+      return `<tr><td class="num">${seq}</td>
+      <td><b>${esc(i.description)}</b>${obs?' <span class="obs">— '+esc(obs)+"</span>":""}</td>
+      <td>${esc(i.unit||"")}</td>
+      <td class="num">${qtyFmt(i.quantity_needed)}</td>
+      <td class="num">${qtyFmt(i.quantity_in_stock)}</td>
+      <td class="num buy">${qtyFmt(i.quantity_to_buy)}</td>
+      ${anyPrice?`<td class="num">${b&&num(b.unit_price)?money(b.unit_price):"-"}</td><td class="num">${b&&num(b.unit_price)?money(num(b.unit_price)*num(i.quantity_to_buy)):"-"}</td>`:""}</tr>`}).join("")
+  ).join("");
+  const body=`<p class="compact-head"><b>${esc(ocCodeOf(r))}</b> · Centro de custo <b>${esc(r.cost_center||"-")}</b>${r.sub_number?" · SUB "+esc(r.sub_number):""} · Cliente <b>${esc(r.client||"-")}</b>${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""} · Prazo <b>${fmtD(r.needed_date)}</b> · <b>${items.length} item(ns) a comprar</b><br>
+  Emitida em ${fmtDT(r.created_at)} · Origem: ${esc(r.source||"Manual")}</p>
+  <table class="compact"><colgroup><col style="width:3.5%"><col style="width:${anyPrice?46:66}%"><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:9.5%">${anyPrice?'<col style="width:9%"><col style="width:11%">':""}</colgroup>
+  <thead><tr><th class="num">#</th><th>Item a comprar</th><th>Un.</th><th class="num">Necessário</th><th class="num">Em estoque</th><th class="num">A comprar</th>${anyPrice?'<th class="num">Valor unit.</th><th class="num">Total</th>':""}</tr></thead>
+  <tbody>${rows||`<tr><td colspan="${cols}">Nenhum item a comprar.</td></tr>`}</tbody></table>
+  ${anyPrice&&total?`<p style="margin-top:7px"><b>Total orçado: ${money(total)}</b></p>`:""}
+  ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras",true)}
+  <p class="muted" style="margin-top:8px;font-size:10px">Ordem de compra ${esc(ocCodeOf(r))} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   purchaseDetailId=null;
-  $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,"compras");
+  $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,"compras",true);
 }
 
 /* Planilha do relatório de compra para enviar ao setor de compras:
@@ -4432,15 +4520,17 @@ function purchaseItemPlanilhaNo(item,idx){
   return (item&&item.item_code)||(m?m[1]:String(idx+1));
 }
 function downloadPurchaseCsv(meta,items,fileBase){
-  const head=["Centro de custo","Cliente","Item","Descrição","Tipo/Observação","Unidade","Necessário","Em estoque","A comprar","Prazo","Status"];
-  const lines=[head.map(purchaseCsvCell).join(";")].concat(items.map((i,idx)=>
-    [meta.cost_center||"",meta.client||"",purchaseItemPlanilhaNo(i,idx),i.description||"",
-     i.notes||"",i.unit||"",purchaseCsvQty(i.quantity_needed),purchaseCsvQty(i.quantity_in_stock),
-     purchaseCsvQty(i.quantity_to_buy),meta.needed_date?fmtD(meta.needed_date):"",i.status||"Pendente"]
+  const ordered=groupItemsByType(items).flatMap(g=>g.items.map(i=>({i,group:g.label})));
+  const head=["Descrição","A comprar","Unidade","Necessário","Em estoque","Tipo","Observação","Centro de custo","Cliente","Prazo","Status","Item da planilha"];
+  const lines=[head.map(purchaseCsvCell).join(";")].concat(ordered.map(({i,group},idx)=>
+    [i.description||"",purchaseCsvQty(i.quantity_to_buy),i.unit||"",
+     purchaseCsvQty(i.quantity_needed),purchaseCsvQty(i.quantity_in_stock),
+     group,shortItemObs(i),meta.cost_center||"",meta.client||"",
+     meta.needed_date?fmtD(meta.needed_date):"",i.status||"Pendente",purchaseItemPlanilhaNo(i,idx)]
     .map(purchaseCsvCell).join(";")));
   const safe=String(fileBase||"relatorio-compra").replace(/[^a-zA-Z0-9._-]+/g,"-");
   download(safe+".csv","\uFEFF"+lines.join("\r\n"),"text/csv;charset=utf-8");
-  toast("Planilha de compras baixada ("+items.length+" item(ns), sem preços). Envie para o compras ir atrás.");
+  toast("Planilha de compras baixada ("+ordered.length+" item(ns), sem preços). Envie para o compras ir atrás.");
 }
 function downloadPurchaseReportCsv(requestId){
   const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
@@ -5009,29 +5099,27 @@ async function deliverSeparation(id){
 }
 function printSeparation(id){
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
-  const typeOrder={FER:0,EPI:1,EPC:2,CONS:3,IMOB:4,ADM:5};
-  const items=[...separationItemsOf(id)].sort((a,b)=>{
-    const ta=typeOrder[sepItemType(a)]??9,tb=typeOrder[sepItemType(b)]??9;
-    return ta-tb||String(a.description).localeCompare(String(b.description),"pt-BR");
-  });
+  const items=separationItemsOf(id);
   const missing=items.filter(i=>num(i.quantity_missing)>0);
-  const body=`<p><b>Obra / centro de custo:</b> ${esc(s.cost_center||"-")} · <b>Cliente:</b> ${esc(s.client||"-")}
-  ${s.service_name?"· <b>Local da obra:</b> "+esc(s.service_name):""}<br>
-  <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}<br>
-  <b>${items.length} item(ns)</b>${missing.length?" · <b>"+missing.length+" com saldo para compra</b> (relatório de compra em Compras)":" · tudo disponível em estoque"}</p>
-  <table><tr><th>☐</th><th>Tipo</th><th>Material</th><th>Rua</th><th>Solicitado</th><th>Em estoque</th><th>Saldo para compra</th><th>Situação</th></tr>
-  ${items.map(i=>{const type=sepItemType(i);return `<tr><td>☐</td>
-    <td>${esc(type?sepTypeLabel(type):"-")}</td>
-    <td><b>${esc(i.description)}</b>${i.item_code?'<br><span class="muted">Código '+esc(i.item_code)+"</span>":""}${i.notes?'<br><span class="muted">'+esc(i.notes)+"</span>":""}</td>
-    <td>${esc(separationItemRua(i)||"Sem rua")}</td>
-    <td>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
-    <td>${num(i.quantity_available).toLocaleString("pt-BR")}</td>
-    <td>${num(i.quantity_missing)>0?"<b>"+num(i.quantity_missing).toLocaleString("pt-BR")+" "+esc(i.unit||"")+"</b>":"-"}</td>
-    <td>${esc(i.status)}</td></tr>`}).join("")}</table>
-  ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)")}
-  <p class="muted" style="margin-top:18px">Lista de separação — centro de custo ${esc(s.cost_center||"-")} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
+  const rows=groupItemsByType(items).map(g=>
+    `<tr class="group-row"><td colspan="7">${esc(g.label)} — ${g.items.length} item(ns)</td></tr>`
+    +g.items.map(i=>{const obs=shortItemObs(i);return `<tr><td>☐</td>
+    <td><b>${esc(i.description)}</b>${obs?' <span class="obs">— '+esc(obs)+"</span>":""}</td>
+    <td style="white-space:nowrap">${esc(separationItemRua(i)||"Sem rua")}</td>
+    <td class="num">${qtyFmt(i.quantity_requested)} ${esc(i.unit||"")}</td>
+    <td class="num">${qtyFmt(i.quantity_available)}</td>
+    <td class="num${num(i.quantity_missing)>0?" buy":""}">${num(i.quantity_missing)>0?qtyFmt(i.quantity_missing)+" "+esc(i.unit||""):"-"}</td>
+    <td>${esc(i.status)}</td></tr>`}).join("")
+  ).join("");
+  const body=`<p class="compact-head">Centro de custo <b>${esc(s.cost_center||"-")}</b> · Cliente <b>${esc(s.client||"-")}</b>${s.service_name?" · Local da obra: "+esc(s.service_name):""} · Data necessária <b>${fmtD(s.needed_date)}</b> · <b>${items.length} item(ns)</b>${missing.length?" · <b>"+missing.length+" com saldo para compra</b>":" · tudo disponível em estoque"}<br>
+  Responsável: ${esc(s.responsible||"-")} · Status: ${esc(s.status)}</p>
+  <table class="compact"><colgroup><col style="width:3.5%"><col style="width:50%"><col style="width:12%"><col style="width:9%"><col style="width:8%"><col style="width:10.5%"><col style="width:7%"></colgroup>
+  <thead><tr><th>☐</th><th>Item</th><th>Rua</th><th class="num">Solicitado</th><th class="num">Em estoque</th><th class="num">Saldo p/ compra</th><th>Situação</th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="7">Sem itens.</td></tr>'}</tbody></table>
+  ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)",true)}
+  <p class="muted" style="margin-top:8px;font-size:10px">Lista de separação — centro de custo ${esc(s.cost_center||"-")} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   separationDetailId=null;
-  $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,"compras");
+  $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,"compras",true);
 }
 
 /* ---------- orçamentos: jogar PDF, Word, planilha ou foto ---------- */
