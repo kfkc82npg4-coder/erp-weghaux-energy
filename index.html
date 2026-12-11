@@ -500,9 +500,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.3.1";
+const APP_VERSION="1.3.2";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.3.2",date:"11/12/2026",title:"Rua atualizada pela importação",items:[
+    "Importar planilha de estoque com código já cadastrado no modo somar agora também atualiza a rua/localização do material e da ferramenta, sem mexer nas outras informações. Quantidade zero na planilha não altera o saldo atual — serve para alimentar as ruas de uma vez e cadastrar itens novos com quantidade a preencher."
+  ]},
   {version:"1.3.1",date:"11/12/2026",title:"Relatório de compra simplificado",items:[
     "Relatório de compra simplificado: lista compacta agrupada por tipo (ferramentas, EPIs, EPCs, consumíveis, patrimônio/ADM e outros), só com item, unidade, necessário, em estoque e a quantidade a comprar em destaque — sem lista de nomes de uniformes nem observação longa. A impressão sai em A4 paisagem, em poucas páginas mesmo com centenas de itens.",
     "A tela da ordem de compra virou tabela compacta (sem cards grandes) e a lista de separação impressa segue o mesmo formato enxuto, com rua, solicitado, em estoque e saldo para compra. A planilha de compras (CSV, sem preços) traz descrição e quantidade a comprar logo nas primeiras colunas."
@@ -1553,7 +1556,7 @@ function materialImportPayload(item,existing,mode,showPrices){
     supplier:item.supplier||null,brand:item.brand||null,notes:item.notes||null,
     ca:item.ca||null,size:item.size||null
   };
-  if(existing&&mode==="sum")return {action:"sum",payload:{quantity:num(existing.quantity)+num(item.quantity)}};
+  if(existing&&mode==="sum")return {action:"sum",payload:{quantity:num(existing.quantity)+num(item.quantity),...(item.location?{location:item.location}:{})}};
   if(existing&&mode==="skip")return {action:"skip",payload:null};
   if(existing&&mode==="replace"){
     base.unit_value=(showPrices&&item.unit_value!=null)?item.unit_value:(existing.unit_value??null);
