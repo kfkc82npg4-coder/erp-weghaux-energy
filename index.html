@@ -342,6 +342,7 @@ canvas#sig{border-radius:12px}
   a{color:var(--navy);text-decoration:none}
 }
 
+
 /* ---------- importação automática universal ---------- */
 .uni-panel{border-left:5px solid var(--sky)}
 .uni-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
@@ -433,7 +434,7 @@ canvas#sig{border-radius:12px}
 <script>
 "use strict";
 let sb=null, currentUser=null, profile=null, view="dashboard";
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[]};
 const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -532,21 +533,22 @@ async function enterApp(user){
 async function loadAll(){
   if(!sb)return;
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
-  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;
+  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
-  const priceTables=[...quoteTables,"production_service_budgets"];
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services",...priceTables];
+  const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets"];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items",...priceTables];
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
     // (sem erro feio, sem dado de preço no aparelho).
     if(priceTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
     if(error){console.warn(t,error);
-      if(t.startsWith("production_"))pcpSchemaMissing=true;
+      if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
+      else if(t.startsWith("purchase_")||t==="material_separations"||t==="separation_items")comprasSchemaMissing=true;
+      else if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
       else if(t==="app_functions")accessSchemaMissing=true;
-      else if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else toast("Erro ao carregar "+t+": "+error.message);
       D[t]=[]}
     else D[t]=data||[];
@@ -562,7 +564,7 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
+const NAV=[["dashboard","▦ Painel"],["materials","▤ Materiais"],["epis","⛑ EPIs"],["movements","⇅ Entradas e saídas"],["tools","🔧 Ferramentas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
 function buildNav(){
   // Orçamentos: só Adm e quem ele autorizar. Acesso e funções: só Adm.
   const items=NAV.filter(([k])=>(k!=="quotes"||canSeePrices())&&(k!=="admin"||isAdmin()));
@@ -571,12 +573,12 @@ function buildNav(){
 function go(v){view=v;$("sidebar").classList.remove("open");render()}
 function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",materials:"Materiais",epis:"EPIs",movements:"Entradas e saídas",tools:"Ferramentas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP";
-  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -597,6 +599,8 @@ function renderDashboard(){
   if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
   const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
   if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
+  const comprasPend=(D.purchase_requests||[]).filter(r=>!["Recebido","Cancelado"].includes(r.status));
+  if(comprasPend.length)h+=`<div class="alert"><b>🛒 Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
   const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
   h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
       <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
@@ -1296,13 +1300,17 @@ function renderMovements(){
     <input placeholder="Filtrar por produto, colaborador, setor ou responsável..." oninput="filterTable2(this.value,'movTable')">
     ${writeBtn("+ Nova entrada","movementForm('entrada')")}
     ${canWrite()?'<button class="btn" onclick="movementForm(\'saida\')">+ Nova saída</button>':""}
+    <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('')">🖨 Relatório p/ assinatura</button>
+    <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('entrada')">Entradas</button>
+    <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('saida')">Saídas</button>
   </div>
-  <table id="movTable"><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Fornecedor/NF ou Colaborador/Setor</th><th>Motivo</th><th>Responsável</th></tr>
+  <table id="movTable"><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Fornecedor/NF ou Colaborador/Setor</th><th>Motivo</th><th>Responsável</th><th>Comprovante</th></tr>
   ${list.map(m=>{const e=empById(m.employee_id);return `<tr data-search="${esc(((matById(m.material_id)?.description||"")+" "+(e?.full_name||"")+" "+(m.sector||"")+" "+(m.responsible||"")+" "+m.type).toLowerCase())}">
   <td>${fmtDT(m.created_at)}</td><td><span class="badge ${m.type==="entrada"?"ok":"low"}">${m.type==="entrada"?"Entrada":"Saída"}</span>${m.admin_authorization?' <span class="badge out">autorização admin</span>':""}</td>
   <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td>
   <td>${m.type==="entrada"?esc(m.supplier||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(e?.full_name||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
-  <td>${esc(m.reason||"-")}</td><td>${esc(m.responsible||"-")}</td></tr>`}).join("")}
+  <td>${esc(m.reason||"-")}</td><td>${esc(m.responsible||"-")}</td>
+  <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">🖨 Assinatura</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
 }
 function movementForm(type){
@@ -1662,7 +1670,7 @@ function parseLFText(rawText,fileName){
     }
     const tail=lfNorm(afterDraw);
     const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
-    const acqM=tail.match(/(?:^|\s)(F|C|E)(?:\s|$)/);
+    const acqM=tail.match(/(?:^|\s)(F|C|I|E)(?:\s|$)/);
     return {description:description.replace(/\s+/g," ").trim(),drawing,weight,
       acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:""};
   };
@@ -1746,7 +1754,7 @@ function collectLF(){
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
       return {item_code:g("lf-i-code"),quantity:parseBRNumber(g("lf-i-qty")),unit:g("lf-i-unit"),
         description:g("lf-i-desc"),drawing_number:g("lf-i-draw"),weight:parseBRNumber(g("lf-i-weight")),
-        acquisition:g("lf-i-acq"),packaging:g("lf-i-pack"),supplier:g("lf-i-supplier"),status:"Pendente",notes:""};
+        acquisition:g("lf-i-acq"),packaging:g("lf-i-pack"),supplier:g("lf-i-supplier"),status:"Pendente",notes:"",_dest:g("lf-i-dest")||undefined};
     });
   }
 }
@@ -1759,36 +1767,72 @@ async function lfSave(){
   const o=pcpImport.order;
   const items=pcpImport.items.filter(i=>i.description);
   if(!items.length){toast("Informe pelo menos um item com descrição.");return}
+  // Classificação: F=fabricação -> PCP; C/I=comercial -> Compras;
+  // E=estoque -> confere saldo e o faltante vai para Compras.
+  const classified=items.map(i=>({...i,_cls:classifyLFItem(i),_dest:lfItemDestination(i)}));
+  const fabItems=classified.filter(i=>i._dest==="pcp");
+  const buyItems=classified.filter(i=>i._dest==="compras");
+  const stockItems=classified.filter(i=>i._dest==="estoque");
+  const stockMissing=stockItems.filter(i=>num(i._cls.stock.missing)>0);
   try{
-    if(!pcpImport.savedOrderId){
+    let orderId=pcpImport.savedOrderId||null;
+    if(fabItems.length&&!orderId){
       const payload={reference:o.reference||null,cost_center:o.cost_center||o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
         equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,
         order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
         source_file_name:o.source_file_name||null,status:"Planejada",notes:o.notes||null,created_by:currentUser.id};
       const {data,error}=await insertProductionOrder(payload);
       if(error)throw new Error("ordem: "+error.message);
-      pcpImport.savedOrderId=data.id;
+      orderId=data.id;pcpImport.savedOrderId=orderId;
     }
-    const orderId=pcpImport.savedOrderId;
-    if(!pcpImport.itemsSaved){
-      const {error}=await sb.from("production_items").insert(items.map(i=>({...i,order_id:orderId})));
+    if(fabItems.length&&!pcpImport.itemsSaved){
+      const rows=fabItems.map(i=>{const {_cls,_dest,...rest}=i;return {...rest,order_id:orderId}});
+      const {error}=await sb.from("production_items").insert(rows);
       if(error)throw new Error("itens: "+error.message);
       pcpImport.itemsSaved=true;
     }
-    if(!pcpImport.stepsSaved){
+    if(fabItems.length&&!pcpImport.stepsSaved){
       const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
       const {error}=await sb.from("production_steps").insert(steps);
       if(error)throw new Error("etapas: "+error.message);
       pcpImport.stepsSaved=true;
     }
-    await audit("importar_lf","production_orders",orderId,{centro_custo:o.cost_center||o.reference,referencia:o.reference,sub:o.sub_number,cliente:o.client,arquivo:o.source_file_name,itens:items.length});
-    pcpImport=null;pcpOrderId=orderId;uniMarkActiveDone();
+    let purchaseAdded=0;
+    const toBuy=[
+      ...buyItems.map(i=>({item_code:i.item_code,description:i.description,drawing_number:i.drawing_number,
+        quantity_needed:num(i.quantity),quantity_in_stock:num(i._cls.stock.inStock),
+        quantity_to_buy:Math.max(0,num(i.quantity)-num(i._cls.stock.inStock))||num(i.quantity),
+        unit:i.unit,supplier:i.supplier,acquisition:i._cls.acquisition||"Compra",
+        notes:"Item comercial da LF ("+(i.acquisition||"sem código")+")"})),
+      ...stockMissing.map(i=>({item_code:i.item_code,description:i.description,drawing_number:i.drawing_number,
+        quantity_needed:num(i.quantity),quantity_in_stock:num(i._cls.stock.inStock),
+        quantity_to_buy:num(i._cls.stock.missing),unit:i.unit,supplier:i.supplier,
+        acquisition:"Compra",notes:"Faltante de estoque da LF (aquisição E)"}))
+    ].filter(i=>num(i.quantity_to_buy)>0);
+    if(toBuy.length&&!pcpImport.purchaseDone){
+      const res=await ensurePurchaseRequest({
+        cost_center:o.cost_center||o.reference,sub_number:o.sub_number,client:o.client,
+        equipment:o.equipment,detail:o.detail,source:"LF",needed_date:o.delivery_date,
+        source_reference:"LF-"+(o.cost_center||o.reference||"")+"-SUB"+(o.sub_number||"")},
+        toBuy);
+      purchaseAdded=res.added;pcpImport.purchaseDone=true;
+    }
+    await audit("importar_lf",orderId?"production_orders":"purchase_requests",orderId,
+      {centro_custo:o.cost_center||o.reference,sub:o.sub_number,cliente:o.client,
+       arquivo:o.source_file_name,itens_fabricacao:fabItems.length,
+       itens_compras:buyItems.length,itens_estoque:stockItems.length});
+    pcpImport=null;uniMarkActiveDone();
+    if(orderId){pcpOrderId=orderId;view="pcp"}
+    else{view="compras";purchaseDetailId=null}
     await loadAll();
-    toast("LF salva no PCP com sucesso.");
+    toast(fabItems.length
+      ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) em Compras":"")+"."
+      :"Nenhum item de fabricação nesta LF: foi tudo para Compras/Estoque, sem criar ordem PCP vazia.");
   }catch(e){
-    toast("Erro ao salvar a LF: "+e.message+" — a conferência foi mantida, corrija e tente de novo.");
+    toast("Erro ao salvar a LF: "+e.message+" — a conferência foi mantida, corrija e tente de novo sem duplicar.");
   }
 }
+
 function pcpProgress(orderId){
   const steps=D.production_steps.filter(s=>s.order_id===orderId&&PCP_STEPS.includes(s.step_name));
   if(!steps.length)return 0;
@@ -2025,14 +2069,43 @@ function lfItemHeadSync(el){
   if(title)title.innerHTML=esc(g("lf-i-code")||"-")+" · "+esc(g("lf-i-desc")||"Peça sem descrição");
   if(qty)qty.textContent=(g("lf-i-qty")||"-")+(g("lf-i-unit")?" "+g("lf-i-unit"):"");
 }
+function lfItemCardHtml(i,idx){
+  const cls=classifyLFItem(i),dest=i._dest||cls.dest;
+  return `<div class="lf-item-card lf-item-row">
+    <div class="lf-item-head">
+      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
+      <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
+    </div>
+    <div style="margin-top:7px"><span class="badge ${dest==="pcp"?"ok":dest==="compras"?"low":""}">${esc(LF_DEST_LABEL[dest])}</span>
+    <span class="muted"> ${esc(cls.reason)}${dest!=="pcp"?" · em estoque: "+num(cls.stock.inStock).toLocaleString("pt-BR")+(num(cls.stock.missing)>0?" · faltam "+num(cls.stock.missing).toLocaleString("pt-BR"):""):""}</span></div>
+    <div class="lf-item-fields">
+      <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
+      <div class="field"><label>Item</label><input class="lf-i-code" value="${esc(i.item_code||"")}" oninput="lfItemHeadSync(this)"></div>
+      <div class="field"><label>Quantidade</label><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" oninput="lfItemHeadSync(this)" inputmode="decimal"></div>
+      <div class="field"><label>Unidade</label><input class="lf-i-unit" value="${esc(i.unit||"")}" oninput="lfItemHeadSync(this)"></div>
+      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc(i.drawing_number||"")}"></div>
+      <div class="field"><label>Peso (kg)</label><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" inputmode="decimal"></div>
+      <div class="field"><label>Aquisição</label><input class="lf-i-acq" value="${esc(i.acquisition||"")}" title="F=fabricação, C=compra, I=importação, E=estoque"></div>
+      <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
+      <div class="field"><label>Destino</label><select class="lf-i-dest">
+        <option value="pcp" ${dest==="pcp"?"selected":""}>Fabricação (PCP)</option>
+        <option value="compras" ${dest==="compras"?"selected":""}>Compras (comercial)</option>
+        <option value="estoque" ${dest==="estoque"?"selected":""}>Estoque</option>
+      </select></div>
+      <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕ Remover item</button></div>
+  </div>`;
+}
 function renderLFConference(){
   const o=pcpImport.order;
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
   let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
-  <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>`;
-  if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído deste PDF</b> (pode ser PDF escaneado, só imagem). Confira o texto bruto abaixo e preencha/corrija os campos manualmente antes de salvar.</div>`;
+  <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>
+  <p class="muted">Somente o essencial da LF. Item <b>F</b> (fabricação) vai ao PCP; item <b>C/I</b> (compra/importação) é comercial e vai para <b>Compras</b>; item <b>E</b> confere o estoque e o faltante vai para Compras. Você pode trocar o destino de cada item.</p>`;
+  if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
   const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento"].filter(Boolean);
-  if(missingFields.length)h+=`<div class="alert"><b>⚠ Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar (o salvamento não está bloqueado).</div>`;
+  if(missingFields.length)h+=`<div class="alert"><b>⚠ Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
   h+=`<div class="grid3">
     ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
     ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
@@ -2042,41 +2115,27 @@ function renderLFConference(){
     ${f("Desenho nº","lf_drawing_number","text",o.drawing_number)}
     ${f("Data da LF","lf_order_date","date",o.order_date||"")}
     ${f("Data de entrega","lf_delivery_date","date",o.delivery_date||"")}
-    ${f("Peso total (kg)","lf_total_weight","text",o.total_weight!=null?String(o.total_weight).replace(".",","):"")}
   </div>
-  <div class="field"><label>Observações</label><input id="lf_notes" value="${esc(o.notes||"")}"></div>
-  <h2 style="margin-top:10px">Itens da LF — peça e quantidade</h2>
-  <p class="muted">Cada peça aparece identificada pelo código e nome, com a quantidade ao lado. Confira e corrija nos campos do cartão.</p>
-  <div class="lf-items">
-  ${pcpImport.items.map((i,idx)=>`<div class="lf-item-card lf-item-row">
-    <div class="lf-item-head">
-      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
-      <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
-    </div>
-    <div class="lf-item-fields">
-      <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
-      <div class="field"><label>Item</label><input class="lf-i-code" value="${esc(i.item_code||"")}" oninput="lfItemHeadSync(this)"></div>
-      <div class="field"><label>Quantidade</label><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" oninput="lfItemHeadSync(this)" inputmode="decimal"></div>
-      <div class="field"><label>Unidade</label><input class="lf-i-unit" value="${esc(i.unit||"")}" oninput="lfItemHeadSync(this)"></div>
-      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc(i.drawing_number||"")}"></div>
-      <div class="field"><label>Peso (kg)</label><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" inputmode="decimal"></div>
-      <div class="field"><label>Aquisição</label><input class="lf-i-acq" value="${esc(i.acquisition||"")}" title="F=fabricação, C=compra, E=estoque"></div>
-      <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
-      <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
-    </div>
-    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">✕ Remover item</button></div>
-  </div>`).join("")}
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+  <input type="hidden" id="lf_total_weight" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}">
+  <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
+  const groups=[["pcp","🏭 Itens de fabricação (PCP)"],["compras","🛒 Itens comerciais (Compras)"],["estoque","📦 Itens de estoque"]];
+  for(const [dest,label] of groups){
+    const entries=pcpImport.items.map((i,idx)=>[i,idx]).filter(([i])=>lfItemDestination(i)===dest);
+    h+=`<h2 style="margin-top:16px">${label} (${entries.length})</h2>`;
+    h+=entries.length?`<div class="lf-items">${entries.map(([i,idx])=>lfItemCardHtml(i,idx)).join("")}</div>`
+      :'<p class="muted">Nenhum item neste destino.</p>';
+  }
+  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
-    <button class="btn" onclick="lfSave()">✔ Confirmar e salvar no PCP</button>
+    <button class="btn" onclick="lfSave()">✔ Confirmar e salvar (PCP + Compras)</button>
     <button class="btn sec" onclick="lfCancel()">Cancelar</button>
   </div>
-  <p class="muted">Ao confirmar, são criadas as etapas: ${PCP_STEPS.join(" → ")}.</p>
-  ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto extraído do PDF (conferência)</summary><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
+  <p class="muted">Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a requisição em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
+  ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
 }
+
 /* ---------- serviços prestados na base da LF (PCP) ---------- */
 const SERVICE_STATUS=["Planejado","Orçado","Aprovado","Em execução","Concluído","Cancelado"];
 function budgetByService(serviceId){
@@ -2497,6 +2556,7 @@ function renderQuotes(){
   <p class="muted">Custo total do item com material e serviços (usinagem, corte, dobra etc.). Acesso só para Administrador e quem ele autorizar.</p>
   <div class="toolbar">
     <button class="btn" onclick="quoteNew()">+ Novo orçamento</button>
+    <label class="btn sec" style="margin:0">📥 Importar orçamento (PDF/planilha)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="quoteImportPick(this)"></label>
     <input placeholder="Buscar por código, cliente, item ou desenho..." value="${esc(quoteSearch)}" oninput="quoteSearch=this.value;renderQuoteListOnly()" id="quoteSearchInput">
     <select onchange="quoteStatusFilter=this.value;render()">${options(QUOTE_STATUS,quoteStatusFilter,"Todos os status")}</select>
   </div>
@@ -2879,7 +2939,9 @@ function renderReports(){
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="runReport()">Gerar relatório</button>
     <button class="btn sec" onclick="exportCSV()">Exportar Excel (CSV)</button>
-    <button class="btn sec" onclick="window.print()">Exportar PDF (imprimir)</button>
+    <button class="btn sec" onclick="printMovementsReport('')">🖨 Relatório geral c/ assinatura</button>
+    <button class="btn sec" onclick="printMovementsReport('entrada')">🖨 Só entradas</button>
+    <button class="btn sec" onclick="printMovementsReport('saida')">🖨 Só saídas</button>
   </div>
   <div id="reportOut" style="margin-top:16px"></div></div>
   <div class="panel"><h2>Relatório individual de EPIs por funcionário</h2>
@@ -3140,7 +3202,7 @@ function exportBackup(){
     outsourcing_partners:D.outsourcing_partners,production_services:D.production_services,
     production_service_budgets:D.production_service_budgets,
     service_rates:D.service_rates,quotes:D.quotes,quote_items:D.quote_items,quote_cost_lines:D.quote_cost_lines,
-    app_functions:D.app_functions};
+    app_functions:D.app_functions,purchase_requests:D.purchase_requests,purchase_items:D.purchase_items,purchase_item_budgets:D.purchase_item_budgets,material_separations:D.material_separations,separation_items:D.separation_items};
   download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
 }
 async function importBackup(input){
@@ -3149,7 +3211,7 @@ async function importBackup(input){
   if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions"]){
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions","purchase_requests","purchase_items","purchase_item_budgets","material_separations","separation_items"]){
       if(Array.isArray(data[t])&&data[t].length){
         let {error}=await sb.from(t).upsert(data[t]);
         if(error&&t==="production_orders"&&/cost_center|schema cache|column/i.test(error.message||"")){
@@ -3165,6 +3227,761 @@ async function importBackup(input){
   }catch(e){toast("Erro ao restaurar: "+e.message)}
 }
 
+/* ---------- Compras + separação + classificação PCP x Compras ----------
+   Item comercial da LF (C=Compra, I=Importação) NÃO é produção:
+   vai para Compras vinculado à obra. F=Fabricação vai ao PCP.
+   E=Estoque e lista de separação conferem o almoxarifado e a
+   quantidade faltante gera requisição de compras da obra. */
+let comprasSchemaMissing=false,purchaseDetailId=null,purchaseSearch="",purchaseStatusFilter="";
+let separationDetailId=null,sepImport=null,quoteImportMeta=null;
+const PURCHASE_STATUS=["Pendente","Cotando","Aprovado","Comprado","Recebido","Cancelado"];
+const PURCHASE_ITEM_STATUS=["Pendente","Cotado","Aprovado","Comprado","Recebido","Cancelado"];
+const SEPARATION_STATUS=["Pendente","Separando","Separado","Entregue","Cancelado"];
+const LF_DEST_LABEL={pcp:"🏭 Fabricação (PCP)",compras:"🛒 Compras (comercial)",estoque:"📦 Estoque"};
+const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
+function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
+function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
+function findMaterialForItem(code,description,materials){
+  const list=materials||D.materials||[];
+  const c=normKey(code);
+  if(c){const exact=list.find(m=>normKey(m.code)===c);if(exact)return{material:exact,match:"codigo"}}
+  const target=normKey(description);if(!target)return{material:null,match:""};
+  const tt=descTokens(description);let best=null,bestScore=0;
+  for(const m of list){
+    const md=normKey(m.description);if(!md)continue;
+    if(md===target)return{material:m,match:"descricao"};
+    const mt=descTokens(m.description);
+    const inter=tt.filter(w=>mt.includes(w)).length;
+    const score=tt.length&&mt.length?inter/Math.max(tt.length,mt.length):0;
+    const containment=md.includes(target)||target.includes(md)?0.85:0;
+    const s=Math.max(score,containment);
+    if(s>bestScore){bestScore=s;best=m}
+  }
+  return bestScore>=0.75?{material:best,match:"descricao"}:{material:null,match:""};
+}
+function stockCheckItem(item,materials){
+  const found=findMaterialForItem(item.item_code||item.code,item.description,materials);
+  const inStock=found.material?num(found.material.quantity):0;
+  const qty=num(item.quantity!=null?item.quantity:item.quantity_requested);
+  const missing=Math.max(0,qty-inStock);
+  return {material:found.material,match:found.match,inStock,missing,
+    status:!found.material||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
+}
+function isCommercialDescription(description){
+  const n=normKey(description);
+  return COMMERCIAL_KEYWORDS.some(k=>n.includes(normKey(k)));
+}
+function classifyLFItem(item,materials){
+  const acq=String(item.acquisition||"").trim().toUpperCase();
+  const stock=stockCheckItem(item,materials);
+  if(acq==="F")return{dest:"pcp",reason:"Aquisição F (fabricação)",stock};
+  if(acq==="C")return{dest:"compras",reason:"Aquisição C (compra) — item comercial",stock,acquisition:"Compra"};
+  if(acq==="I")return{dest:"compras",reason:"Aquisição I (importação) — item comercial",stock,acquisition:"Importação"};
+  if(acq==="E")return{dest:"estoque",reason:"Aquisição E (estoque)",stock};
+  if(isCommercialDescription(item.description))
+    return{dest:"compras",reason:"Item comercial padrão (sem código de aquisição)",stock,acquisition:"Compra"};
+  if(item.drawing_number)return{dest:"pcp",reason:"Peça com desenho, sem código de aquisição",stock};
+  return{dest:"pcp",reason:"Sem código de aquisição — confira o destino",stock};
+}
+function lfItemDestination(item){
+  if(item._dest)return item._dest;
+  return classifyLFItem(item).dest;
+}
+function purchaseBudgetOf(itemId){
+  if(!canSeePrices())return null;
+  return (D.purchase_item_budgets||[]).find(b=>b.item_id===itemId)||null;
+}
+async function ensurePurchaseRequest(meta,items){
+  // Cria ou reaproveita a requisição da obra; itens já existentes
+  // (mesmo código+descrição) não duplicam ao confirmar de novo.
+  const ref=meta.source_reference||"";
+  let req=(D.purchase_requests||[]).find(r=>r.status!=="Cancelado"&&ref&&r.source_reference===ref)
+    ||(D.purchase_requests||[]).find(r=>r.status!=="Cancelado"&&!ref&&meta.cost_center&&r.cost_center===meta.cost_center&&r.source===meta.source);
+  if(!req){
+    const {data,error}=await sb.from("purchase_requests").insert({
+      cost_center:meta.cost_center||null,sub_number:meta.sub_number||null,client:meta.client||null,
+      equipment:meta.equipment||null,detail:meta.detail||null,source:meta.source||"Manual",
+      source_reference:ref||null,status:"Pendente",needed_date:meta.needed_date||null,
+      notes:meta.notes||null,created_by:currentUser.id}).select().single();
+    if(error)throw new Error("requisição de compras: "+error.message);
+    req=data;D.purchase_requests.unshift(req);
+  }
+  const existing=(D.purchase_items||[]).filter(i=>i.request_id===req.id);
+  const fresh=items.filter(i=>num(i.quantity_to_buy)>0&&!existing.some(e=>
+    normKey(e.item_code)===normKey(i.item_code)&&normKey(e.description)===normKey(i.description)));
+  if(fresh.length){
+    const {data,error}=await sb.from("purchase_items").insert(fresh.map(i=>({
+      request_id:req.id,item_code:i.item_code||null,description:i.description,
+      drawing_number:i.drawing_number||null,quantity_needed:num(i.quantity_needed),
+      quantity_in_stock:num(i.quantity_in_stock),quantity_to_buy:num(i.quantity_to_buy),
+      unit:i.unit||null,supplier:i.supplier||null,acquisition:i.acquisition||"Compra",
+      status:"Pendente",notes:i.notes||null}))).select();
+    if(error)throw new Error("itens de compras: "+error.message);
+    D.purchase_items.push(...(data||[]));
+  }
+  return {request:req,added:fresh.length};
+}
+function signatureLinesHtml(leftLabel,rightLabel){
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:44px">
+    <div><div style="border-top:1.5px solid #33475e;padding-top:7px"><b>${esc(leftLabel)}</b><br><span class="muted">Nome / assinatura / data</span></div></div>
+    <div><div style="border-top:1.5px solid #33475e;padding-top:7px"><b>${esc(rightLabel)}</b><br><span class="muted">Nome / assinatura / data</span></div></div></div>`;
+}
+function printPanelHtml(title,bodyHtml,backView){
+  return `<div class="panel"><div class="toolbar">
+    <button class="btn sec" onclick="go('${backView||view}')">← Voltar</button>
+    <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button></div>
+    <h2>${esc(title)}</h2>${bodyHtml}</div>`;
+}
+
+/* ---------- módulo Compras ---------- */
+function purchaseItemsOf(reqId){return (D.purchase_items||[]).filter(i=>i.request_id===reqId)}
+function purchaseBadge(status){
+  const cls=status==="Recebido"?"ok":status==="Cancelado"?"out":status==="Pendente"?"low":"";
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+function renderPurchases(){
+  if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
+  if(separationDetailId)return renderSeparationDetail(separationDetailId);
+  let h="";
+  if(comprasSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase (por último) e toque em Atualizar. Sem isso, requisições e separações não serão salvas.</div>`;
+  h+=uniPanelHtml("compras",true);
+  const q=purchaseSearch.toLowerCase();
+  const list=(D.purchase_requests||[]).filter(r=>
+    (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
+    (!q||[r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+  h+=`<div class="panel"><h2>🛒 Compras — requisições por obra</h2>
+  <p class="muted">Itens comerciais da LF, faltantes da separação e compras manuais, vinculados ao centro de custo/obra. Preços só para Administrador e quem ele autorizar.</p>
+  <div class="toolbar">
+    <input placeholder="Buscar por centro de custo, SUB ou cliente..." value="${esc(purchaseSearch)}" oninput="purchaseSearch=this.value;renderPurchaseListOnly()" id="purchaseSearchInput">
+    <select onchange="purchaseStatusFilter=this.value;render()">${options(PURCHASE_STATUS,purchaseStatusFilter,"Todos os status")}</select>
+    ${canWrite()?'<button class="btn" onclick="purchaseRequestForm(null)">+ Nova requisição</button>':""}
+  </div><div id="purchaseList">${purchaseListHtml(list)}</div></div>`;
+  h+=renderSeparationsSection();
+  $("view").innerHTML=h;
+}
+function renderPurchaseListOnly(){
+  const q=purchaseSearch.toLowerCase();
+  const list=(D.purchase_requests||[]).filter(r=>
+    (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
+    (!q||[r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+  const el=$("purchaseList");if(el)el.innerHTML=purchaseListHtml(list);
+}
+function purchaseListHtml(list){
+  if(!list.length)return '<p class="muted">Nenhuma requisição de compras ainda. Itens comerciais da LF e faltantes da separação caem aqui automaticamente.</p>';
+  return `<table><tr><th>Centro de custo / SUB</th><th>Cliente / obra</th><th>Origem</th><th>Prazo</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
+  ${list.map(r=>{const items=purchaseItemsOf(r.id);
+    const missing=items.filter(i=>!["Recebido","Cancelado"].includes(i.status)).length;
+    return `<tr><td><b>${esc(r.cost_center||"-")}</b><br><span class="muted">SUB ${esc(r.sub_number||"-")}</span></td>
+    <td>${esc(r.client||"-")}<br><span class="muted">${esc(r.equipment||"")} ${esc(r.detail||"")}</span></td>
+    <td>${esc(r.source||"Manual")}</td><td>${fmtD(r.needed_date)}</td>
+    <td>${items.length} item(ns)${missing?" · "+missing+" pendente(s)":""}</td>
+    <td>${purchaseBadge(r.status)}</td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="purchaseDetailId='${r.id}';render()">Abrir</button>
+    <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Relatório</button>
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','requisição centro de custo ${esc(r.cost_center||"")}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
+}
+function purchaseRequestForm(id){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const r=id?(D.purchase_requests||[]).find(x=>x.id===id):{};
+  openModal(`<h2>${id?"Editar":"Nova"} requisição de compras</h2><form id="f"><div class="grid2">
+  ${field("Centro de custo / obra","cost_center","text",r.cost_center||"")}
+  ${field("SUB Nº","sub_number","text",r.sub_number||"")}
+  ${field("Cliente","client","text",r.client||"")}
+  ${field("Equipamento","equipment","text",r.equipment||"")}
+  ${field("Detalhe","detail","text",r.detail||"")}
+  ${field("Prazo / data necessária","needed_date","date",r.needed_date||"")}
+  ${field("Status","status","select",options(PURCHASE_STATUS,r.status||"Pendente"))}
+  ${field("Observações","notes","text",r.notes||"")}
+  </div><div class="modal-actions"><button class="btn">Salvar</button>
+  <button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();const o=cleanDates(formData(e.target),["needed_date"]);
+    if(!id){o.source="Manual";o.created_by=currentUser.id}
+    const saved=await saveRow("purchase_requests",o,id,"requisição de compras");
+    if(saved&&!id)purchaseDetailId=saved.id;
+    render();
+  };
+}
+function renderPurchaseDetail(id){
+  const r=(D.purchase_requests||[]).find(x=>x.id===id);
+  if(!r){purchaseDetailId=null;return renderPurchases()}
+  const items=purchaseItemsOf(id);
+  const showPrices=canSeePrices();
+  const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
+  let h=`<div class="panel"><div class="toolbar">
+    <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
+    ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar requisição</button>
+    <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
+    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Relatório de compras da obra</button></div>
+  <h2>🛒 Compras — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
+  <p class="muted">${esc(r.client||"")} ${r.equipment?"· "+esc(r.equipment):""} ${r.detail?"· "+esc(r.detail):""}<br>
+  Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""} · Prazo: ${fmtD(r.needed_date)}${r.notes?"<br>"+esc(r.notes):""}</p>
+  <div class="lf-items">${items.map(i=>{const b=purchaseBudgetOf(i.id);
+    return `<div class="lf-item-card"><div class="lf-item-head">
+      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
+      <span class="lf-item-qty">Comprar ${num(i.quantity_to_buy).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
+    <div class="lf-item-meta">
+      <span>Necessário: <b>${num(i.quantity_needed).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></span>
+      <span>Em estoque: <b>${num(i.quantity_in_stock).toLocaleString("pt-BR")}</b></span>
+      ${i.drawing_number?`<span>Desenho: <b>${esc(i.drawing_number)}</b></span>`:""}
+      <span>${esc(i.acquisition||"Compra")}</span>
+      <span>Fornecedor: <b>${esc(i.supplier||"-")}</b></span>
+      <span>${purchaseBadge(i.status)}</span>
+      ${showPrices&&b&&num(b.unit_price)?`<span>Valor: <b>${money(b.unit_price)}</b>/un · total <b>${money(num(b.unit_price)*num(i.quantity_to_buy))}</b>${b.quote_reference?" · "+esc(b.quote_reference):""}</span>`:""}
+    </div>
+    ${canWrite()?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
+      ${i.status!=="Recebido"?`<button class="btn small" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido — lançar entrada</button>`:'<span class="badge ok">Entrada lançada</span>'}
+      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description)}')">Excluir</button>`:""}
+    </div>`:""}</div>`}).join("")||'<p class="muted">Nenhum item nesta requisição ainda.</p>'}</div>
+  ${showPrices&&total?`<p style="margin-top:12px"><b>Total orçado da requisição: ${money(total)}</b> <span class="muted">(só Adm/autorizado vê valores)</span></p>`:""}
+  </div>`;
+  $("view").innerHTML=h;
+}
+function purchaseItemForm(requestId,itemId){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const i=itemId?(D.purchase_items||[]).find(x=>x.id===itemId):{};
+  const b=itemId?purchaseBudgetOf(itemId):null;
+  openModal(`<h2>${itemId?"Editar":"Novo"} item de compra</h2><form id="f"><div class="grid2">
+  ${field("Código / item","item_code","text",i.item_code||"")}
+  ${field("Descrição da peça/material","description","text",i.description||"","required")}
+  ${field("Quantidade necessária","quantity_needed","number",i.quantity_needed??"",'step="any" min="0" required')}
+  ${field("Quantidade em estoque","quantity_in_stock","number",i.quantity_in_stock??0,'step="any" min="0"')}
+  ${field("Quantidade a comprar","quantity_to_buy","number",i.quantity_to_buy??"",'step="any" min="0"')}
+  ${field("Unidade","unit","text",i.unit||"un")}
+  ${field("Desenho","drawing_number","text",i.drawing_number||"")}
+  ${field("Fornecedor","supplier","text",i.supplier||"")}
+  ${field("Aquisição","acquisition","select",options(["Compra","Importação"],i.acquisition||"Compra"))}
+  ${field("Status","status","select",options(PURCHASE_ITEM_STATUS,i.status||"Pendente"))}
+  ${canSeePrices()?field("Valor unitário (R$) — só Adm/autorizado","unit_price","number",b&&b.unit_price!=null?b.unit_price:"",'step="0.01" min="0"')
+    +field("Referência do orçamento","quote_reference","text",b?b.quote_reference||"":""):""}
+  ${field("Observações","notes","text",i.notes||"")}
+  </div><p class="muted">Se a quantidade a comprar ficar vazia, o sistema calcula: necessária − em estoque.</p>
+  <div class="modal-actions"><button class="btn">Salvar</button>
+  <button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
+  $("f").onsubmit=async e=>{
+    e.preventDefault();const o=formData(e.target);
+    const unitPrice=o.unit_price,quoteRef=o.quote_reference;
+    delete o.unit_price;delete o.quote_reference;
+    o.quantity_needed=num(o.quantity_needed);o.quantity_in_stock=num(o.quantity_in_stock);
+    o.quantity_to_buy=o.quantity_to_buy===""||o.quantity_to_buy==null
+      ?Math.max(0,o.quantity_needed-o.quantity_in_stock):num(o.quantity_to_buy);
+    o.request_id=requestId;
+    let saved;
+    if(itemId){const {data,error}=await sb.from("purchase_items").update(o).eq("id",itemId).select().single();
+      if(error){toast("Erro: "+error.message);return}saved=data;}
+    else{const {data,error}=await sb.from("purchase_items").insert(o).select().single();
+      if(error){toast("Erro: "+error.message);return}saved=data;}
+    if(canSeePrices()&&(unitPrice!==""&&unitPrice!=null||quoteRef)){
+      const budget={item_id:saved.id,unit_price:unitPrice===""?null:num(unitPrice),
+        quote_reference:quoteRef||null,approved:["Aprovado","Comprado","Recebido"].includes(o.status)};
+      const existing=purchaseBudgetOf(saved.id);
+      const res=existing?await sb.from("purchase_item_budgets").update(budget).eq("id",existing.id)
+        :await sb.from("purchase_item_budgets").insert(budget);
+      if(res.error){toast("Item salvo, mas o valor não: "+res.error.message);return}
+    }
+    await audit(itemId?"editar":"criar","purchase_items",saved.id,{descricao:o.description});
+    closeModal();await loadAll();toast("Item de compra salvo.");
+  };
+}
+async function purchaseReceiveItem(itemId){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const i=(D.purchase_items||[]).find(x=>x.id===itemId);if(!i)return;
+  if(i.stock_entry_movement_id||i.status==="Recebido"){toast("Este item já foi recebido e a entrada já foi lançada.");return}
+  const qty=num(i.quantity_to_buy)||num(i.quantity_needed);
+  if(qty<=0){toast("Quantidade a comprar está zerada.");return}
+  try{
+    const found=findMaterialForItem(i.item_code,i.description);
+    let mat=found.material;
+    if(!mat){
+      const {data,error}=await sb.from("materials").insert({
+        code:i.item_code||("CMP-"+Date.now().toString(36).toUpperCase()),
+        description:i.description,category:"Outros",unit:i.unit||"un",quantity:0,min_stock:0,
+        supplier:i.supplier||null,notes:"Cadastrado pelo recebimento de compras."}).select().single();
+      if(error)throw new Error("cadastrar material: "+error.message);
+      mat=data;D.materials.unshift(mat);
+    }
+    const req=(D.purchase_requests||[]).find(r=>r.id===i.request_id);
+    const {data:mov,error}=await sb.from("movements").insert({
+      material_id:mat.id,type:"entrada",quantity:qty,supplier:i.supplier||null,
+      invoice_number:null,responsible:profile.name||currentUser.email,
+      reason:"Recebimento de compras — centro de custo "+((req&&req.cost_center)||"-")}).select().single();
+    if(error)throw new Error("entrada: "+error.message);
+    await sb.from("materials").update({quantity:num(mat.quantity)+qty}).eq("id",mat.id);
+    const up=await sb.from("purchase_items").update({status:"Recebido",stock_entry_movement_id:mov.id}).eq("id",i.id);
+    if(up.error)throw new Error("atualizar item: "+up.error.message);
+    if(req&&purchaseItemsOf(req.id).every(x=>x.id===i.id||["Recebido","Cancelado"].includes(x.status)))
+      await sb.from("purchase_requests").update({status:"Recebido"}).eq("id",req.id);
+    await audit("receber_compra","purchase_items",i.id,{descricao:i.description,quantidade:qty});
+    await loadAll();toast("Item recebido e entrada lançada no estoque.");
+  }catch(e){toast("Erro ao receber: "+e.message)}
+}
+function printPurchaseReport(requestId){
+  const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
+  const items=purchaseItemsOf(requestId),showPrices=canSeePrices();
+  const total=showPrices?items.reduce((s,i)=>{const b=purchaseBudgetOf(i.id);return s+(b?num(b.unit_price)*num(i.quantity_to_buy):0)},0):0;
+  const body=`<p><b>Obra / centro de custo:</b> ${esc(r.cost_center||"-")} · <b>SUB:</b> ${esc(r.sub_number||"-")}<br>
+  <b>Cliente:</b> ${esc(r.client||"-")} ${r.equipment?"· <b>Equipamento:</b> "+esc(r.equipment):""} ${r.detail?"· <b>Detalhe:</b> "+esc(r.detail):""}<br>
+  <b>Origem:</b> ${esc(r.source||"Manual")} · <b>Prazo:</b> ${fmtD(r.needed_date)} · <b>Status:</b> ${esc(r.status)}</p>
+  <table><tr><th>Item</th><th>Peça / material</th><th>Desenho</th><th>Necessário</th><th>Em estoque</th><th>A comprar</th><th>Fornecedor</th>${showPrices?"<th>Valor unit.</th><th>Total</th>":""}<th>Status</th></tr>
+  ${items.map(i=>{const b=purchaseBudgetOf(i.id);return `<tr><td>${esc(i.item_code||"-")}</td>
+    <td><b>${esc(i.description)}</b></td><td>${esc(i.drawing_number||"-")}</td>
+    <td>${num(i.quantity_needed).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
+    <td>${num(i.quantity_in_stock).toLocaleString("pt-BR")}</td>
+    <td><b>${num(i.quantity_to_buy).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b></td>
+    <td>${esc(i.supplier||"-")}</td>
+    ${showPrices?`<td>${b&&num(b.unit_price)?money(b.unit_price):"-"}</td><td>${b&&num(b.unit_price)?money(num(b.unit_price)*num(i.quantity_to_buy)):"-"}</td>`:""}
+    <td>${esc(i.status)}</td></tr>`}).join("")}</table>
+  ${showPrices&&total?`<p><b>Total orçado: ${money(total)}</b></p>`:""}
+  ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras")}`;
+  purchaseDetailId=null;
+  $("view").innerHTML=printPanelHtml("Relatório de compras da obra — centro de custo "+(r.cost_center||"-"),body,"compras");
+}
+
+/* ---------- lista de separação de material para obra/service ---------- */
+function separationItemsOf(sepId){return (D.separation_items||[]).filter(i=>i.separation_id===sepId)}
+function separationBadge(status){
+  const cls=status==="Entregue"||status==="Separado"?"ok":status==="Cancelado"?"out":status==="Pendente"?"low":"";
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+function itemStockBadge(status){
+  const cls=status==="Disponível"||status==="Separado"||status==="Entregue"?"ok":status==="Parcial"?"low":"out";
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+function renderSeparationsSection(){
+  const list=D.material_separations||[];
+  return `<div class="panel"><h2>📦 Separação de material para obra / service</h2>
+  <p class="muted">Jogue a lista de separação no importador automático ou cadastre manualmente: o sistema confere o estoque, mostra disponível/parcial/em falta e manda o faltante para Compras da obra.</p>
+  <div class="toolbar">${canWrite()?'<button class="btn" onclick="separationManual()">+ Nova separação</button>':""}</div>
+  ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
+  ${list.map(s=>{const items=separationItemsOf(s.id);
+    const missing=items.filter(i=>num(i.quantity_missing)>0&&!["Separado","Entregue"].includes(i.status)).length;
+    return `<tr><td><b>${esc(s.cost_center||"-")}</b></td>
+    <td>${esc(s.client||"-")}<br><span class="muted">${esc(s.service_name||"")}</span></td>
+    <td>${esc(s.responsible||"-")}</td><td>${fmtD(s.needed_date)}</td>
+    <td>${items.length} item(ns)${missing?" · "+missing+" com falta":""}</td>
+    <td>${separationBadge(s.status)}</td>
+    <td style="white-space:nowrap"><button class="btn sec small" onclick="separationDetailId='${s.id}';render()">Abrir</button>
+    <button class="btn sec small" onclick="printSeparation('${s.id}')">Imprimir lista</button>
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('material_separations','${s.id}','separação centro de custo ${esc(s.cost_center||"")}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`
+  :'<p class="muted">Nenhuma lista de separação ainda.</p>'}</div>`;
+}
+function parseSeparationText(text,fileName,rows){
+  const lines=String(text||"").split(/\r?\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  const head={cost_center:"",client:"",service_name:"",responsible:"",needed_date:null};
+  const cc=String(text||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
+  if(cc)head.cost_center=cc[1];
+  const labelVal=(labels)=>{
+    for(const line of lines){
+      const n=lfNorm(line);
+      for(const label of labels){
+        const idx=n.indexOf(label);
+        if(idx>=0){
+          const rest=lfCleanValue(lfCutAtNextLabel(line.slice(idx+label.length)).replace(/\b(RESPONSAVEL|SOLICITANTE|CLIENTE|SERVICE|SERVICO|OBRA|DATA|FORNECEDOR)\b\s*[:\-].*$/i,""));
+          if(rest&&rest.length>1&&!lfIsLegend(rest))return rest;
+        }
+      }
+    }
+    return "";
+  };
+  head.client=labelVal(["CLIENTE"]);
+  head.service_name=labelVal(["SERVICE","SERVICO","OBRA","LOCAL"]);
+  head.responsible=labelVal(["RESPONSAVEL","SOLICITANTE","REQUISITANTE"]);
+  const dateM=String(text||"").match(/(?:DATA|ENTREGA|NECESSARIA|PRAZO)[^\d]{0,24}(\d{1,2}\/\d{1,2}\/\d{4})/i)
+    ||String(text||"").match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
+  if(dateM)head.needed_date=parseBRDate(dateM[1]);
+  let items=[];
+  if(rows&&rows.length){
+    const h=uniHeaderInfo(rows);
+    if(h&&h.matScore>=2){
+      items=rowsToImportItems(rows,false).map(i=>({item_code:i.code||"",description:i.description,
+        quantity_requested:num(i.quantity),unit:i.unit||"un"}));
+    }
+  }
+  if(!items.length){
+    const unitRe="(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M|CX|PCT)";
+    for(const line of lines){
+      if(lfIsLegend(line)||/^(ITEM|CODIGO|DESCRICAO|QUANT|LISTA|SEPARACAO|REQUISICAO|CLIENTE|OBRA|SERVICE|RESPONSAVEL|DATA)\b/i.test(stripAccents(line)))continue;
+      let m=line.match(new RegExp("^(?:(\\S+)\\s+)?([\\d.]+(?:,\\d+)?)\\s*"+unitRe+"(?=\\s|$)\\s+(.+)$","i"));
+      if(m&&lfValidTextValue(m[4],1)){
+        items.push({item_code:m[1]&&!/^\d+$/.test(m[1])?m[1]:"",quantity_requested:parseBRNumber(m[2]),
+          unit:m[3].toUpperCase(),description:m[4].trim()});
+        continue;
+      }
+      m=line.match(new RegExp("^(.+?)\\s+([\\d.]+(?:,\\d+)?)\\s*"+unitRe+"\\s*$","i"));
+      if(m&&lfValidTextValue(m[1],1)){
+        items.push({item_code:"",description:m[1].trim(),quantity_requested:parseBRNumber(m[2]),unit:m[3].toUpperCase()});
+      }
+    }
+  }
+  items=items.filter(i=>i.description).map(i=>({...i,...stockCheckItem(
+    {item_code:i.item_code,description:i.description,quantity:i.quantity_requested})}));
+  return {header:head,items,rawText:String(text||""),fileName:fileName||""};
+}
+function separationManual(){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  sepImport={header:{cost_center:"",client:"",service_name:"",responsible:profile.name||"",needed_date:null},
+    items:[{item_code:"",description:"",quantity_requested:null,unit:"un"}],
+    rawText:"",fileName:"",savedId:null,itemsSaved:false,purchaseDone:false};
+  renderSeparationReview();
+}
+function collectSeparation(){
+  if(!sepImport)return;
+  const v=id=>{const el=$(id);return el?el.value.trim():""};
+  if($("sep_cost_center"))Object.assign(sepImport.header,{
+    cost_center:v("sep_cost_center"),client:v("sep_client"),service_name:v("sep_service"),
+    responsible:v("sep_responsible"),needed_date:v("sep_needed_date")||null});
+  const rows=document.querySelectorAll(".sep-item-row");
+  if(rows.length){
+    sepImport.items=[...rows].map(r=>{
+      const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      const item={item_code:g("sep-i-code"),description:g("sep-i-desc"),
+        quantity_requested:parseBRNumber(g("sep-i-qty")),unit:g("sep-i-unit")||"un"};
+      return {...item,...stockCheckItem({item_code:item.item_code,description:item.description,quantity:item.quantity_requested})};
+    });
+  }
+}
+function sepAddItem(){collectSeparation();sepImport.items.push({item_code:"",description:"",quantity_requested:null,unit:"un"});renderSeparationReview()}
+function sepRemoveItem(i){collectSeparation();sepImport.items.splice(i,1);renderSeparationReview()}
+function sepRecheck(){collectSeparation();renderSeparationReview()}
+function renderSeparationReview(){
+  if(!sepImport)return;
+  const hd=sepImport.header;
+  const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
+  const cards=sepImport.items.map((i,idx)=>{
+    const check=i.status?i:stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested});
+    return `<div class="import-card sep-item-row">
+    <div class="import-card-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Material sem descrição")}</div>
+    <span class="lf-item-qty">${i.quantity_requested!=null?num(i.quantity_requested).toLocaleString("pt-BR"):"-"} ${esc(i.unit||"")}</span></div>
+    <div style="margin-top:7px">${itemStockBadge(check.status)}
+    <span class="muted"> em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" · faltam <b>"+num(check.missing).toLocaleString("pt-BR")+"</b> (vai para Compras)":""}${check.material?" · "+esc(check.material.code||"")+" "+esc(check.material.description):" · não encontrado no almoxarifado"}</span></div>
+    <div class="import-fields">
+      <div class="field wide"><label>Nome / descrição do material</label><input class="sep-i-desc" value="${esc(i.description||"")}"></div>
+      <div class="field"><label>Código</label><input class="sep-i-code" value="${esc(i.item_code||"")}"></div>
+      <div class="field"><label>Quantidade pedida</label><input class="sep-i-qty" value="${i.quantity_requested!=null?esc(String(i.quantity_requested).replace(".",",")):""}" inputmode="decimal"></div>
+      <div class="field"><label>Unidade</label><input class="sep-i-unit" value="${esc(i.unit||"un")}"></div>
+    </div>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">Remover item</button></div>`;
+  }).join("");
+  openModal(`<h2>Conferir lista de separação — obra / service</h2>
+  <p class="muted">${sepImport.fileName?"Arquivo: <b>"+esc(sepImport.fileName)+"</b><br>":""}
+  O sistema já conferiu o estoque de cada item. <b>O que faltar vai automaticamente para Compras</b> da obra ao confirmar. O estoque só baixa quando você separar/entregar.</p>
+  <div class="grid3">
+    ${f("Centro de custo / obra","sep_cost_center","text",hd.cost_center)}
+    ${f("Cliente","sep_client","text",hd.client)}
+    ${f("Service / obra","sep_service","text",hd.service_name)}
+    ${f("Responsável","sep_responsible","text",hd.responsible)}
+    ${f("Data necessária","sep_needed_date","date",hd.needed_date||"")}
+  </div>
+  ${cards||'<div class="alert"><b>Nenhum item identificado.</b> Adicione os itens manualmente abaixo.</div>'}
+  <div class="modal-actions">
+    <button type="button" class="btn sec" onclick="sepAddItem()">+ Adicionar item</button>
+    <button type="button" class="btn sec" onclick="sepRecheck()">↻ Conferir estoque de novo</button>
+    <button type="button" class="btn" onclick="saveSeparation()">✔ Confirmar separação</button>
+    <button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button>
+  </div>
+  ${sepImport.rawText?`<details style="margin-top:12px"><summary><b>Texto lido do arquivo</b></summary><pre class="raw">${esc(sepImport.rawText)}</pre></details>`:""}`);
+  $("modalBox").style.maxWidth="980px";
+  modalDirtyFlag=true;
+}
+async function saveSeparation(){
+  if(!sepImport||sepImport.saving)return;
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  collectSeparation();
+  const items=sepImport.items.filter(i=>i.description);
+  if(!items.length){toast("Informe pelo menos um item.");return}
+  sepImport.saving=true;
+  try{
+    const hd=sepImport.header;
+    if(!sepImport.savedId){
+      const {data,error}=await sb.from("material_separations").insert({
+        cost_center:hd.cost_center||null,client:hd.client||null,service_name:hd.service_name||null,
+        responsible:hd.responsible||null,needed_date:hd.needed_date||null,status:"Pendente",
+        source_file_name:sepImport.fileName||null,created_by:currentUser.id}).select().single();
+      if(error)throw new Error("separação: "+error.message);
+      sepImport.savedId=data.id;D.material_separations.unshift(data);
+    }
+    const sepId=sepImport.savedId;
+    if(!sepImport.itemsSaved){
+      const {data,error}=await sb.from("separation_items").insert(items.map(i=>({
+        separation_id:sepId,material_id:i.material?i.material.id:null,
+        item_code:i.item_code||null,description:i.description,
+        quantity_requested:num(i.quantity_requested),quantity_available:num(i.inStock),
+        quantity_missing:num(i.missing),unit:i.unit||null,status:i.status}))).select();
+      if(error)throw new Error("itens da separação: "+error.message);
+      D.separation_items.push(...(data||[]));sepImport.itemsSaved=true;
+    }
+    let purchaseMsg="";
+    const missing=items.filter(i=>num(i.missing)>0);
+    if(missing.length&&!sepImport.purchaseDone){
+      const res=await ensurePurchaseRequest({
+        cost_center:hd.cost_center,client:hd.client,detail:hd.service_name,
+        source:"Separação",needed_date:hd.needed_date,
+        source_reference:"SEP-"+sepId},
+        missing.map(i=>({item_code:i.item_code,description:i.description,
+          quantity_needed:num(i.quantity_requested),quantity_in_stock:num(i.inStock),
+          quantity_to_buy:num(i.missing),unit:i.unit,acquisition:"Compra",
+          notes:"Faltante da lista de separação"})));
+      sepImport.purchaseDone=true;
+      purchaseMsg=" "+missing.length+" item(ns) em falta foram para Compras da obra.";
+    }
+    await audit("criar_separacao","material_separations",sepId,
+      {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length});
+    sepImport=null;uniMarkActiveDone();
+    closeModal();view="compras";separationDetailId=sepId;
+    await loadAll();toast("Separação salva."+purchaseMsg);
+  }catch(e){
+    sepImport.saving=false;
+    toast("Erro ao salvar a separação: "+e.message+" — a conferência foi mantida, tente de novo sem duplicar.");
+  }
+}
+function renderSeparationDetail(id){
+  const s=(D.material_separations||[]).find(x=>x.id===id);
+  if(!s){separationDetailId=null;return renderPurchases()}
+  const items=separationItemsOf(id);
+  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+    <button class="btn sec" onclick="separationDetailId=null;render()">← Voltar</button>
+    <button class="btn sec" onclick="printSeparation('${s.id}')">🖨 Imprimir lista de separação</button>
+    ${canWrite()&&s.status!=="Entregue"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
+  </div>
+  <h2>📦 Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
+  <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}</p>
+  <div class="lf-items">${items.map(i=>`<div class="lf-item-card">
+    <div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
+    <span class="lf-item-qty">${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
+    <div class="lf-item-meta">${itemStockBadge(i.status)}
+    <span>Em estoque: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
+    ${num(i.quantity_missing)>0?`<span>Faltam: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (em Compras)</span>`:""}
+    </div></div>`).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
+}
+async function deliverSeparation(id){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
+  const items=separationItemsOf(id).filter(i=>!i.movement_id&&i.material_id&&num(i.quantity_available)>0);
+  if(!items.length){toast("Nenhum item disponível para separar/entregar.");return}
+  try{
+    for(const i of items){
+      const mat=matById(i.material_id);if(!mat)continue;
+      const qty=Math.min(num(i.quantity_requested),num(mat.quantity));
+      if(qty<=0)continue;
+      const {data:mov,error}=await sb.from("movements").insert({
+        material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
+        reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
+      if(error)throw new Error("saída "+i.description+": "+error.message);
+      await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
+      await sb.from("separation_items").update({
+        status:qty>=num(i.quantity_requested)?"Entregue":"Separado",movement_id:mov.id}).eq("id",i.id);
+    }
+    await sb.from("material_separations").update({status:"Entregue"}).eq("id",id);
+    await audit("entregar_separacao","material_separations",id,{centro_custo:s.cost_center});
+    await loadAll();toast("Separação entregue e estoque baixado.");
+  }catch(e){toast("Erro ao entregar: "+e.message)}
+}
+function printSeparation(id){
+  const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
+  const items=separationItemsOf(id);
+  const body=`<p><b>Obra / centro de custo:</b> ${esc(s.cost_center||"-")} · <b>Cliente:</b> ${esc(s.client||"-")}
+  ${s.service_name?"· <b>Service:</b> "+esc(s.service_name):""}<br>
+  <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}</p>
+  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Pedido</th><th>Em estoque</th><th>Falta</th><th>Situação</th></tr>
+  ${items.map(i=>`<tr><td>☐</td><td>${esc(i.item_code||"-")}</td><td><b>${esc(i.description)}</b></td>
+    <td>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
+    <td>${num(i.quantity_available).toLocaleString("pt-BR")}</td>
+    <td>${num(i.quantity_missing)>0?num(i.quantity_missing).toLocaleString("pt-BR"):"-"}</td>
+    <td>${esc(i.status)}</td></tr>`).join("")}</table>
+  ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)")}`;
+  separationDetailId=null;
+  $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,"compras");
+}
+
+/* ---------- orçamentos: jogar PDF, Word, planilha ou foto ---------- */
+function parseQuoteImport(text,rows,fileName){
+  const lines=String(text||"").split(/\r?\n/).map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
+  const labelVal=labels=>{
+    for(const line of lines){
+      const n=lfNorm(line);
+      for(const label of labels){
+        const idx=n.indexOf(label);
+        if(idx>=0){const rest=lfCleanValue(lfCutAtNextLabel(line.slice(idx+label.length)).replace(/\b(RESPONSAVEL|SOLICITANTE|CLIENTE|SERVICE|SERVICO|OBRA|DATA|FORNECEDOR)\b\s*[:\-].*$/i,""));
+          if(rest&&rest.length>1&&!lfIsLegend(rest))return rest;}
+      }
+    }
+    return "";
+  };
+  const header={client:labelVal(["CLIENTE"]),supplier:labelVal(["FORNECEDOR","EMITENTE","EMPRESA"]),
+    title:labelVal(["TITULO","OBJETO","REFERENCIA","PROPOSTA"]),drawing_number:""};
+  const dw=String(text||"").match(/\b(\d{3}\.\d{3}\.\d{3})\b/);
+  if(dw)header.drawing_number=dw[1];
+  const moneyOf=s=>{
+    const m=String(s||"").match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})/);
+    return m?parseBRNumber(m[1]):null;
+  };
+  const serviceOf=desc=>{
+    const n=lfNorm(desc);
+    const known=[["USINAGEM","Usinagem"],["CORTE E DOBRA","Corte e Dobra"],["CORTE","Corte"],
+      ["DOBRA","Dobra"],["PINTURA E JATEAMENTO","Pintura e Jateamento"],["PINTURA","Pintura"],
+      ["JATEAMENTO","Jateamento"],["FURACAO","Furação"],["SOLDA","Solda"],["MONTAGEM","Montagem"],
+      ["TRANSPORTE","Transporte"],["SETUP","Setup"]];
+    const hit=known.find(([k])=>n.includes(k));
+    return hit?hit[1]:"";
+  };
+  const items=[],costLines=[];
+  const addCost=(description,quantity,unit,unitPrice)=>{
+    const desc=String(description||"").trim();
+    if(!desc)return;
+    const svc=serviceOf(desc);
+    costLines.push({description:desc,quantity:num(quantity)||1,unit:unit||(svc?"serviço":"un"),
+      unit_price:unitPrice!=null?unitPrice:0,
+      cost_type:svc?"Serviço":/MATERIAL|CHAPA|BARRA|PERFIL|TUBO/.test(lfNorm(desc))?"Material":"Outro",
+      service_name:svc});
+  };
+  if(rows&&rows.length){
+    const clean=rows.filter(r=>Array.isArray(r)&&r.some(c=>String(c??"").trim()!==""));
+    let headerIdx=-1,cols={};
+    for(let i=0;i<Math.min(clean.length,12);i++){
+      const mapped={};
+      clean[i].forEach((cell,idx)=>{
+        const n=importNormHeader(cell);
+        if(["descricao","item","produto","material","servico","denominacao"].includes(n))mapped.description=idx;
+        else if(["quantidade","qtd","quant"].includes(n))mapped.quantity=idx;
+        else if(["unidade","un","und"].includes(n))mapped.unit=idx;
+        else if(["valor unitario","preco unitario","valor","preco","custo unitario","unitario"].includes(n))mapped.unit_price=idx;
+        else if(["valor total","total","subtotal","custo total"].includes(n))mapped.total=idx;
+        else if(["desenho","numero desenho"].includes(n))mapped.drawing=idx;
+        else if(["cliente"].includes(n))mapped.client=idx;
+        else if(["fornecedor","empresa"].includes(n))mapped.supplier=idx;
+      });
+      if(mapped.description!=null&&(mapped.unit_price!=null||mapped.total!=null)){headerIdx=i;cols=mapped;break}
+    }
+    if(headerIdx>=0){
+      for(const row of clean.slice(headerIdx+1)){
+        const desc=String(row[cols.description]??"").trim();
+        if(!desc||/^total/i.test(desc)||/^exemplo\b/i.test(desc))continue;
+        const qty=importNumber(row[cols.quantity])||1;
+        let price=cols.unit_price!=null?importNumber(row[cols.unit_price]):null;
+        const total=cols.total!=null?importNumber(row[cols.total]):null;
+        if(price==null&&total!=null&&qty)price=total/qty;
+        if(cols.client!=null&&row[cols.client]&&!header.client)header.client=String(row[cols.client]).trim();
+        if(cols.supplier!=null&&row[cols.supplier]&&!header.supplier)header.supplier=String(row[cols.supplier]).trim();
+        addCost(desc,qty,String(row[cols.unit]??"").trim()||"un",price);
+      }
+    }
+  }
+  if(!costLines.length){
+    for(const line of lines){
+      if(lfIsLegend(line)||/^(ORCAMENTO|PROPOSTA|CLIENTE|FORNECEDOR|EMPRESA|DATA|VALIDADE|TOTAL|SUBTOTAL|OBSERVA)/i.test(stripAccents(line)))continue;
+      const price=moneyOf(line);
+      if(price==null)continue;
+      let desc=line.replace(/(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/g,"")
+        .replace(/\b\d+(?:[.,]\d+)?\s*(CJ|PC|PÇ|UN|KG|H|HORA|HORAS|M)\b/i,"")
+        .replace(/\s+/g," ").replace(/[-–—:;]+$/,"").trim();
+      const qtyM=line.match(/\b(\d+(?:[.,]\d+)?)\s*(CJ|PC|PÇ|UN|KG|H|HORA|HORAS|M)\b/i);
+      if(desc&&lfValidTextValue(desc,1))
+        addCost(desc,qtyM?parseBRNumber(qtyM[1]):1,qtyM?qtyM[2].toLowerCase():"un",price);
+    }
+  }
+  if(costLines.length){
+    items.push({description:header.title||costLines[0].description,drawing_number:header.drawing_number,
+      quantity:1,unit:"peça",weight_kg:null,notes:""});
+  }
+  return {header,items,costLines,fileName:fileName||""};
+}
+function openQuoteImport(parsed){
+  if(!canSeePrices()){
+    toast("Orçamento e preços são só para o Administrador e quem ele autorizar. Peça para o Adm importar este arquivo.");
+    return false;
+  }
+  const year=new Date().getFullYear();
+  const seq=String((D.quotes||[]).length+1).padStart(4,"0");
+  const itemKey=quoteKey();
+  quoteEdit={id:null,production_order_id:null,removedItemIds:[],removedLineIds:[],
+    header:{code:"ORC-"+year+"-"+seq,client:parsed.header.client||parsed.header.supplier||"",
+      title:parsed.header.title||(parsed.items[0]?parsed.items[0].description:""),
+      drawing_number:parsed.header.drawing_number||"",quantity:1,status:"Rascunho",
+      margin_percent:0,tax_percent:0,
+      notes:"Importado de "+(parsed.fileName||"arquivo")+(parsed.header.supplier?" · Fornecedor: "+parsed.header.supplier:"")},
+    items:parsed.items.length?parsed.items.map(i=>({key:itemKey,id:null,...i}))
+      :[{key:itemKey,id:null,description:"",drawing_number:"",quantity:1,unit:"peça",weight_kg:null,notes:""}],
+    lines:parsed.costLines.map(l=>{
+      const svc=(D.service_rates||[]).find(s=>lfNorm(s.name)===lfNorm(l.service_name||""));
+      return {key:quoteKey(),id:null,item_key:itemKey,cost_type:l.cost_type,
+        description:l.description,service_rate_id:svc?svc.id:"",
+        quantity:l.quantity,unit:l.unit,unit_price:l.unit_price,notes:""};
+    })};
+  if(!quoteEdit.lines.length)quoteEdit.lines=[{key:quoteKey(),id:null,item_key:"",cost_type:"Material",
+    description:"",service_rate_id:"",quantity:1,unit:"kg",unit_price:0,notes:""}];
+  view="quotes";render();
+  toast("Orçamento lido do arquivo. Confira itens, quantidades e valores antes de salvar.");
+  return true;
+}
+function quoteImportPick(input){
+  if(!canSeePrices()){toast("Orçamento é só para Adm/autorizado.");return}
+  const files=input.files?[...input.files]:[];
+  input.value="";
+  if(files.length)uniEnqueue(files,"quotes");
+}
+
+/* ---------- entradas e saídas: relatório e comprovante com assinatura ---------- */
+function movementCostCenter(m){
+  return m.cost_center||m.obra||"";
+}
+function printMovementsReport(type){
+  const rows=reportRows.filter(m=>!type||m.type===type);
+  const title=type==="entrada"?"Relatório de entradas de material"
+    :type==="saida"?"Relatório de saídas de material":"Relatório de entradas e saídas de material";
+  const body=`<p><b>${rows.length} movimentação(ões)</b> no filtro selecionado. Assinatura do colaborador que recebeu e do responsável pela entrega ao final.</p>
+  <table><tr><th>Data/hora</th><th>Tipo</th><th>Material</th><th>Qtd</th><th>Centro de custo / obra</th><th>Recebido por</th><th>Entregue por</th><th>Motivo / NF</th></tr>
+  ${rows.map(m=>{const mat=matById(m.material_id),e=empById(m.employee_id);
+    return `<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
+    <td><b>${esc(mat?mat.code||"-":"-")} · ${esc(mat?mat.description:"-")}</b></td>
+    <td>${num(m.quantity).toLocaleString("pt-BR")} ${esc(mat?mat.unit||"":"")}</td>
+    <td>${esc(movementCostCenter(m)||"-")}</td>
+    <td>${esc(e?e.full_name:(m.supplier||"-"))}</td>
+    <td>${esc(m.responsible||"-")}</td>
+    <td>${esc(m.reason||(m.invoice_number?"NF "+m.invoice_number:"-"))}</td></tr>`}).join("")}</table>
+  ${rows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}
+  ${signatureLinesHtml("Recebido por (colaborador)","Entregue por (almoxarife)")}`;
+  $("view").innerHTML=printPanelHtml(title,body,"reports");
+}
+function printMovementReceipt(movementId,employeeId){
+  const m=(D.movements||[]).find(x=>x.id===movementId);if(!m)return;
+  const mat=matById(m.material_id);
+  const emp=empById(employeeId||m.employee_id);
+  const body=`<p><b>Tipo:</b> ${m.type==="entrada"?"Entrada":"Saída"} · <b>Data/hora:</b> ${fmtDT(m.created_at)}<br>
+  <b>Material:</b> ${esc(mat?mat.code||"-":"-")} · <b>${esc(mat?mat.description:"-")}</b> — <b>${num(m.quantity).toLocaleString("pt-BR")} ${esc(mat?mat.unit||"":"")}</b><br>
+  <b>Centro de custo / obra:</b> ${esc(movementCostCenter(m)||"-")} · <b>Setor:</b> ${esc(m.sector||(emp?emp.sector||"":"")||"-")}<br>
+  <b>Motivo:</b> ${esc(m.reason||"-")}${m.invoice_number?" · <b>NF:</b> "+esc(m.invoice_number):""}${m.supplier?" · <b>Fornecedor:</b> "+esc(m.supplier):""}</p>
+  <p>Declaro que recebi o material acima em perfeitas condições e me responsabilizo pelo seu uso na obra/service.</p>
+  ${signatureLinesHtml("Recebido por: "+(emp?emp.full_name:"___________________________"),
+    "Entregue por: "+(m.responsible||"___________________________"))}`;
+  $("view").innerHTML=printPanelHtml("Comprovante de "+(m.type==="entrada"?"entrada":"saída")+" de material",body,"movements");
+}
+function movementReceiptAsk(movementId){
+  const m=(D.movements||[]).find(x=>x.id===movementId);if(!m)return;
+  if(m.employee_id||m.type==="entrada"){printMovementReceipt(movementId);return}
+  openModal(`<h2>Comprovante de saída — quem recebeu?</h2>
+  <p class="muted">Esta saída não tem colaborador registrado. Selecione quem recebeu para imprimir o comprovante com assinatura. Se marcar para gravar, fica registrado na auditoria.</p>
+  <div class="field"><label>Colaborador que recebeu</label>
+  <select id="receiptEmployee">${options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"","Selecione...")}</select></div>
+  <label style="font-weight:400"><input type="checkbox" id="receiptSaveEmployee" style="width:auto"> Gravar este colaborador na movimentação (com auditoria)</label>
+  <div class="modal-actions">
+    <button class="btn" onclick="movementReceiptConfirm('${movementId}')">Gerar comprovante</button>
+    <button class="btn sec" onclick="requestCloseModal()">Cancelar</button>
+  </div>`);
+}
+async function movementReceiptConfirm(movementId){
+  const empId=$("receiptEmployee")?$("receiptEmployee").value:"";
+  const save=$("receiptSaveEmployee")&&$("receiptSaveEmployee").checked;
+  if(save&&empId&&canWrite()){
+    const {error}=await sb.from("movements").update({employee_id:empId}).eq("id",movementId);
+    if(error){toast("Erro ao gravar colaborador: "+error.message);return}
+    const m=(D.movements||[]).find(x=>x.id===movementId);if(m)m.employee_id=empId;
+    await audit("vincular_colaborador_saida","movements",movementId,{colaborador:empById(empId)?.full_name||empId});
+  }
+  closeModal();
+  printMovementReceipt(movementId,empId||undefined);
+}
+
 /* ---------- importação automática universal ----------
    O usuário joga o arquivo (PDF, Word, Excel, CSV, XML, TXT ou foto):
    o sistema lê, reconhece o tipo, sugere o destino e abre a conferência
@@ -3172,16 +3989,16 @@ async function importBackup(input){
    entrar no banco sem conferência. */
 let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0;
 const UNI_ACCEPT=".pdf,.xlsx,.xls,.csv,.docx,.doc,.xml,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*";
-const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Materiais · Nota fiscal",materials:"Materiais",epis:"EPIs",employees:"Colaboradores",unknown:"Não reconhecido",choice:"Escolher destino"};
+const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Materiais · Nota fiscal",materials:"Materiais",epis:"EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
 function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
-function uniContextLabel(ctx){return {dashboard:"Painel",materials:"Materiais",epis:"EPIs",pcp:"PCP",employees:"Colaboradores"}[ctx]||"Painel"}
+function uniContextLabel(ctx){return {dashboard:"Painel",materials:"Materiais",epis:"EPIs",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
 function uniPanelHtml(context,compact){
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
   const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button></div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
-    <p class="muted" style="margin:0">Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa. <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
+    <p class="muted" style="margin:0">Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, separação de material, orçamento, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa. <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
     <label class="btn uni-pick">Selecionar arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${context}')"></label></div>
     <div class="uni-drop" ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="uniDrop(event,'${context}')">
       <b>Arraste e solte aqui no PC</b><span>ou toque em Selecionar arquivo(s) no celular. Pode mandar vários de uma vez: eles entram em fila, um por um.</span>
@@ -3296,7 +4113,7 @@ function uniNormText(s){return stripAccents(String(s||"")).toUpperCase()}
 function uniClassifyText(text,fileName){
   const t=uniNormText(text),name=uniNormText(fileName||"");
   const has=(re)=>re.test(t);
-  const scores={lf:0,invoice:0,materials:0,employees:0};
+  const scores={lf:0,invoice:0,materials:0,employees:0,separation:0,quote:0};
   if(has(/LISTA\s+DE\s+FORNECIMENTO/))scores.lf+=55;
   if(/\bLF\b/.test(name)||/\bLF\b/.test(t.slice(0,500)))scores.lf+=12;
   if(has(/\bSUB\s*(N|NUMERO)?\s*[:\-.]?\s*\d{1,4}\b/))scores.lf+=16;
@@ -3309,6 +4126,12 @@ function uniClassifyText(text,fileName){
   if(has(/CHAVE\s+DE\s+ACESSO/))scores.invoice+=30;
   if(has(/EMITENTE/)&&has(/CNPJ/))scores.invoice+=18;
   if(has(/NATUREZA\s+DA\s+OPERACAO|INSCRICAO\s+ESTADUAL/))scores.invoice+=12;
+  if(has(/LISTA\s+DE\s+SEPARACAO|SEPARACAO\s+DE\s+MATERIA/))scores.separation+=60;
+  if(has(/REQUISICAO\s+DE\s+MATERIA/))scores.separation+=50;
+  if(has(/SEPARACAO/)&&has(/OBRA|SERVICE|SERVICO/))scores.separation+=35;
+  if(has(/ORCAMENTO|PROPOSTA\s+COMERCIAL|PROPOSTA\s+DE\s+PRECO/))scores.quote+=55;
+  if(has(/VALOR\s+UNITARIO|PRECO\s+UNITARIO/)&&has(/VALOR\s+TOTAL|TOTAL\s+GERAL|R\$/))scores.quote+=35;
+  if(has(/USINAGEM|CORTE\s+E\s+DOBRA|PINTURA\s+E\s+JATEAMENTO/)&&has(/R\$|VALOR|PRECO/))scores.quote+=25;
   if(has(/MATRICULA/)&&has(/SETOR|CARGO|FUNCAO/))scores.employees+=55;
   if(has(/COLABORADOR|FUNCIONARIO/)&&has(/ADMISSAO|SETOR|CARGO/))scores.employees+=35;
   if(has(/CODIGO/)&&has(/DESCRICAO/)&&has(/QUANTIDADE|QTD|ESTOQUE/))scores.materials+=45;
@@ -3316,7 +4139,7 @@ function uniClassifyText(text,fileName){
   if(has(/\bEPI\b|CERTIFICADO\s+DE\s+APROVACAO|\bCA\b/)&&has(/QUANTIDADE|QTD|DESCRICAO/))scores.materials+=18;
   const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
   const [type,score]=ranked[0],second=ranked[1][1];
-  const threshold={lf:50,invoice:42,employees:45,materials:40}[type];
+  const threshold={lf:50,invoice:42,employees:45,materials:40,separation:45,quote:45}[type];
   if(score<threshold)return {type:"unknown",score,scores,confidence:"baixa"};
   return {type,score,scores,confidence:score>=75&&score-second>=20?"alta":score-second>=10?"média":"baixa"};
 }
@@ -3370,7 +4193,7 @@ function uniHeaderInfo(rows){
 function uniClassifyRows(rows,fileName){
   const text=uniRowsToText(rows),byText=uniClassifyText(text,fileName);
   const h=uniHeaderInfo(rows);
-  const scores={lf:byText.scores.lf,invoice:byText.scores.invoice,materials:byText.scores.materials,employees:byText.scores.employees};
+  const scores={lf:byText.scores.lf,invoice:byText.scores.invoice,materials:byText.scores.materials,employees:byText.scores.employees,separation:byText.scores.separation||0,quote:byText.scores.quote||0};
   if(h){
     if(h.emp.includes("full_name")&&(h.emp.includes("registration")||h.emp.includes("sector")||h.emp.includes("role_title")))scores.employees=Math.max(scores.employees,55+h.empScore*6);
     if(h.mat.includes("description")&&(h.mat.includes("quantity")||h.mat.includes("code")))scores.materials=Math.max(scores.materials,48+h.matScore*5);
@@ -3378,7 +4201,7 @@ function uniClassifyRows(rows,fileName){
   }
   const ranked=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
   const [type,score]=ranked[0],second=ranked[1][1];
-  const threshold={lf:50,invoice:42,employees:45,materials:40}[type];
+  const threshold={lf:50,invoice:42,employees:45,materials:40,separation:45,quote:45}[type];
   if(score<threshold)return {type:"unknown",score,scores,confidence:"baixa",header:h};
   const ambiguous=second>=42&&score-second<=12&&ranked[1][0]!=="invoice";
   return {type,score,scores,confidence:score>=75&&score-second>=20?"alta":score-second>=10?"média":"baixa",
@@ -3481,6 +4304,23 @@ function uniPrepareDestination(entry,destination){
       "sheet",onlyEpi,text)};
     entry.destination=destination;entry.typeLabel=destination==="epis"?"Lista de EPIs":"Lista de materiais";
     entry.message=`${items.length} item(ns) identificado(s). Confira antes de salvar.`;
+  }else if(destination==="separation"){
+    const parsed=parseSeparationText(text,fileName,entry.rows);
+    entry.payload={kind:"separation",data:{...parsed,savedId:null,itemsSaved:false,purchaseDone:false,saving:false}};
+    entry.destination="separation";entry.typeLabel="Lista de separação de material";
+    const missing=parsed.items.filter(i=>num(i.missing)>0).length;
+    entry.message=`${parsed.items.length} item(ns) · ${missing} com falta (vai para Compras). Confira estoque e quantidades.`;
+  }else if(destination==="quote"){
+    if(!canSeePrices()){
+      entry.payload=null;entry.destination="quote";entry.typeLabel="Orçamento / proposta";
+      entry.status="erro";entry.progress=100;
+      entry.message="Orçamento e preços são só para o Administrador e quem ele autorizar. Peça para o Adm importar este arquivo — nenhum valor foi mostrado.";
+      return entry;
+    }
+    const parsed=parseQuoteImport(text,entry.rows,fileName);
+    entry.payload={kind:"quote",data:parsed};
+    entry.destination="quote";entry.typeLabel="Orçamento / proposta";
+    entry.message=`${parsed.costLines.length} linha(s) de custo identificada(s). Confira itens e valores no editor de orçamento.`;
   }else if(destination==="employees"){
     const items=rowsToEmployees(entry.rows&&entry.rows.length?entry.rows:uniTextToRows(text));
     entry.payload={kind:"employees",data:{items,meta:{source:"Colaboradores (arquivo)",fileName},
@@ -3497,7 +4337,7 @@ function uniApplyClassification(entry,classification){
     entry.status="escolha";entry.destination="unknown";entry.typeLabel="Documento não reconhecido";
     entry.progress=100;
     entry.message="Não reconheci o tipo com segurança. Escolha o destino — o arquivo e o texto lido ficam guardados aqui.";
-    entry.options=["lf","materials","epis","employees"];
+    entry.options=["lf","separation","materials","epis","employees","quote"];
     return entry;
   }
   if(classification.ambiguous){
@@ -3673,7 +4513,7 @@ async function uniProcessEntry(entry){
     entry.rawText=docx.text;entry.rows=docx.rows;
     uniSetEntry(entry,"reconhecendo","Reconhecendo o conteúdo do Word...",88);
     const byText=uniClassifyText(docx.text,name);
-    if(byText.type==="lf"||byText.type==="invoice")return uniApplyClassification(entry,byText);
+    if(["lf","invoice","separation","quote"].includes(byText.type))return uniApplyClassification(entry,byText);
     if(docx.rows.length)return uniApplyClassification(entry,uniClassifyRows(docx.rows,name));
     return uniApplyClassification(entry,byText);
   }
@@ -3715,7 +4555,7 @@ async function uniProcessEntry(entry){
     entry.rawText=await file.text();
     entry.rows=uniTextToRows(entry.rawText);
     const byText=uniClassifyText(entry.rawText,name);
-    if(byText.type==="lf"||byText.type==="invoice")return uniApplyClassification(entry,byText);
+    if(["lf","invoice","separation","quote"].includes(byText.type))return uniApplyClassification(entry,byText);
     return uniApplyClassification(entry,uniClassifyRows(entry.rows,name));
   }
   throw new Error("Formato não aceito. Envie PDF, Word (.docx), Excel, CSV, XML, TXT ou foto (jpg/png).");
@@ -3730,6 +4570,11 @@ function uniOpenResult(id){
     pcpImport=entry.payload.data;pcpOrderId=null;view="pcp";
     closeModal();render();
     toast("LF reconhecida. Confira centro de custo, cliente, peças e quantidades antes de salvar.");
+  }else if(entry.payload.kind==="separation"){
+    sepImport=entry.payload.data;
+    renderSeparationReview();
+  }else if(entry.payload.kind==="quote"){
+    if(!openQuoteImport(entry.payload.data)){entry.status="erro";renderUniQueue();return}
   }else if(entry.payload.kind==="employees"){
     empImport=entry.payload.data;
     renderEmployeeImportReview();
@@ -3740,7 +4585,7 @@ function uniOpenResult(id){
 }
 function renderUniChoice(entry){
   uniModalOpen=false;
-  const options=entry.options&&entry.options.length?entry.options:["lf","materials","epis","employees"];
+  const options=entry.options&&entry.options.length?entry.options:["lf","separation","materials","epis","employees","quote"];
   openModal(`<h2>Para onde vai este arquivo?</h2>
   <p class="muted"><b>${esc(entry.fileName)}</b><br>${esc(entry.message||"Escolha o destino para abrir a conferência certa. Nada é salvo sem conferir.")}</p>
   <div style="display:grid;gap:10px">
@@ -3762,7 +4607,7 @@ document.addEventListener("drop",ev=>{
   ev.preventDefault();
   if(!canWrite())return;
   if($("modalWrap")&&$("modalWrap").style.display==="flex")return;
-  if(!["dashboard","materials","epis","pcp","employees"].includes(view))return;
+  if(!["dashboard","materials","epis","pcp","employees","compras","quotes"].includes(view))return;
   if(ev.target.closest&&ev.target.closest(".uni-drop"))return;
   uniEnqueue([...ev.dataTransfer.files],view);
 });
