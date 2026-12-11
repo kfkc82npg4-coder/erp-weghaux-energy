@@ -501,6 +501,7 @@ async function loadAll(){
   const mine=D.profiles.find(p=>p.id===currentUser.id);
   if(mine){profile=mine;$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  costCenterSchemaMissing=D.production_orders.length>0&&!D.production_orders.some(o=>Object.prototype.hasOwnProperty.call(o,"cost_center"));
   buildNav();
   render();
 }
@@ -540,7 +541,7 @@ function renderDashboard(){
   if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
   if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
   const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
-  if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>esc(o.reference||"")+" SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
+  if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
   const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
   h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
       <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
@@ -899,9 +900,20 @@ function employeeEpiHistory(id){
 
 /* ---------- PCP / Produção + importador de LF ---------- */
 let pcpImport=null, pcpOrderId=null, pcpSearch="", pcpStatusFilter="", pcpSchemaMissing=false, partnersSchemaMissing=false;
-let partnerSearch="", partnerProcessFilter="";
+let partnerSearch="", partnerProcessFilter="", costCenterSchemaMissing=false;
 const PCP_STEPS=["Usinagem","Corte e Dobra","Pintura e Jateamento"];
 const PARTNER_TYPES=[...PCP_STEPS,"Outro"];
+function costCenterOf(o){return (o&&(o.cost_center||o.reference))||""}
+async function insertProductionOrder(payload){
+  let result=await sb.from("production_orders").insert(payload).select().single();
+  if(result.error&&payload.cost_center!==undefined&&/cost_center|schema cache|column/i.test(result.error.message||"")){
+    // Schema novo ainda não rodado: salva pela referência e avisa na tela do PCP.
+    costCenterSchemaMissing=true;
+    const fallback={...payload};delete fallback.cost_center;
+    result=await sb.from("production_orders").insert(fallback).select().single();
+  }
+  return result;
+}
 const PCP_ORDER_STATUS=["Planejada","Em produção","Concluída","Expedida","Cancelada"];
 const PCP_STEP_STATUS=["Pendente","Em andamento","Concluída","Bloqueada"];
 const stripAccents=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -918,70 +930,162 @@ function parseBRDate(v){
   if(!m)return null;
   return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
 }
-function lfValueAfterLabel(lines,labels){
-  const norm=lines.map(l=>stripAccents(l).toUpperCase());
-  for(let i=0;i<lines.length;i++){
-    for(const lab of labels){
-      const L=stripAccents(lab).toUpperCase(),idx=norm[i].indexOf(L);
-      if(idx<0)continue;
-      let rest=lines[i].slice(idx+lab.length).replace(/^[\s:\-]+/,"").trim();
-      // descarta resto que é só outro rótulo conhecido
-      if(rest&&rest.length>2&&!/^(DATA|CLIENTE|DETALHE|DESENHO|REF|SUB|PESO|ITEM|QUANT)/i.test(stripAccents(rest)))return rest;
-      for(let j=i+1;j<Math.min(lines.length,i+4);j++){
-        const cand=lines[j].trim();
-        if(cand&&!/^(DATA|CLIENTE|DETALHE|DESENHO|REF|SUB|PESO|ITEM|QUANT|LISTA DE)/i.test(stripAccents(cand)))return cand;
+function lfNorm(s){return stripAccents(s).toUpperCase()}
+function lfIsLegend(s){
+  const n=lfNorm(s);
+  if(/^\s*LEGENDA\b/.test(n))return true;
+  const codes=[...n.matchAll(/(?:^|[\s;|])([A-Z]{1,3})\s*=/g)].map(m=>m[1]);
+  if(codes.some(c=>["I","F","SC","CN","ES","AT"].includes(c)))return true;
+  return codes.length>=2;
+}
+const LF_LABEL_WORDS=["CLIENTE","OBJETO","EQUIPAMENTO","DETALHE","DESENHO","REFERENCIA","REF","SUB","DATA","ENTREGA","PRAZO","EMISSAO","PESO","ITEM","QUANTIDADE","QUANT","UNIDADE","DENOMINACAO","DESCRICAO","OBSERVACAO","OBSERVACOES","AQUISICAO","EMBALAGEM","FORNECEDOR","POSICAO","REVISAO","FOLHA","LISTA DE FORNECIMENTO","PESO TOTAL"];
+function lfIsLabelOnly(s){
+  const n=lfNorm(s).replace(/[:\-–—|]/g," ").replace(/\s+/g," ").trim();
+  if(!n)return true;
+  if(LF_LABEL_WORDS.includes(n))return true;
+  // Linha composta só por rótulos conhecidos (cabeçalho em colunas).
+  const words=n.split(" ");
+  const labelWords=new Set(LF_LABEL_WORDS.flatMap(x=>x.split(" ")).concat(["Nº","NO","N°","DE","/"]));
+  return words.length>1&&words.every(w=>labelWords.has(w));
+}
+function lfCleanValue(s){
+  return String(s||"").replace(/^[\s:\-–—|]+/,"").replace(/[\s;|]+$/,"").replace(/\s+/g," ").trim();
+}
+function lfCutAtNextLabel(s){
+  const n=lfNorm(s);
+  const m=n.match(/\b(CLIENTE|OBJETO\s*\/\s*EQUIPAMENTO|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|SUB|DATA|ENTREGA|PRAZO|EMISSAO|PESO\s+TOTAL|OBSERVACOES?)\b\s*[:\-]/);
+  return m&&m.index>0?s.slice(0,m.index):s;
+}
+function lfValidTextValue(s,minWords){
+  const v=lfCleanValue(s),n=lfNorm(v);
+  if(v.length<3||lfIsLegend(v)||lfIsLabelOnly(v))return false;
+  if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|ITEM|QUANT|UNIDADE|DENOMINACAO|DESCRICAO|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FORNECEDOR|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v)||/^[\d.,\s]+$/.test(v)||/^\d{3}\.\d{3}\.\d{3}/.test(v))return false;
+  if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(v))return false;
+  const words=v.split(/\s+/).filter(w=>/[A-Za-zÀ-ÿ]{2,}/.test(w));
+  return words.length>=(minWords||1);
+}
+function lfValueAfterLabel(lines,labelPatterns,minWords){
+  const candidates=[];
+  const score=(v,base,distance)=>{
+    const letters=v.replace(/[^A-Za-zÀ-ÿ]/g,"");
+    const upper=letters?letters.replace(/[^A-ZÀ-Þ]/g,"").length/letters.length:0;
+    return base-distance*3+Math.min(v.split(/\s+/).length,6)+(upper>0.7?8:0);
+  };
+  lines.forEach((line,i)=>{
+    const norm=lfNorm(line);
+    for(const pattern of labelPatterns){
+      const re=new RegExp("\\b(?:"+pattern+")\\b","g");
+      let m;
+      while((m=re.exec(norm))!==null){
+        const rest=lfCleanValue(lfCutAtNextLabel(line.slice(m.index+m[0].length)));
+        if(lfValidTextValue(rest,minWords)){
+          candidates.push({value:rest,score:score(rest,100,0),index:i});
+          continue;
+        }
+        // O valor pode estar algumas linhas depois, com legenda/fragmentos
+        // da extração em colunas no meio. Pula o que não é valor válido.
+        for(let j=i+1;j<Math.min(lines.length,i+16);j++){
+          const cand=lfCleanValue(lfCutAtNextLabel(lines[j]));
+          if(/^(ITEM|QUANT|DENOMINACAO|DESCRICAO)\b/.test(lfNorm(cand)))break;
+          if(/^\d+(?:\.\d+)?\s+[\d.,]+\s*(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)(?=\s|$)/i.test(cand))break;
+          if(lfValidTextValue(cand,minWords)){
+            candidates.push({value:cand,score:score(cand,82,j-i),index:i});
+            break;
+          }
+        }
       }
     }
+  });
+  candidates.sort((a,b)=>b.score-a.score||a.index-b.index);
+  return candidates.length?candidates[0].value:"";
+}
+function lfExtractSub(text,fileName){
+  const re=/\bSUB\s*(?:N\s*[Oº°.]?|NUMERO|NRO\.?)?\s*[:\-.]?\s*(\d{1,4})\b/i;
+  for(const source of [text,fileName||""]){
+    const m=lfNorm(source).match(re);
+    if(m)return m[1];
   }
   return "";
+}
+function lfExtractDates(lines,flat){
+  const dateRe=/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/g;
+  const allDates=[...flat.matchAll(dateRe)].map(m=>parseBRDate(m[1])).filter(Boolean);
+  let orderDate=null,deliveryDate=null,orderExplicit=false,deliveryExplicit=false;
+  const assign=(type,date,explicit)=>{
+    if(!date)return;
+    if(type==="delivery"&&(!deliveryDate||(explicit&&!deliveryExplicit))){deliveryDate=date;deliveryExplicit=explicit||deliveryExplicit}
+    if(type==="order"&&(!orderDate||(explicit&&!orderExplicit))){orderDate=date;orderExplicit=explicit||orderExplicit}
+  };
+  lines.forEach((line,i)=>{
+    const norm=lfNorm(line),labels=[];
+    for(const m of norm.matchAll(/\b(DATA\s+DE\s+ENTREGA|DATA\s+ENTREGA|ENTREGA|PRAZO(?:\s+DE\s+ENTREGA)?)\b/g))
+      labels.push({type:"delivery",index:m.index,end:m.index+m[0].length});
+    for(const m of norm.matchAll(/\b(DATA\s+DE\s+EMISSAO|DATA\s+EMISSAO|EMISSAO|DATA)\b/g)){
+      if(/^\s+(?:DE\s+)?ENTREGA\b/.test(norm.slice(m.index+m[0].length)))continue;
+      if(labels.some(l=>m.index>=l.index&&m.index<l.end))continue;
+      labels.push({type:"order",index:m.index,end:m.index+m[0].length});
+    }
+    if(!labels.length)return;
+    labels.sort((a,b)=>a.index-b.index);
+    const dates=[...line.matchAll(dateRe)].map(m=>({date:parseBRDate(m[1]),index:m.index}));
+    if(dates.length){
+      if(labels.length===1)assign(labels[0].type,dates[0].date,true);
+      else labels.forEach((label,k)=>{
+        const after=dates.find(d=>d.index>=label.end&&(k===labels.length-1||d.index<labels[k+1].index));
+        assign(label.type,(after||dates[k]||{}).date,true);
+      });
+      return;
+    }
+    for(let j=i+1;j<Math.min(lines.length,i+4);j++){
+      const nextDates=[...lines[j].matchAll(dateRe)].map(m=>parseBRDate(m[1]));
+      if(!nextDates.length)continue;
+      // Rótulos em colunas e valores na linha seguinte: casa pela ordem.
+      labels.forEach((label,k)=>assign(label.type,nextDates[Math.min(k,nextDates.length-1)],true));
+      break;
+    }
+  });
+  const unique=[...new Set(allDates)].sort();
+  if(!orderDate&&unique.length)orderDate=unique[0];
+  if(!deliveryDate&&unique.length>1)deliveryDate=unique[unique.length-1];
+  if(orderDate&&deliveryDate&&orderDate===deliveryDate&&unique.length>1){
+    orderDate=unique[0];deliveryDate=unique[unique.length-1];
+  }
+  // Trava de segurança: entrega nunca é antes da data da LF.
+  if(orderDate&&deliveryDate&&deliveryDate<orderDate){
+    const tmp=orderDate;orderDate=deliveryDate;deliveryDate=tmp;
+  }
+  return {orderDate,deliveryDate};
 }
 function parseLFText(rawText,fileName){
   const text=String(rawText||"").replace(/\r/g,"");
   const lines=text.split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
   const flat=lines.join("\n");
-  const flatNorm=stripAccents(flat).toUpperCase();
-  const order={reference:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",
+  const flatNorm=lfNorm(flat);
+  const order={reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",
     order_date:null,delivery_date:null,total_weight:null,source_file_name:fileName||"",notes:""};
-  const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
-  if(ref)order.reference=ref[1];
-  const sub=flatNorm.match(/\bSUB\s*(?:N[Oº°.]*)?\s*[:\-]?\s*(\d{1,4})\b/);
-  if(sub)order.sub_number=sub[1];
-  order.client=lfValueAfterLabel(lines,["Cliente:","Cliente"]);
-  order.equipment=lfValueAfterLabel(lines,["Objeto/Equipamento:","Objeto/Equipamento","Equipamento:","Objeto:"]);
-  order.detail=lfValueAfterLabel(lines,["Detalhe:","Detalhe"]);
-  const dw=flatNorm.match(/DESENHO\s*(?:N[Oº°.]*)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
+  const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/)||String(fileName||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
+  if(ref){order.reference=ref[1];order.cost_center=ref[1]}
+  order.sub_number=lfExtractSub(flat,fileName);
+  order.client=lfValueAfterLabel(lines,["CLIENTE"],1);
+  order.equipment=lfValueAfterLabel(lines,["OBJETO\\s*\\/\\s*EQUIPAMENTO","OBJETO","EQUIPAMENTO"],2);
+  order.detail=lfValueAfterLabel(lines,["DETALHE"],2);
+  const dw=flatNorm.match(/DESENHO\s*(?:N\s*[Oº°.]?)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
   if(dw)order.drawing_number=dw[1];
-  // datas: procura perto dos rótulos; senão usa as duas primeiras do documento
-  const allDates=[...flat.matchAll(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/g)].map(m=>m[1]);
-  const nearDate=labelRe=>{
-    const m=flatNorm.match(labelRe);
-    if(!m)return null;
-    const after=flat.slice(m.index,m.index+120);
-    const d=after.match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
-    return d?parseBRDate(d[1]):null;
-  };
-  order.delivery_date=nearDate(/DATA\s+DE\s+ENTREGA/);
-  order.order_date=nearDate(/(?:^|\n)\s*DATA\s*[:\-]/)||nearDate(/\bDATA\b(?!\s+DE\s+ENTREGA)/);
-  if(!order.order_date&&allDates[0])order.order_date=parseBRDate(allDates[0]);
-  if(!order.delivery_date&&allDates.length>1)order.delivery_date=parseBRDate(allDates[1]);
-  if(order.delivery_date&&order.order_date===order.delivery_date&&allDates.length>1){
-    const other=allDates.map(parseBRDate).find(d=>d&&d!==order.delivery_date);
-    if(other)order.order_date=other;
-  }
-  const tw=flatNorm.match(/PESO\s+TOTAL[^\d]*([\d.]+,\d{2})/);
+  const dates=lfExtractDates(lines,flat);
+  order.order_date=dates.orderDate;
+  order.delivery_date=dates.deliveryDate;
+  const tw=flatNorm.match(/(?:PESO\s+TOTAL|TOTAL\s+GERAL|PESO\s+BRUTO\s+TOTAL)[\s\S]{0,100}?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/);
   if(tw)order.total_weight=parseBRNumber(tw[1]);
-  // itens: código quantidade unidade descrição desenho peso [pos] [aquisição] [embalagem]
+  // itens: código quantidade unidade descrição desenho peso [aquisição] [embalagem]
   const items=[];
   const unitRe="(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)";
-  for(const line of lines){
-    const m=line.match(new RegExp("^\\s*(\\d+(?:\\.\\d+)?)\\s+([\\d.]+(?:,\\d+)?)\\s+"+unitRe+"(?=\\s)\\s+(.+)$","i"));
-    if(!m)continue;
-    const rest=m[4].trim();
-    if(/^(ITEM|QUANT|DENOMINA)/i.test(stripAccents(rest)))continue;
-    const drawM=rest.match(/(\d{3}\.\d{3}\.\d{3}(?:\s*-\s*VAR\.?\s*\d+)?)/i);
-    let description=rest, drawing="", afterDraw="";
+  const itemRe=new RegExp("^\\s*(\\d+(?:\\.\\d+)?)\\.?\\s+([\\d.]+(?:,\\d+)?)\\s*"+unitRe+"(?=\\s|$)\\s+(.+)$","i");
+  const parseItemTail=rest=>{
+    const drawM=rest.match(/(\d{3}\.\d{3}\.\d{3}(?:\s*-?\s*VAR\.?\s*\d+)?)/i);
+    let description=rest,drawing="",afterDraw="";
     if(drawM){
-      drawing=drawM[1].replace(/\s+/g," ").trim();
+      drawing=drawM[1].replace(/\s+/g," ").replace(/\s*-?\s*VAR\.?\s*/i," - VAR. ").trim();
       description=rest.slice(0,drawM.index).trim();
       afterDraw=rest.slice(drawM.index+drawM[0].length);
     }
@@ -992,12 +1096,32 @@ function parseLFText(rawText,fileName){
       const w2=description.match(/\s([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*$/);
       if(w2){weight=parseBRNumber(w2[1]);description=description.slice(0,w2.index).trim();}
     }
-    const tail=stripAccents(afterDraw).toUpperCase();
+    const tail=lfNorm(afterDraw);
     const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
     const acqM=tail.match(/(?:^|\s)(F|C|E)(?:\s|$)/);
-    items.push({item_code:m[1],quantity:parseBRNumber(m[2]),unit:m[3].toUpperCase(),
-      description:description.replace(/\s+/g," ").trim(),drawing_number:drawing,weight,
-      acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:"",supplier:"",status:"Pendente",notes:""});
+    return {description:description.replace(/\s+/g," ").trim(),drawing,weight,
+      acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:""};
+  };
+  for(let idx=0;idx<lines.length;idx++){
+    const line=lines[idx];
+    if(lfIsLegend(line))continue;
+    const m=line.match(itemRe);
+    if(!m)continue;
+    let rest=m[4].trim();
+    if(/^(ITEM|QUANT|DENOMINA|DESCRI)/i.test(stripAccents(rest))||lfIsLegend(rest))continue;
+    let tail=parseItemTail(rest);
+    // Item quebrado em duas linhas: junta a continuação com desenho/peso.
+    while((!tail.drawing||tail.weight==null)&&idx+1<lines.length){
+      const next=lines[idx+1];
+      if(itemRe.test(next)||lfIsLegend(next)||/^(ITEM|QUANT|OBSERVA)/i.test(stripAccents(next)))break;
+      if(!/\d{3}\.\d{3}\.\d{3}/.test(next)&&!/\d+,\d{2}/.test(next))break;
+      rest+=" "+next;idx++;tail=parseItemTail(rest);
+    }
+    if(!lfValidTextValue(tail.description,1))continue;
+    const item={item_code:m[1],quantity:parseBRNumber(m[2]),unit:m[3].toUpperCase(),
+      description:tail.description,drawing_number:tail.drawing,weight:tail.weight,
+      acquisition:tail.acquisition,packaging:tail.packaging,supplier:"",status:"Pendente",notes:""};
+    if(!items.some(i=>i.item_code===item.item_code&&i.description===item.description))items.push(item);
   }
   if(!order.drawing_number&&items.length)order.drawing_number=items[0].drawing_number||"";
   if(order.total_weight==null&&items.length&&items[0].weight!=null)order.total_weight=items[0].weight;
@@ -1040,7 +1164,7 @@ async function importLF(input){
 }
 function manualLF(){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
-  pcpImport={order:{reference:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",order_date:today(),delivery_date:null,total_weight:null,source_file_name:"",notes:""},
+  pcpImport={order:{reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",order_date:today(),delivery_date:null,total_weight:null,source_file_name:"",notes:""},
     items:[{item_code:"01",quantity:null,unit:"CJ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""}],
     rawText:"",lowText:false};
   render();
@@ -1048,7 +1172,7 @@ function manualLF(){
 function collectLF(){
   if(!pcpImport)return;
   const v=id=>{const el=$(id);return el?el.value.trim():""};
-  Object.assign(pcpImport.order,{reference:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
+  Object.assign(pcpImport.order,{reference:v("lf_reference"),cost_center:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
     equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),
     order_date:v("lf_order_date")||null,delivery_date:v("lf_delivery_date")||null,
     total_weight:parseBRNumber(v("lf_total_weight")),notes:v("lf_notes")});
@@ -1073,11 +1197,11 @@ async function lfSave(){
   if(!items.length){toast("Informe pelo menos um item com descrição.");return}
   try{
     if(!pcpImport.savedOrderId){
-      const payload={reference:o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
+      const payload={reference:o.reference||null,cost_center:o.cost_center||o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
         equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,
         order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
         source_file_name:o.source_file_name||null,status:"Planejada",notes:o.notes||null,created_by:currentUser.id};
-      const {data,error}=await sb.from("production_orders").insert(payload).select().single();
+      const {data,error}=await insertProductionOrder(payload);
       if(error)throw new Error("ordem: "+error.message);
       pcpImport.savedOrderId=data.id;
     }
@@ -1093,7 +1217,7 @@ async function lfSave(){
       if(error)throw new Error("etapas: "+error.message);
       pcpImport.stepsSaved=true;
     }
-    await audit("importar_lf","production_orders",orderId,{referencia:o.reference,sub:o.sub_number,cliente:o.client,arquivo:o.source_file_name,itens:items.length});
+    await audit("importar_lf","production_orders",orderId,{centro_custo:o.cost_center||o.reference,referencia:o.reference,sub:o.sub_number,cliente:o.client,arquivo:o.source_file_name,itens:items.length});
     pcpImport=null;pcpOrderId=orderId;
     await loadAll();
     toast("LF salva no PCP com sucesso.");
@@ -1272,6 +1396,7 @@ function renderPCP(){
   let h="";
   if(pcpSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
   if(partnersSchemaMissing)h+=`<div class="alert"><b>⚠ Parceiros terceirizados ainda não criados no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div>`;
+  if(costCenterSchemaMissing)h+=`<div class="alert"><b>⚠ Centro de custo ainda não criado no banco.</b> Rode o arquivo <b>centro-custo-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, o sistema usa a referência da LF como centro de custo.</div>`;
   h+=`<div class="panel"><h2>Importar Lista de Fornecimento (LF)</h2>
   <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e os 3 processos de produção (Usinagem, Corte e Dobra, Pintura e Jateamento) no banco compartilhado.</p>
   ${canWrite()?`<div class="toolbar">
@@ -1283,10 +1408,10 @@ function renderPCP(){
   const q=pcpSearch.toLowerCase();
   const list=D.production_orders.filter(o=>
     (!pcpStatusFilter||o.status===pcpStatusFilter)&&
-    (!q||[o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
+    (!q||[o.cost_center,o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
   h+=`<div class="panel"><h2>Ordens de produção</h2>
   <div class="toolbar">
-    <input placeholder="Buscar por referência, SUB ou cliente..." value="${esc(pcpSearch)}" oninput="pcpSearch=this.value;renderPCPListOnly()" id="pcpSearchInput">
+    <input placeholder="Buscar por centro de custo, SUB ou cliente..." value="${esc(pcpSearch)}" oninput="pcpSearch=this.value;renderPCPListOnly()" id="pcpSearchInput">
     <select onchange="pcpStatusFilter=this.value;render()">${options(PCP_ORDER_STATUS,pcpStatusFilter,"Todos os status")}</select>
   </div>
   <div id="pcpList">${pcpListHtml(list)}</div></div>`;
@@ -1297,26 +1422,26 @@ function renderPCPListOnly(){
   const q=pcpSearch.toLowerCase();
   const list=D.production_orders.filter(o=>
     (!pcpStatusFilter||o.status===pcpStatusFilter)&&
-    (!q||[o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
+    (!q||[o.cost_center,o.reference,o.sub_number,o.client,o.equipment,o.detail].join(" ").toLowerCase().includes(q)));
   const el=$("pcpList");if(el)el.innerHTML=pcpListHtml(list);
 }
 function pcpListHtml(list){
   if(!list.length)return '<p class="muted">Nenhuma ordem de produção ainda. Importe o PDF de uma LF para começar.</p>';
-  return `<table><tr><th>Referência / SUB</th><th>Cliente</th><th>Equipamento / detalhe</th><th>Entrega</th><th>Status</th><th>Progresso</th><th>Ações</th></tr>
+  return `<table><tr><th>Centro de custo / SUB</th><th>Cliente</th><th>Equipamento / detalhe</th><th>Entrega</th><th>Status</th><th>Progresso</th><th>Ações</th></tr>
   ${list.map(o=>{
     const d=daysUntil(o.delivery_date);
     const late=d!==null&&d<0&&!["Concluída","Expedida","Cancelada"].includes(o.status);
     const soon=d!==null&&d>=0&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status);
     const pct=pcpProgress(o.id);
     return `<tr>
-    <td><b>${esc(o.reference||"-")}</b><br><span class="muted">SUB ${esc(o.sub_number||"-")}</span></td>
+    <td><b>${esc(costCenterOf(o)||"-")}</b><br><span class="muted">SUB ${esc(o.sub_number||"-")}</span></td>
     <td>${esc(o.client||"-")}</td>
     <td>${esc(o.equipment||"-")}<br><span class="muted">${esc(o.detail||"")}</span></td>
     <td>${fmtD(o.delivery_date)}${late?' <span class="badge out">Atrasada</span>':soon?' <span class="badge low">Vence em '+d+'d</span>':""}</td>
     <td>${pcpOrderBadge(o)}</td>
     <td style="min-width:110px"><div class="progress"><div style="width:${pct}%"></div></div><span class="muted">${pct}%</span></td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="pcpOrderId='${o.id}';render()">Abrir</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('production_orders','${o.id}','ordem ${esc(o.reference||"")} SUB ${esc(o.sub_number||"")}')">Excluir</button>`:""}</td></tr>`;
+    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('production_orders','${o.id}','ordem centro de custo ${esc(costCenterOf(o)||"")} SUB ${esc(o.sub_number||"")}')">Excluir</button>`:""}</td></tr>`;
   }).join("")}</table>`;
 }
 function renderLFConference(){
@@ -1325,8 +1450,10 @@ function renderLFConference(){
   let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
   <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>`;
   if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído deste PDF</b> (pode ser PDF escaneado, só imagem). Confira o texto bruto abaixo e preencha/corrija os campos manualmente antes de salvar.</div>`;
+  const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento"].filter(Boolean);
+  if(missingFields.length)h+=`<div class="alert"><b>⚠ Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar (o salvamento não está bloqueado).</div>`;
   h+=`<div class="grid3">
-    ${f("Referência","lf_reference","text",o.reference)}
+    ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
     ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
     ${f("Cliente","lf_client","text",o.client)}
     ${f("Objeto / Equipamento","lf_equipment","text",o.equipment)}
@@ -1616,8 +1743,9 @@ function renderPCPDetail(orderId){
   <div class="toolbar"><button class="btn sec" onclick="pcpOrderId=null;render()">← Voltar ao PCP</button>
   ${canWrite()?`<select id="pcpOrderStatus" style="max-width:220px">${options(PCP_ORDER_STATUS,o.status)}</select>
   <button class="btn" onclick="pcpSaveOrderStatus('${o.id}')">Salvar status da ordem</button>`:""}</div>
-  <h2>${esc(o.reference||"Sem referência")} · SUB ${esc(o.sub_number||"-")} ${pcpOrderBadge(o)}${late?' <span class="badge out">Entrega atrasada</span>':""}</h2>
+  <h2>Centro de custo ${esc(costCenterOf(o)||"não informado")} · SUB ${esc(o.sub_number||"-")} ${pcpOrderBadge(o)}${late?' <span class="badge out">Entrega atrasada</span>':""}</h2>
   <div class="grid3">
+    <div><span class="muted">Centro de custo (referência da LF)</span><br><b>${esc(costCenterOf(o)||"-")}</b></div>
     <div><span class="muted">Cliente</span><br><b>${esc(o.client||"-")}</b></div>
     <div><span class="muted">Objeto / Equipamento</span><br><b>${esc(o.equipment||"-")}</b></div>
     <div><span class="muted">Detalhe</span><br><b>${esc(o.detail||"-")}</b></div>
@@ -2099,11 +2227,11 @@ async function quoteConvertConfirm(quoteId){
     quoteConverting={quoteId,orderId:x.production_order_id||null,itemsSaved:false,stepsSaved:false};
   try{
     if(!quoteConverting.orderId){
-      const payload={reference:x.code||null,sub_number:null,client:x.client||null,equipment:null,
+      const payload={reference:x.code||null,cost_center:x.code||null,sub_number:null,client:x.client||null,equipment:null,
         detail:x.title||null,drawing_number:x.drawing_number||null,order_date:today(),
         delivery_date:null,total_weight:null,source_file_name:null,status:"Planejada",
         notes:"Origem: orçamento "+(x.code||"")+(x.notes?" — "+x.notes:""),created_by:currentUser.id};
-      const {data,error}=await sb.from("production_orders").insert(payload).select().single();
+      const {data,error}=await insertProductionOrder(payload);
       if(error)throw new Error("ordem do PCP: "+error.message);
       quoteConverting.orderId=data.id;
       const up=await sb.from("quotes").update({production_order_id:data.id,status:"Aprovado"}).eq("id",quoteId);
@@ -2424,7 +2552,12 @@ async function importBackup(input){
     const data=JSON.parse(await file.text());
     for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions"]){
       if(Array.isArray(data[t])&&data[t].length){
-        const {error}=await sb.from(t).upsert(data[t]);
+        let {error}=await sb.from(t).upsert(data[t]);
+        if(error&&t==="production_orders"&&/cost_center|schema cache|column/i.test(error.message||"")){
+          costCenterSchemaMissing=true;
+          const stripped=data[t].map(row=>{const r={...row};delete r.cost_center;return r});
+          ({error}=await sb.from(t).upsert(stripped));
+        }
         if(error)throw new Error(t+": "+error.message);
       }
     }
