@@ -414,7 +414,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
   </div>
 </section>
 
@@ -427,7 +427,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
   </div>
 </section>
 
@@ -437,12 +437,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.2.4</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.3</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.2.4</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -452,7 +452,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.2.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -466,9 +466,14 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.2.3";
+const APP_VERSION="1.2.4";
 const APP_BUILD_DATE="11/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.2.4",date:"11/12/2026",title:"Rastreabilidade por ruas",items:[
+    "Rastreabilidade por ruas no Estoque: campo Rua em cada item, filtro e busca por rua.",
+    "Material, EPI e ferramenta mostram a rua onde ficam no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2), editável no cadastro e direto na lista pelo botão Rua, para preencher na mão item a item. Item sem rua aparece no filtro Sem rua para completar.",
+    "Importação de planilha reconhece coluna Rua/Localização/Endereço, e a lista de separação impressa e os relatórios mostram a rua do item para achar rápido na prateleira."
+  ]},
   {version:"1.2.3",date:"11/12/2026",title:"Planilha padronizada do estoque",items:[
     "Importação do estoque reconhece a planilha padronizada (Código_Rastreio_ERP, Tipo_Controle) e separa material, EPI e ferramenta.",
     "Quantidade em aberto para preencher na mão: editável na conferência e depois no Estoque pelo botão Quantidade; retirar/saída/entrega/empréstimo diminui o saldo e devolver/entrada aumenta automaticamente. Cadastro e importação de novos itens continuam abertos normalmente."
@@ -703,6 +708,7 @@ function renderDashboard(){
   let h=uniPanelHtml("dashboard");
   h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
   if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
+  if(toolsRuaSchemaMissing())h+=`<div class="alert"><b>⚠ Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
   if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
   const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
   if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
@@ -841,6 +847,14 @@ async function saveRow(table,obj,id,actionLabel){
   let res;
   if(id)res=await sb.from(table).update(obj).eq("id",id).select().single();
   else res=await sb.from(table).insert(obj).select().single();
+  if(res.error&&"location" in obj&&/location|schema cache|column/i.test(res.error.message||"")){
+    // Banco ainda sem a coluna Rua em tools (rua-schema.sql): salva o
+    // resto sem a rua e avisa, em vez de travar o cadastro.
+    const semRua={...obj};delete semRua.location;
+    if(id)res=await sb.from(table).update(semRua).eq("id",id).select().single();
+    else res=await sb.from(table).insert(semRua).select().single();
+    if(!res.error)toast("Salvo, mas a Rua ainda não foi gravada: rode o rua-schema.sql no Supabase.");
+  }
   if(res.error){toast("Erro: "+res.error.message);return null}
   await audit(id?"editar":"criar",table,res.data.id,{resumo:actionLabel||obj.description||obj.full_name||obj.code||""});
   closeModal();await loadAll();toast("Salvo com sucesso.");return res.data;
@@ -856,13 +870,21 @@ async function deleteRow(table,id,label){
 /* ---------- estoque unificado: materiais, EPIs e ferramentas ----------
    Uma aba só. EPIs continuam sendo materiais com categoria "EPIs" e
    ferramentas continuam na tabela tools — nenhuma tabela mudou. */
-let estoqueFilter="todos", estoqueQuery="";
-function estoqueSetFilter(f){estoqueFilter=f;renderEstoque()}
-function estoqueSearch(q){
-  estoqueQuery=q;
-  const needle=String(q||"").toLowerCase();
-  document.querySelectorAll("#estoqueTable tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(needle)?"":"none");
+let estoqueFilter="todos", estoqueQuery="", estoqueRuaFilter="todas";
+function ruaOf(item){return String(item&&item.location||"").trim()}
+function ruaKey(item){return ruaOf(item).toLowerCase()||"__sem_rua__"}
+function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">📍 ${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
+function estoqueSetRua(v){estoqueRuaFilter=v;estoqueApplyFilters()}
+function estoqueApplyFilters(){
+  const needle=String(estoqueQuery||"").toLowerCase();
+  document.querySelectorAll("#estoqueTable tr[data-search]").forEach(r=>{
+    const okQ=!needle||r.dataset.search.includes(needle);
+    const okRua=estoqueRuaFilter==="todas"||r.dataset.rua===estoqueRuaFilter;
+    r.style.display=(okQ&&okRua)?"":"none";
+  });
 }
+function estoqueSetFilter(f){estoqueFilter=f;renderEstoque()}
+function estoqueSearch(q){estoqueQuery=q;estoqueApplyFilters()}
 function isEpiMaterial(m){return m.category==="EPIs"||/^epi\b/i.test(String(m.category||""))}
 function caBadge(m){
   const d=daysUntil(m.ca_validity);
@@ -887,6 +909,32 @@ function newStockItemForm(){
   </div>`);
   modalDirtyFlag=false;
 }
+function ruaFilterOptions(){
+  const ruas=new Map();let semRua=0;
+  [...D.materials,...D.tools].forEach(i=>{const r=ruaOf(i);if(r)ruas.set(r.toLowerCase(),r);else semRua++});
+  const opts=[["todas","Todas as ruas"]].concat([...ruas.entries()].sort((a,b)=>a[1].localeCompare(b[1],"pt-BR")));
+  if(semRua)opts.push(["__sem_rua__","Sem rua ("+semRua+")"]);
+  if(!opts.some(o=>o[0]===estoqueRuaFilter))estoqueRuaFilter="todas";
+  return options(opts,estoqueRuaFilter);
+}
+function toolsRuaSchemaMissing(){return D.tools.length>0&&!("location" in D.tools[0])}
+async function adjustStockRua(kind,id){
+  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  const item=kind==="tool"?toolById(id):matById(id);if(!item)return;
+  const v=prompt("Rua de \""+item.description+"\" no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2). Deixe vazio para limpar:",ruaOf(item));
+  if(v===null)return;
+  const rua=String(v).trim();
+  const table=kind==="tool"?"tools":"materials";
+  const {error}=await sb.from(table).update({location:rua||null}).eq("id",id);
+  if(error){
+    if(kind==="tool"&&/location|schema cache|column/i.test(error.message||""))
+      toast("A Rua de ferramenta ainda não grava: rode o rua-schema.sql uma vez no Supabase.");
+    else toast("Erro: "+error.message);
+    return;
+  }
+  await audit("ajustar_rua",table,id,{item:item.description,rua:rua||null});
+  await loadAll();toast(rua?"Rua atualizada: "+rua:"Rua limpa.");
+}
 function renderEstoque(){
   const mats=D.materials.filter(m=>!isEpiMaterial(m));
   const epis=D.materials.filter(isEpiMaterial);
@@ -905,7 +953,8 @@ function renderEstoque(){
   const seg=[["todos","Todos",mats.length+epis.length+tools.length],["materiais","Materiais",mats.length],["epis","EPIs",epis.length],["ferramentas","Ferramentas",tools.length]];
   h+=`<div class="panel"><div class="toolbar">
     <div class="seg" role="tablist" aria-label="Tipo de item do estoque">${seg.map(([k,l,n])=>`<button type="button" class="${estoqueFilter===k?"active":""}" onclick="estoqueSetFilter('${k}')">${l} (${n})</button>`).join("")}</div>
-    <input id="estoqueQ" placeholder="Pesquisa rápida por nome ou código..." value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)">
+    <input id="estoqueQ" placeholder="Pesquisa por nome, código ou rua..." value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)">
+    <select id="estoqueRua" aria-label="Filtrar por rua" onchange="estoqueSetRua(this.value)">${ruaFilterOptions()}</select>
     ${writeBtn("+ Novo item","newStockItemForm()")}
     ${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque','separation')"></label>
     <button class="btn sec" onclick="separationManual()">Separação manual</button>`:""}
@@ -919,11 +968,11 @@ function renderEstoque(){
   </div>`;
   const matRow=m=>{
     const epi=isEpiMaterial(m);
-    const search=(m.code+" "+m.description+" "+m.category+" "+(epi?"epi":"material")).toLowerCase();
+    const search=(m.code+" "+m.description+" "+m.category+" "+(epi?"epi":"material")+" "+(ruaOf(m)||"sem rua")).toLowerCase();
     const detail=epi
-      ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}<br><span class="muted">${esc(m.location||"-")}${m.size?" · tam. "+esc(m.size):""}</span>`
-      : `${esc(m.category)}<br><span class="muted">${esc(m.location||"-")} · mínimo ${num(m.min_stock)}</span>`;
-    return `<tr data-search="${esc(search)}" data-type="${epi?"epis":"materiais"}">
+      ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}<br>${ruaBadge(m)}${m.size?' <span class="muted">tam. '+esc(m.size)+"</span>":""}`
+      : `${esc(m.category)}<br>${ruaBadge(m)} <span class="muted">mínimo ${num(m.min_stock)}</span>`;
+    return `<tr data-search="${esc(search)}" data-type="${epi?"epis":"materiais"}" data-rua="${esc(ruaKey(m))}">
     <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
     <td><span class="badge ${epi?"tipo-epi":"tipo-material"}">${epi?"EPI":"Material"}</span></td>
     <td>${esc(m.code||"-")}</td>
@@ -935,24 +984,26 @@ function renderEstoque(){
     <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
     ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${epi})">Editar</button>
     <button class="btn sec small" onclick="adjustStockQuantity('material','${m.id}')">Quantidade</button>
+    <button class="btn sec small" onclick="adjustStockRua('material','${m.id}')">Rua</button>
     ${epi?`<button class="btn sec small" onclick="epiDeliveryForm('${m.id}')">Entregar</button>`
          :`<button class="btn sec small" onclick="movementForm('entrada','${m.id}')">Entrada</button><button class="btn sec small" onclick="movementForm('saida','${m.id}')">Saída</button>`}`:""}
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`;
   };
   const toolRow=t=>{
-    const search=(t.code+" "+t.description+" ferramenta").toLowerCase();
-    return `<tr data-search="${esc(search)}" data-type="ferramentas">
+    const search=(t.code+" "+t.description+" ferramenta "+(ruaOf(t)||"sem rua")).toLowerCase();
+    return `<tr data-search="${esc(search)}" data-type="ferramentas" data-rua="${esc(ruaKey(t))}">
     <td>${t.photo_url?`<img class="thumb" src="${t.photo_url}">`:"—"}</td>
     <td><span class="badge tipo-ferramenta">Ferramenta</span></td>
     <td>${esc(t.code||"-")}</td>
     <td><b>${esc(t.description)}</b></td>
     <td>${num(t.quantity_available)} / ${num(t.quantity_total)}</td>
-    <td>Estado: ${esc(t.condition||"-")}</td>
+    <td>Estado: ${esc(t.condition||"-")}<br>${ruaBadge(t)}</td>
     ${showPrices?"<td>—</td>":""}
     <td>${toolStatusBadge(t)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="toolDetail('${t.id}')">Ver</button>
     ${canWrite()?`<button class="btn sec small" onclick="toolForm('${t.id}')">Editar</button>
     <button class="btn sec small" onclick="adjustStockQuantity('tool','${t.id}')">Quantidade</button>
+    <button class="btn sec small" onclick="adjustStockRua('tool','${t.id}')">Rua</button>
     <button class="btn sec small" onclick="loanForm('${t.id}')">Emprestar</button>`:""}
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('tools','${t.id}','${esc(t.description)}')">Excluir</button>`:""}</td></tr>`;
   };
@@ -960,13 +1011,13 @@ function renderEstoque(){
   if(estoqueFilter==="todos"||estoqueFilter==="materiais")rows=rows.concat(mats.map(matRow));
   if(estoqueFilter==="todos"||estoqueFilter==="epis")rows=rows.concat(epis.map(matRow));
   if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")rows=rows.concat(tools.map(toolRow));
-  h+=`<table id="estoqueTable"><tr><th>Foto</th><th>Tipo</th><th>Código</th><th>Descrição</th><th>Estoque / saldo</th><th>Local / detalhe</th>${showPrices?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
+  h+=`<table id="estoqueTable"><tr><th>Foto</th><th>Tipo</th><th>Código</th><th>Descrição</th><th>Estoque / saldo</th><th>Rua / detalhe</th>${showPrices?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
   ${rows.join("")}
   </table>${rows.length?"":'<p class="muted">Nenhum item neste filtro ainda. Use “+ Novo item” ou importe uma planilha/nota fiscal.</p>'}</div>`;
   if(estoqueFilter==="todos"||estoqueFilter==="epis")h+=renderEpiDeliveries();
   if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")h+=renderToolLoans();
   $("view").innerHTML=h;
-  if(estoqueQuery)estoqueSearch(estoqueQuery);
+  estoqueApplyFilters();
 }
 /* Quantidade em aberto/manual: ele conta na mão e ajusta o saldo.
    Retirar (saída/entrega/empréstimo) diminui e devolver/entrada aumenta
@@ -1000,7 +1051,7 @@ function materialDetail(id){
   ${m.photo_url?`<img src="${m.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
   <table>
   <tr><th>Código</th><td>${esc(m.code||"-")}</td><th>Categoria</th><td>${esc(m.category)}</td></tr>
-  <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Localização</th><td>${esc(m.location||"-")}</td></tr>
+  <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Rua</th><td>${ruaBadge(m)}</td></tr>
   <tr><th>Fornecedor</th><td>${esc(m.supplier||"-")}</td><th>Marca/Fabricante</th><td>${esc(m.brand||m.manufacturer||"-")}</td></tr>
   ${canSeePrices()?`<tr><th>Valor unitário</th><td>${money(m.unit_value)}</td><th>Cadastro</th><td>${fmtDT(m.created_at)}</td></tr>`:`<tr><th>Cadastro</th><td colspan="3">${fmtDT(m.created_at)}</td></tr>`}
   <tr><th>CA</th><td>${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}</td><th>Validade do produto</th><td>${fmtD(m.product_validity)}</td></tr>
@@ -1017,7 +1068,7 @@ function materialForm(id,onlyEpi){
   ${field("Unidade de medida","unit","text",m.unit||"un")}
   ${field("Quantidade atual","quantity","number",m.quantity??0,'step="any" min="0"')}
   ${field("Estoque mínimo","min_stock","number",m.min_stock??0,'step="any" min="0"')}
-  ${field("Localização no almoxarifado","location","text",m.location||"")}
+  ${field("Rua (rastreabilidade no almoxarifado)","location","text",m.location||"",'placeholder="Ex.: Rua 01, Rua A, Rua 03 - Prateleira 2"')}
   ${field("Fornecedor","supplier","text",m.supplier||"")}
   ${field("Marca","brand","text",m.brand||"")}
   ${canSeePrices()?field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"'):""}
@@ -1049,7 +1100,7 @@ const IMPORT_HEADER_ALIASES={
   unit:["unidade","un","und","ucom","unidade medida"],
   quantity:["quantidade","qtd","qtde","estoque","saldo","quantidade atual","qcom","qtd ref","quantidade ref"],
   min_stock:["estoque minimo","minimo","estoque min","qtd minima","quantidade minima"],
-  location:["localizacao","local","prateleira","endereco","posicao"],
+  location:["rua","rua prateleira","localizacao","local","prateleira","endereco","posicao","endereco estoque","localizacao estoque"],
   supplier:["fornecedor","emitente","empresa"],
   brand:["marca","fabricante"],
   unit_value:["valor unitario","valor","preco","preco unitario","valor unit","vuncom","custo unitario","custo"],
@@ -1219,7 +1270,7 @@ function parseCsvText(text){
 }
 function downloadMaterialTemplate(){
   const lines=[
-    "codigo;descricao;categoria;unidade;quantidade;estoque_minimo;localizacao;fornecedor;marca;valor_unitario;observacoes",
+    "codigo;descricao;categoria;unidade;quantidade;estoque_minimo;rua;fornecedor;marca;valor_unitario;observacoes",
     "EXEMPLO-001;EXEMPLO - APAGAR ESTA LINHA - Luva de vaqueta;EPIs;par;10;2;Prateleira A1;Fornecedor exemplo;Marca exemplo;25,90;Apague as linhas de exemplo antes de importar",
     "EXEMPLO-002;EXEMPLO - APAGAR ESTA LINHA - Disco de corte 4.1/2;Consumíveis;un;50;10;Prateleira B2;Fornecedor exemplo;Marca exemplo;7,50;Apague as linhas de exemplo antes de importar"
   ];
@@ -1407,7 +1458,7 @@ function renderMaterialImportReview(){
       <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
       <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
       <div class="field"><label>Estoque mínimo</label><input class="imp-min_stock" type="number" step="any" min="0" value="${item.min_stock??0}"></div>
-      <div class="field"><label>Localização</label><input class="imp-location" value="${esc(item.location)}"></div>
+      <div class="field"><label>Rua</label><input class="imp-location" placeholder="Ex.: Rua 01" value="${esc(item.location)}"></div>
       <div class="field"><label>Fornecedor</label><input class="imp-supplier" value="${esc(item.supplier)}"></div>
       <div class="field"><label>Marca</label><input class="imp-brand" value="${esc(item.brand)}"></div>
       ${showPrices?`<div class="field"><label>Valor unitário (R$)</label><input class="imp-unit_value" type="number" step="0.01" min="0" value="${item.unit_value??""}"></div>`:""}
@@ -1480,6 +1531,17 @@ function buildMaterialImportPlan(items,existingList,mode,showPrices){
   });
   return plan;
 }
+async function toolWriteWithRua(payload,existingId){
+  let res=existingId?await sb.from("tools").update(payload).eq("id",existingId)
+                    :await sb.from("tools").insert(payload);
+  if(res.error&&"location" in payload&&/location|schema cache|column/i.test(res.error.message||"")){
+    const semRua={...payload};delete semRua.location;
+    res=existingId?await sb.from("tools").update(semRua).eq("id",existingId)
+                  :await sb.from("tools").insert(semRua);
+    if(!res.error)toast("Ferramenta salva sem a rua: rode o rua-schema.sql no Supabase.");
+  }
+  return res;
+}
 async function saveMaterialImport(){
   if(!matImport||matImport.saving)return;
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
@@ -1539,14 +1601,14 @@ async function saveMaterialImport(){
           if(matImport.duplicateMode==="sum"){
             const total=num(existing.quantity_total)+num(item.quantity);
             const available=num(existing.quantity_available)+num(item.quantity);
-            const {error}=await sb.from("tools").update({quantity_total:total,quantity_available:available}).eq("id",existing.id);
+            const {error}=await toolWriteWithRua({quantity_total:total,quantity_available:available,...(item.location?{location:item.location}:{})},existing.id);
             if(error)throw new Error(error.message);
           }else{
-            const {error}=await sb.from("tools").update({description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,notes:notes||null}).eq("id",existing.id);
+            const {error}=await toolWriteWithRua({description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,location:item.location||null,notes:notes||null},existing.id);
             if(error)throw new Error(error.message);
           }
         }else{
-          const {error}=await sb.from("tools").insert({code:item.code||null,description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,notes:notes||null});
+          const {error}=await toolWriteWithRua({code:item.code||null,description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,location:item.location||null,notes:notes||null},null);
           if(error)throw new Error(error.message);
         }
       }
@@ -1690,7 +1752,7 @@ function toolDetail(id){
   const loans=D.tool_loans.filter(l=>l.tool_id===id);
   openModal(`<h2>${esc(t.description)}</h2>
   ${t.photo_url?`<img src="${t.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
-  <p>Código ${esc(t.code||"-")} · Disponível ${num(t.quantity_available)}/${num(t.quantity_total)} · ${esc(t.condition||"")} · ${esc(t.status||"")}</p>
+  <p>Código ${esc(t.code||"-")} · Disponível ${num(t.quantity_available)}/${num(t.quantity_total)} · ${esc(t.condition||"")} · ${esc(t.status||"")} · Rua: ${ruaBadge(t)}</p>
   <p>${esc(t.notes||"")}</p><h2>Histórico</h2>
   ${loans.length?loans.map(l=>`<p>${fmtDT(l.checkout_at)} — ${esc(empById(l.employee_id)?.full_name||"-")} · ${esc(l.status)}${l.returned_at?" · devolvida "+fmtDT(l.returned_at):""}</p>`).join(""):'<p class="muted">Sem empréstimos.</p>'}
   <button class="btn sec" onclick="closeModal()">Fechar</button>`);
@@ -1704,6 +1766,7 @@ function toolForm(id){
   ${field("Quantidade disponível","quantity_available","number",t.quantity_available??1,'step="any" min="0"')}
   ${field("Estado de conservação","condition","select",options(["Boa","Regular","Danificada","Em manutenção"],t.condition))}
   ${field("Situação","status","select",options(["Disponível","Emprestada","Danificada","Extraviada","Em manutenção"],t.status))}
+  ${field("Rua (rastreabilidade no almoxarifado)","location","text",t.location||"", 'placeholder="Ex.: Rua 01, Rua A, Rua 03 - Prateleira 2"')}
   </div>${photoField(t.photo_url)}${field("Observações","notes","textarea",t.notes||"")}
   <div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async e=>{
@@ -3686,9 +3749,9 @@ function runReport(){
   <p><b>WEGHAUX ENERGY</b> · ${reportRows.length} movimentação(ões) no filtro.</p>
   ${cons.length?`<h2>Consumo de materiais (saídas)</h2><table><tr><th>Produto</th><th>Total consumido</th></tr>${cons.map(c=>`<tr><td>${esc(c[0])}</td><td>${c[1]}</td></tr>`).join("")}</table>`:""}
   <h2 style="margin-top:14px">Movimentações</h2>
-  <table><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Categoria</th><th>Qtd</th><th>Colaborador</th><th>Setor</th><th>Responsável</th></tr>
+  <table><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Categoria</th><th>Rua</th><th>Qtd</th><th>Colaborador</th><th>Setor</th><th>Responsável</th></tr>
   ${reportRows.map(m=>{const mat=matById(m.material_id);return `<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
-  <td>${esc(mat?.description||"-")}</td><td>${esc(mat?.category||"-")}</td><td>${num(m.quantity)}</td>
+  <td>${esc(mat?.description||"-")}</td><td>${esc(mat?.category||"-")}</td><td>${esc(mat?ruaOf(mat)||"Sem rua":"-")}</td><td>${num(m.quantity)}</td>
   <td>${esc(empById(m.employee_id)?.full_name||"-")}</td><td>${esc(m.sector||"-")}</td><td>${esc(m.responsible||"-")}</td></tr>`}).join("")}
   </table>${reportRows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}`;
 }
@@ -3696,9 +3759,9 @@ function download(name,content,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);
 }
 function exportCSV(){
-  const head=["Data/hora","Tipo","Codigo","Produto","Categoria","Quantidade","Colaborador","Setor","Fornecedor","Nota fiscal","Motivo","Responsavel"];
+  const head=["Data/hora","Tipo","Codigo","Produto","Categoria","Rua","Quantidade","Colaborador","Setor","Fornecedor","Nota fiscal","Motivo","Responsavel"];
   const lines=[head.join(";")].concat(reportRows.map(m=>{const mat=matById(m.material_id);
-    return[fmtDT(m.created_at),m.type,mat?.code||"",mat?.description||"",mat?.category||"",num(m.quantity),
+    return[fmtDT(m.created_at),m.type,mat?.code||"",mat?.description||"",mat?.category||"",mat?ruaOf(mat):"",num(m.quantity),
       empById(m.employee_id)?.full_name||"",m.sector||"",m.supplier||"",m.invoice_number||"",m.reason||"",m.responsible||""]
       .map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")}));
   download("weghaux-relatorio.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
@@ -4503,6 +4566,15 @@ async function saveSeparation(){
     toast("Erro ao salvar a separação: "+e.message+" — a conferência foi mantida, tente de novo sem duplicar.");
   }
 }
+function separationItemRua(i){
+  const byId=i.material_id?matById(i.material_id):null;
+  if(byId)return ruaOf(byId);
+  const code=String(i.item_code||"").trim().toLowerCase();
+  const desc=String(i.description||"").trim().toLowerCase();
+  const hit=D.materials.find(m=>(code&&String(m.code||"").trim().toLowerCase()===code)||String(m.description||"").trim().toLowerCase()===desc)
+    ||D.tools.find(t=>(code&&String(t.code||"").trim().toLowerCase()===code)||String(t.description||"").trim().toLowerCase()===desc);
+  return hit?ruaOf(hit):"";
+}
 function renderSeparationDetail(id){
   const s=(D.material_separations||[]).find(x=>x.id===id);
   if(!s){separationDetailId=null;return renderPurchases()}
@@ -4523,6 +4595,7 @@ function renderSeparationDetail(id){
     <div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description)}</div>
     <span class="lf-item-qty">${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</span></div>
     <div class="lf-item-meta">${itemStockBadge(i.status)}
+    <span>Rua: <b>${esc(separationItemRua(i)||"Sem rua")}</b></span>
     <span>Disponível: <b>${num(i.quantity_available).toLocaleString("pt-BR")}</b></span>
     ${num(i.quantity_missing)>0?`<span>Faltam: <b>${num(i.quantity_missing).toLocaleString("pt-BR")}</b> (relatório de compra)</span>`:""}
     </div></div>`).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
@@ -4570,8 +4643,8 @@ function printSeparation(id){
   const body=`<p><b>Obra / centro de custo:</b> ${esc(s.cost_center||"-")} · <b>Cliente:</b> ${esc(s.client||"-")}
   ${s.service_name?"· <b>Service:</b> "+esc(s.service_name):""}<br>
   <b>Responsável:</b> ${esc(s.responsible||"-")} · <b>Data necessária:</b> ${fmtD(s.needed_date)} · <b>Status:</b> ${esc(s.status)}</p>
-  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Pedido</th><th>Em estoque</th><th>Faltante</th><th>Situação</th></tr>
-  ${items.map(i=>`<tr><td>☐</td><td>${esc(i.item_code||"-")}</td><td><b>${esc(i.description)}</b></td>
+  <table><tr><th>☐</th><th>Código</th><th>Material</th><th>Rua</th><th>Pedido</th><th>Em estoque</th><th>Faltante</th><th>Situação</th></tr>
+  ${items.map(i=>`<tr><td>☐</td><td>${esc(i.item_code||"-")}</td><td><b>${esc(i.description)}</b></td><td>${esc(separationItemRua(i)||"Sem rua")}</td>
     <td>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</td>
     <td>${num(i.quantity_available).toLocaleString("pt-BR")}</td>
     <td>${num(i.quantity_missing)>0?num(i.quantity_missing).toLocaleString("pt-BR"):"-"}</td>
@@ -4717,10 +4790,11 @@ function printMovementsReport(type){
   const title=type==="entrada"?"Relatório de entradas de material"
     :type==="saida"?"Relatório de saídas de material":"Relatório de entradas e saídas de material";
   const body=`<p><b>${rows.length} movimentação(ões)</b> no filtro selecionado. Assinatura do colaborador que recebeu e do responsável pela entrega ao final.</p>
-  <table><tr><th>Data/hora</th><th>Tipo</th><th>Material</th><th>Qtd</th><th>Centro de custo / obra</th><th>Recebido por</th><th>Entregue por</th><th>Motivo / NF</th></tr>
+  <table><tr><th>Data/hora</th><th>Tipo</th><th>Material</th><th>Rua</th><th>Qtd</th><th>Centro de custo / obra</th><th>Recebido por</th><th>Entregue por</th><th>Motivo / NF</th></tr>
   ${rows.map(m=>{const mat=matById(m.material_id),e=empById(m.employee_id);
     return `<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
     <td><b>${esc(mat?mat.code||"-":"-")} · ${esc(mat?mat.description:"-")}</b></td>
+    <td>${esc(mat?ruaOf(mat)||"Sem rua":"-")}</td>
     <td>${num(m.quantity).toLocaleString("pt-BR")} ${esc(mat?mat.unit||"":"")}</td>
     <td>${esc(movementCostCenter(m)||"-")}</td>
     <td>${esc(e?e.full_name:(m.supplier||"-"))}</td>
