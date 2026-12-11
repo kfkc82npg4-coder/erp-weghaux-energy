@@ -6,7 +6,11 @@
    são cacheadas (dados autenticados não ficam no aparelho). */
 "use strict";
 
-var CACHE = "weghaux-erp-v1";
+/* Mantenha APP_VERSION igual ao APP_VERSION do index.html.
+   O nome do cache muda a cada versão, forçando a atualização
+   e apagando o cache da versão anterior na ativação. */
+var APP_VERSION = "1.0.0";
+var CACHE = "weghaux-erp-v" + APP_VERSION;
 var STATIC_FILES = [
   "./",
   "./index.html",

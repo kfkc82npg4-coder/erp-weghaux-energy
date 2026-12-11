@@ -356,6 +356,19 @@ canvas#sig{border-radius:12px}
 .uni-result-main{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 @media(max-width:700px){.uni-pick{width:100%;justify-content:center}.uni-drop{padding:16px 12px}.uni-result{align-items:flex-start}}
 
+/* ---------- versão do sistema ---------- */
+.app-version{display:block;margin:16px auto 0;padding:6px 10px;background:transparent;border:0;color:#7d93ab;font-size:12px;font-weight:600;letter-spacing:.2px;cursor:pointer;border-radius:8px;min-height:36px}
+.app-version:hover{color:var(--navy);background:#eef4fb;text-decoration:underline}
+aside .app-version{margin:14px 0 0;color:#9db8d2;text-align:left;padding-left:2px}
+aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
+.version-news{padding:4px 2px 8px}
+.version-news h3{margin:18px 0 6px;color:var(--navy);font-size:16px}
+.version-news h3:first-child{margin-top:2px}
+.version-news .version-date{color:var(--mut);font-size:12.5px;font-weight:600}
+.version-news ul{margin:6px 0 0;padding-left:20px;line-height:1.55}
+.version-news li{margin:4px 0}
+.version-news .version-note{margin-top:16px;padding:10px 12px;background:#eef4fb;border-radius:10px;color:var(--navy);font-size:13px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -389,6 +402,7 @@ canvas#sig{border-radius:12px}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
   </div>
 </section>
 
@@ -401,6 +415,7 @@ canvas#sig{border-radius:12px}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
   </div>
 </section>
 
@@ -410,11 +425,12 @@ canvas#sig{border-radius:12px}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.0.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.0.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -424,7 +440,7 @@ canvas#sig{border-radius:12px}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot">WEGHAUX ENERGY · ERP Industrial — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.0.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -433,6 +449,48 @@ canvas#sig{border-radius:12px}
 
 <script>
 "use strict";
+/* ---------- versão do sistema ----------
+   Toda publicação incrementa a versão: correção = terceiro número,
+   melhoria nova = segundo número, mudança grande = primeiro número.
+   Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
+   recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
+const APP_VERSION="1.0.0";
+const APP_BUILD_DATE="11/12/2026";
+const APP_CHANGELOG=[
+  {version:"1.0.0",date:"11/12/2026",title:"Compras e separação",items:[
+    "Item comercial da LF vai direto para Compras, sem virar produção no PCP.",
+    "Lista de separação de material confere o estoque e o que faltar vai para Compras da obra.",
+    "Relatório de compras por obra para imprimir.",
+    "Orçamento pode ser importado por PDF, planilha, Word ou foto.",
+    "Entradas e saídas geram relatório e comprovante de entrega com assinatura de quem recebeu o material."
+  ]},
+  {version:"Versões anteriores",date:"",title:"Base do sistema",items:[
+    "Importação automática de arquivos: PDF, Word, Excel, CSV, XML de nota fiscal e foto de documento.",
+    "Cadastro de materiais por planilha ou nota fiscal, com botão voltar funcionando nos cadastros no celular e no PC.",
+    "PCP somente com Usinagem, Corte e Dobra e Pintura e Jateamento, com parceiros terceirizados e serviços prestados na base da LF.",
+    "Orçamentos e controle de acesso e funções, com preços visíveis somente para o Administrador e quem ele autorizar."
+  ]}
+];
+function appVersionLabel(){return "WEGHAUX ENERGY ERP · v"+APP_VERSION}
+function renderAppVersion(){
+  document.querySelectorAll("[data-version-label]").forEach(el=>{el.textContent=appVersionLabel()});
+  document.title="WEGHAUX ENERGY ERP · v"+APP_VERSION;
+}
+function openVersionNews(){
+  const blocks=APP_CHANGELOG.map(entry=>{
+    const heading=entry.version==="Versões anteriores"?"Versões anteriores":"v"+entry.version+(entry.title?" — "+entry.title:"");
+    const date=entry.date?` <span class="version-date">(${esc(entry.date)})</span>`:"";
+    const items=entry.items.map(item=>`<li>${esc(item)}</li>`).join("");
+    return `<h3>${esc(heading)}${date}</h3><ul>${items}</ul>`;
+  }).join("");
+  openModal(`<h2>Novidades da versão</h2>
+    <div class="version-news">
+      <p class="muted">Você está usando a <b>${esc(appVersionLabel())}</b>, atualizada em ${esc(APP_BUILD_DATE)}.</p>
+      ${blocks}
+      <p class="version-note">A cada atualização publicada, o número da versão muda aqui, na tela de entrada, no menu e nos relatórios impressos. Assim a equipe sabe se está usando a versão mais nova.</p>
+    </div>`);
+}
+renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
 let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[]};
 const CATS=["Matéria-prima","Ferramentas","Consumíveis","Materiais de manutenção","EPIs","EPCs","Materiais de escritório","Outros"];
@@ -577,7 +635,7 @@ function render(){
   const contexts={dashboard:"Visão geral da operação industrial",materials:"Estoque, cadastro e fotos dos itens",epis:"Equipamentos de proteção e entregas assinadas",movements:"Controle de entradas e saídas do almoxarifado",tools:"Empréstimos, devoluções e conservação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
-  document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP";
+  document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
   ({dashboard:renderDashboard,materials:()=>renderMaterials(false),epis:()=>renderMaterials(true),movements:renderMovements,tools:renderTools,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
@@ -4756,7 +4814,7 @@ init();
   window.addEventListener("beforeprint",stampPrintDate);
   if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
     window.addEventListener("load",function(){
-      navigator.serviceWorker.register("./sw.js").catch(function(){/* PWA opcional: o sistema funciona sem ele */});
+      navigator.serviceWorker.register("./sw.js?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"1")).catch(function(){/* PWA opcional: o sistema funciona sem ele */});
     });
   }
 })();
