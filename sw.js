@@ -13,7 +13,7 @@
 /* Mantenha APP_VERSION igual ao APP_VERSION do index.html.
    O nome do cache muda a cada versão, forçando a atualização
    e apagando o cache da versão anterior na ativação. */
-var APP_VERSION = "1.6.0";
+var APP_VERSION = "1.6.1";
 var CACHE = "weghaux-erp-v" + APP_VERSION;
 var STATIC_FILES = [
   "./",
@@ -21,6 +21,7 @@ var STATIC_FILES = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
+  "./apple-touch-icon.png",
   "./weghaux-logo.png"
 ];
 /* Scripts públicos e fixos de CDN usados pelo index.html. Só estes
