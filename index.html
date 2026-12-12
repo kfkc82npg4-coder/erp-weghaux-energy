@@ -499,6 +499,31 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
 .version-news li{margin:4px 0}
 .version-news .version-note{margin-top:16px;padding:10px 12px;background:#eef4fb;border-radius:10px;color:var(--navy);font-size:13px;line-height:1.5}
 
+/* ---------- acesso por aba (v1.5.0) ---------- */
+.access-user{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;background:rgba(255,255,255,.97)}
+.access-user-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+.access-user-head h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.access-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.access-grid .field{margin:0}
+.access-modules{border-top:1px dashed #d7e3ef;padding-top:12px}
+.access-modules-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.access-modules-head b{color:var(--navy)}
+.access-quick{display:flex;gap:7px;flex-wrap:wrap}
+.module-chips{display:flex;flex-wrap:wrap;gap:8px}
+.module-chip{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 12px;min-height:40px;border:1px solid #cfdae6;border-radius:999px;background:#fff;color:var(--navy);font-size:13.5px;font-weight:650;cursor:pointer;user-select:none}
+.module-chip:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.module-chip:has(input:disabled){opacity:.62;cursor:not-allowed}
+.module-chip input{width:17px;height:17px;margin:0;accent-color:var(--sky)}
+.access-summary{margin:10px 0 0;font-size:13.5px}
+.access-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.access-details{border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:16px;background:rgba(255,255,255,.96)}
+.access-details>summary{cursor:pointer;padding:16px 2px;font-weight:750;color:var(--navy);font-size:16px}
+.access-details[open]{padding-bottom:16px}
+.waiting-panel{text-align:center;padding:42px 22px}
+.waiting-panel h2{font-size:21px}
+@media(max-width:700px){.access-user{padding:14px}.module-chip{flex:1 1 calc(50% - 8px);justify-content:flex-start}.access-actions .btn{flex:1 1 auto}}
+@media print{.access-actions,.access-quick{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -532,7 +557,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
   </div>
 </section>
 
@@ -545,7 +570,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
   </div>
 </section>
 
@@ -555,12 +580,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.4.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.5.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -570,7 +595,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.4.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.5.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -584,9 +609,16 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.4.0";
+const APP_VERSION="1.5.0";
 const APP_BUILD_DATE="12/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.5.0",date:"12/12/2026",title:"Acesso por aba",items:[
+    "Acesso por aba: Admin escolhe quais módulos cada pessoa vê.",
+    "Na aba Acesso e funções, o Administrador marca em cada pessoa as abas liberadas — Painel, Estoque, Entradas e saídas, Colaboradores, PCP / Produção, Compras, Orçamentos e Relatórios — com botões Todas as abas e Limpar. Só as abas marcadas aparecem no menu da pessoa.",
+    "Quem já estava aprovado e ainda não teve as abas restringidas continua vendo tudo até o Administrador mudar. Pessoa nova entra pendente, com Estoque sugerido para o Administrador confirmar ou trocar antes de aprovar.",
+    "O Painel e o importador de arquivos respeitam as abas liberadas: quem só tem Estoque e Compras, por exemplo, não vê alertas do PCP nem recebe destino de PCP ou Orçamentos ao importar pelo Painel.",
+    "Administrador continua vendo todas as abas, e preços/orçamentos continuam só para o Administrador e quem ele autorizar, mesmo com a aba Orçamentos marcada."
+  ]},
   {version:"1.4.0",date:"12/12/2026",title:"Estoque simplificado estilo SAP",items:[
     "Estoque simplificado estilo SAP: busca rápida, filtros e tabela enxuta.",
     "Busca grande no topo da aba Estoque, encontrando na hora por código, item, categoria, rua, marca, patrimônio, tamanho e CA — com contador de resultados e atalho / ou Ctrl+K no PC para ir direto à busca.",
@@ -693,6 +725,129 @@ const today=()=>new Date().toISOString().slice(0,10);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3600)}
 function canWrite(){return profile&&["Administrador","Almoxarife"].includes(profile.role)}
 function isAdmin(){return profile&&profile.role==="Administrador"}
+
+/* ---------- acesso por aba/módulo (v1.5.0) ----------
+   profiles.allowed_modules (text[] no banco):
+   - Administrador: sempre todas as abas, nunca se tranca fora.
+   - Pendente/Bloqueado: nenhuma aba.
+   - null/ausente em aprovado antigo: todas as abas até o Admin
+     restringir (compatibilidade com a equipe atual; também cobre
+     o banco antes do modulos-schema.sql).
+   - lista gravada: só aquelas abas. Lista vazia = nenhuma aba,
+     tela de aguardando liberação, sem dados.
+   Orçamentos exige as duas coisas: aba marcada E autorização de
+   preços (can_access_quotes). "Acesso e funções" é só do Adm e
+   não entra na seleção. */
+const MODULES=[
+  ["dashboard","▦ Painel"],["estoque","📦 Estoque"],
+  ["movements","⇅ Entradas e saídas"],["employees","👥 Colaboradores"],
+  ["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],
+  ["quotes","💰 Orçamentos"],["reports","📊 Relatórios"]];
+const MODULE_KEYS=MODULES.map(m=>m[0]);
+const MODULE_LABEL=Object.fromEntries(MODULES.map(([k,l])=>[k,l.replace(/^\S+\s+/,"")]));
+let modulesSchemaMissing=false;
+function normalizeAllowedModules(list){
+  if(!Array.isArray(list))return null;
+  return MODULE_KEYS.filter(k=>list.includes(k));
+}
+function isApprovedForModules(p){
+  return !!p&&(!p.access_status||p.access_status==="Aprovado");
+}
+function priceAuthorizedForProfile(p){
+  return !!p&&(p.role==="Administrador"||p.can_access_quotes===true);
+}
+function allowedModulesForProfile(p){
+  const prof=p===undefined?profile:p;
+  if(!isApprovedForModules(prof))return [];
+  if(prof.role==="Administrador")return MODULE_KEYS.slice();
+  const stored=normalizeAllowedModules(prof.allowed_modules);
+  const modules=stored===null?MODULE_KEYS.slice():stored;
+  // Aba Orçamentos marcada sem autorização de preços não libera valores.
+  return modules.filter(k=>k!=="quotes"||priceAuthorizedForProfile(prof));
+}
+function selectedModulesForAdminForm(p){
+  // O que os chips mostram para o Admin editar (seleção gravada,
+  // sem o filtro de preços). Aprovado antigo sem seleção = todas;
+  // pendente novo sem seleção = Estoque sugerido, editável.
+  if(!p)return [];
+  if(p.role==="Administrador")return MODULE_KEYS.slice();
+  const stored=normalizeAllowedModules(p.allowed_modules);
+  if(stored!==null)return stored;
+  return p.access_status==="Pendente"?["estoque"]:MODULE_KEYS.slice();
+}
+function canAccessModule(key,p){
+  if(key==="admin"){
+    const prof=p===undefined?profile:p;
+    return isApprovedForModules(prof)&&prof.role==="Administrador";
+  }
+  return allowedModulesForProfile(p).includes(key);
+}
+function firstAllowedModule(p){
+  return allowedModulesForProfile(p)[0]||null;
+}
+function resolveAllowedView(requested,p){
+  let v=requested;
+  if(v==="materials"||v==="epis"||v==="tools")v="estoque";
+  if(canAccessModule(v,p))return v;
+  return firstAllowedModule(p);
+}
+function dashboardSectionsForProfile(p){
+  return{
+    estoque:canAccessModule("estoque",p),
+    movements:canAccessModule("movements",p),
+    employees:canAccessModule("employees",p),
+    pcp:canAccessModule("pcp",p),
+    compras:canAccessModule("compras",p)
+  };
+}
+const TABLE_MODULES={
+  materials:["estoque","movements","compras","reports","pcp"],
+  tools:["estoque","movements","compras","reports","pcp"],
+  employees:["employees","estoque","movements","reports"],
+  epi_deliveries:["estoque","employees","reports"],
+  movements:["movements","estoque","reports","compras"],
+  tool_loans:["estoque"],
+  production_orders:["pcp","quotes"],
+  production_items:["pcp"],
+  production_steps:["pcp"],
+  outsourcing_partners:["pcp"],
+  production_services:["pcp"],
+  production_service_budgets:["pcp"],
+  purchase_requests:["compras","estoque","pcp"],
+  purchase_items:["compras","estoque","pcp"],
+  purchase_item_budgets:["compras"],
+  material_separations:["compras","estoque"],
+  separation_items:["compras","estoque"],
+  service_rates:["quotes"],quotes:["quotes"],
+  quote_items:["quotes"],quote_cost_lines:["quotes"]
+};
+function tableAllowedForProfile(table,p){
+  const prof=p===undefined?profile:p;
+  if(table==="profiles")return isApprovedForModules(prof);
+  if(table==="app_functions"||table==="audit_log")
+    return isApprovedForModules(prof)&&prof.role==="Administrador";
+  const modules=TABLE_MODULES[table];
+  if(!modules)return isApprovedForModules(prof);
+  return modules.some(k=>canAccessModule(k,prof));
+}
+function uniDestinationModule(destination){
+  return {lf:"pcp",quote:"quotes",employees:"employees",
+    separation:"compras",invoice:"estoque",estoque:"estoque",
+    materials:"estoque",epis:"estoque"}[destination]||null;
+}
+function uniDestinationAllowed(destination,p){
+  const mod=uniDestinationModule(destination);
+  if(!mod)return false;
+  if(destination==="quote"&&!priceAuthorizedForProfile(p===undefined?profile:p))return false;
+  return canAccessModule(mod,p);
+}
+function uniAllowedDestinationOptions(options,p){
+  return (options||[]).filter(o=>uniDestinationAllowed(o,p));
+}
+function uniAllAllowedDestinations(p){
+  return uniAllowedDestinationOptions(
+    ["lf","separation","estoque","employees","quote"],p);
+}
 function matById(id){return D.materials.find(x=>x.id===id)}
 function empById(id){return D.employees.find(x=>x.id===id)}
 function toolById(id){return D.tools.find(x=>x.id===id)}
@@ -770,9 +925,11 @@ async function enterApp(user){
   }
   profile=prof||{name:user.email,role:"Consulta"};
   if(profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  modulesSchemaMissing=!!prof&&!("allowed_modules" in prof);
   $("accessGate").style.display="none";
   $("auth").style.display="none";$("app").style.display="block";
   $("userInfo").innerHTML=esc(profile.name||user.email)+"<br><b>"+esc(profile.role)+"</b>";
+  view=resolveAllowedView(view)||"dashboard";
   buildNav(); await loadAll();
 }
 
@@ -780,6 +937,19 @@ async function enterApp(user){
 async function loadAll(){
   if(!sb)return;
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+  if(profile&&!allowedModulesForProfile(profile).length){
+    // Aprovado mas sem nenhuma aba liberada: não carrega dado nenhum,
+    // só relê o próprio perfil para o Atualizar pegar a liberação.
+    const {data:mine}=await sb.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(mine){
+      profile=mine;
+      modulesSchemaMissing=!("allowed_modules" in mine);
+      $("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>";
+      if(profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
+      if(allowedModulesForProfile(profile).length){view=firstAllowedModule(profile);return loadAll()}
+    }
+    buildNav();render();return;
+  }
   pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
@@ -789,6 +959,8 @@ async function loadAll(){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
     // (sem erro feio, sem dado de preço no aparelho).
     if(priceTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
+    // Dado de módulo que a pessoa não tem nem é carregado no aparelho.
+    if(!tableAllowedForProfile(t)){D[t]=[];continue}
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
     if(error){console.warn(t,error);
       if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
@@ -802,7 +974,7 @@ async function loadAll(){
   }
   // perfil pode ter mudado de nível/acesso/autorização
   const mine=D.profiles.find(p=>p.id===currentUser.id);
-  if(mine){profile=mine;$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
+  if(mine){profile=mine;modulesSchemaMissing=!("allowed_modules" in mine);$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   costCenterSchemaMissing=D.production_orders.length>0&&!D.production_orders.some(o=>Object.prototype.hasOwnProperty.call(o,"cost_center"));
   buildNav();
@@ -811,10 +983,11 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[["dashboard","▦ Painel"],["estoque","📦 Estoque"],["movements","⇅ Entradas e saídas"],["employees","👥 Colaboradores"],["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["quotes","💰 Orçamentos"],["reports","📊 Relatórios"],["admin","🔐 Acesso e funções"]];
+const NAV=[...MODULES,["admin","🔐 Acesso e funções"]];
 function buildNav(){
-  // Orçamentos: só Adm e quem ele autorizar. Acesso e funções: só Adm.
-  const items=NAV.filter(([k])=>(k!=="quotes"||canSeePrices())&&(k!=="admin"||isAdmin()));
+  // Só aparecem as abas liberadas para a pessoa. Orçamentos também
+  // exige autorização de preços; Acesso e funções é só do Adm.
+  const items=NAV.filter(([k])=>canAccessModule(k));
   $("nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
 function go(v){
@@ -822,10 +995,33 @@ function go(v){
   if(v==="materials"){estoqueFilter="materiais";v="estoque"}
   else if(v==="epis"){estoqueFilter="epis";v="estoque"}
   else if(v==="tools"){estoqueFilter="ferramentas";v="estoque"}
-  view=v;if(v==="estoque")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
+  const allowed=resolveAllowedView(v);
+  if(!allowed){view="dashboard";$("sidebar").classList.remove("open");render();return}
+  if(allowed!==v)toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
+  view=allowed;if(view==="estoque")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
+}
+function renderWaitingModules(){
+  $("pageTitle").textContent="Aguardando liberação";
+  const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · Acesso por aba";
+  document.title="Aguardando liberação · WEGHAUX ENERGY ERP · v"+APP_VERSION;
+  $("view").innerHTML=`<div class="panel waiting-panel">
+    <h2>⏳ Aguardando liberação de acesso pelo Administrador</h2>
+    <p class="muted">Seu usuário está aprovado, mas ainda não tem nenhuma aba liberada.<br>
+    Peça ao Administrador para marcar suas abas em <b>Acesso e funções</b> e depois toque em <b>↻ Atualizar</b>.</p>
+  </div>`;
 }
 function render(){
   document.body.classList.remove("compact-print");
+  // Guarda de rota: aba não liberada nunca renderiza, mesmo se o
+  // estado interno apontar para ela. Sem aba nenhuma, tela de espera.
+  if(profile&&isApprovedForModules(profile)){
+    const allowed=resolveAllowedView(view);
+    if(!allowed){
+      document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));
+      renderWaitingModules();return;
+    }
+    view=allowed;
+  }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const titles={dashboard:"Painel",estoque:"Estoque",movements:"Entradas e saídas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
   const contexts={dashboard:"Visão geral da operação industrial",estoque:"Materiais, EPIs e ferramentas em uma aba só",movements:"Controle de entradas e saídas do almoxarifado",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
@@ -841,24 +1037,38 @@ function stockBadge(m){
 }
 function daysUntil(dateStr){if(!dateStr)return null;return Math.ceil((new Date(dateStr+"T12:00:00")-new Date())/86400000)}
 function renderDashboard(){
+  // Painel só mostra card/alerta de módulo liberado para a pessoa:
+  // quem só tem Estoque e Compras não vê PCP, Orçamentos etc.
+  const sec=dashboardSectionsForProfile(profile);
   const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m));
   const low=mats.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
   const out=mats.filter(m=>num(m.quantity)<=0);
   const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
   const totalQty=mats.reduce((s,m)=>s+num(m.quantity),0);
-  const cards=[[mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],[low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"],[D.epi_deliveries.length,"Entregas de EPI"]];
+  const cards=[];
+  if(sec.estoque)cards.push([mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],
+    [low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"]);
+  if(sec.estoque||sec.employees)cards.push([D.epi_deliveries.length,"Entregas de EPI"]);
   let h=uniPanelHtml("dashboard");
-  h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
-  if(low.length||out.length)h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
-  if(toolsRuaSchemaMissing())h+=`<div class="alert"><b>⚠ Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
-  if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
-  const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
-  if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
-  const comprasPend=(D.purchase_requests||[]).filter(r=>!["Recebido","Cancelado"].includes(r.status));
-  if(comprasPend.length)h+=`<div class="alert"><b>🛒 Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
-  const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
-  h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
-      <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
+  if(cards.length)h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
+  if(sec.estoque&&(low.length||out.length))h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
+  if(sec.estoque&&toolsRuaSchemaMissing())h+=`<div class="alert"><b>⚠ Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
+  if(sec.estoque&&caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  if(sec.pcp){
+    const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
+    if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
+  }
+  if(sec.compras){
+    const comprasPend=(D.purchase_requests||[]).filter(r=>!["Recebido","Cancelado"].includes(r.status));
+    if(comprasPend.length)h+=`<div class="alert"><b>🛒 Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
+  }
+  if(sec.movements){
+    const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
+    h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
+        <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
+  }
+  if(!cards.length&&!sec.pcp&&!sec.compras&&!sec.movements)
+    h+=`<div class="panel"><h2>Painel</h2><p class="muted">Suas abas liberadas estão no menu ao lado. Se precisar de outra aba, fale com o Administrador.</p></div>`;
   $("view").innerHTML=h;
 }
 
@@ -2948,7 +3158,7 @@ async function lfSave(){
        itens_compras:buyItems.length,itens_estoque:stockItems.length});
     pcpImport=null;uniMarkActiveDone();
     if(orderId){pcpOrderId=orderId;view="pcp"}
-    else{view="compras";purchaseDetailId=null}
+    else{view=resolveAllowedView("compras")||"pcp";purchaseDetailId=null}
     await loadAll();
     toast(fabItems.length
       ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) em Compras":"")+"."
@@ -3718,7 +3928,7 @@ function quoteListHtml(list){
     <td><b>${money(t.subtotal)}</b><br><span class="muted">${money(t.custoUnitario)}/un</span></td>
     <td>${money(t.total)}<br><span class="muted">${money(t.precoUnitario)}/un</span></td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="quoteOpen('${x.id}')">Abrir</button>
-    ${x.production_order_id?`<button class="btn sec small" onclick="pcpOrderId='${x.production_order_id}';go('pcp')">Ver no PCP</button>`
+    ${x.production_order_id?(canAccessModule("pcp")?`<button class="btn sec small" onclick="pcpOrderId='${x.production_order_id}';go('pcp')">Ver no PCP</button>`:'<span class="muted">Ordem criada no PCP</span>')
       :`<button class="btn small" onclick="quoteConvertAsk('${x.id}')">Converter p/ PCP</button>`}
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('quotes','${x.id}','orçamento ${esc(x.code||"")}')">Excluir</button>`:""}</td></tr>`;
   }).join("")}</table>`;
@@ -3874,7 +4084,7 @@ function renderQuoteEditor(){
   const activeServices=D.service_rates.filter(s=>s.active!==false);
   let h=`<div class="panel">
   <div class="toolbar"><button class="btn sec" onclick="quoteEdit=null;render()">← Voltar aos orçamentos</button>
-  ${quoteEdit.production_order_id?`<button class="btn sec" onclick="pcpOrderId='${quoteEdit.production_order_id}';go('pcp')">Ver ordem no PCP</button>`:""}</div>
+  ${quoteEdit.production_order_id&&canAccessModule("pcp")?`<button class="btn sec" onclick="pcpOrderId='${quoteEdit.production_order_id}';go('pcp')">Ver ordem no PCP</button>`:""}</div>
   <h2>${quoteEdit.id?"Editar orçamento":"Novo orçamento"} ${quoteBadge(hd.status)}${quoteEdit.production_order_id?' <span class="badge ok">Já convertido para o PCP</span>':""}</h2>
   <div class="grid3">
     ${f("Código","q_code","text",hd.code)}
@@ -4052,9 +4262,11 @@ async function quoteConvertConfirm(quoteId){
     }
     await sb.from("quotes").update({production_order_id:orderId,status:"Aprovado"}).eq("id",quoteId);
     await audit("converter_orcamento_pcp","quotes",quoteId,{codigo:x.code,ordem_pcp:orderId});
-    quoteConverting=null;quoteEdit=null;pcpOrderId=orderId;view="pcp";
+    quoteConverting=null;quoteEdit=null;pcpOrderId=orderId;
+    view=resolveAllowedView("pcp")||"quotes";
     await loadAll();
-    toast("Orçamento aprovado e ordem criada no PCP.");
+    toast(canAccessModule("pcp")?"Orçamento aprovado e ordem criada no PCP."
+      :"Orçamento aprovado e ordem criada no PCP. Você não tem a aba PCP liberada para acompanhar a ordem.");
   }catch(e){
     toast("Erro ao converter: "+e.message+" — tente de novo, sem duplicar a ordem.");
   }
@@ -4158,52 +4370,136 @@ async function checkAccessAgain(){
     toast(profile.access_status==="Bloqueado"?"Seu acesso continua bloqueado.":"Ainda aguardando aprovação do administrador.");
   }
 }
+
+function accessModulesSummary(p){
+  if(p.role==="Administrador")return "Vê <b>todas as abas</b> (Administrador).";
+  const stored=normalizeAllowedModules(p.allowed_modules);
+  if(stored===null)
+    return p.access_status==="Pendente"
+      ?"Sugestão para aprovar: <b>Estoque</b>. Marque as abas que a pessoa vai usar e clique em Aprovar ou Salvar."
+      :"Vê <b>todas as abas</b> (ainda sem restrição gravada). Desmarque o que não for dela e clique em Salvar.";
+  if(!stored.length)return "<b>Nenhuma aba liberada</b> — a pessoa vê só a tela de aguardando liberação.";
+  return "Vê somente: <b>"+stored.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>."+
+    (stored.includes("quotes")&&!p.can_access_quotes
+      ?" Orçamentos está marcado, mas sem autorização de preços ela continua sem ver valores.":"");
+}
+function accessModuleChipsHtml(p){
+  const selected=selectedModulesForAdminForm(p);
+  const isAdm=p.role==="Administrador";
+  return MODULES.map(([k,label])=>`<label class="module-chip">
+    <input type="checkbox" name="acc-module-${p.id}" value="${k}"
+      ${selected.includes(k)?"checked":""} ${isAdm?"disabled":""}
+      onchange="accessModulesChanged('${p.id}')"> ${esc(label)}</label>`).join("");
+}
+function accessReadModules(profileId){
+  return MODULE_KEYS.filter(k=>{
+    const el=document.querySelector(`input[name="acc-module-${profileId}"][value="${k}"]`);
+    return el&&el.checked;
+  });
+}
+function accessModulesChanged(profileId){
+  const el=$("acc-modules-summary-"+profileId);if(!el)return;
+  const roleEl=$("acc-role-"+profileId);
+  if(roleEl&&roleEl.value==="Administrador"){
+    el.innerHTML="Vê <b>todas as abas</b> (Administrador).";return;
+  }
+  const mods=accessReadModules(profileId);
+  el.innerHTML=mods.length
+    ?"Vai ver somente: <b>"+mods.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>. Clique em Salvar para valer."
+    :"<b>Nenhuma aba marcada</b> — ao salvar, a pessoa vê só a tela de aguardando liberação.";
+}
+function accessSetModules(profileId,all){
+  document.querySelectorAll(`input[name="acc-module-${profileId}"]`).forEach(el=>{
+    if(!el.disabled)el.checked=!!all;
+  });
+  accessModulesChanged(profileId);
+}
+function accessRolePicked(profileId){
+  const roleEl=$("acc-role-"+profileId);if(!roleEl)return;
+  const isAdm=roleEl.value==="Administrador";
+  document.querySelectorAll(`input[name="acc-module-${profileId}"]`).forEach(el=>{
+    el.disabled=isAdm;if(isAdm)el.checked=true;
+  });
+  const quotesEl=$("acc-quotes-"+profileId);
+  if(quotesEl){quotesEl.disabled=isAdm;if(isAdm)quotesEl.checked=true}
+  accessModulesChanged(profileId);
+}
+function accessCollectChanges(profileId,statusOverride){
+  const target=D.profiles.find(p=>p.id===profileId);if(!target)return null;
+  const role=$("acc-role-"+profileId).value;
+  return{
+    access_status:statusOverride||$("acc-status-"+profileId).value,
+    job_function:$("acc-func-"+profileId).value||null,
+    role,
+    can_access_quotes:role==="Administrador"?true:$("acc-quotes-"+profileId).checked,
+    allowed_modules:role==="Administrador"?MODULE_KEYS.slice():accessReadModules(profileId)
+  };
+}
+
 function renderAdmin(){
   if(!isAdmin()){
-    $("view").innerHTML=`<div class="panel"><h2>🔐 Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app e a função de cada pessoa.</p></div>`;
+    $("view").innerHTML=`<div class="panel"><h2>🔐 Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app, a função de cada pessoa e quais abas ela pode usar.</p></div>`;
     return;
   }
   let h="";
   if(accessSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas/colunas de acesso ainda não criadas no banco.</b> Rode o arquivo <b>acesso-schema.sql</b> uma vez no SQL Editor do Supabase (depois dos schemas anteriores) e toque em Atualizar. Sem isso, aprovação/bloqueio e definições de função não serão salvos.</div>`;
+  if(modulesSchemaMissing)h+=`<div class="alert"><b>⚠ Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
   const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
-  h+=`<div class="panel"><h2>🔐 Acesso e funções — quem entra no app</h2>
-  <p class="muted">Novo usuário entra como <b>Consulta / Pendente</b> e só acessa o sistema depois da sua aprovação aqui. Defina a função, o nível e se a pessoa pode ver <b>orçamentos e preços de produção</b> (só Adm e quem ele autorizar; Almoxarife sem autorização não vê preços).</p>
-  ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b></div>`:""}
-  <table><tr><th>Pessoa</th><th>Acesso</th><th>Função / cargo</th><th>Nível</th><th>Orçamentos e preços</th><th>Cadastro</th><th>Ações</th></tr>
+  h+=`<div class="panel"><h2>🔐 Acesso e funções — quem entra e o que cada um vê</h2>
+  <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Estoque sugerido) e só acessa depois da sua aprovação. <b>Preços e orçamentos</b> continuam só para o Administrador e quem ele autorizar, mesmo com a aba Orçamentos marcada.</p>
+  ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b> Marque as abas de cada uma e clique em Aprovar.</div>`:""}
   ${D.profiles.map(p=>{
     const isSelf=p.id===currentUser.id;
     const funcs=(D.app_functions||[]).filter(fn=>fn.active!==false);
     const funcOptions=`<option value="">— sem função definida —</option>`+
       funcs.map(fn=>`<option value="${esc(fn.name)}" ${p.job_function===fn.name?"selected":""}>${esc(fn.name)}</option>`).join("")+
       (p.job_function&&!funcs.some(fn=>fn.name===p.job_function)?`<option value="${esc(p.job_function)}" selected>${esc(p.job_function)}</option>`:"");
-    return `<tr>
-    <td><b>${esc(p.name||"-")}</b>${isSelf?' <span class="badge ok">você</span>':""}</td>
-    <td>${accessBadge(p.access_status)}<br>
-      <select id="acc-status-${p.id}" style="margin-top:6px">${options(ACCESS_STATUS,p.access_status||"Aprovado")}</select></td>
-    <td><select id="acc-func-${p.id}" style="min-width:150px" onchange="accessFunctionPicked('${p.id}',this.value)">${funcOptions}</select></td>
-    <td><select id="acc-role-${p.id}">${options(BASE_ROLES,p.role)}</select></td>
-    <td>${p.role==="Administrador"
-      ?'<span class="badge ok">Sempre (Adm)</span><input type="checkbox" id="acc-quotes-'+p.id+'" checked disabled style="width:auto;margin-left:6px">'
-      :`<label style="font-weight:400"><input type="checkbox" id="acc-quotes-${p.id}" ${p.can_access_quotes?"checked":""} style="width:auto"> Autorizado pelo Adm</label>`}</td>
-    <td>${fmtDT(p.created_at)}</td>
-    <td style="white-space:nowrap">
+    return `<div class="access-user">
+    <div class="access-user-head">
+      <div><h3>${esc(p.name||"-")}${isSelf?' <span class="badge ok">você</span>':""}</h3>
+      <span class="muted">${esc(p.job_function||"Sem função definida")} · ${esc(p.role||"Consulta")} · cadastro ${fmtDT(p.created_at)}</span></div>
+      ${accessBadge(p.access_status)}
+    </div>
+    <div class="access-grid">
+      <div class="field"><label>Acesso</label>
+        <select id="acc-status-${p.id}">${options(ACCESS_STATUS,p.access_status||"Aprovado")}</select></div>
+      <div class="field"><label>Função / cargo</label>
+        <select id="acc-func-${p.id}" onchange="accessFunctionPicked('${p.id}',this.value)">${funcOptions}</select></div>
+      <div class="field"><label>Nível</label>
+        <select id="acc-role-${p.id}" onchange="accessRolePicked('${p.id}')">${options(BASE_ROLES,p.role)}</select></div>
+      <div class="field"><label>Orçamentos e preços</label>
+        <label style="font-weight:400;margin-top:9px"><input type="checkbox" id="acc-quotes-${p.id}"
+          ${p.role==="Administrador"||p.can_access_quotes?"checked":""} ${p.role==="Administrador"?"disabled":""} style="width:auto">
+          ${p.role==="Administrador"?"Sempre (Adm)":"Autorizado pelo Adm"}</label></div>
+    </div>
+    <div class="access-modules">
+      <div class="access-modules-head"><b>Abas que a pessoa pode usar</b>
+        <span class="access-quick">
+          <button type="button" class="btn sec small" onclick="accessSetModules('${p.id}',true)">Todas as abas</button>
+          <button type="button" class="btn sec small" onclick="accessSetModules('${p.id}',false)">Limpar</button>
+        </span></div>
+      <div class="module-chips">${accessModuleChipsHtml(p)}</div>
+      <p class="access-summary muted" id="acc-modules-summary-${p.id}">${accessModulesSummary(p)}</p>
+    </div>
+    <div class="access-actions">
       <button class="btn small" onclick="accessSavePerson('${p.id}')">Salvar</button>
       ${p.access_status!=="Aprovado"?`<button class="btn sec small" onclick="accessQuickStatus('${p.id}','Aprovado')">${p.access_status==="Bloqueado"?"Reativar":"Aprovar"}</button>`:""}
       ${p.access_status!=="Bloqueado"?`<button class="btn danger small" onclick="accessQuickStatus('${p.id}','Bloqueado')">Bloquear</button>`:""}
-    </td></tr>`;
-  }).join("")}</table></div>`;
+    </div>
+    </div>`;
+  }).join("")}</div>`;
   h+=renderAppFunctions();
-  h+=`<div class="panel"><h2>Backup e restauração</h2>
+  h+=`<details class="access-details"><summary>Backup e restauração (só Administrador)</summary>
   <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos, PCP, orçamentos e auditoria. Como contém preços, o backup é <b>só do Administrador</b>. Guarde o arquivo em local seguro.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="exportBackup()">Baixar backup JSON</button>
     <label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>
-  </div></div>`;
-  h+=`<div class="panel"><h2>Histórico de auditoria</h2>
-  <table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
+  </div></details>`;
+  h+=`<details class="access-details"><summary>Histórico de auditoria</summary>
+  <div style="overflow-x:auto"><table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
   ${D.audit_log.slice(0,300).map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(a.user_name||"-")}</td><td>${esc(a.action)}</td>
   <td>${esc(a.entity)}</td><td class="muted">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join("")}
-  </table>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</div>`;
+  </table></div>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</details>`;
   $("view").innerHTML=h;
 }
 function renderAppFunctions(){
@@ -4216,7 +4512,7 @@ function renderAppFunctions(){
     <td><input type="checkbox" id="fn-active-${fn.id}" ${fn.active!==false?"checked":""} style="width:auto"></td>
     <td style="white-space:nowrap"><button class="btn small" onclick="appFunctionSave('${fn.id}')">Salvar</button>
     <button class="btn danger small" onclick="deleteRow('app_functions','${fn.id}','função ${esc(fn.name)}')">Excluir</button></td></tr>`;
-  return `<div class="panel"><h2>Definições de função</h2>
+  return `<details class="access-details"><summary>Definições de função</summary>
   <p class="muted">Crie funções como PCP, Produção, Qualidade etc. Ao atribuir uma função a uma pessoa, o nível base e a autorização de orçamentos da função são aplicados como <b>sugestão editável</b> antes de salvar.</p>
   <table><tr><th>Função</th><th>Descrição</th><th>Nível base</th><th>Orçamentos</th><th>Ativa</th><th></th></tr>
   ${rows.map(rowHtml).join("")}
@@ -4227,7 +4523,7 @@ function renderAppFunctions(){
     <td><label style="font-weight:400"><input type="checkbox" id="fn-new-quotes" style="width:auto"> Pode ver preços</label></td>
     <td><input type="checkbox" id="fn-new-active" checked style="width:auto"></td>
     <td><button class="btn sec small" onclick="appFunctionSave(null)">Adicionar função</button></td></tr>
-  </table></div>`;
+  </table></details>`;
 }
 async function appFunctionSave(id){
   if(!isAdmin()){toast("Somente o Administrador define funções.");return}
@@ -4251,6 +4547,7 @@ function accessFunctionPicked(profileId,funcName){
   if(!fn)return;
   const roleEl=$("acc-role-"+profileId),quotesEl=$("acc-quotes-"+profileId);
   if(roleEl)roleEl.value=fn.base_role||"Consulta";
+  accessRolePicked(profileId);
   if(quotesEl&&!quotesEl.disabled)quotesEl.checked=!!fn.can_access_quotes;
   toast("Sugestão da função "+fn.name+" aplicada: nível "+(fn.base_role||"Consulta")+(fn.can_access_quotes?", com acesso a orçamentos.":", sem acesso a preços.")+" Confira e clique em Salvar.");
 }
@@ -4279,28 +4576,50 @@ async function accessApplyPerson(profileId,changes,actionLabel){
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
   const guard=accessGuardSoleAdmin(target,changes);
   if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
-  const {error}=await sb.from("profiles").update(changes).eq("id",profileId);
+  let {error}=await sb.from("profiles").update(changes).eq("id",profileId);
+  let modulesNotSaved=false;
+  if(error&&"allowed_modules" in changes&&/allowed_modules|schema cache|column/i.test(error.message||"")){
+    // Banco ainda sem a coluna de abas (modulos-schema.sql): salva o
+    // resto e avisa, em vez de travar aprovação/nível/função.
+    const semAbas={...changes};delete semAbas.allowed_modules;
+    ({error}=await sb.from("profiles").update(semAbas).eq("id",profileId));
+    if(!error){modulesNotSaved=true;modulesSchemaMissing=true}
+  }
   if(error){toast("Erro ao salvar acesso: "+error.message);return}
   await audit(actionLabel||"alterar_acesso","profiles",profileId,{
-    pessoa:target.name,antes:{acesso:target.access_status||"Aprovado",funcao:target.job_function||null,nivel:target.role,orcamentos:!!target.can_access_quotes},
+    pessoa:target.name,
+    antes:{acesso:target.access_status||"Aprovado",funcao:target.job_function||null,nivel:target.role,
+      orcamentos:!!target.can_access_quotes,abas:normalizeAllowedModules(target.allowed_modules)},
     depois:changes});
-  await loadAll();toast("Acesso atualizado.");
+  await loadAll();
+  if(modulesNotSaved){
+    toast("Salvo, mas as abas ainda não foram gravadas: rode o modulos-schema.sql no Supabase e salve de novo.");
+    return;
+  }
+  const mods=Array.isArray(changes.allowed_modules)?changes.allowed_modules:null;
+  toast("Acesso atualizado"+(target.name?": "+target.name:"")+
+    (changes.access_status==="Bloqueado"?" bloqueado."
+      :changes.role==="Administrador"?" vê todas as abas."
+      :mods?(mods.length?" vê somente "+mods.map(k=>MODULE_LABEL[k]).join(", ")+"."
+        :" ficou sem nenhuma aba liberada.") :"."));
 }
 async function accessSavePerson(profileId){
   if(!isAdmin()){toast("Somente o Administrador define quem entra no app.");return}
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
-  const changes={
-    access_status:$("acc-status-"+profileId).value,
-    job_function:$("acc-func-"+profileId).value||null,
-    role:$("acc-role-"+profileId).value,
-    can_access_quotes:$("acc-role-"+profileId).value==="Administrador"?true
-      :target.role==="Administrador"?false:$("acc-quotes-"+profileId).checked};
+  const changes=accessCollectChanges(profileId);
   const guard=accessGuardSoleAdmin(target,changes);
   if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
-  const risky=changes.access_status==="Bloqueado"||(target.role==="Administrador"&&changes.role!=="Administrador");
+  const noModules=changes.access_status==="Aprovado"&&changes.role!=="Administrador"
+    &&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length;
+  const risky=changes.access_status==="Bloqueado"||noModules
+    ||(target.role==="Administrador"&&changes.role!=="Administrador");
   if(risky){
     accessConfirmModal("Confirmar mudança de acesso",
-      "Você vai "+(changes.access_status==="Bloqueado"?"bloquear o acesso de ":"rebaixar o nível de ")+(target.name||"esta pessoa")+". Ela perde o acesso imediatamente. Continuar?",
+      changes.access_status==="Bloqueado"
+        ?"Você vai bloquear o acesso de "+(target.name||"esta pessoa")+". Ela perde o acesso imediatamente. Continuar?"
+        :noModules
+          ?(target.name||"Esta pessoa")+" vai ficar aprovada, mas sem nenhuma aba liberada: ela só verá a tela de aguardando liberação. Continuar?"
+          :"Você vai rebaixar o nível de "+(target.name||"esta pessoa")+". Continuar?",
       ()=>accessApplyPerson(profileId,changes,"alterar_acesso"));
     return;
   }
@@ -4313,11 +4632,22 @@ async function accessQuickStatus(profileId,status){
     const guard=accessGuardSoleAdmin(target,{access_status:status});
     if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
     accessConfirmModal("Bloquear acesso",
-      "Bloquear o acesso de "+(target.name||"esta pessoa")+" ao app? Ela não conseguirá ver nem lançar dados até ser reativada.",
+      "Bloquear o acesso de "+(target.name||"esta pessoa")+" ao app? Ela não conseguirá ver nem lançar dados até ser reativada. As abas marcadas ficam guardadas para quando reativar.",
       ()=>accessApplyPerson(profileId,{access_status:"Bloqueado"},"bloquear_acesso"));
     return;
   }
-  await accessApplyPerson(profileId,{access_status:"Aprovado"},
+  // Aprovar/Reativar já grava função, nível, preços e as abas marcadas.
+  const changes=accessCollectChanges(profileId,"Aprovado");
+  const guard=accessGuardSoleAdmin(target,changes);
+  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  if(changes.role!=="Administrador"&&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length){
+    accessConfirmModal("Aprovar sem nenhuma aba?",
+      (target.name||"Esta pessoa")+" vai ser aprovada, mas sem nenhuma aba marcada: ela só verá a tela de aguardando liberação. Continuar?",
+      ()=>accessApplyPerson(profileId,changes,
+        target.access_status==="Bloqueado"?"reativar_acesso":"aprovar_acesso"));
+    return;
+  }
+  await accessApplyPerson(profileId,changes,
     target.access_status==="Bloqueado"?"reativar_acesso":"aprovar_acesso");
 }
 async function changeRole(id,role){
@@ -5277,7 +5607,7 @@ async function saveSeparation(){
       {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length,ordem_compra:ocCode||null,
        ignorados:sepImport.stats?(num(sepImport.stats.ignoredZero)+num(sepImport.stats.ignoredBlank)):0});
     sepImport=null;uniMarkActiveDone();
-    closeModal();view="compras";separationDetailId=sepId;
+    closeModal();view=resolveAllowedView("compras")||"estoque";separationDetailId=sepId;
     await loadAll();toast("Separação salva."+purchaseMsg);
   }catch(e){
     sepImport.saving=false;
@@ -5658,6 +5988,14 @@ function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",mater
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
 function uniPanelHtml(context,compact){
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
+  // No Painel, o importador só oferece destino de aba liberada:
+  // quem não tem PCP/Orçamentos não recebe esses destinos.
+  const dashboardDests=context==="dashboard"?uniAllAllowedDestinations(profile):null;
+  if(context==="dashboard"&&!dashboardDests.length)return "";
+  const dashboardDestText=dashboardDests
+    ?"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho e abre a conferência certa para as suas abas liberadas ("+
+      dashboardDests.map(d=>esc(UNI_DEST_LABEL[d])).join(", ")+"). Arquivo de aba que você não tem não é importado por aqui."
+    :"";
   const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
@@ -5667,7 +6005,7 @@ function uniPanelHtml(context,compact){
       compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra. A <b>planilha de obra</b> entra automática pelas abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas).",
       employees:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de colaboradores</b>.",
       quotes:"Jogue o arquivo aqui: nesta aba ele entra como <b>orçamento</b> e abre o editor para conferência."}[context]||
-      "Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho se é LF, separação de material, orçamento, nota fiscal, materiais, EPIs ou colaboradores e abre a conferência certa."} <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
+      dashboardDestText} <b>Nada é salvo sem você conferir e confirmar.</b></p></div>
     <label class="btn uni-pick">Selecionar arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${context}')"></label></div>
     <div class="uni-drop" ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="uniDrop(event,'${context}')">
       <b>Arraste e solte aqui no PC</b><span>ou toque em Selecionar arquivo(s) no celular. Pode mandar vários de uma vez: eles entram em fila, um por um.</span>
@@ -5817,6 +6155,9 @@ function uniPickFiles(input,context,forceDestination){
 }
 function uniEnqueue(files,context,forceDestination){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(context==="dashboard"&&!uniAllAllowedDestinations(profile).length){
+    toast("Você não tem nenhuma aba de importação liberada. Fale com o Administrador.");return;
+  }
   uniQueueContext=context||view;
   files.forEach(file=>{
     uniQueue.push({id:"uni"+(++uniSeq)+Date.now().toString(36),file,fileName:file.name||"arquivo",
@@ -6054,6 +6395,16 @@ function uniGenericMaterialItems(text,rows,onlyEpi){
   return rowsToImportItems(uniTextToRows(text),onlyEpi);
 }
 function uniPrepareDestination(entry,destination){
+  if((entry.context||"dashboard")==="dashboard"&&!uniDestinationAllowed(destination,profile)){
+    const mod=uniDestinationModule(destination);
+    entry.payload=null;entry.status="escolha";entry.destination="choice";
+    entry.typeLabel="Documento de outra aba";entry.progress=100;
+    entry.options=uniAllAllowedDestinations(profile);
+    entry.message="Este arquivo é de "+(mod?MODULE_LABEL[mod]:"outra aba")+
+      ", aba que você não tem liberada, então ele não foi importado por aqui."+
+      (entry.options.length?" Se o reconhecimento estiver errado, escolha um destino das suas abas.":" Fale com o Administrador se precisar dessa aba.");
+    return entry;
+  }
   const fileName=entry.fileName,onlyEpi=destination==="epis"||uniContextOnlyEpi(entry.context);
   const text=entry.rawText||uniRowsToText(entry.rows);
   if(destination==="lf"){
@@ -6138,14 +6489,28 @@ function uniApplyClassification(entry,classification){
   if(classification.type==="unknown"){
     entry.status="escolha";entry.destination="unknown";entry.typeLabel="Documento não reconhecido";
     entry.progress=100;
+    entry.options=uniAllowedDestinationOptions(
+      ["lf","separation","materials","epis","employees","quote"],profile);
+    if(!entry.options.length){
+      entry.status="erro";entry.destination="unknown";
+      entry.message="Não reconheci o tipo com segurança e você não tem aba de importação liberada para escolher destino. Fale com o Administrador.";
+      return entry;
+    }
     entry.message="Não reconheci o tipo com segurança. Escolha o destino — o arquivo e o texto lido ficam guardados aqui.";
-    entry.options=["lf","separation","materials","epis","employees","quote"];
     return entry;
   }
   if(classification.ambiguous){
     entry.status="escolha";entry.destination="choice";entry.typeLabel="Documento ambíguo";
-    entry.progress=100;entry.options=classification.options;
-    entry.message="Pode ser "+classification.options.map(o=>UNI_DEST_LABEL[o]).join(" ou ")+". Escolha o destino para abrir a conferência certa.";
+    entry.progress=100;
+    entry.options=uniAllowedDestinationOptions(classification.options,profile);
+    if(!entry.options.length){
+      entry.status="erro";entry.destination="choice";
+      entry.message="Este arquivo parece ser de uma aba que você não tem liberada ("+
+        classification.options.map(o=>UNI_DEST_LABEL[o]).join(" ou ")+
+        "), então ele não foi importado por aqui. Fale com o Administrador se precisar dessa aba.";
+      return entry;
+    }
+    entry.message="Pode ser "+entry.options.map(o=>UNI_DEST_LABEL[o]).join(" ou ")+". Escolha o destino para abrir a conferência certa.";
     return entry;
   }
   let dest=classification.type;
@@ -6395,6 +6760,17 @@ function uniOpenResult(id){
   if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
   uniActiveId=id;uniModalOpen=false;
   if(entry.status==="escolha"||!entry.payload){renderUniChoice(entry);return}
+  const kindModule={lf:"pcp",quote:"quotes",employees:"employees",materials:"estoque"}[entry.payload.kind];
+  if(kindModule&&!canAccessModule(kindModule)){
+    entry.status="erro";
+    entry.message="Este arquivo é da aba "+MODULE_LABEL[kindModule]+", que você não tem liberada. Fale com o Administrador se precisar dela.";
+    renderUniQueue();return;
+  }
+  if(entry.payload.kind==="separation"&&!canAccessModule("compras")&&!canAccessModule("estoque")){
+    entry.status="erro";
+    entry.message="Lista de separação é de Compras/Estoque, abas que você não tem liberadas. Fale com o Administrador se precisar.";
+    renderUniQueue();return;
+  }
   entry.status="conferindo";
   if(entry.payload.kind==="lf"){
     pcpImport=entry.payload.data;pcpOrderId=null;view="pcp";
@@ -6418,7 +6794,8 @@ function uniOpenResult(id){
 }
 function renderUniChoice(entry){
   uniModalOpen=false;
-  const options=entry.options&&entry.options.length?entry.options:["lf","separation","materials","epis","employees","quote"];
+  const options=uniAllowedDestinationOptions(
+    entry.options&&entry.options.length?entry.options:["lf","separation","materials","epis","employees","quote"],profile);
   openModal(`<h2>Para onde vai este arquivo?</h2>
   <p class="muted"><b>${esc(entry.fileName)}</b><br>${esc(entry.message||"Escolha o destino para abrir a conferência certa. Nada é salvo sem conferir.")}</p>
   <div style="display:grid;gap:10px">
@@ -6431,6 +6808,10 @@ function renderUniChoice(entry){
 }
 function uniChooseDestination(id,destination){
   const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
+  if(!uniDestinationAllowed(destination,profile)){
+    toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
+    uniPrepareDestination(entry,destination);renderUniChoice(entry);return;
+  }
   uniPrepareDestination(entry,destination);
   uniOpenResult(id);
 }
