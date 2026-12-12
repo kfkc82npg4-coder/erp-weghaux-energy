@@ -46,6 +46,9 @@ th{color:#475569;background:#f8fafc}.thumb{width:44px;height:44px;object-fit:cov
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#e2e8f0}
 .badge.low{background:#fef3c7;color:#92400e}.badge.out{background:#fee2e2;color:#991b1b}.badge.ok{background:#dcfce7;color:#166534}
 .alert{padding:12px;border-radius:10px;margin-bottom:10px;background:#fffbeb;border:1px solid #fde68a}
+.offline-banner{display:none;background:#7c2d12;color:#fff;border-radius:10px;padding:11px 14px;margin-bottom:14px;font-weight:700;font-size:14px;line-height:1.4}
+.offline-banner.show{display:block}
+@media print{.offline-banner{display:none!important}}
 #menuBtn{display:none}
 @media(max-width:860px){aside{transform:translateX(-100%);transition:.2s}aside.open{transform:none}main{margin-left:0;padding:14px}#menuBtn{display:inline-block}}
 /* auth */
@@ -557,7 +560,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.0</button>
   </div>
 </section>
 
@@ -570,7 +573,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.0</button>
   </div>
 </section>
 
@@ -580,22 +583,23 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.5.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.5.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
         <button id="menuBtn" class="btn sec" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
         <div><h1 id="pageTitle">Painel</h1><div class="muted" id="pageContext">WEGHAUX ENERGY · Máquinas, Equipamentos e Soluções Industriais</div></div>
       </div>
-      <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
+      <button class="btn sec" onclick="refreshData()">↻ Atualizar</button>
     </header>
+    <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.5.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -609,9 +613,15 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.5.0";
+const APP_VERSION="1.6.0";
 const APP_BUILD_DATE="12/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.6.0",date:"12/12/2026",title:"Consulta offline (sem internet)",items:[
+    "Consulta offline: depois de abrir o sistema uma vez com internet (Wi-Fi ou 5G) e entrar com seu usuário, o aparelho guarda um retrato dos dados operacionais. Sem internet, o sistema abre direto nesse retrato, sem pedir login de novo, para consultar Estoque (busca, rua e saldo), separações, compras, colaboradores, PCP e relatórios.",
+    "Offline é só consulta: faixa \u201cSem internet \u2014 consulta offline\u201d mostra a data/hora dos dados, e cadastrar, editar, excluir e importar ficam desativados até a conexão voltar. Preços, orçamentos e a aba Acesso e funções nunca aparecem offline, e assinaturas e fotos não são guardadas no aparelho.",
+    "Ao voltar a internet, o sistema sai do modo offline sozinho, recarrega os dados atualizados e avisa. Lançar movimentação sem internet para sincronizar depois fica para uma próxima etapa.",
+    "Sair (logout) apaga o retrato offline do aparelho. O primeiro acesso continua precisando de internet e login."
+  ]},
   {version:"1.5.0",date:"12/12/2026",title:"Acesso por aba",items:[
     "Acesso por aba: Admin escolhe quais módulos cada pessoa vê.",
     "Na aba Acesso e funções, o Administrador marca em cada pessoa as abas liberadas — Painel, Estoque, Entradas e saídas, Colaboradores, PCP / Produção, Compras, Orçamentos e Relatórios — com botões Todas as abas e Limpar. Só as abas marcadas aparecem no menu da pessoa.",
@@ -713,6 +723,7 @@ function openVersionNews(){
 }
 renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
+let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
 let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Outros"];
 const $=id=>document.getElementById(id);
@@ -723,8 +734,209 @@ const fmtDT=v=>v?new Date(v).toLocaleString("pt-BR"):"-";
 const fmtD=v=>v?new Date(String(v).slice(0,10)+"T12:00:00").toLocaleDateString("pt-BR"):"-";
 const today=()=>new Date().toISOString().slice(0,10);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3600)}
-function canWrite(){return profile&&["Administrador","Almoxarife"].includes(profile.role)}
-function isAdmin(){return profile&&profile.role==="Administrador"}
+function canWrite(){return !offlineMode&&profile&&["Administrador","Almoxarife"].includes(profile.role)}
+function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
+
+/* ---------- consulta offline (v1.6.0) ----------
+   Retrato local (snapshot) dos dados operacionais já carregados
+   para ESTE usuário, salvo após loadAll() online. Sem internet o
+   app abre nesse retrato, somente leitura. Nunca entram no
+   retrato: preços/orçamentos (service_rates, quotes, quote_items,
+   quote_cost_lines, production_service_budgets,
+   purchase_item_budgets e o unit_value do material), audit_log,
+   app_functions, perfis de outras pessoas, assinaturas de EPI e
+   fotos (data URL). Nenhuma senha/token é gravado por nós: a
+   sessão continua sendo a do supabase-js. Logout apaga o retrato.
+   Lançar movimentação offline (fila de escrita) NÃO existe nesta
+   versão: é só consulta. */
+const OFFLINE_SNAPSHOT_KEY="weghaux_offline_snapshot_v1";
+const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items"];
+const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items"];
+const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","audit_log","app_functions","profiles"];
+function readOnlyMsg(){
+  return offlineMode
+    ?"Sem internet: consulta offline, alterações desativadas até reconectar."
+    :"Seu nível é Consulta (somente leitura).";
+}
+function isNetworkError(err){
+  const m=String((err&&err.message)||err||"").toLowerCase();
+  return /failed to fetch|network|fetch|load failed|internet|offline/.test(m);
+}
+function offlineBannerText(savedAt){
+  let when="-";
+  if(savedAt){
+    const d=new Date(savedAt);
+    if(!isNaN(d)){
+      const p=n=>String(n).padStart(2,"0");
+      when=p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes());
+    }
+  }
+  return "📴 Sem internet — consulta offline · dados de "+when+" · alterações desativadas até reconectar";
+}
+function updateOfflineBanner(){
+  const el=document.getElementById("offlineBanner");
+  if(!el)return;
+  el.textContent=offlineMode?offlineBannerText(offlineSnapshotAt):"";
+  el.classList.toggle("show",!!offlineMode);
+}
+function sanitizeOfflineRow(row){
+  if(!row||typeof row!=="object")return row;
+  const out={};
+  for(const k of Object.keys(row)){
+    if(["signature","photo_url","unit_value","unit_price","budgeted_amount","rate"].includes(k))continue;
+    const v=row[k];
+    if(typeof v==="string"&&v.length>200&&v.startsWith("data:"))continue;
+    out[k]=v;
+  }
+  return out;
+}
+function buildOfflineSnapshot(data,prof,user,savedAt,tables){
+  const useTables=tables||OFFLINE_TABLES;
+  const snapData={};
+  for(const t of useTables){
+    if(OFFLINE_EXCLUDED_TABLES.includes(t))continue;
+    snapData[t]=Array.isArray(data&&data[t])?data[t].map(sanitizeOfflineRow):[];
+  }
+  return {
+    v:1,
+    userId:user&&user.id,
+    savedAt:savedAt||new Date().toISOString(),
+    profile:{
+      id:prof&&prof.id,
+      name:(prof&&prof.name)||(user&&user.email)||"",
+      email:(user&&user.email)||"",
+      role:(prof&&prof.role)||"Consulta",
+      access_status:(prof&&prof.access_status)||"Aprovado",
+      allowed_modules:prof&&Array.isArray(prof.allowed_modules)?prof.allowed_modules.slice():null
+    },
+    data:snapData
+  };
+}
+function saveOfflineSnapshotTo(storage,snapshot){
+  // Tenta completo; se estourar a quota do aparelho, reduz para o
+  // núcleo operacional e depois só Estoque. Nunca quebra o app.
+  const levels=[
+    snapshot,
+    buildOfflineSnapshot(snapshot.data,snapshot.profile,{id:snapshot.userId,email:snapshot.profile.email},snapshot.savedAt,OFFLINE_CORE_TABLES),
+    buildOfflineSnapshot(snapshot.data,snapshot.profile,{id:snapshot.userId,email:snapshot.profile.email},snapshot.savedAt,["materials","tools"])
+  ];
+  for(let i=0;i<levels.length;i++){
+    try{
+      const raw=JSON.stringify(levels[i]);
+      if(i===0&&raw.length>4500000)continue;
+      storage.setItem(OFFLINE_SNAPSHOT_KEY,raw);
+      return i===0?"full":i===1?"core":"estoque";
+    }catch(e){/* quota: tenta o próximo nível */}
+  }
+  try{storage.removeItem(OFFLINE_SNAPSHOT_KEY)}catch(e){}
+  return null;
+}
+function saveOfflineSnapshot(){
+  if(offlineMode||!currentUser||!profile)return null;
+  if(profile.access_status&&profile.access_status!=="Aprovado")return null;
+  try{
+    const snap=buildOfflineSnapshot(D,profile,currentUser);
+    const level=saveOfflineSnapshotTo(localStorage,snap);
+    if(level)lastSyncAt=snap.savedAt;
+    return level;
+  }catch(e){console.warn("snapshot offline",e);return null}
+}
+function parseOfflineSnapshot(raw,expectedUserId){
+  if(!raw)return null;
+  let snap=null;
+  try{snap=typeof raw==="string"?JSON.parse(raw):raw}catch(e){return null}
+  if(!snap||snap.v!==1||!snap.userId||!snap.profile||!snap.data)return null;
+  if(expectedUserId&&snap.userId!==expectedUserId)return null;
+  if(snap.profile.access_status&&snap.profile.access_status!=="Aprovado")return null;
+  return snap;
+}
+function readOfflineSnapshot(expectedUserId){
+  try{return parseOfflineSnapshot(localStorage.getItem(OFFLINE_SNAPSHOT_KEY),expectedUserId||null)}
+  catch(e){return null}
+}
+function clearOfflineSnapshot(){
+  try{localStorage.removeItem(OFFLINE_SNAPSHOT_KEY)}catch(e){}
+  lastSyncAt=null;
+}
+function enterOfflineMode(snap){
+  if(!snap)return false;
+  offlineMode=true;
+  offlineSnapshotAt=snap.savedAt||null;
+  currentUser={id:snap.userId,email:snap.profile.email||""};
+  profile={...snap.profile,can_access_quotes:false};
+  Object.keys(D).forEach(k=>{D[k]=[]});
+  for(const t of OFFLINE_TABLES){
+    if(Array.isArray(snap.data[t]))D[t]=snap.data[t];
+  }
+  D.profiles=[profile];
+  modulesSchemaMissing=false;
+  const gate=document.getElementById("accessGate");if(gate)gate.style.display="none";
+  const auth=document.getElementById("auth");if(auth)auth.style.display="none";
+  const app=document.getElementById("app");if(app)app.style.display="block";
+  const ui=document.getElementById("userInfo");
+  if(ui)ui.innerHTML=esc(profile.name||profile.email)+"<br><b>"+esc(profile.role)+"</b> · Offline";
+  view=resolveAllowedView(view)||firstAllowedModule(profile)||"dashboard";
+  buildNav();
+  updateOfflineBanner();
+  render();
+  return true;
+}
+function showLoginOfflineMessage(){
+  const el=document.getElementById("authMsg");
+  if(el)el.textContent="📴 Sem internet e ainda sem dados guardados neste aparelho. Conecte uma vez com internet (Wi-Fi ou 5G), entre com seu usuário e o sistema passa a abrir em consulta offline quando a conexão cair.";
+}
+async function attemptReconnect(){
+  if(reconnecting)return;
+  if(!navigator.onLine){toast("Ainda sem internet — consulta offline.");updateOfflineBanner();return}
+  if(!sb){toast("Recarregue a página para reconectar.");return}
+  reconnecting=true;
+  try{
+    const {data,error}=await sb.auth.getSession();
+    const session=data&&data.session;
+    if(error||!session){
+      // Sessão expirada: volta para o login normalmente.
+      offlineMode=false;offlineSnapshotAt=null;updateOfflineBanner();
+      const app=document.getElementById("app");if(app)app.style.display="none";
+      const auth=document.getElementById("auth");if(auth)auth.style.display="block";
+      const el=document.getElementById("authMsg");
+      if(el)el.textContent="Conexão restabelecida, mas sua sessão expirou. Entre de novo para continuar.";
+      currentUser=null;profile=null;
+      return;
+    }
+    offlineMode=false;offlineSnapshotAt=null;updateOfflineBanner();
+    await enterApp(session.user);
+    if(!offlineMode)toast("Conexão restabelecida — dados atualizados.");
+  }catch(e){
+    console.warn("reconexão",e);
+    const snap=readOfflineSnapshot(currentUser&&currentUser.id);
+    if(snap)enterOfflineMode(snap);
+    toast("Ainda sem conexão com o servidor — consulta offline.");
+  }finally{reconnecting=false}
+}
+async function refreshData(){
+  if(offlineMode)return attemptReconnect();
+  if(!navigator.onLine){
+    const snap=readOfflineSnapshot(currentUser&&currentUser.id);
+    if(snap){enterOfflineMode(snap);toast("Sem internet — consulta offline.");return}
+  }
+  return loadAll();
+}
+function setupConnectivityListeners(){
+  if(connectivityListenersReady)return;
+  connectivityListenersReady=true;
+  window.addEventListener("offline",()=>{
+    if(profile&&currentUser&&document.getElementById("app")&&document.getElementById("app").style.display!=="none"){
+      offlineMode=true;
+      offlineSnapshotAt=lastSyncAt||offlineSnapshotAt||new Date().toISOString();
+      buildNav();updateOfflineBanner();render();
+      toast("Sem internet — consulta offline.");
+    }
+  });
+  window.addEventListener("online",()=>{
+    if(offlineMode)attemptReconnect();
+  });
+}
+
 
 /* ---------- acesso por aba/módulo (v1.5.0) ----------
    profiles.allowed_modules (text[] no banco):
@@ -759,11 +971,12 @@ function priceAuthorizedForProfile(p){
 function allowedModulesForProfile(p){
   const prof=p===undefined?profile:p;
   if(!isApprovedForModules(prof))return [];
-  if(prof.role==="Administrador")return MODULE_KEYS.slice();
+  if(prof.role==="Administrador")return MODULE_KEYS.filter(k=>k!=="quotes"||!offlineMode);
   const stored=normalizeAllowedModules(prof.allowed_modules);
   const modules=stored===null?MODULE_KEYS.slice():stored;
   // Aba Orçamentos marcada sem autorização de preços não libera valores.
-  return modules.filter(k=>k!=="quotes"||priceAuthorizedForProfile(prof));
+  // Offline, Orçamentos some para todo mundo: preço nunca vai ao aparelho.
+  return modules.filter(k=>k!=="quotes"||(!offlineMode&&priceAuthorizedForProfile(prof)));
 }
 function selectedModulesForAdminForm(p){
   // O que os chips mostram para o Admin editar (seleção gravada,
@@ -777,6 +990,7 @@ function selectedModulesForAdminForm(p){
 }
 function canAccessModule(key,p){
   if(key==="admin"){
+    if(offlineMode)return false;
     const prof=p===undefined?profile:p;
     return isApprovedForModules(prof)&&prof.role==="Administrador";
   }
@@ -865,6 +1079,15 @@ async function init(){
   const cfg=getConfig();
   if(!cfg){$("configBox").style.display="block";$("loginBox").style.display="none";return}
   $("configBox").style.display="none";$("loginBox").style.display="block";
+  setupConnectivityListeners();
+  if(!window.supabase){
+    // Script do CDN não carregou (sem internet e sem cache ainda):
+    // abre na consulta offline se houver retrato guardado.
+    const snap=readOfflineSnapshot();
+    if(snap){enterOfflineMode(snap);return}
+    showLoginOfflineMessage();
+    return;
+  }
   sb=window.supabase.createClient(cfg.url,cfg.key);
   const isRecovery=location.hash.includes("type=recovery")||location.search.includes("type=recovery");
   sb.auth.onAuthStateChange(async(event,session)=>{
@@ -873,15 +1096,25 @@ async function init(){
       $("authMsg").textContent="Digite sua nova senha no campo Senha e clique em Salvar nova senha.";
       return;
     }
-    if(session&&!currentUser) await enterApp(session.user);
+    if(session&&!currentUser&&!offlineMode) await enterApp(session.user);
   });
-  const {data}=await sb.auth.getSession();
-  if(isRecovery&&data.session){
+  let session=null;
+  try{
+    const {data}=await sb.auth.getSession();
+    session=data&&data.session;
+  }catch(e){console.warn("sessão",e)}
+  if(isRecovery&&session){
     $("saveNewPassBtn").style.display="block";
     $("authMsg").textContent="Digite sua nova senha no campo Senha e clique em Salvar nova senha.";
     return;
   }
-  if(data.session) await enterApp(data.session.user);
+  if(!navigator.onLine){
+    const snap=readOfflineSnapshot(session?session.user.id:null);
+    if(snap){enterOfflineMode(snap);return}
+    showLoginOfflineMessage();
+    return;
+  }
+  if(session) await enterApp(session.user);
 }
 async function doSignUp(){
   const email=$("authEmail").value.trim(),password=$("authPass").value,name=$("authName").value.trim();
@@ -893,6 +1126,11 @@ async function doSignUp(){
   if(data.session) await enterApp(data.session.user);
 }
 async function doLogin(){
+  if(!navigator.onLine){
+    const snap=readOfflineSnapshot();
+    if(snap){enterOfflineMode(snap);return}
+    showLoginOfflineMessage();return;
+  }
   const {data,error}=await sb.auth.signInWithPassword({email:$("authEmail").value.trim(),password:$("authPass").value});
   if(error){$("authMsg").textContent=error.message;return}
   await enterApp(data.user);
@@ -913,10 +1151,26 @@ async function doUpdatePassword(){
   history.replaceState(null,"",location.pathname);
   if(data.user) await enterApp(data.user);
 }
-async function doLogout(){await sb.auth.signOut();location.reload()}
+async function doLogout(){
+  clearOfflineSnapshot();
+  offlineMode=false;offlineSnapshotAt=null;
+  try{
+    if(sb)await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,1500))]);
+  }catch(e){console.warn("logout",e)}
+  location.reload();
+}
 async function enterApp(user){
+  if(!navigator.onLine){
+    const snapOff=readOfflineSnapshot(user&&user.id);
+    if(snapOff){enterOfflineMode(snapOff);return}
+    showLoginOfflineMessage();return;
+  }
   currentUser=user;
-  let {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  let {data:prof,error:profError}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(profError&&isNetworkError(profError)){
+    const snapOff=readOfflineSnapshot(user.id);
+    if(snapOff){enterOfflineMode(snapOff);return}
+  }
   if(!prof){
     const name=localStorage.getItem("weghaux_pending_name")||user.email;
     const ins=await sb.from("profiles").insert({id:user.id,name,role:"Consulta"}).select().single();
@@ -926,6 +1180,7 @@ async function enterApp(user){
   profile=prof||{name:user.email,role:"Consulta"};
   if(profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   modulesSchemaMissing=!!prof&&!("allowed_modules" in prof);
+  offlineMode=false;offlineSnapshotAt=null;updateOfflineBanner();
   $("accessGate").style.display="none";
   $("auth").style.display="none";$("app").style.display="block";
   $("userInfo").innerHTML=esc(profile.name||user.email)+"<br><b>"+esc(profile.role)+"</b>";
@@ -935,7 +1190,12 @@ async function enterApp(user){
 
 /* ---------- dados ---------- */
 async function loadAll(){
+  if(offlineMode){updateOfflineBanner();return}
   if(!sb)return;
+  if(!navigator.onLine){
+    const snapOff=readOfflineSnapshot(currentUser&&currentUser.id);
+    if(snapOff){enterOfflineMode(snapOff);return}
+  }
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   if(profile&&!allowedModulesForProfile(profile).length){
     // Aprovado mas sem nenhuma aba liberada: não carrega dado nenhum,
@@ -955,6 +1215,7 @@ async function loadAll(){
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
   const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets"];
   const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items",...priceTables];
+  let loadNetworkError=false,loadSuccessCount=0;
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
     // (sem erro feio, sem dado de preço no aparelho).
@@ -963,6 +1224,7 @@ async function loadAll(){
     if(!tableAllowedForProfile(t)){D[t]=[];continue}
     const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
     if(error){console.warn(t,error);
+      if(isNetworkError(error))loadNetworkError=true;
       if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else if(t.startsWith("purchase_")||t==="material_separations"||t==="separation_items")comprasSchemaMissing=true;
       else if(t.startsWith("production_"))pcpSchemaMissing=true;
@@ -970,15 +1232,21 @@ async function loadAll(){
       else if(t==="app_functions")accessSchemaMissing=true;
       else toast("Erro ao carregar "+t+": "+error.message);
       D[t]=[]}
-    else D[t]=data||[];
+    else{D[t]=data||[];loadSuccessCount++}
   }
   // perfil pode ter mudado de nível/acesso/autorização
   const mine=D.profiles.find(p=>p.id===currentUser.id);
   if(mine){profile=mine;modulesSchemaMissing=!("allowed_modules" in mine);$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   costCenterSchemaMissing=D.production_orders.length>0&&!D.production_orders.some(o=>Object.prototype.hasOwnProperty.call(o,"cost_center"));
+  if(loadNetworkError&&loadSuccessCount===0){
+    const snapOff=readOfflineSnapshot(currentUser&&currentUser.id);
+    if(snapOff){enterOfflineMode(snapOff);return}
+  }
   buildNav();
   render();
+  // Retrato para a consulta offline: só com carga online íntegra.
+  if(!loadNetworkError)saveOfflineSnapshot();
 }
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
@@ -1012,6 +1280,7 @@ function renderWaitingModules(){
 }
 function render(){
   document.body.classList.remove("compact-print");
+  updateOfflineBanner();
   // Guarda de rota: aba não liberada nunca renderiza, mesmo se o
   // estado interno apontar para ela. Sem aba nenhuma, tela de espera.
   if(profile&&isApprovedForModules(profile)){
@@ -1194,9 +1463,10 @@ async function applyPhoto(form,obj,current){
   return obj;
 }
 function writeBtn(label,onclick){
-  return canWrite()?`<button class="btn" onclick="${onclick}">${label}</button>`:'<span class="muted">Seu nível é Consulta (somente leitura).</span>';
+  return canWrite()?`<button class="btn" onclick="${onclick}">${label}</button>`:'<span class="muted">'+readOnlyMsg()+'</span>';
 }
 async function saveRow(table,obj,id,actionLabel){
+  if(offlineMode){toast(readOnlyMsg());return null}
   let res;
   if(id)res=await sb.from(table).update(obj).eq("id",id).select().single();
   else res=await sb.from(table).insert(obj).select().single();
@@ -1392,7 +1662,7 @@ function toolStatusBadge(t){
   return `<span class="badge ${cls}">${esc(st)}</span>`;
 }
 function newStockItemForm(){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   openModal(`<h2>Novo item de estoque</h2>
   <p class="muted">Escolha o tipo do item. Material, EPI e ferramenta ficam todos na aba Estoque.</p>
   <div class="new-item-choices">
@@ -1412,7 +1682,7 @@ function ruaFilterOptions(){
 }
 function toolsRuaSchemaMissing(){return D.tools.length>0&&!("location" in D.tools[0])}
 async function adjustStockRua(kind,id){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const item=kind==="tool"?toolById(id):matById(id);if(!item)return;
   const v=prompt("Rua de \""+item.description+"\" no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2). Deixe vazio para limpar:",ruaOf(item));
   if(v===null)return;
@@ -1569,7 +1839,7 @@ function renderEstoque(){
    Retirar (saída/entrega/empréstimo) diminui e devolver/entrada aumenta
    automaticamente nos fluxos existentes. */
 async function adjustStockQuantity(kind,id){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   if(kind==="tool"){
     const t=toolById(id);if(!t)return;
     const v=prompt("Quantidade total de \""+t.description+"\" (emprestado agora: "+Math.max(0,num(t.quantity_total)-num(t.quantity_available))+"):",num(t.quantity_total));
@@ -1834,7 +2104,7 @@ function loadSheetJS(){
   });
 }
 function pickImportFile(kind,onlyEpi){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const input=document.createElement("input");
   input.type="file";
   input.accept=kind==="sheet"?".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel":".xml,.pdf,text/xml,application/xml,application/pdf";
@@ -1844,7 +2114,7 @@ function pickImportFile(kind,onlyEpi){
   input.click();
 }
 async function handleMaterialImportFile(file,kind,onlyEpi){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const name=file.name||"arquivo";
   try{
     toast("Lendo "+name+"...");
@@ -2110,7 +2380,7 @@ async function toolWriteWithRua(payload,existingId){
 }
 async function saveMaterialImport(){
   if(!matImport||matImport.saving)return;
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   collectMaterialImport();
   const invalid=matImport.items.map((i,idx)=>[idx,importItemErrors(i)]).filter(x=>x[1].length);
   if(invalid.length){renderMaterialImportReview();toast("Corrija ou remova as linhas com erro antes de importar.");return}
@@ -2940,7 +3210,7 @@ async function extractPdfText(file){
 }
 async function importLF(input){
   const file=input.files&&input.files[0];if(!file)return;
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   toast("Lendo o PDF da LF...");
   try{
     const raw=await extractPdfText(file);
@@ -2953,7 +3223,7 @@ async function importLF(input){
   input.value="";
 }
 function manualLF(){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   pcpImport={order:{reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",order_date:today(),delivery_date:null,total_weight:null,source_file_name:"",notes:""},
     items:[{item_code:"01",quantity:null,unit:"CJ",description:"",drawing_number:"",weight:null,acquisition:"F",packaging:"",supplier:"",status:"Pendente",notes:""}],
     rawText:"",lowText:false};
@@ -3093,7 +3363,7 @@ async function lfCancelConfirm(){
 }
 function lfCancel(){lfCancelAsk()}
 async function lfSave(){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   collectLF();
   const o=pcpImport.order;
   const items=pcpImport.items.filter(i=>i.description);
@@ -3259,7 +3529,7 @@ function renderPartnersSection(){
   h+=`<div class="toolbar">
     <input placeholder="Buscar parceiro, CNPJ, contato ou cidade..." value="${esc(partnerSearch)}" oninput="partnerSearch=this.value;renderPartnerListOnly()">
     <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os processos")}</select>
-    ${canWrite()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>':'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+    ${canWrite()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>':'<span class="muted">'+readOnlyMsg()+'</span>'}
   </div>
   <div id="partnerList">${partnerListHtml()}</div></div>`;
   return h;
@@ -3268,7 +3538,7 @@ function renderPartnerListOnly(){
   const el=$("partnerList");if(el)el.innerHTML=partnerListHtml();
 }
 function partnerForm(id){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const p=id?partnerById(id):{service_type:"Usinagem",active:true};
   if(id&&!p)return;
   openModal(`<h2>${id?"Editar":"Novo"} parceiro terceirizado</h2>
@@ -3355,7 +3625,7 @@ function renderPCP(){
   ${canWrite()?`<div class="toolbar">
     <label class="btn" style="margin:0">📄 Importar PDF da LF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="importLF(this)"></label>
     <button class="btn sec" onclick="manualLF()">Preencher manualmente</button>
-  </div>`:'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+  </div>`:'<span class="muted">'+readOnlyMsg()+'</span>'}
   ${pcpImport?renderLFConference():""}
   </div>`;
   const q=pcpSearch.toLowerCase();
@@ -3570,7 +3840,7 @@ function renderOrderServices(o,items){
   return h;
 }
 function serviceForm(orderId,serviceId){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const items=D.production_items.filter(i=>i.order_id===orderId);
   const s=serviceId?(D.production_services||[]).find(x=>x.id===serviceId):null;
   if(serviceId&&!s)return;
@@ -3798,7 +4068,7 @@ function renderPCPDetail(orderId){
       </div>
     </div>
     <button class="btn" onclick="pcpSaveStep('${s.id}')">Salvar apontamento</button>`
-    :'<span class="muted">Seu nível é Consulta (somente leitura).</span>'}
+    :'<span class="muted">'+readOnlyMsg()+'</span>'}
   </div>`).join(""):'<p class="muted">Nenhum processo nesta ordem. Rode o parceiros-schema.sql para normalizar as etapas.</p>'}
   ${legacySteps.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Histórico de etapas antigas com apontamento (${legacySteps.length})</summary>
     <table><tr><th>Etapa antiga</th><th>Status</th><th>Responsável</th><th>Qtd feita</th><th>Início / fim</th></tr>
@@ -3854,7 +4124,7 @@ let quoteEdit=null, quoteSearch="", quoteStatusFilter="", quotesSchemaMissing=fa
 const QUOTE_STATUS=["Rascunho","Enviado","Aprovado","Recusado"];
 const COST_TYPES=["Material","Serviço","Terceirizado","Setup","Transporte","Outro"];
 const SERVICE_UNITS=["hora","peça","kg","m","serviço","un"];
-function canSeePrices(){return !!(profile&&(profile.role==="Administrador"||profile.can_access_quotes===true))}
+function canSeePrices(){return !offlineMode&&!!(profile&&(profile.role==="Administrador"||profile.can_access_quotes===true))}
 function quoteKey(){return "k"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function quoteTotals(header,lines){
   const sum=types=>lines.filter(l=>types.includes(l.cost_type)).reduce((s,l)=>s+num(l.quantity)*num(l.unit_price),0);
@@ -4360,6 +4630,7 @@ function showAccessGate(){
 }
 async function checkAccessAgain(){
   if(!currentUser)return;
+  if(!navigator.onLine){toast("Sem internet — conecte para verificar a aprovação.");return}
   const {data}=await sb.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
   if(data)profile=data;
   if(isApprovedProfile(profile)){
@@ -4961,7 +5232,7 @@ function purchaseListHtml(list){
     ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','ordem de compra ${esc(ocCodeOf(r))}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
 }
 function purchaseRequestForm(id){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const r=id?(D.purchase_requests||[]).find(x=>x.id===id):{};
   openModal(`<h2>${id?"Editar":"Nova"} ordem de compra</h2><form id="f"><div class="grid2">
   ${field("Centro de custo / obra","cost_center","text",r.cost_center||"")}
@@ -5023,7 +5294,7 @@ function renderPurchaseDetail(id){
   $("view").innerHTML=h;
 }
 function purchaseItemForm(requestId,itemId){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const i=itemId?(D.purchase_items||[]).find(x=>x.id===itemId):{};
   const b=itemId?purchaseBudgetOf(itemId):null;
   openModal(`<h2>${itemId?"Editar":"Novo"} item de compra</h2><form id="f"><div class="grid2">
@@ -5069,7 +5340,7 @@ function purchaseItemForm(requestId,itemId){
   };
 }
 async function purchaseReceiveItem(itemId){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const i=(D.purchase_items||[]).find(x=>x.id===itemId);if(!i)return;
   if(i.stock_entry_movement_id||i.status==="Recebido"){toast("Este item já foi recebido e a entrada já foi lançada.");return}
   const qty=num(i.quantity_to_buy)||num(i.quantity_needed);
@@ -5442,7 +5713,7 @@ function parseSeparationText(text,fileName,rows){
   return {header:head,items,rawText:String(text||""),fileName:fileName||""};
 }
 function separationManual(){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   sepImport={header:{cost_center:"",client:"",service_name:"",responsible:profile.name||"",needed_date:null},
     items:[{item_code:"",description:"",quantity_requested:null,unit:"un",item_type:"",notes:""}],
     rawText:"",fileName:"",savedId:null,itemsSaved:false,purchaseDone:false};
@@ -5551,7 +5822,7 @@ function renderSeparationReview(){
 }
 async function saveSeparation(){
   if(!sepImport||sepImport.saving)return;
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   collectSeparation();
   // Confere o estoque de novo ao salvar, item a item.
   const items=sepImport.items.filter(i=>i.description).map(i=>({...i,
@@ -5660,7 +5931,7 @@ function renderSeparationDetail(id){
     </div>`}).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
 }
 async function deliverSeparation(id){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
   // Item já Separado/Entregue não baixa de novo (ferramenta não gera
   // movimentação, então o status é a trava contra baixa dupla).
@@ -5987,6 +6258,7 @@ function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
 function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",materials:"Estoque",epis:"Estoque",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
 function uniPanelHtml(context,compact){
+  if(offlineMode)return "";
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
   // No Painel, o importador só oferece destino de aba liberada:
   // quem não tem PCP/Orçamentos não recebe esses destinos.
@@ -6154,7 +6426,7 @@ function uniPickFiles(input,context,forceDestination){
   if(files.length)uniEnqueue(files,context,forceDestination);
 }
 function uniEnqueue(files,context,forceDestination){
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   if(context==="dashboard"&&!uniAllAllowedDestinations(profile).length){
     toast("Você não tem nenhuma aba de importação liberada. Fale com o Administrador.");return;
   }
@@ -6757,7 +7029,7 @@ async function uniProcessEntry(entry){
 }
 function uniOpenResult(id){
   const entry=uniQueue.find(e=>e.id===id);if(!entry)return;
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   uniActiveId=id;uniModalOpen=false;
   if(entry.status==="escolha"||!entry.payload){renderUniChoice(entry);return}
   const kindModule={lf:"pcp",quote:"quotes",employees:"employees",materials:"estoque"}[entry.payload.kind];
@@ -6921,7 +7193,7 @@ function employeeImportPayload(item){
 }
 async function saveEmployeeImport(){
   if(!empImport||empImport.saving)return;
-  if(!canWrite()){toast("Seu nível é Consulta (somente leitura).");return}
+  if(!canWrite()){toast(readOnlyMsg());return}
   collectEmployeeImport();
   const invalid=empImport.items.map((i,idx)=>[idx,employeeImportErrors(i)]).filter(x=>x[1].length);
   if(invalid.length){renderEmployeeImportReview();toast("Corrija ou remova as linhas com erro antes de importar.");return}
