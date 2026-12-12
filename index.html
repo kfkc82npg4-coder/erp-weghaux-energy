@@ -402,6 +402,90 @@ table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
 .new-item-choices .btn{text-align:left;min-height:52px}
 @media(max-width:700px){.seg{display:flex;width:100%}.seg button{flex:1 1 40%}}
 
+/* ---------- estoque simplificado estilo SAP (v1.4.0) ---------- */
+.sap-panel{padding:16px 18px}
+.sap-topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sap-topbar .btn{min-height:42px;display:inline-flex;align-items:center}
+.sap-import{margin:0;cursor:pointer}
+.sap-drop-hint{flex:1 1 260px;font-size:13px}
+.sap-panel.dragging{outline:2px dashed var(--blue);outline-offset:-6px;background:#f2f8fe}
+.sap-strip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;margin-bottom:12px;background:#eef4fa;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:#33475e}
+.sap-strip b{color:var(--navy);font-size:15px}
+.sap-strip .sap-bad{color:var(--bad)}
+.sap-sep{color:#b8c7d8}
+.sap-strip-btn{background:none;border:0;padding:2px 4px;cursor:pointer;font:inherit;color:inherit;border-radius:6px}
+.sap-strip-btn:hover{background:#dce8f5;text-decoration:underline}
+.sap-search-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sap-search-wrap{position:relative;flex:1 1 340px}
+.sap-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.sap-search{width:100%;min-height:52px;padding:12px 44px 12px 44px;font-size:16px;border:2px solid #bcd2e8;border-radius:12px;background:#fff}
+.sap-search:focus{border-color:var(--sky);box-shadow:var(--ring)}
+.sap-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:#e8eff6;color:var(--navy);font-weight:800;cursor:pointer}
+.sap-clear:hover{background:#dce8f5}
+.sap-count{font-weight:750;color:var(--navy);white-space:nowrap;font-size:14px}
+.sap-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip-group{display:inline-flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:650;font-size:13.5px;padding:8px 13px;min-height:38px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:#bcd2e8;background:#f4f8fc}
+.chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.sap-rua{width:auto;min-width:170px;min-height:38px;padding:7px 10px;border-radius:999px;font-weight:650;color:var(--navy)}
+.sap-table-wrap{overflow-x:auto}
+.panel table.sap{min-width:0;width:100%;font-size:13.5px}
+table.sap th,table.sap td{padding:7px 9px}
+table.sap tbody tr{transition:background .1s ease}
+.sap-th{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;font-weight:750}
+.sap-th:hover{color:var(--navy3);text-decoration:underline}
+.sap-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap}
+.sap-item{display:flex;gap:10px;align-items:center;min-width:200px}
+.sap-thumb{width:30px;height:30px;border-radius:7px;flex:0 0 auto}
+.sap-sub{color:var(--mut);font-size:12px;margin-top:1px}
+.sap-num{text-align:right;white-space:nowrap}
+th.sap-num{text-align:right}
+.sap-saldo{font-size:16px;font-weight:800;color:var(--navy)}
+.sap-saldo.bad{color:var(--bad)}
+.sap-saldo.low{color:var(--warn)}
+.sap-saldo-sub{color:var(--mut);font-size:12px;margin-left:4px}
+.sap-actions{text-align:right;white-space:nowrap}
+.sap-actions .btn.small{min-height:34px;padding:5px 10px}
+.sap-dots{font-weight:900;min-width:36px;margin-left:6px}
+.sap-empty{text-align:center;color:var(--mut);padding:26px 12px!important}
+.sap-pager{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px;font-size:13.5px;color:#33475e}
+.sap-perpage{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:13px}
+.sap-perpage select{width:auto;min-height:36px;padding:5px 8px}
+.sap-menu{position:fixed;z-index:80;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-md);padding:6px;display:flex;flex-direction:column}
+.sap-menu-item{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;min-height:42px;border-radius:8px;font:inherit;font-weight:600;color:var(--navy);cursor:pointer}
+.sap-menu-item:hover{background:#eef4fa}
+.sap-menu-item.danger{color:var(--bad)}
+.sap-menu-item.danger:hover{background:#fee2e2}
+@media(max-width:700px){
+  .sap-panel{padding:13px 12px}
+  .sap-topbar .btn{flex:1 1 auto;justify-content:center;min-height:46px}
+  .sap-drop-hint{display:none}
+  .sap-search{min-height:50px;font-size:16px}
+  .sap-rua{flex:1 1 100%}
+  .sap-table-wrap{overflow:visible}
+  .panel table.sap,table.sap{min-width:0}
+  table.sap thead{display:none}
+  table.sap tbody tr{display:block;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:rgba(255,255,255,.97)}
+  table.sap tbody tr:nth-child(even) td{background:transparent}
+  table.sap td{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed #e4ebf2;padding:6px 0;text-align:right}
+  table.sap td:last-child{border-bottom:0}
+  table.sap td::before{content:attr(data-label);font-size:11px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;color:#7d93ab;text-align:left;flex:0 0 auto}
+  table.sap td[data-label="Item"]{text-align:left}
+  table.sap td[data-label="Item"]::before{display:none}
+  .sap-item{min-width:0}
+  .sap-actions{justify-content:flex-end}
+  .sap-actions::before{margin-right:auto}
+  .sap-actions .btn.small{min-height:40px}
+}
+@media print{
+  .sap-topbar,.sap-search-row,.sap-filters,.sap-pager,.sap-actions,.sap-menu,.sap-strip-btn{display:none!important}
+  table.sap thead{display:table-header-group}
+  table.sap tbody tr{display:table-row;border:0;padding:0;margin:0}
+  table.sap td{display:table-cell;border-bottom:1px solid #e4ebf2;padding:5px 7px;text-align:left}
+  table.sap td::before{display:none}
+}
+
 /* ---------- versão do sistema ---------- */
 .app-version{display:block;margin:16px auto 0;padding:6px 10px;background:transparent;border:0;color:#7d93ab;font-size:12px;font-weight:600;letter-spacing:.2px;cursor:pointer;border-radius:8px;min-height:36px}
 .app-version:hover{color:var(--navy);background:#eef4fb;text-decoration:underline}
@@ -448,7 +532,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec small" onclick="resetConfig()">Trocar configuração do Supabase</button>
     </div>
     <p id="authMsg" class="muted"></p>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
   </div>
 </section>
 
@@ -461,7 +545,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
   </div>
 </section>
 
@@ -471,12 +555,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.3.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.4.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.3.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.4.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -486,7 +570,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="loadAll()">↻ Atualizar</button>
     </header>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.3.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.4.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -500,9 +584,16 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.3.3";
-const APP_BUILD_DATE="11/12/2026";
+const APP_VERSION="1.4.0";
+const APP_BUILD_DATE="12/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.4.0",date:"12/12/2026",title:"Estoque simplificado estilo SAP",items:[
+    "Estoque simplificado estilo SAP: busca rápida, filtros e tabela enxuta.",
+    "Busca grande no topo da aba Estoque, encontrando na hora por código, item, categoria, rua, marca, patrimônio, tamanho e CA — com contador de resultados e atalho / ou Ctrl+K no PC para ir direto à busca.",
+    "Filtros rápidos combináveis: Todos, Materiais, EPIs e Ferramentas; Em estoque, Sem estoque e Abaixo do mínimo; e filtro por rua, incluindo Sem rua.",
+    "Tabela compacta e ordenável (código, item, rua e saldo), com saldo em destaque — vermelho quando zerado ou abaixo do mínimo — e 50 itens por página para não travar. No celular, cada item vira um cartão legível.",
+    "Ações organizadas: Novo item e Importar arquivo no topo, o restante em Mais ações, e as ações de cada item no botão ⋯. Nenhuma função foi removida: entrega de EPI, empréstimo, entrada, saída, quantidade, rua, importação com conferência e exclusão continuam iguais."
+  ]},
   {version:"1.3.3",date:"11/12/2026",title:"Correção ao editar material/ferramenta",items:[
     "Correção do erro 'photo_file' ao salvar material ou ferramenta: o campo de foto do formulário não é mais enviado para o banco. Editar quantidade, estoque mínimo, rua e os demais dados volta a salvar normalmente, com ou sem foto."
   ]},
@@ -731,7 +822,7 @@ function go(v){
   if(v==="materials"){estoqueFilter="materiais";v="estoque"}
   else if(v==="epis"){estoqueFilter="epis";v="estoque"}
   else if(v==="tools"){estoqueFilter="ferramentas";v="estoque"}
-  view=v;$("sidebar").classList.remove("open");render();
+  view=v;if(v==="estoque")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
 }
 function render(){
   document.body.classList.remove("compact-print");
@@ -922,21 +1013,161 @@ async function deleteRow(table,id,label){
 /* ---------- estoque unificado: materiais, EPIs e ferramentas ----------
    Uma aba só. EPIs continuam sendo materiais com categoria "EPIs" e
    ferramentas continuam na tabela tools — nenhuma tabela mudou. */
+/* ---------- estoque simplificado estilo SAP (v1.4.0) ----------
+   Busca grande no topo, chips de filtro combináveis, tabela densa
+   ordenável e paginação. Nenhuma função foi removida: cadastro,
+   importação com conferência, entrega de EPI, empréstimo, entrada/
+   saída, quantidade manual, rua manual e exclusão continuam iguais,
+   só reorganizados (ação principal visível + menu ⋯). */
 let estoqueFilter="todos", estoqueQuery="", estoqueRuaFilter="todas";
+let estoqueSituacao="todas", estoqueSortKey="codigo", estoqueSortDir=1;
+let estoquePage=1, estoquePerPage=50, estoqueAutoFocus=false;
+/* SAP-PURE-START — funções puras de busca/filtro/ordenação/paginação,
+   testadas em simulação Node com 362 itens fictícios. */
+function estoqueNorm(s){return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+function estoqueSituacaoOf(it){
+  if(num(it.saldo)<=0)return "sem";
+  if(it.minimo!=null&&num(it.minimo)>0&&num(it.saldo)<=num(it.minimo))return "abaixo";
+  return "em";
+}
+function estoqueAllItems(){
+  const items=[];
+  D.materials.forEach(m=>{
+    const epi=isEpiMaterial(m);
+    const it={kind:"material",typeKey:epi?"epis":"materiais",typeLabel:epi?"EPI":"Material",
+      id:m.id,code:m.code||"",description:m.description||"",category:m.category||"",
+      rua:ruaOf(m),ruaKey:ruaKey(m),saldo:num(m.quantity),minimo:num(m.min_stock),
+      unit:m.unit||"",raw:m};
+    it.search=estoqueNorm([it.code,it.description,it.category,it.typeLabel,it.rua||"sem rua",
+      m.brand,m.manufacturer,m.supplier,m.size,m.ca?"ca "+m.ca:"",m.notes,it.unit].filter(Boolean).join(" "));
+    items.push(it);
+  });
+  D.tools.forEach(t=>{
+    const it={kind:"tool",typeKey:"ferramentas",typeLabel:"Ferramenta",
+      id:t.id,code:t.code||"",description:t.description||"",category:"Ferramentas",
+      rua:ruaOf(t),ruaKey:ruaKey(t),saldo:num(t.quantity_available),minimo:null,
+      unit:"un",raw:t};
+    it.search=estoqueNorm([it.code,it.description,it.category,it.typeLabel,it.rua||"sem rua",
+      t.condition,t.status,t.notes].filter(Boolean).join(" "));
+    items.push(it);
+  });
+  return items;
+}
+function estoqueFilterItems(items,opts){
+  const tokens=estoqueNorm(opts.query||"").split(/\s+/).filter(Boolean);
+  return items.filter(it=>{
+    if(opts.type&&opts.type!=="todos"&&it.typeKey!==opts.type)return false;
+    if(opts.rua&&opts.rua!=="todas"&&it.ruaKey!==opts.rua)return false;
+    if(opts.situacao&&opts.situacao!=="todas"){
+      const s=estoqueSituacaoOf(it);
+      if(opts.situacao==="em"&&s==="sem")return false;
+      if(opts.situacao!=="em"&&s!==opts.situacao)return false;
+    }
+    return tokens.every(tok=>it.search.includes(tok));
+  });
+}
+function estoqueSortItems(items,key,dir){
+  const d=dir<0?-1:1;
+  const byCode=(a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true});
+  return [...items].sort((a,b)=>{
+    let r=0;
+    if(key==="item")r=String(a.description).localeCompare(String(b.description),"pt-BR",{numeric:true});
+    else if(key==="rua")r=String(a.rua||"￿").localeCompare(String(b.rua||"￿"),"pt-BR",{numeric:true});
+    else if(key==="saldo")r=num(a.saldo)-num(b.saldo);
+    else r=byCode(a,b);
+    return r!==0?r*d:byCode(a,b);
+  });
+}
+function estoquePaginate(items,page,perPage){
+  const total=items.length,totalPages=Math.max(1,Math.ceil(total/perPage));
+  const p=Math.min(Math.max(1,page||1),totalPages);
+  const start=total?(p-1)*perPage+1:0,end=Math.min(total,p*perPage);
+  return {page:p,totalPages,total,start,end,slice:items.slice((p-1)*perPage,p*perPage)};
+}
+/* SAP-PURE-END */
+function estoqueFocusSearch(){
+  const el=$("estoqueQ");if(!el)return;
+  el.focus();const v=el.value;el.setSelectionRange(v.length,v.length);
+}
+document.addEventListener("keydown",e=>{
+  if(view!=="estoque")return;
+  if($("modalWrap")&&$("modalWrap").style.display==="flex")return;
+  if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==="k"){e.preventDefault();estoqueFocusSearch();return}
+  if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&!document.activeElement?.isContentEditable){
+    e.preventDefault();estoqueFocusSearch();
+  }
+});
+function estoqueSearch(q){estoqueQuery=q;estoquePage=1;estoqueRefresh()}
+function estoqueClearSearch(){estoqueQuery="";estoquePage=1;const el=$("estoqueQ");if(el)el.value="";estoqueRefresh();estoqueFocusSearch()}
+function estoqueSetFilter(f){estoqueFilter=f;estoquePage=1;estoqueRefresh()}
+function estoqueSetRua(v){estoqueRuaFilter=v;estoquePage=1;estoqueRefresh()}
+function estoqueSetSituacao(s){estoqueSituacao=estoqueSituacao===s?"todas":s;estoquePage=1;estoqueRefresh()}
+function estoqueClearFilters(){
+  estoqueQuery="";estoqueRuaFilter="todas";estoqueSituacao="todas";estoquePage=1;
+  const el=$("estoqueQ");if(el)el.value="";estoqueRefresh();estoqueFocusSearch();
+}
+function estoqueSortBy(key){
+  if(estoqueSortKey===key)estoqueSortDir*=-1;else{estoqueSortKey=key;estoqueSortDir=1}
+  estoqueRefresh();
+}
+function estoqueGoPage(p){estoquePage=p;estoqueRefresh()}
+function estoqueSetPerPage(n){estoquePerPage=Number(n)||50;estoquePage=1;estoqueRefresh()}
+/* Menu flutuante ⋯ (ações do item e "Mais ações"): fecha ao clicar
+   fora, apertar Esc ou rolar a página. */
+let estoqueMenuEl=null,estoqueMenuActions=[],estoqueMenuBtn=null;
+function estoqueCloseMenu(){
+  if(estoqueMenuEl){estoqueMenuEl.remove();estoqueMenuEl=null}
+  if(estoqueMenuBtn){estoqueMenuBtn.dataset.menuOpen="";estoqueMenuBtn=null}
+  estoqueMenuActions=[];
+  document.removeEventListener("click",estoqueMenuOutside,true);
+  window.removeEventListener("scroll",estoqueCloseMenu,true);
+}
+function estoqueMenuOutside(e){if(estoqueMenuEl&&!estoqueMenuEl.contains(e.target)&&e.target!==estoqueMenuBtn&&!estoqueMenuBtn?.contains(e.target))estoqueCloseMenu()}
+function estoqueShowMenu(btn,items,extraHtml){
+  const wasOpen=estoqueMenuBtn===btn;estoqueCloseMenu();if(wasOpen)return;
+  btn.dataset.menuOpen="1";estoqueMenuBtn=btn;
+  estoqueMenuActions=items.map(i=>i.fn);
+  const menu=document.createElement("div");menu.className="sap-menu";menu.setAttribute("role","menu");
+  menu.innerHTML=items.map((i,idx)=>`<button type="button" role="menuitem" class="sap-menu-item${i.danger?" danger":""}" onclick="estoqueMenuPick(${idx})">${i.label}</button>`).join("")+(extraHtml||"");
+  document.body.appendChild(menu);estoqueMenuEl=menu;
+  const r=btn.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+  menu.style.left=Math.max(8,Math.min(r.right-mw,window.innerWidth-mw-8))+"px";
+  menu.style.top=(r.bottom+6+mh>window.innerHeight&&r.top-mh-6>0?r.top-mh-6:r.bottom+6)+"px";
+  setTimeout(()=>{document.addEventListener("click",estoqueMenuOutside,true);window.addEventListener("scroll",estoqueCloseMenu,true)},0);
+}
+function estoqueMenuPick(idx){const fn=estoqueMenuActions[idx];estoqueCloseMenu();if(fn)fn()}
+function estoqueItemMenu(btn,kind,id){
+  const it=estoqueAllItems().find(x=>x.kind===kind&&x.id===id);if(!it)return;
+  const epi=it.typeKey==="epis",tool=kind==="tool";
+  const items=[{label:"👁 Ver detalhes",fn:()=>tool?toolDetail(id):materialDetail(id)}];
+  if(canWrite()){
+    items.push({label:"✏️ Editar",fn:()=>tool?toolForm(id):materialForm(id,epi)});
+    items.push({label:"🔢 Quantidade",fn:()=>adjustStockQuantity(tool?"tool":"material",id)});
+    items.push({label:"📍 Rua",fn:()=>adjustStockRua(tool?"tool":"material",id)});
+    if(!tool&&!epi)items.push({label:"➕ Entrada",fn:()=>movementForm("entrada",id)});
+  }
+  if(isAdmin())items.push({label:"🗑 Excluir",danger:true,fn:()=>deleteRow(tool?"tools":"materials",id,it.description)});
+  estoqueShowMenu(btn,items);
+}
+function estoqueTopMenu(btn){
+  if(!canWrite())return;
+  const onlyEpi=estoqueFilter==="epis";
+  const items=[
+    {label:"Separação manual",fn:()=>separationManual()},
+    {label:"Entregar EPI",fn:()=>epiDeliveryForm()},
+    {label:"Emprestar ferramenta",fn:()=>loanForm()},
+    {label:"+ Entrada",fn:()=>movementForm("entrada")},
+    {label:"+ Saída",fn:()=>movementForm("saida")},
+    {label:"Importar planilha",fn:()=>pickImportFile("sheet",onlyEpi)},
+    {label:"Importar nota fiscal",fn:()=>pickImportFile("invoice",onlyEpi)},
+    {label:"Baixar modelo de planilha",fn:()=>downloadMaterialTemplate()}
+  ];
+  const fileLabel=`<label class="sap-menu-item" style="cursor:pointer">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="estoqueCloseMenu();uniPickFiles(this,'estoque','separation')"></label>`;
+  estoqueShowMenu(btn,items,fileLabel);
+}
 function ruaOf(item){return String(item&&item.location||"").trim()}
 function ruaKey(item){return ruaOf(item).toLowerCase()||"__sem_rua__"}
 function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">📍 ${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
-function estoqueSetRua(v){estoqueRuaFilter=v;estoqueApplyFilters()}
-function estoqueApplyFilters(){
-  const needle=String(estoqueQuery||"").toLowerCase();
-  document.querySelectorAll("#estoqueTable tr[data-search]").forEach(r=>{
-    const okQ=!needle||r.dataset.search.includes(needle);
-    const okRua=estoqueRuaFilter==="todas"||r.dataset.rua===estoqueRuaFilter;
-    r.style.display=(okQ&&okRua)?"":"none";
-  });
-}
-function estoqueSetFilter(f){estoqueFilter=f;renderEstoque()}
-function estoqueSearch(q){estoqueQuery=q;estoqueApplyFilters()}
 function isEpiMaterial(m){return m.category==="EPIs"||/^epi\b/i.test(String(m.category||""))}
 function caBadge(m){
   const d=daysUntil(m.ca_validity);
@@ -987,89 +1218,142 @@ async function adjustStockRua(kind,id){
   await audit("ajustar_rua",table,id,{item:item.description,rua:rua||null});
   await loadAll();toast(rua?"Rua atualizada: "+rua:"Rua limpa.");
 }
-function renderEstoque(){
-  const mats=D.materials.filter(m=>!isEpiMaterial(m));
-  const epis=D.materials.filter(isEpiMaterial);
-  const tools=D.tools;
-  const low=D.materials.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
-  const out=D.materials.filter(m=>num(m.quantity)<=0);
-  const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
-  const loaned=D.tool_loans.filter(l=>l.status==="Emprestada");
-  const totalQty=D.materials.reduce((sum,m)=>sum+num(m.quantity),0)+tools.reduce((sum,t)=>sum+num(t.quantity_available),0);
-  const cards=[[totalQty,"Quantidade total em estoque"],[low.length,"Estoque baixo"],[out.length,"Sem estoque"],[caAlerts.length,"EPIs com CA a vencer (30 dias)"],[loaned.length,"Ferramentas emprestadas"]];
-  const showPrices=canSeePrices();
-  const onlyEpiImport=estoqueFilter==="epis";
-  let h=uniPanelHtml("estoque",true);
-  h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
-  if(caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
-  const seg=[["todos","Todos",mats.length+epis.length+tools.length],["materiais","Materiais",mats.length],["epis","EPIs",epis.length],["ferramentas","Ferramentas",tools.length]];
-  h+=`<div class="panel"><div class="toolbar">
-    <div class="seg" role="tablist" aria-label="Tipo de item do estoque">${seg.map(([k,l,n])=>`<button type="button" class="${estoqueFilter===k?"active":""}" onclick="estoqueSetFilter('${k}')">${l} (${n})</button>`).join("")}</div>
-    <input id="estoqueQ" placeholder="Pesquisa por nome, código ou rua..." value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)">
-    <select id="estoqueRua" aria-label="Filtrar por rua" onchange="estoqueSetRua(this.value)">${ruaFilterOptions()}</select>
-    ${writeBtn("+ Novo item","newStockItemForm()")}
-    ${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque','separation')"></label>
-    <button class="btn sec" onclick="separationManual()">Separação manual</button>`:""}
-    ${canWrite()?`<button class="btn sec" onclick="epiDeliveryForm()">Entregar EPI</button>
-    <button class="btn sec" onclick="loanForm()">Emprestar ferramenta</button>
-    <button class="btn sec" onclick="movementForm('entrada')">+ Entrada</button>
-    <button class="btn sec" onclick="movementForm('saida')">+ Saída</button>
-    <button class="btn sec" onclick="pickImportFile('sheet',${onlyEpiImport})">Importar planilha</button>
-    <button class="btn sec" onclick="pickImportFile('invoice',${onlyEpiImport})">Importar nota fiscal</button>
-    <button class="btn sec" onclick="downloadMaterialTemplate()">Baixar modelo de planilha</button>`:""}
+function estoqueFiltersHtml(items){
+  const counts={todos:items.length,materiais:0,epis:0,ferramentas:0};
+  items.forEach(it=>counts[it.typeKey]++);
+  const base=estoqueFilterItems(items,{type:estoqueFilter,query:estoqueQuery,rua:estoqueRuaFilter,situacao:"todas"});
+  const sit={em:0,sem:0,abaixo:0};
+  base.forEach(it=>{const s=estoqueSituacaoOf(it);if(s!=="sem")sit.em++;if(s==="sem")sit.sem++;if(s==="abaixo")sit.abaixo++});
+  const chip=(active,label,onclick)=>`<button type="button" class="chip${active?" active":""}" aria-pressed="${active}" onclick="${onclick}">${label}</button>`;
+  const typeChips=[["todos","Todos"],["materiais","Materiais"],["epis","EPIs"],["ferramentas","Ferramentas"]]
+    .map(([k,l])=>chip(estoqueFilter===k,`${l} (${counts[k]})`,`estoqueSetFilter('${k}')`)).join("");
+  const sitChips=[["em","Em estoque"],["sem","Sem estoque"],["abaixo","Abaixo do mínimo"]]
+    .map(([k,l])=>chip(estoqueSituacao===k,`${l} (${sit[k]})`,`estoqueSetSituacao('${k}')`)).join("");
+  const hasActive=estoqueQuery||estoqueRuaFilter!=="todas"||estoqueSituacao!=="todas";
+  return `<div class="sap-filters">
+    <div class="chip-group" role="group" aria-label="Tipo de item">${typeChips}</div>
+    <div class="chip-group" role="group" aria-label="Situação do saldo">${sitChips}</div>
+    <select id="estoqueRua" class="sap-rua" aria-label="Filtrar por rua" onchange="estoqueSetRua(this.value)">${ruaFilterOptions()}</select>
+    ${hasActive?'<button type="button" class="btn sec small" onclick="estoqueClearFilters()">Limpar filtros</button>':""}
   </div>`;
-  const matRow=m=>{
-    const epi=isEpiMaterial(m);
-    const search=(m.code+" "+m.description+" "+m.category+" "+(epi?"epi":"material")+" "+(ruaOf(m)||"sem rua")).toLowerCase();
-    const detail=epi
-      ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}<br>${ruaBadge(m)}${m.size?' <span class="muted">tam. '+esc(m.size)+"</span>":""}`
-      : `${esc(m.category)}<br>${ruaBadge(m)} <span class="muted">mínimo ${num(m.min_stock)}</span>`;
-    return `<tr data-search="${esc(search)}" data-type="${epi?"epis":"materiais"}" data-rua="${esc(ruaKey(m))}">
-    <td>${m.photo_url?`<img class="thumb" src="${m.photo_url}">`:"—"}</td>
-    <td><span class="badge ${epi?"tipo-epi":"tipo-material"}">${epi?"EPI":"Material"}</span></td>
-    <td>${esc(m.code||"-")}</td>
-    <td><b>${esc(m.description)}</b><br><span class="muted">${esc(m.brand||m.manufacturer||"")} ${esc(m.size||"")}</span></td>
-    <td>${num(m.quantity)} ${esc(m.unit||"")}</td>
-    <td>${detail}</td>
-    ${showPrices?`<td>${money(m.unit_value)}</td>`:""}
-    <td>${stockBadge(m)}</td>
-    <td style="white-space:nowrap"><button class="btn sec small" onclick="materialDetail('${m.id}')">Ver</button>
-    ${canWrite()?`<button class="btn sec small" onclick="materialForm('${m.id}',${epi})">Editar</button>
-    <button class="btn sec small" onclick="adjustStockQuantity('material','${m.id}')">Quantidade</button>
-    <button class="btn sec small" onclick="adjustStockRua('material','${m.id}')">Rua</button>
-    ${epi?`<button class="btn sec small" onclick="epiDeliveryForm('${m.id}')">Entregar</button>`
-         :`<button class="btn sec small" onclick="movementForm('entrada','${m.id}')">Entrada</button><button class="btn sec small" onclick="movementForm('saida','${m.id}')">Saída</button>`}`:""}
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('materials','${m.id}','${esc(m.description)}')">Excluir</button>`:""}</td></tr>`;
-  };
-  const toolRow=t=>{
-    const search=(t.code+" "+t.description+" ferramenta "+(ruaOf(t)||"sem rua")).toLowerCase();
-    return `<tr data-search="${esc(search)}" data-type="ferramentas" data-rua="${esc(ruaKey(t))}">
-    <td>${t.photo_url?`<img class="thumb" src="${t.photo_url}">`:"—"}</td>
-    <td><span class="badge tipo-ferramenta">Ferramenta</span></td>
-    <td>${esc(t.code||"-")}</td>
-    <td><b>${esc(t.description)}</b></td>
-    <td>${num(t.quantity_available)} / ${num(t.quantity_total)}</td>
-    <td>Estado: ${esc(t.condition||"-")}<br>${ruaBadge(t)}</td>
-    ${showPrices?"<td>—</td>":""}
-    <td>${toolStatusBadge(t)}</td>
-    <td style="white-space:nowrap"><button class="btn sec small" onclick="toolDetail('${t.id}')">Ver</button>
-    ${canWrite()?`<button class="btn sec small" onclick="toolForm('${t.id}')">Editar</button>
-    <button class="btn sec small" onclick="adjustStockQuantity('tool','${t.id}')">Quantidade</button>
-    <button class="btn sec small" onclick="adjustStockRua('tool','${t.id}')">Rua</button>
-    <button class="btn sec small" onclick="loanForm('${t.id}')">Emprestar</button>`:""}
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('tools','${t.id}','${esc(t.description)}')">Excluir</button>`:""}</td></tr>`;
-  };
-  let rows=[];
-  if(estoqueFilter==="todos"||estoqueFilter==="materiais")rows=rows.concat(mats.map(matRow));
-  if(estoqueFilter==="todos"||estoqueFilter==="epis")rows=rows.concat(epis.map(matRow));
-  if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")rows=rows.concat(tools.map(toolRow));
-  h+=`<table id="estoqueTable"><tr><th>Foto</th><th>Tipo</th><th>Código</th><th>Descrição</th><th>Estoque / saldo</th><th>Rua / detalhe</th>${showPrices?"<th>Valor unit.</th>":""}<th>Situação</th><th>Ações</th></tr>
-  ${rows.join("")}
-  </table>${rows.length?"":'<p class="muted">Nenhum item neste filtro ainda. Use “+ Novo item” ou importe uma planilha/nota fiscal.</p>'}</div>`;
+}
+function estoqueSaldoHtml(it){
+  const bad=it.saldo<=0||(it.minimo!=null&&it.minimo>0&&it.saldo<it.minimo);
+  const low=!bad&&it.minimo!=null&&it.minimo>0&&it.saldo<=it.minimo;
+  let extra="";
+  if(it.kind==="tool"){
+    const total=num(it.raw.quantity_total),loaned=Math.max(0,total-it.saldo);
+    extra=`<span class="sap-saldo-sub">/ ${total}${loaned?` · ${loaned} emprestada(s)`:""}</span>`;
+  }
+  return `<span class="sap-saldo${bad?" bad":low?" low":""}">${it.saldo}</span>${extra}`;
+}
+function estoqueRowHtml(it,showPrices){
+  const m=it.raw,epi=it.typeKey==="epis",tool=it.kind==="tool";
+  const sub=tool
+    ? [esc(m.condition||""),toolStatusBadge(m)].filter(Boolean).join(" · ")
+    : epi
+      ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}${m.size?" · tam. "+esc(m.size):""}`
+      : [esc(it.category),esc(m.brand||m.manufacturer||"")].filter(Boolean).join(" · ");
+  let primary="";
+  if(canWrite()){
+    primary=tool?`<button class="btn sec small" onclick="loanForm('${it.id}')">Emprestar</button>`
+      :epi?`<button class="btn sec small" onclick="epiDeliveryForm('${it.id}')">Entregar</button>`
+      :`<button class="btn sec small" onclick="movementForm('saida','${it.id}')">Saída</button>`;
+  }else{
+    primary=`<button class="btn sec small" onclick="${tool?"toolDetail":"materialDetail"}('${it.id}')">Ver</button>`;
+  }
+  return `<tr>
+    <td data-label="Código" class="sap-code">${esc(it.code||"-")}</td>
+    <td data-label="Item"><div class="sap-item">${m.photo_url?`<img class="thumb sap-thumb" src="${m.photo_url}" alt="">`:""}<div><b>${esc(it.description)}</b>${sub?`<div class="sap-sub">${sub}</div>`:""}</div></div></td>
+    <td data-label="Tipo"><span class="badge tipo-${epi?"epi":tool?"ferramenta":"material"}">${it.typeLabel}</span></td>
+    <td data-label="Rua">${ruaBadge(m)}</td>
+    <td data-label="Saldo" class="sap-num">${estoqueSaldoHtml(it)}</td>
+    <td data-label="Mínimo" class="sap-num">${it.minimo==null?"—":it.minimo}</td>
+    <td data-label="Unidade">${esc(it.unit||"un")}</td>
+    ${showPrices?`<td data-label="Valor unit." class="sap-num">${tool?"—":money(m.unit_value)}</td>`:""}
+    <td data-label="Ações" class="sap-actions">${primary}<button type="button" class="btn sec small sap-dots" aria-label="Mais ações de ${esc(it.description)}" onclick="estoqueItemMenu(this,'${it.kind}','${it.id}')">⋯</button></td>
+  </tr>`;
+}
+function estoqueResultsHtml(items){
+  const filtered=estoqueSortItems(
+    estoqueFilterItems(items,{type:estoqueFilter,query:estoqueQuery,rua:estoqueRuaFilter,situacao:estoqueSituacao}),
+    estoqueSortKey,estoqueSortDir);
+  const pg=estoquePaginate(filtered,estoquePage,estoquePerPage);
+  estoquePage=pg.page;
+  const showPrices=canSeePrices();
+  const th=(key,label,cls)=>`<th class="${cls||""}"><button type="button" class="sap-th" onclick="estoqueSortBy('${key}')" title="Ordenar por ${label.toLowerCase()}">${label}${estoqueSortKey===key?(estoqueSortDir>0?" ▲":" ▼"):""}</button></th>`;
+  const head=`<tr>${th("codigo","Código")}${th("item","Item")}<th>Tipo</th>${th("rua","Rua")}${th("saldo","Saldo","sap-num")}<th class="sap-num">Mínimo</th><th>Unidade</th>${showPrices?'<th class="sap-num">Valor unit.</th>':""}<th class="sap-num">Ações</th></tr>`;
+  const body=pg.slice.length?pg.slice.map(it=>estoqueRowHtml(it,showPrices)).join("")
+    :`<tr><td colspan="${showPrices?9:8}" class="sap-empty">Nenhum item encontrado com essa busca/filtros.${items.length?' <button type="button" class="btn sec small" onclick="estoqueClearFilters()">Limpar busca e filtros</button>':" Use “+ Novo item” ou importe um arquivo."}</td></tr>`;
+  const pager=pg.total>estoquePerPage||pg.totalPages>1?`<div class="sap-pager">
+    <button type="button" class="btn sec small" ${pg.page<=1?"disabled":""} onclick="estoqueGoPage(${pg.page-1})">← Anterior</button>
+    <span>Página <b>${pg.page}</b> de <b>${pg.totalPages}</b> · mostrando ${pg.start}–${pg.end} de ${pg.total}</span>
+    <button type="button" class="btn sec small" ${pg.page>=pg.totalPages?"disabled":""} onclick="estoqueGoPage(${pg.page+1})">Próxima →</button>
+    <label class="sap-perpage">Por página <select aria-label="Itens por página" onchange="estoqueSetPerPage(this.value)">${[25,50,100].map(n=>`<option value="${n}"${estoquePerPage===n?" selected":""}>${n}</option>`).join("")}</select></label>
+  </div>`:"";
+  return `<div class="sap-table-wrap"><table id="estoqueTable" class="sap"><thead>${head}</thead><tbody>${body}</tbody></table></div>${pager}`;
+}
+function estoqueExtrasHtml(){
+  let h="";
   if(estoqueFilter==="todos"||estoqueFilter==="epis")h+=renderEpiDeliveries();
   if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")h+=renderToolLoans();
+  return h;
+}
+function estoqueRefresh(){
+  const items=estoqueAllItems();
+  const filtered=estoqueFilterItems(items,{type:estoqueFilter,query:estoqueQuery,rua:estoqueRuaFilter,situacao:estoqueSituacao});
+  const count=$("estoqueCount");if(count)count.textContent=`${filtered.length} de ${items.length} itens`;
+  const clear=$("estoqueClearQ");if(clear)clear.style.display=estoqueQuery?"":"none";
+  const f=$("estoqueFilters");if(f)f.innerHTML=estoqueFiltersHtml(items);
+  const r=$("estoqueResults");if(r)r.innerHTML=estoqueResultsHtml(items);
+  const x=$("estoqueExtras");if(x)x.innerHTML=estoqueExtrasHtml();
+}
+function renderEstoque(){
+  const items=estoqueAllItems();
+  const epis=items.filter(it=>it.typeKey==="epis");
+  const totalQty=items.reduce((s,it)=>s+it.saldo,0);
+  const sem=items.filter(it=>estoqueSituacaoOf(it)==="sem").length;
+  const abaixo=items.filter(it=>estoqueSituacaoOf(it)==="abaixo").length;
+  const caAlerts=epis.map(it=>it.raw).filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
+  const loaned=D.tool_loans.filter(l=>l.status==="Emprestada").length;
+  const queue=canWrite()&&uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
+  let h=`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
+    <div class="sap-topbar">
+      ${writeBtn("+ Novo item","newStockItemForm()")}
+      ${canWrite()?`<label class="btn sec sap-import">📥 Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
+      <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
+      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra como estoque, material/EPI/ferramenta separados automaticamente. Nada é salvo sem conferir.</span>`:""}
+    </div>
+    ${queue}
+    <div class="sap-strip" aria-label="Indicadores do estoque">
+      <span><b>${items.length}</b> itens</span><span class="sap-sep">·</span>
+      <span>saldo total <b>${totalQty}</b></span><span class="sap-sep">·</span>
+      <button type="button" class="sap-strip-btn" onclick="estoqueSetSituacao('sem')"><b class="${sem?"sap-bad":""}">${sem}</b> sem estoque</button><span class="sap-sep">·</span>
+      <button type="button" class="sap-strip-btn" onclick="estoqueSetSituacao('abaixo')"><b class="${abaixo?"sap-bad":""}">${abaixo}</b> abaixo do mínimo</button>
+      ${caAlerts.length?`<span class="sap-sep">·</span><span><b class="sap-bad">${caAlerts.length}</b> EPI(s) com CA a vencer (30 dias)</span>`:""}
+      ${loaned?`<span class="sap-sep">·</span><span><b>${loaned}</b> ferramenta(s) emprestada(s)</span>`:""}
+    </div>
+    ${caAlerts.length?`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`:""}
+    <div class="sap-search-row">
+      <div class="sap-search-wrap">
+        <span class="sap-search-icon" aria-hidden="true">🔍</span>
+        <input id="estoqueQ" class="sap-search" type="search" autocomplete="off"
+          placeholder="Pesquisar por código, item, categoria, rua, marca, patrimônio, tamanho ou CA...  (atalho: / ou Ctrl+K)"
+          value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)" aria-label="Pesquisar itens do estoque">
+        <button type="button" id="estoqueClearQ" class="sap-clear" aria-label="Limpar busca" title="Limpar busca"
+          style="display:${estoqueQuery?"":"none"}" onclick="estoqueClearSearch()">✕</button>
+      </div>
+      <span id="estoqueCount" class="sap-count"></span>
+    </div>
+    <div id="estoqueFilters">${estoqueFiltersHtml(items)}</div>
+    <div id="estoqueResults">${estoqueResultsHtml(items)}</div>
+  </div>
+  <div id="estoqueExtras">${estoqueExtrasHtml()}</div>`;
   $("view").innerHTML=h;
-  estoqueApplyFilters();
+  estoqueRefresh();
+  if(estoqueAutoFocus&&window.innerWidth>860)estoqueFocusSearch();
+  estoqueAutoFocus=false;
 }
 /* Quantidade em aberto/manual: ele conta na mão e ajusta o saldo.
    Retirar (saída/entrega/empréstimo) diminui e devolver/entrada aumenta
