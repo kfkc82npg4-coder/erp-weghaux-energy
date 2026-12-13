@@ -638,15 +638,15 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </div>
     <p id="authMsg" class="muted"></p>
     <div id="installInvite" class="install-invite">
-      <b>📲 Use como aplicativo</b>
+      <b>Use como aplicativo</b>
       <p>Instale o Weghaux ERP na tela inicial do <b>Android ou do iPhone</b>: abre em tela cheia, com ícone próprio e consulta offline depois do primeiro acesso com internet.</p>
       <div class="row">
         <button type="button" class="btn small" onclick="openInstallHelp()">Instalar app</button>
         <button type="button" class="btn sec small" onclick="dismissInstallInvite()">Agora não</button>
       </div>
     </div>
-    <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
+    <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
   </div>
 </section>
 
@@ -659,8 +659,8 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn" onclick="checkAccessAgain()">↻ Verificar novamente</button>
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
-    <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
+    <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
   </div>
 </section>
 
@@ -669,14 +669,14 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div class="brand"><div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div><small>ERP Industrial</small></div>
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
-    <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">📲 Instalar app</button>
+    <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.2</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,15 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.1";
+const APP_VERSION="1.7.2";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.2",date:"13/12/2026",title:"Romaneio em Excel no visual do modelo",items:[
+    "Romaneio em Excel agora sai no visual do modelo da empresa: mesmas larguras de coluna, fontes, bordas e legendas, sem a grade da planilha, com a logo no tamanho certo e o endereço da WEGHAUX no topo direito.",
+    "Peso unitário e peso líquido em todas as linhas de item; tara, tipo de embalagem (caixa), área de armazenagem e dimensões uma vez só por volume, na primeira linha — cada volume continua sendo uma aba (\u201c1 de 5\u201d, \u201c2 de 5\u201d...).",
+    "Data do despacho em dd/mm/aaaa, pesos com duas casas (5.641,60), descrição e equipamento longos sem cortar (a linha cresce) e Nº NF amarelo só na primeira linha do volume, igual ao modelo.",
+    "Visual mais sóbrio, sem emojis: menu lateral, títulos, botões e convites só com texto limpo e profissional, pronto para apresentar."
+  ]},
   {version:"1.7.1",date:"13/12/2026",title:"Romaneio: uma aba por volume",items:[
     "Romaneio: uma aba por volume, igual ao modelo da Braskem. Cada item tem o campo Volume na conferência — itens com o mesmo número de volume vão juntos na mesma aba do Excel (\u201c1 de N\u201d, \u201c2 de N\u201d...), e só a primeira linha do volume leva tipo de embalagem, área de armazenagem, quantidade de volumes, dimensões e tara; os itens acessórios da mesma caixa vão nas linhas seguintes.",
     "Ao soltar a LF ou escolher uma do PCP, cada item já entra em seu próprio volume (1, 2, 3...); para juntar itens na mesma caixa, é só repetir o número do volume. Botões rápidos \u201c1 volume por item\u201d e \u201c1 volume para todos\u201d ajudam a reagrupar, e a conferência mostra quantos volumes são e o peso líquido/bruto de cada um.",
@@ -720,12 +726,12 @@ const APP_CHANGELOG=[
     "Acesso por aba simplificado: quem tem Estoque liberado vê itens e movimentações; quem tinha só Entradas e saídas liberado passa a ver o Estoque, sem precisar mexer no cadastro."
   ]},
   {version:"1.6.2",date:"13/12/2026",title:"Ficha de entrega de EPI para imprimir",items:[
-    "Ficha de entrega de EPI para imprimir e assinar no papel: ao registrar uma entrega, o sistema oferece \u201c🖨️ Imprimir ficha (PDF)\u201d na hora, e no histórico de entregas cada entrega tem o botão Ficha para reimprimir quando precisar — inclusive entregas antigas.",
+    "Ficha de entrega de EPI para imprimir e assinar no papel: ao registrar uma entrega, o sistema oferece \u201cImprimir ficha (PDF)\u201d na hora, e no histórico de entregas cada entrega tem o botão Ficha para reimprimir quando precisar — inclusive entregas antigas.",
     "Entrega com vários EPIs de uma vez: monte a lista item a item ou toque em \u201c＋ 1 de cada EPI (todos)\u201d para o kit completo com 1 de cada, ajuste quantidades, remova o que não for entregar e registre com uma assinatura só — a ficha impressa lista todos os itens entregues.",
     "A ficha sai em A4 com logo, número do registro, colaborador (matrícula, setor e cargo), EPI com código, CA e tamanho quando cadastrados, quantidade, responsável pela entrega, observações e o termo de recebimento da NR-6, com linhas em branco para o colaborador e o responsável assinarem com caneta e arquivar. A assinatura digital na tela continua igual, guardada no sistema."
   ]},
   {version:"1.6.1",date:"12/12/2026",title:"Instalar no Android e no iPhone",items:[
-    "Instalar no Android e no iPhone: botão \u201c📲 Instalar app\u201d na tela de entrada e no menu lateral, com o passo a passo do seu aparelho. No Android, instala pelo Chrome (ou pelo APK que o administrador compartilhar); no iPhone/iPad, pelo Safari em Compartilhar → Adicionar à Tela de Início — no iPhone não existe APK, é esse o caminho, com o mesmo ícone, tela cheia e consulta offline.",
+    "Instalar no Android e no iPhone: botão \u201cInstalar app\u201d na tela de entrada e no menu lateral, com o passo a passo do seu aparelho. No Android, instala pelo Chrome (ou pelo APK que o administrador compartilhar); no iPhone/iPad, pelo Safari em Compartilhar → Adicionar à Tela de Início — no iPhone não existe APK, é esse o caminho, com o mesmo ícone, tela cheia e consulta offline.",
     "Depois de instalar, abra o aplicativo uma vez com internet (Wi-Fi ou 5G) e entre com seu usuário para ativar a consulta offline. Quem já está usando o app instalado não vê o convite de instalação."
   ]},
   {version:"1.6.0",date:"12/12/2026",title:"Consulta offline (sem internet)",items:[
@@ -884,7 +890,7 @@ function offlineBannerText(savedAt){
       when=p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes());
     }
   }
-  return "📴 Sem internet — consulta offline · dados de "+when+" · alterações desativadas até reconectar";
+  return "Sem internet — consulta offline · dados de "+when+" · alterações desativadas até reconectar";
 }
 function updateOfflineBanner(){
   const el=document.getElementById("offlineBanner");
@@ -996,7 +1002,7 @@ function enterOfflineMode(snap){
 }
 function showLoginOfflineMessage(){
   const el=document.getElementById("authMsg");
-  if(el)el.textContent="📴 Sem internet e ainda sem dados guardados neste aparelho. Conecte uma vez com internet (Wi-Fi ou 5G), entre com seu usuário e o sistema passa a abrir em consulta offline quando a conexão cair.";
+  if(el)el.textContent="Sem internet e ainda sem dados guardados neste aparelho. Conecte uma vez com internet (Wi-Fi ou 5G), entre com seu usuário e o sistema passa a abrir em consulta offline quando a conexão cair.";
 }
 async function attemptReconnect(){
   if(reconnecting)return;
@@ -1068,12 +1074,12 @@ function setupConnectivityListeners(){
    Perfil antigo com "movements" gravado é normalizado para
    "estoque" na leitura (normalizeAllowedModules), sem migração. */
 const MODULES=[
-  ["dashboard","▦ Painel"],["estoque","📦 Estoque"],
-  ["employees","👥 Colaboradores"],
-  ["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["expedicao","🚚 Expedição"],
-  ["quotes","💰 Orçamentos"],["reports","📊 Relatórios"]];
+  ["dashboard","Painel"],["estoque","Estoque"],
+  ["employees","Colaboradores"],
+  ["pcp","PCP / Produção"],["compras","Compras"],["expedicao","Expedição"],
+  ["quotes","Orçamentos"],["reports","Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
-const MODULE_LABEL=Object.fromEntries(MODULES.map(([k,l])=>[k,l.replace(/^\S+\s+/,"")]));
+const MODULE_LABEL=Object.fromEntries(MODULES);
 let modulesSchemaMissing=false;
 function normalizeAllowedModules(list){
   if(!Array.isArray(list))return null;
@@ -1376,7 +1382,7 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[...MODULES,["admin","🔐 Acesso e funções"]];
+const NAV=[...MODULES,["admin","Acesso e funções"]];
 function buildNav(){
   // Só aparecem as abas liberadas para a pessoa. Orçamentos também
   // exige autorização de preços; Acesso e funções é só do Adm.
@@ -1450,16 +1456,16 @@ function renderDashboard(){
   if(sec.estoque||sec.employees)cards.push([D.epi_deliveries.length,"Entregas de EPI"]);
   let h=uniPanelHtml("dashboard");
   if(cards.length)h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
-  if(sec.estoque&&(low.length||out.length))h+=`<div class="alert"><b>⚠ Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
-  if(sec.estoque&&toolsRuaSchemaMissing())h+=`<div class="alert"><b>⚠ Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
-  if(sec.estoque&&caAlerts.length)h+=`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  if(sec.estoque&&(low.length||out.length))h+=`<div class="alert"><b>Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
+  if(sec.estoque&&toolsRuaSchemaMissing())h+=`<div class="alert"><b>Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
+  if(sec.estoque&&caAlerts.length)h+=`<div class="alert"><b>CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
   if(sec.pcp){
     const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
-    if(pcpLate.length)h+=`<div class="alert"><b>🏭 PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
+    if(pcpLate.length)h+=`<div class="alert"><b>PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
   }
   if(sec.compras){
     const comprasPend=(D.purchase_requests||[]).filter(r=>!["Recebido","Cancelado"].includes(r.status));
-    if(comprasPend.length)h+=`<div class="alert"><b>🛒 Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
+    if(comprasPend.length)h+=`<div class="alert"><b>Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
   }
   if(sec.movements){
     const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
@@ -1750,14 +1756,14 @@ function estoqueMenuPick(idx){const fn=estoqueMenuActions[idx];estoqueCloseMenu(
 function estoqueItemMenu(btn,kind,id){
   const it=estoqueAllItems().find(x=>x.kind===kind&&x.id===id);if(!it)return;
   const epi=it.typeKey==="epis",tool=kind==="tool";
-  const items=[{label:"👁 Ver detalhes",fn:()=>tool?toolDetail(id):materialDetail(id)}];
+  const items=[{label:"Ver detalhes",fn:()=>tool?toolDetail(id):materialDetail(id)}];
   if(canWrite()){
-    items.push({label:"✏️ Editar",fn:()=>tool?toolForm(id):materialForm(id,epi)});
-    items.push({label:"🔢 Quantidade",fn:()=>adjustStockQuantity(tool?"tool":"material",id)});
-    items.push({label:"📍 Rua",fn:()=>adjustStockRua(tool?"tool":"material",id)});
-    if(!tool&&!epi)items.push({label:"➕ Entrada",fn:()=>movementForm("entrada",id)});
+    items.push({label:"Editar",fn:()=>tool?toolForm(id):materialForm(id,epi)});
+    items.push({label:"Quantidade",fn:()=>adjustStockQuantity(tool?"tool":"material",id)});
+    items.push({label:"Rua",fn:()=>adjustStockRua(tool?"tool":"material",id)});
+    if(!tool&&!epi)items.push({label:"Entrada",fn:()=>movementForm("entrada",id)});
   }
-  if(isAdmin())items.push({label:"🗑 Excluir",danger:true,fn:()=>deleteRow(tool?"tools":"materials",id,it.description)});
+  if(isAdmin())items.push({label:"Excluir",danger:true,fn:()=>deleteRow(tool?"tools":"materials",id,it.description)});
   estoqueShowMenu(btn,items);
 }
 function estoqueTopMenu(btn){
@@ -1773,12 +1779,12 @@ function estoqueTopMenu(btn){
     {label:"Importar nota fiscal",fn:()=>pickImportFile("invoice",onlyEpi)},
     {label:"Baixar modelo de planilha",fn:()=>downloadMaterialTemplate()}
   ];
-  const fileLabel=`<label class="sap-menu-item" style="cursor:pointer">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="estoqueCloseMenu();uniPickFiles(this,'estoque','separation')"></label>`;
+  const fileLabel=`<label class="sap-menu-item" style="cursor:pointer">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="estoqueCloseMenu();uniPickFiles(this,'estoque','separation')"></label>`;
   estoqueShowMenu(btn,items,fileLabel);
 }
 function ruaOf(item){return String(item&&item.location||"").trim()}
 function ruaKey(item){return ruaOf(item).toLowerCase()||"__sem_rua__"}
-function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">📍 ${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
+function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
 function isEpiMaterial(m){return m.category==="EPIs"||/^epi\b/i.test(String(m.category||""))}
 function caBadge(m){
   const d=daysUntil(m.ca_validity);
@@ -1797,9 +1803,9 @@ function newStockItemForm(){
   openModal(`<h2>Novo item de estoque</h2>
   <p class="muted">Escolha o tipo do item. Material, EPI e ferramenta ficam todos na aba Estoque.</p>
   <div class="new-item-choices">
-    <button type="button" class="btn" onclick="materialForm(null,false)">▤ Material — matéria-prima, consumível, manutenção...</button>
-    <button type="button" class="btn" onclick="materialForm(null,true)">⛑ EPI — com CA, validade e entrega assinada</button>
-    <button type="button" class="btn" onclick="toolForm(null)">🔧 Ferramenta — com empréstimo e devolução</button>
+    <button type="button" class="btn" onclick="materialForm(null,false)">Material — matéria-prima, consumível, manutenção...</button>
+    <button type="button" class="btn" onclick="materialForm(null,true)">EPI — com CA, validade e entrega assinada</button>
+    <button type="button" class="btn" onclick="toolForm(null)">Ferramenta — com empréstimo e devolução</button>
   </div>`);
   modalDirtyFlag=false;
 }
@@ -1922,7 +1928,7 @@ function estoqueRefresh(){
 /* v1.6.3: alternância Itens | Entradas e saídas dentro do Estoque. */
 function estoqueSectionTabsHtml(){
   const btn=(key,label)=>`<button type="button" class="estoque-section-btn${estoqueSection===key?" active":""}" aria-pressed="${estoqueSection===key}" onclick="estoqueSetSection('${key}')">${label}</button>`;
-  return `<div class="estoque-sections" role="group" aria-label="Visão do Estoque">${btn("itens","📦 Itens")}${btn("movements","⇅ Entradas e saídas")}</div>`;
+  return `<div class="estoque-sections" role="group" aria-label="Visão do Estoque">${btn("itens","Itens")}${btn("movements","⇅ Entradas e saídas")}</div>`;
 }
 function estoqueSetSection(section){
   estoqueSection=section==="movements"?"movements":"itens";
@@ -1947,7 +1953,7 @@ function renderEstoque(){
   let h=estoqueSectionTabsHtml()+`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
     <div class="sap-topbar">
       ${writeBtn("+ Novo item","newStockItemForm()")}
-      ${canWrite()?`<label class="btn sec sap-import">📥 Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
+      ${canWrite()?`<label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
       <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
       <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra como estoque, material/EPI/ferramenta separados automaticamente. Nada é salvo sem conferir.</span>`:""}
     </div>
@@ -1960,10 +1966,10 @@ function renderEstoque(){
       ${caAlerts.length?`<span class="sap-sep">·</span><span><b class="sap-bad">${caAlerts.length}</b> EPI(s) com CA a vencer (30 dias)</span>`:""}
       ${loaned?`<span class="sap-sep">·</span><span><b>${loaned}</b> ferramenta(s) emprestada(s)</span>`:""}
     </div>
-    ${caAlerts.length?`<div class="alert"><b>⚠ CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`:""}
+    ${caAlerts.length?`<div class="alert"><b>CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`:""}
     <div class="sap-search-row">
       <div class="sap-search-wrap">
-        <span class="sap-search-icon" aria-hidden="true">🔍</span>
+        <span class="sap-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>
         <input id="estoqueQ" class="sap-search" type="search" autocomplete="off"
           placeholder="Pesquisar por código, item, categoria, rua, marca, patrimônio, tamanho ou CA...  (atalho: / ou Ctrl+K)"
           value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)" aria-label="Pesquisar itens do estoque">
@@ -2447,7 +2453,7 @@ function renderMaterialImportReview(){
       ${item._type==="epi"?`<div class="field"><label>CA</label><input class="imp-ca" value="${esc(item.ca)}"></div><div class="field"><label>Tamanho</label><input class="imp-size" value="${esc(item.size)}"></div>`:`<input type="hidden" class="imp-ca" value="${esc(item.ca)}"><input type="hidden" class="imp-size" value="${esc(item.size)}">`}
       <div class="field wide"><label>Observações</label><input class="imp-notes" value="${esc(item.notes)}"></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">🗑 Excluir linha</button>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="importRemoveRow(${idx})">Excluir linha</button>
     </div>`;
   };
   const groupHtml=(title,type)=>{
@@ -2455,8 +2461,8 @@ function renderMaterialImportReview(){
     if(!list.length)return "";
     return `<h3 style="margin:16px 0 8px">${title} (${list.length})</h3>`+list.map(([item,idx])=>cardHtml(item,idx)).join("");
   };
-  const cards=groupHtml("▤ Materiais","material")+groupHtml("⛑ EPIs","epi")+groupHtml("🔧 Ferramentas","ferramenta");
-  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyText(matImport&&matImport.rawText)">📋 Copiar texto lido</button></div><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
+  const cards=groupHtml("Materiais","material")+groupHtml("EPIs","epi")+groupHtml("Ferramentas","ferramenta");
+  const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyText(matImport&&matImport.rawText)">Copiar texto lido</button></div><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
   openModal(head+cards+raw+
     `<div style="display:flex;gap:10px"><button type="button" class="btn" id="impSaveBtn" onclick="saveMaterialImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>`+
     `<button type="button" class="btn sec" onclick="requestCloseModal()">Cancelar</button></div></form>`);
@@ -2703,16 +2709,16 @@ function printEpiSheet(deliveryId){
   document.body.classList.add("epi-ficha-print");
   $("view").innerHTML=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="go('${view}')">← Voltar</button>
-    <button class="btn" onclick="window.print()">🖨 Imprimir ficha (PDF)</button></div>
+    <button class="btn" onclick="window.print()">Imprimir ficha (PDF)</button></div>
     ${epiSheetHtml(d,empById(d.employee_id),matById(d.material_id),null,items)}</div>`;
   window.scrollTo(0,0);
 }
 function epiSheetOffer(deliveryId,itemCount){
   const n=num(itemCount)||1;
-  openModal(`<h2>✅ Entrega de EPI registrada</h2>
+  openModal(`<h2>Entrega de EPI registrada</h2>
   <p class="muted">Estoque atualizado${n>1?" — "+n+" itens numa entrega só":""}. Quer imprimir a <b>ficha de entrega</b> ${n>1?"com todos os itens ":""}para o colaborador assinar no papel e arquivar? Dá para reimprimir depois pelo histórico de entregas, no botão <b>Ficha</b>.</p>
   <div class="modal-actions">
-    <button class="btn" onclick="printEpiSheet('${deliveryId}')">🖨️ Imprimir ficha (PDF)</button>
+    <button class="btn" onclick="printEpiSheet('${deliveryId}')">Imprimir ficha (PDF)</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
 }
@@ -2727,7 +2733,7 @@ function renderEpiDeliveries(){
   <td>${esc(d.sector||e?.sector||"-")}<br>${esc(d.role_title||e?.role_title||"")}</td>
   <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
   <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
-  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">🖨 Ficha</button></td></tr>`}).join("")}
+  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma entrega registrada.</p>'}</div>`;
 }
 function filterTable2(q,id){q=q.toLowerCase();document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
@@ -2766,7 +2772,7 @@ function epiRenderFormItems(){
       return `<div class="epi-form-item${over?" over":""}${item.deliveryId?" saved":""}">
       <div class="epi-form-item-main"><b>${esc(mat.description||"-")}</b>
       <span class="muted">${esc(meta)}${meta?" · ":""}estoque ${esc(num(mat.quantity).toLocaleString("pt-BR"))} ${esc(mat.unit||"un")}</span>
-      ${over?'<br><span class="epi-stock-warn">⚠ Quantidade maior que o estoque — ajuste ou remova para registrar.</span>':""}
+      ${over?'<br><span class="epi-stock-warn">Quantidade maior que o estoque — ajuste ou remova para registrar.</span>':""}
       ${item.deliveryId?'<br><span style="color:var(--ok);font-weight:750;font-size:13px">✓ Registrado</span>':""}
       ${item.error?'<br><span class="epi-stock-warn">Erro: '+esc(item.error)+'</span>':""}</div>
       <label style="margin:0">Qtd<br><input type="number" step="any" min="0.01" value="${esc(item.quantity)}" ${item.deliveryId?"disabled":""} onchange="epiFormSetQty(${idx},this.value)"></label>
@@ -2899,7 +2905,7 @@ function epiDeliveryForm(preselectMaterialId){
     await loadAll().catch(()=>{});
     epiRenderFormItems();
     const res=$("epiFormResult");
-    if(res)res.innerHTML=`<div class="alert"><b>⚠ Nem tudo gravou.</b><br>
+    if(res)res.innerHTML=`<div class="alert"><b>Nem tudo gravou.</b><br>
       ${savedNames.length?"<b>Gravado(s):</b> "+esc(savedNames.join("; "))+".<br>":""}
       <b>Não gravado(s):</b> ${esc(failedNames.join("; "))}.<br>
       Corrija e toque em <b>Tentar registrar os restantes</b> — o que já gravou não duplica.</div>`;
@@ -2924,7 +2930,7 @@ function movementsPanelHtml(){
     <input placeholder="Filtrar por produto, colaborador, setor ou responsável..." oninput="filterTable2(this.value,'movTable')">
     ${writeBtn("+ Nova entrada","movementForm('entrada')")}
     ${canWrite()?'<button class="btn" onclick="movementForm(\'saida\')">+ Nova saída</button>':""}
-    <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('')">🖨 Relatório p/ assinatura</button>
+    <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('')">Relatório p/ assinatura</button>
     <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('entrada')">Entradas</button>
     <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('saida')">Saídas</button>
   </div>
@@ -2934,7 +2940,7 @@ function movementsPanelHtml(){
   <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td>
   <td>${m.type==="entrada"?esc(m.supplier||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(e?.full_name||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
   <td>${esc(m.reason||"-")}</td><td>${esc(m.responsible||"-")}</td>
-  <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">🖨 Assinatura</button></td></tr>`}).join("")}
+  <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">Assinatura</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
 }
 /* Compatibilidade: chamada antiga abre o Estoque em Entradas e saídas. */
@@ -3071,7 +3077,7 @@ function employeeEpiHistory(id){
   ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
   ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
   <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
-  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">🖨 Ficha</button></td></tr>`).join("")}</table>`
+  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`).join("")}</table>`
   :'<p class="muted">Nenhuma entrega de EPI para este colaborador.</p>'}
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
@@ -3917,10 +3923,10 @@ function partnerListHtml(){
   </table>`;
 }
 function renderPartnersSection(){
-  let h=`<div class="panel"><h2>🤝 Parceiros terceirizados</h2>
+  let h=`<div class="panel"><h2>Parceiros terceirizados</h2>
   <p class="muted">Empresas onde terceirizamos <b>Usinagem</b>, <b>Corte e Dobra</b> e <b>Pintura e Jateamento</b>. Complete CNPJ e contato de cada parceiro. Aqui não entram preços.</p>`;
   if(partnersSchemaMissing){
-    h+=`<div class="alert"><b>⚠ Tabela de parceiros ainda não criada no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
+    h+=`<div class="alert"><b>Tabela de parceiros ainda não criada no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
     return h;
   }
   h+=`<div class="toolbar">
@@ -4013,14 +4019,14 @@ function pcpToggleExecution(stepId){
 function renderPCP(){
   if(pcpOrderId)return renderPCPDetail(pcpOrderId);
   let h="";
-  if(pcpSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
-  if(partnersSchemaMissing)h+=`<div class="alert"><b>⚠ Parceiros terceirizados ainda não criados no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div>`;
-  if(costCenterSchemaMissing)h+=`<div class="alert"><b>⚠ Centro de custo ainda não criado no banco.</b> Rode o arquivo <b>centro-custo-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, o sistema usa a referência da LF como centro de custo.</div>`;
+  if(pcpSchemaMissing)h+=`<div class="alert"><b>Tabelas do PCP ainda não criadas no banco.</b> Rode o arquivo <b>pcp-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens importadas não serão salvas.</div>`;
+  if(partnersSchemaMissing)h+=`<div class="alert"><b>Parceiros terceirizados ainda não criados no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div>`;
+  if(costCenterSchemaMissing)h+=`<div class="alert"><b>Centro de custo ainda não criado no banco.</b> Rode o arquivo <b>centro-custo-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, o sistema usa a referência da LF como centro de custo.</div>`;
   h+=uniPanelHtml("pcp",true);
   h+=`<div class="panel"><h2>Importar Lista de Fornecimento (LF)</h2>
   <p class="muted">Jogue o PDF da LF: o sistema lê cabeçalho e itens, mostra a conferência editável e, ao confirmar, salva a ordem, os itens e os 3 processos de produção (Usinagem, Corte e Dobra, Pintura e Jateamento) no banco compartilhado.</p>
   ${canWrite()?`<div class="toolbar">
-    <label class="btn" style="margin:0">📄 Importar PDF da LF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="importLF(this)"></label>
+    <label class="btn" style="margin:0">Importar PDF da LF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="importLF(this)"></label>
     <button class="btn sec" onclick="manualLF()">Preencher manualmente</button>
   </div>`:'<span class="muted">'+readOnlyMsg()+'</span>'}
   ${pcpImport?renderLFConference():""}
@@ -4105,7 +4111,7 @@ function lfItemCardHtml(i,idx){
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
     </div>
-    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">🗑 Excluir item</button></div>
+    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">Excluir item</button></div>
   </div>`;
 }
 function renderLFConference(){
@@ -4115,9 +4121,9 @@ function renderLFConference(){
   let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
   <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>
   <p class="muted">Somente o essencial da LF. Item <b>F</b> (fabricação) vai ao PCP; item <b>C/I</b> (compra/importação) é comercial e vai para <b>Compras</b>; item <b>E</b> confere o estoque e o faltante vai para Compras. Você pode trocar o destino de cada item.</p>`;
-  if(pcpImport.lowText)h+=`<div class="alert"><b>⚠ Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
+  if(pcpImport.lowText)h+=`<div class="alert"><b>Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
   const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento",!o.detail&&"Detalhe"].filter(Boolean);
-  if(missingFields.length)h+=`<div class="alert"><b>⚠ Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
+  if(missingFields.length)h+=`<div class="alert"><b>Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
   h+=`<div class="grid3">
     ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
     ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
@@ -4130,7 +4136,7 @@ function renderLFConference(){
   </div>
   <input type="hidden" id="lf_total_weight" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}">
   <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
-  const groups=[["pcp","🏭 Itens de fabricação (PCP)"],["compras","🛒 Itens comerciais (Compras)"],["estoque","📦 Itens de estoque"]];
+  const groups=[["pcp","Itens de fabricação (PCP)"],["compras","Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
   for(const [dest,label] of groups){
     const entries=pcpImport.items.map((i,idx)=>[i,idx]).filter(([i])=>lfItemDestination(i)===dest);
     h+=`<h2 style="margin-top:16px">${label} (${entries.length})</h2>`;
@@ -4144,7 +4150,7 @@ function renderLFConference(){
     <button class="btn danger" onclick="lfCancelAsk()">✕ Cancelar importação</button>
   </div>
   <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a ordem de compra em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
-  ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="lfCopyRawText()">📋 Copiar texto lido</button> <span class="muted">Se algum campo vier errado, copie e envie o texto exato para ajuste da leitura.</span></div><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
+  ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="lfCopyRawText()">Copiar texto lido</button> <span class="muted">Se algum campo vier errado, copie e envie o texto exato para ajuste da leitura.</span></div><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
 }
@@ -4186,10 +4192,10 @@ function renderOrderServices(o,items){
     const i=items.find(x=>x.id===id);
     return i?"<b>"+lfItemIdent(i)+"</b>"+(i.drawing_number?'<br><span class="muted">Desenho '+esc(i.drawing_number)+"</span>":""):'<span class="muted">ordem (geral)</span>';
   };
-  let h=`<div class="panel"><h2>🛠 Serviços prestados — base da LF</h2>
+  let h=`<div class="panel"><h2>Serviços prestados — base da LF</h2>
   <p class="muted">Serviço lançado por item da LF e por processo (Usinagem, Corte e Dobra, Pintura e Jateamento), interno ou com parceiro terceirizado.${canSeePrices()?" O orçamento/valor de cada serviço aparece só para o Administrador e quem ele autorizar.":""}</p>`;
   if(partnersSchemaMissing){
-    h+=`<div class="alert"><b>⚠ Tabelas de parceiros/serviços ainda não criadas no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
+    h+=`<div class="alert"><b>Tabelas de parceiros/serviços ainda não criadas no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
     return h;
   }
   if(canWrite()){
@@ -4446,7 +4452,7 @@ function renderPCPDetail(orderId){
       <span class="badge ${s.status==="Concluída"?"ok":s.status==="Bloqueada"?"out":s.status==="Em andamento"?"low":""}">${esc(s.status)}</span>
     </div>
     <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(s.responsible):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
-    ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0">🤝 <b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
+    ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0"><b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
     ${canWrite()?`<div class="grid3">
       <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
       <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(s.responsible||"")}"></div>
@@ -4556,20 +4562,20 @@ function quoteBadge(status){
 }
 function renderQuotes(){
   if(!canSeePrices()){
-    $("view").innerHTML=`<div class="panel"><h2>💰 Orçamentos</h2><p class="muted">Acesso restrito: orçamentos e preços de produção são só para o Administrador e quem ele autorizar individualmente.</p></div>`;
+    $("view").innerHTML=`<div class="panel"><h2>Orçamentos</h2><p class="muted">Acesso restrito: orçamentos e preços de produção são só para o Administrador e quem ele autorizar individualmente.</p></div>`;
     return;
   }
   if(quoteEdit)return renderQuoteEditor();
   let h="";
-  if(quotesSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de orçamentos ainda não criadas no banco.</b> Rode o arquivo <b>orcamentos-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, orçamentos não serão salvos.</div>`;
+  if(quotesSchemaMissing)h+=`<div class="alert"><b>Tabelas de orçamentos ainda não criadas no banco.</b> Rode o arquivo <b>orcamentos-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, orçamentos não serão salvos.</div>`;
   const q=quoteSearch.toLowerCase();
   const list=D.quotes.filter(x=>(!quoteStatusFilter||x.status===quoteStatusFilter)&&
     (!q||[x.code,x.client,x.title,x.drawing_number].join(" ").toLowerCase().includes(q)));
-  h+=`<div class="panel"><h2>💰 Orçamentos</h2>
+  h+=`<div class="panel"><h2>Orçamentos</h2>
   <p class="muted">Custo total do item com material e serviços (usinagem, corte, dobra etc.). Acesso só para Administrador e quem ele autorizar.</p>
   <div class="toolbar">
     <button class="btn" onclick="quoteNew()">+ Novo orçamento</button>
-    <label class="btn sec" style="margin:0">📥 Importar orçamento (PDF/planilha)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="quoteImportPick(this)"></label>
+    <label class="btn sec" style="margin:0">Importar orçamento (PDF/planilha)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="quoteImportPick(this)"></label>
     <input placeholder="Buscar por código, cliente, item ou desenho..." value="${esc(quoteSearch)}" oninput="quoteSearch=this.value;renderQuoteListOnly()" id="quoteSearchInput">
     <select onchange="quoteStatusFilter=this.value;render()">${options(QUOTE_STATUS,quoteStatusFilter,"Todos os status")}</select>
   </div>
@@ -4774,7 +4780,7 @@ function renderQuoteEditor(){
     <td><input class="qi-weight" value="${i.weight_kg!=null?esc(String(i.weight_kg).replace(".",",")):""}" style="min-width:84px"></td>
     <td><input class="qi-notes" value="${esc(i.notes||"")}" style="min-width:120px"></td>
     <td id="qi-cost-${i.key}"><b>-</b></td>
-    <td><button class="btn danger small" title="Excluir este item do orçamento (antes de salvar)" onclick="quoteRemoveItem('${i.key}')">🗑 Excluir</button></td></tr>`).join("")}
+    <td><button class="btn danger small" title="Excluir este item do orçamento (antes de salvar)" onclick="quoteRemoveItem('${i.key}')">Excluir</button></td></tr>`).join("")}
   </table>
   <button class="btn sec" style="margin-top:10px" onclick="quoteAddItem()">+ Adicionar item</button>
   <h2 style="margin-top:18px">Linhas de custo — material e serviços</h2>
@@ -4795,13 +4801,13 @@ function renderQuoteEditor(){
     <td><input class="ql-unit" value="${esc(l.unit||"")}" style="min-width:70px"></td>
     <td><input class="ql-price" value="${esc(String(l.unit_price??0).replace(".",","))}" style="min-width:100px" oninput="quoteRecalc()"></td>
     <td id="ql-total-${l.key}" style="white-space:nowrap"><b>${money(num(l.quantity)*num(l.unit_price))}</b></td>
-    <td><button class="btn danger small" title="Excluir esta linha de custo (antes de salvar)" onclick="quoteRemoveLine('${l.key}')">🗑 Excluir</button></td></tr>`).join("")}
+    <td><button class="btn danger small" title="Excluir esta linha de custo (antes de salvar)" onclick="quoteRemoveLine('${l.key}')">Excluir</button></td></tr>`).join("")}
   </table>
   <button class="btn sec" style="margin-top:10px" onclick="quoteAddLine()">+ Adicionar linha de custo</button>
   <div id="quoteTotals" style="margin-top:16px">${quoteTotalsHtml(hd,quoteEdit.lines)}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-    <button class="btn" onclick="quoteSave()">💾 Salvar orçamento</button>
-    ${quoteEdit.id&&!quoteEdit.production_order_id?`<button class="btn sec" onclick="quoteConvertAsk('${quoteEdit.id}')">🏭 Converter em ordem do PCP</button>`:""}
+    <button class="btn" onclick="quoteSave()">Salvar orçamento</button>
+    ${quoteEdit.id&&!quoteEdit.production_order_id?`<button class="btn sec" onclick="quoteConvertAsk('${quoteEdit.id}')">Converter em ordem do PCP</button>`:""}
     ${!quoteEdit.id?'<span class="muted">Salve o orçamento para poder converter em ordem do PCP.</span>':""}
   </div>
   <p class="muted">Converter cria a ordem no PCP já como Aprovado, sem mostrar nenhum custo/preço no PCP.</p>
@@ -4954,9 +4960,9 @@ function renderReports(){
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="runReport()">Gerar relatório</button>
     <button class="btn sec" onclick="exportCSV()">Exportar Excel (CSV)</button>
-    <button class="btn sec" onclick="printMovementsReport('')">🖨 Relatório geral c/ assinatura</button>
-    <button class="btn sec" onclick="printMovementsReport('entrada')">🖨 Só entradas</button>
-    <button class="btn sec" onclick="printMovementsReport('saida')">🖨 Só saídas</button>
+    <button class="btn sec" onclick="printMovementsReport('')">Relatório geral c/ assinatura</button>
+    <button class="btn sec" onclick="printMovementsReport('entrada')">Só entradas</button>
+    <button class="btn sec" onclick="printMovementsReport('saida')">Só saídas</button>
   </div>
   <div id="reportOut" style="margin-top:16px"></div></div>
   <div class="panel"><h2>Relatório individual de EPIs por funcionário</h2>
@@ -5106,14 +5112,14 @@ function accessCollectChanges(profileId,statusOverride){
 
 function renderAdmin(){
   if(!isAdmin()){
-    $("view").innerHTML=`<div class="panel"><h2>🔐 Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app, a função de cada pessoa e quais abas ela pode usar.</p></div>`;
+    $("view").innerHTML=`<div class="panel"><h2>Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app, a função de cada pessoa e quais abas ela pode usar.</p></div>`;
     return;
   }
   let h="";
-  if(accessSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas/colunas de acesso ainda não criadas no banco.</b> Rode o arquivo <b>acesso-schema.sql</b> uma vez no SQL Editor do Supabase (depois dos schemas anteriores) e toque em Atualizar. Sem isso, aprovação/bloqueio e definições de função não serão salvos.</div>`;
-  if(modulesSchemaMissing)h+=`<div class="alert"><b>⚠ Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
+  if(accessSchemaMissing)h+=`<div class="alert"><b>Tabelas/colunas de acesso ainda não criadas no banco.</b> Rode o arquivo <b>acesso-schema.sql</b> uma vez no SQL Editor do Supabase (depois dos schemas anteriores) e toque em Atualizar. Sem isso, aprovação/bloqueio e definições de função não serão salvos.</div>`;
+  if(modulesSchemaMissing)h+=`<div class="alert"><b>Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
   const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
-  h+=`<div class="panel"><h2>🔐 Acesso e funções — quem entra e o que cada um vê</h2>
+  h+=`<div class="panel"><h2>Acesso e funções — quem entra e o que cada um vê</h2>
   <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Estoque sugerido) e só acessa depois da sua aprovação. <b>Preços e orçamentos</b> continuam só para o Administrador e quem ele autorizar, mesmo com a aba Orçamentos marcada.</p>
   ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b> Marque as abas de cada uma e clique em Aprovar.</div>`:""}
   ${D.profiles.map(p=>{
@@ -5243,7 +5249,7 @@ async function accessConfirmYes(){
 async function accessApplyPerson(profileId,changes,actionLabel){
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
   const guard=accessGuardSoleAdmin(target,changes);
-  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
   let {error}=await sb.from("profiles").update(changes).eq("id",profileId);
   let modulesNotSaved=false;
   if(error&&"allowed_modules" in changes&&/allowed_modules|schema cache|column/i.test(error.message||"")){
@@ -5276,7 +5282,7 @@ async function accessSavePerson(profileId){
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
   const changes=accessCollectChanges(profileId);
   const guard=accessGuardSoleAdmin(target,changes);
-  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
   const noModules=changes.access_status==="Aprovado"&&changes.role!=="Administrador"
     &&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length;
   const risky=changes.access_status==="Bloqueado"||noModules
@@ -5298,7 +5304,7 @@ async function accessQuickStatus(profileId,status){
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return;
   if(status==="Bloqueado"){
     const guard=accessGuardSoleAdmin(target,{access_status:status});
-    if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+    if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
     accessConfirmModal("Bloquear acesso",
       "Bloquear o acesso de "+(target.name||"esta pessoa")+" ao app? Ela não conseguirá ver nem lançar dados até ser reativada. As abas marcadas ficam guardadas para quando reativar.",
       ()=>accessApplyPerson(profileId,{access_status:"Bloqueado"},"bloquear_acesso"));
@@ -5307,7 +5313,7 @@ async function accessQuickStatus(profileId,status){
   // Aprovar/Reativar já grava função, nível, preços e as abas marcadas.
   const changes=accessCollectChanges(profileId,"Aprovado");
   const guard=accessGuardSoleAdmin(target,changes);
-  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
   if(changes.role!=="Administrador"&&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length){
     accessConfirmModal("Aprovar sem nenhuma aba?",
       (target.name||"Esta pessoa")+" vai ser aprovada, mas sem nenhuma aba marcada: ela só verá a tela de aguardando liberação. Continuar?",
@@ -5323,7 +5329,7 @@ async function changeRole(id,role){
   if(!isAdmin())return;
   const target=D.profiles.find(p=>p.id===id);if(!target)return;
   const guard=accessGuardSoleAdmin(target,{role});
-  if(guard){openModal(`<h2>⚠ Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal();render()">Entendi</button>`);return}
+  if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal();render()">Entendi</button>`);return}
   await accessApplyPerson(id,{role},"alterar_nivel");
 }
 
@@ -5379,7 +5385,7 @@ let separationDetailId=null,sepImport=null,quoteImportMeta=null;
 const PURCHASE_STATUS=["Pendente","Cotando","Aprovado","Comprado","Recebido","Cancelado"];
 const PURCHASE_ITEM_STATUS=["Pendente","Cotado","Aprovado","Comprado","Recebido","Cancelado"];
 const SEPARATION_STATUS=["Pendente","Separando","Separado","Entregue","Cancelado"];
-const LF_DEST_LABEL={pcp:"🏭 Fabricação (PCP)",compras:"🛒 Compras (comercial)",estoque:"📦 Estoque"};
+const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:"Compras (comercial)",estoque:"Estoque"};
 const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
 function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
 function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
@@ -5569,7 +5575,7 @@ function printPanelHtml(title,bodyHtml,backView,compact){
   document.body.classList.remove("epi-ficha-print");
   return `<div class="panel${compact?" compact-report":""}"><div class="toolbar">
     <button class="btn sec" onclick="go('${backView||view}')">← Voltar</button>
-    <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button></div>
+    <button class="btn" onclick="window.print()">Imprimir / PDF</button></div>
     <h2>${esc(title)}</h2>${bodyHtml}</div>`;
 }
 
@@ -5591,13 +5597,13 @@ function renderPurchases(){
   if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
   if(separationDetailId)return renderSeparationDetail(separationDetailId);
   let h="";
-  if(comprasSchemaMissing)h+=`<div class="alert"><b>⚠ Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens de compra e separações não serão salvas.</div>`;
+  if(comprasSchemaMissing)h+=`<div class="alert"><b>Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens de compra e separações não serão salvas.</div>`;
   h+=uniPanelHtml("compras",true);
   const q=purchaseSearch.toLowerCase();
   const list=(D.purchase_requests||[]).filter(r=>
     (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
     (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
-  h+=`<div class="panel"><h2>🛒 Compras — ordens de compra por obra</h2>
+  h+=`<div class="panel"><h2>Compras — ordens de compra por obra</h2>
   <p class="muted">Ordens de compra geradas dos itens comerciais da LF, dos faltantes da lista de separação e de compras manuais, vinculadas ao centro de custo/obra. Preços só para Administrador e quem ele autorizar.</p>
   <div class="toolbar">
     <input placeholder="Buscar por centro de custo, SUB ou cliente..." value="${esc(purchaseSearch)}" oninput="purchaseSearch=this.value;renderPurchaseListOnly()" id="purchaseSearchInput">
@@ -5680,9 +5686,9 @@ function renderPurchaseDetail(id){
     <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
-    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">🖨 Imprimir relatório de compra</button>
+    <button class="btn sec" onclick="printPurchaseReport('${r.id}')">Imprimir relatório de compra</button>
     <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">⬇ Baixar planilha</button></div>
-  <h2>🛒 Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
+  <h2>Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
   <p class="compact-head">${esc(r.client||"")}${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""} · Prazo: <b>${fmtD(r.needed_date)}</b> · <b>${items.length} item(ns) a comprar</b><br>
   Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""}${r.notes?" · "+esc(r.notes):""}</p>
   ${items.length?`<table class="compact"><thead><tr><th class="num">#</th><th>Item a comprar</th><th>Un.</th><th class="num">Necessário</th><th class="num">Em estoque</th><th class="num">A comprar</th>${anyPrice?'<th class="num">Valor unit.</th><th class="num">Total</th>':""}<th>Status</th><th class="no-print">Ações</th></tr></thead>
@@ -5851,9 +5857,9 @@ function itemStockBadge(status){
 }
 function renderSeparationsSection(){
   const list=D.material_separations||[];
-  return `<div class="panel"><h2>📋 Lista de separação de obra</h2>
+  return `<div class="panel"><h2>Lista de separação de obra</h2>
   <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a <b>planilha de obra</b> (o sistema lê só as abas <b>LISTA FERRAMENTAS</b> e <b>UNIFORMES</b>, calcula os uniformes por tamanho e ignora as outras abas) ou a lista de separação em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta com a rua e o <b>saldo para compra</b>, e o que não tiver gera o <b>relatório de compra</b> da obra para o compras ir atrás. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
-  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">📋 Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'compras','separation')"></label>
+  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'compras','separation')"></label>
   <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
   ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
   ${list.map(s=>{const items=separationItemsOf(s.id);
@@ -6168,7 +6174,7 @@ function renderSeparationReview(){
     <span class="lf-item-qty">${i.quantity_requested!=null?num(i.quantity_requested).toLocaleString("pt-BR"):"-"} ${esc(i.unit||"")}</span></div>
     <div style="margin-top:7px">${itemStockBadge(check.status)}
     ${type?`<span class="badge">${esc(sepTypeLabel(type))}</span>`:""}
-    ${isDup(i)?'<span class="badge low">⚠ duplicado na planilha — confira</span>':""}
+    ${isDup(i)?'<span class="badge low">duplicado na planilha — confira</span>':""}
     <span class="muted"> solicitado: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · saldo para compra: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.stockLabel?" · "+esc(check.stockLabel)+" · Rua: <b>"+esc(check.rua||"Sem rua")+"</b>":" · não encontrado no estoque"}</span></div>
     ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
     <div class="import-fields">
@@ -6179,7 +6185,7 @@ function renderSeparationReview(){
       <div class="field"><label>Tipo (onde confere o estoque)</label><select class="sep-i-type">${typeOptions(type)}</select></div>
       <div class="field wide"><label>Observações</label><input class="sep-i-notes" value="${esc(i.notes||"")}"></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">🗑 Excluir item</button></div>`;
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="sepRemoveItem(${idx})">Excluir item</button></div>`;
   }).join("");
   const described=withCheck.filter(x=>x.item.description);
   const missingItems=described.filter(x=>num(x.check.missing)>0);
@@ -6191,8 +6197,8 @@ function renderSeparationReview(){
   const summary=!described.length?"":`<div class="alert" style="${missingItems.length?"":"background:#e6f4ea;border-color:#a7d7b5"}">
     <b>Conferência do estoque:</b> ${described.length} item(ns) no total · ${okCount} disponível(is) · ${partialCount} parcial(is) · ${outCount} em falta.
     ${stats?`<br>Planilha de obra: ${num(stats.totalRows)} linha(s) na LISTA FERRAMENTAS${stats.hasUniforms?" + UNIFORMES calculados ("+num(stats.uniformItems)+" item(ns) por tamanho, "+num(stats.uniformPieces)+" peça(s)"+(stats.uniformJaTem?", "+num(stats.uniformJaTem)+" pessoa(s) já tem":"")+")":""}. <b>${ignored} ignorado(s)</b> (${num(stats.ignoredZero)} zerado(s) + ${num(stats.ignoredBlank)} em branco). Outras abas da planilha foram ignoradas.`:""}
-    ${dupCount?`<br><b>⚠ ${dupCount} item(ns) duplicado(s) na planilha</b> — sinalizados abaixo, sem somar. Exclua a linha errada antes de confirmar.`:""}
-    ${missingItems.length?`<br><b>⚠ Vai para o relatório de compra da obra${hd.cost_center?" (centro de custo "+esc(hd.cost_center)+")":""}:</b> ${missingItems.length} item(ns) faltante(s) — saldo para compra = solicitado − em estoque.
+    ${dupCount?`<br><b>${dupCount} item(ns) duplicado(s) na planilha</b> — sinalizados abaixo, sem somar. Exclua a linha errada antes de confirmar.`:""}
+    ${missingItems.length?`<br><b>Vai para o relatório de compra da obra${hd.cost_center?" (centro de custo "+esc(hd.cost_center)+")":""}:</b> ${missingItems.length} item(ns) faltante(s) — saldo para compra = solicitado − em estoque.
       <details style="margin-top:6px"><summary><b>Ver o que vai para compras (${missingItems.length})</b></summary>
       <div style="margin-top:6px">${missingItems.map(x=>esc(x.item.description)+" — comprar <b>"+num(x.check.missing).toLocaleString("pt-BR")+" "+esc(x.item.unit||"")+"</b>").join("<br>")}</div></details>`
       :"<br><b>✔ Tudo disponível em estoque.</b> Nenhuma compra será gerada."}</div>`;
@@ -6304,13 +6310,13 @@ function renderSeparationDetail(id){
   const missing=items.filter(i=>num(i.quantity_missing)>0);
   $("view").innerHTML=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="separationDetailId=null;render()">← Voltar</button>
-    <button class="btn sec" onclick="printSeparation('${s.id}')">🖨 Imprimir lista de separação</button>
+    <button class="btn sec" onclick="printSeparation('${s.id}')">Imprimir lista de separação</button>
     ${missing.length?`<button class="btn sec" onclick="downloadSeparationPurchaseCsv('${s.id}')">⬇ Baixar planilha de compras</button>`:""}
     ${canWrite()&&s.status!=="Entregue"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
   </div>
-  <h2>📦 Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
+  <h2>Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
   <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}${s.notes?"<br>"+esc(s.notes):""}</p>
-  ${oc?`<div class="alert"><b>🛒 Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação (saldo para compra = solicitado − em estoque), para o compras ir atrás.
+  ${oc?`<div class="alert"><b>Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação (saldo para compra = solicitado − em estoque), para o compras ir atrás.
     <button class="btn sec small" onclick="separationDetailId=null;purchaseDetailId='${oc.id}';render()">Abrir relatório de compra</button>
     <button class="btn sec small" onclick="printPurchaseReport('${oc.id}')">Imprimir relatório de compra</button>
     <button class="btn sec small" onclick="downloadPurchaseReportCsv('${oc.id}')">⬇ Baixar planilha</button></div>`
@@ -6601,7 +6607,7 @@ async function movementReceiptConfirm(movementId){
   printMovementReceipt(movementId,empId||undefined);
 }
 
-/* ---------- Expedição: romaneio L.T.D. a partir da LF (v1.7.1) ----------
+/* ---------- Expedição: romaneio L.T.D. a partir da LF (v1.7.2) ----------
    Aba própria (módulo "expedicao" no Acesso e funções). O romaneio
    nasce de 3 jeitos: soltar a LF (PDF/foto, mesmo parser do PCP),
    escolher uma ordem/LF já lançada no PCP ou manual em branco.
@@ -6788,21 +6794,36 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const chunk=group.items;
     const isLast=sheetIdx===sheetCount-1;
     const ws=wb.addWorksheet((sheetIdx+1)+" de "+sheetCount);
-    const widths={A:4.57,B:5.14,C:5.14,D:8.43,E:8.43,F:6.71,G:19.14,H:13.14,I:8.43,J:13.14,K:8.57,L:8.43,M:8.43,N:5.86,O:9.29,P:8.43,Q:15.71,R:9.29};
+    // Visual fiel ao modelo da empresa (CEN/BRK): sem grade, larguras
+    // EXATAS das colunas do arquivo deles (C/D/E estreitas, H/I/J
+    // largas, K/L/M iguais, O/P iguais) e altura padrão 12.75.
+    ws.views=[{showGridLines:false,zoomScale:100,zoomScaleNormal:100}];
+    ws.properties.defaultRowHeight=12.75;
+    const widths={A:4.5703125,B:5.140625,C:5.140625,D:5.140625,E:5.140625,F:6.7109375,G:19.140625,H:13.140625,I:13.140625,J:13.140625,K:8.5703125,L:8.5703125,M:8.5703125,N:5.85546875,O:9.28515625,P:9.28515625,Q:15.7109375,R:9.28515625};
     Object.entries(widths).forEach(([col,w])=>{ws.getColumn(col).width=w});
     const thin={style:"thin"},medium={style:"medium"};
     const borderAll={left:thin,right:thin,top:thin,bottom:thin};
-    const font=(size,bold)=>({name:"Arial",size:size||11,bold:!!bold});
-    const align=(h,wrap)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap});
+    const font=(size,bold,name)=>({name:name||"Arial",size:size||11,bold:!!bold});
+    const align=(h,wrap,rotation)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap,
+      ...(rotation?{textRotation:rotation}:{})});
+    // Linhas estimadas de um texto numa faixa de colunas mescladas,
+    // para crescer a altura da linha em vez de truncar (descrição e
+    // equipamento longos). Fator calibrado no render do modelo.
+    const estLines=(text,widthUnits,size,bold)=>{
+      const chars=Math.max(4,widthUnits*(11/(size||11))*0.78);
+      return Math.max(1,Math.ceil(String(text||"").length/chars));
+    };
     const yellow={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF00"}};
     function setCell(ref,value,opts){
       const c=ws.getCell(ref);
       c.value=value===""?null:value;
-      c.font=font(opts&&opts.size,opts&&opts.bold);
-      c.alignment=align(opts&&opts.align,opts&&opts.wrap);
+      c.font=font(opts&&opts.size,opts&&opts.bold,opts&&opts.fontName);
+      c.alignment=align(opts&&opts.align,opts&&opts.wrap,opts&&opts.rotation);
       if(!opts||opts.border!==false)c.border=borderAll;
       if(opts&&opts.fill)c.fill=opts.fill;
-      if(opts&&opts.fmt)c.numberFormat=opts.fmt;
+      // ExcelJS usa numFmt (numberFormat é ignorado e o peso/data
+      // saíam sem formato: 5641.6 e 12/13/2026).
+      if(opts&&opts.fmt)c.numFmt=opts.fmt;
       return c;
     }
     function box(range,value,opts){
@@ -6817,7 +6838,6 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       for(let r=rowA;r<=rowB;r++)for(let ci=cols.indexOf(colA);ci<=cols.indexOf(colB);ci++){
         const c=ws.getCell(cols[ci]+r);
         if(!opts||opts.border!==false)c.border=borderAll;
-        if(opts&&opts.fill)c.fill=opts.fill;
       }
       return ws.getCell(ref);
     }
@@ -6826,28 +6846,46 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     Object.entries(heights).forEach(([r,h])=>{ws.getRow(+r).height=h});
     // Topo: logo | título | bloco vazio.
     box("B2:G4","",{});
-    box("H2:M4","L.T.D. - LISTA TÉCNICA DE DESPACHO",{size:16,bold:true,align:"center",wrap:true});
-    box("N2:R4","",{});
+    box("H2:M4","L.T.D. - LISTA TÉCNICA DE DESPACHO",{size:16,bold:true,align:"center"});
+    // Bloco de endereço da empresa (caixa de texto N2:R4 do modelo).
+    const endereco=box("N2:R4",
+      "Weghaux Energy Engenharia Ltda\n"+
+      "Rua Maestro João Gomes de Araujo, 106 – Sala 71\n"+
+      "PABX +55 11 3251-1244\n"+
+      "CEP 02332-020 – Água Fria – São Paulo – SP – Brasil\n"+
+      "cnpj: 11.998.923/0001-09  -  www.weghaux.com.br",
+      {size:8,bold:true,align:"center",wrap:true,fontName:"Calibri"});
+    endereco.alignment={horizontal:"center",vertical:"center",wrapText:true};
     if(logoBase64){
       try{
         const imgId=wb.addImage({base64:logoBase64,extension:"png"});
-        ws.addImage(imgId,{tl:{col:1,row:1},ext:{width:300,height:72}});
+        // Mesmo tamanho/posição do modelo: 185x60 px a partir de C2.
+        ws.addImage(imgId,{tl:{col:2.4,row:1.27},ext:{width:185,height:60}});
       }catch(e){console.warn("logo do romaneio",e)}
     }
     // Cabeçalho do documento (repete em todas as abas).
-    box("B5:I5","TÍTULO :"+rom.title,{size:13,bold:true});
-    box("J5:N5","Nossa REF.: "+rom.cost_center,{size:13,bold:true});
+    const headLine=(range,text,widthUnits)=>{
+      box(range,text,{size:13,bold:true,wrap:true});
+      const row=+range.split(":")[0].replace(/\D+/g,"");
+      const lines=estLines(text,widthUnits,13,true);
+      if(lines>1)ws.getRow(row).height=Math.max(ws.getRow(row).height||18,lines*16.5);
+    };
+    headLine("B5:I5","TÍTULO :"+rom.title,70.6);
+    box("J5:N5","Nossa REF.: "+rom.cost_center,{size:13,bold:true,wrap:true});
     box("O5:R5","REVISÃO "+(rom.revision||"0"),{size:10,bold:true,align:"center"});
-    box("B6:I7",rom.document_code,{size:13,bold:true});
-    box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,fill:yellow});
+    box("B6:I7",rom.document_code,{size:13,bold:true,wrap:true});
+    box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,wrap:true,fill:yellow});
     box("O6:R7","",{});
-    box("B8:N8","CLIENTE:"+rom.client,{size:13,bold:true});
-    box("O8:P8","DATA:",{size:12,bold:true});
+    headLine("B8:N8","CLIENTE:"+rom.client,117.4);
+    setCell("O8","DATA:",{size:12,bold:true});
+    setCell("P8","",{size:12,bold:true,align:"center"});
     const dispatch=rom.dispatch_date?new Date(rom.dispatch_date+"T12:00:00"):null;
-    box("Q8:R8",dispatch,{size:12,bold:true,fmt:"dd/mm/yyyy"});
-    box("B9:M9","PROJETO: "+rom.project,{size:13,bold:true});
+    // Data sempre dd/mm/aaaa (locale pt-BR forçado no formato).
+    setCell("Q8",dispatch,{size:12,bold:true,fmt:"[$-416]dd/mm/yyyy"});
+    setCell("R8","",{size:12,bold:true,align:"center"});
+    headLine("B9:M9","PROJETO: "+rom.project,111.6);
     box("N9:R9","",{});
-    box("B10:N10","EQUIPAMENTO:"+rom.equipment,{size:13,bold:true});
+    headLine("B10:N10","EQUIPAMENTO:"+rom.equipment,117.4);
     box("O10:R10","",{});
     // Legendas A.M. / T.E. + pesos DESTA aba (fórmulas vivas).
     const firstItemRow=17,lastItemRow=16+chunk.length;
@@ -6856,27 +6894,43 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       ["S/E - DESEMBALADO.","EM - ESTRUTURA METÁLICA"],["A - AMARRADO.","EN - ENGRADADO"]];
     legendAM.forEach((txt,idx)=>{
       const r=11+idx;
-      box("B"+r+":G"+r,txt,{size:9,border:false});
-      box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false});
+      box("B"+r+":G"+r,txt,{size:9,border:false,wrap:true});
+      box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false,wrap:true});
       box("K"+r+":M"+r,legendTE[idx][1],{size:9,border:false});
     });
-    box("O11:P11","PESO LIQUIDO=",{size:11,bold:true,border:false});
-    box("Q11:R11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
-    box("O13:P13","PESO BRUTO= ",{size:11,bold:true,border:false});
-    box("Q13:R13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("O11","PESO LIQUIDO=",{size:11,bold:true,border:false});
+    setCell("P11","",{size:11,bold:true,border:false});
+    setCell("Q11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("O13","PESO BRUTO= ",{size:11,bold:true,border:false});
+    setCell("P13","",{size:11,bold:true,border:false});
+    setCell("Q13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    // Bordas do bloco de legendas/pesos como no modelo: esquerda em
+    // B e I, direita em N e R, base na linha 14 (sem grade interna).
+    for(let r=11;r<=14;r++){
+      const put=(col,side)=>{const c=ws.getCell(col+r);
+        c.border={...(c.border||{}),[side]:thin};};
+      put("B","left");put("I","left");put("N","right");put("R","right");
+      if(r===14)"BCDEFGHIJKLMNOPQR".split("").forEach(col=>put(col,"bottom"));
+    }
     // Cabeçalho da tabela (linhas 15-16).
-    const head=(range,txt,size)=>box(range,txt,{size:size||9,bold:true,align:"center",wrap:true});
-    head("B15:B16","SUB");head("C15:C16","UNID.");head("D15:D16","POS.");head("E15:E16","ITEM");
-    head("F15:F16","Quant.");head("G15:H16","DESCRIÇÃO",12);head("I15:J16","Desenho",12);
+    const head=(range,txt,size,rotation)=>box(range,txt,
+      {size:size||9,bold:true,align:"center",wrap:true,rotation:rotation||0});
+    // SUB/UNID/POS/ITEM/Quant verticais (90°), como no modelo.
+    head("B15:B16","SUB",9,90);head("C15:C16","UNID.",9,90);head("D15:D16","POS.",10,90);
+    head("E15:E16","ITEM",9,90);head("F15:F16","Quant.",10,90);
+    head("G15:H16","DESCRIÇÃO",12);head("I15:J16","Desenho",12);
     head("K15:M15","PESO (KG)",10);
     head("K16:K16","P. UNIT.",10);head("L16:L16","P.LIQ",10);head("M16:M16","TARA",10);
-    head("N15:N16","T.E.");head("O15:O16","A.M.");head("P15:P16","Qtde de Volumes",10);
+    head("N15:N16","T.E.",10);head("O15:O16","A.M.",10);head("P15:P16","Qtde de Volumes",10);
     head("Q15:Q15","Dim. Volume",10);head("Q16:Q16","Comp x Larg x Alt.(cm)",10);
     head("R15:R16","Nº NF",10);
     // Itens desta aba.
     chunk.forEach((i,idx)=>{
       const r=firstItemRow+idx;
-      ws.getRow(r).height=17.25;
+      // Altura cresce com descrição/desenho longos (sem truncar).
+      const descLines=estLines(i.descricao,32.28,9,false);
+      const drawLines=estLines(i.desenho,26.28,11,false);
+      ws.getRow(r).height=Math.max(16.5,Math.max(descLines,drawLines)*13.5);
       const subNum=/^\d+$/.test(i.sub)?Number(i.sub):i.sub;
       setCell("B"+r,subNum,{size:11,bold:true,align:"center",fmt:typeof subNum==="number"?"000":"General"});
       setCell("C"+r,i.unid,{size:11,align:"center"});
@@ -6891,15 +6945,19 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       setCell("N"+r,idx===0?group.te:"",{size:11,align:"center"});
       setCell("O"+r,idx===0?group.am:"",{size:11,align:"center"});
       setCell("P"+r,idx===0?(sheetIdx+1)+" de "+sheetCount:"",{size:11,bold:true,align:"center"});
-      setCell("Q"+r,idx===0?group.dimensoes:"",{size:11,bold:true,align:"center"});
-      setCell("R"+r,i.nf,{size:10,bold:true,align:"center",fill:yellow});
+      setCell("Q"+r,idx===0?group.dimensoes:"",{size:11,align:"center",wrap:true});
+      // Nº NF amarelo só na primeira linha do volume, como no modelo.
+      setCell("R"+r,i.nf,{size:idx===0?12:11,bold:idx===0,align:"center",
+        ...(idx===0?{fill:yellow}:{})});
     });
     // Linha vazia (como a linha 18 do exemplo) + PESO TOTAL.
     const spacerRow=lastItemRow+1,totalRow=18+chunk.length;
     ws.getRow(spacerRow).height=16.5;
+    // Linha vazia riscada na diagonal, igual à linha 18 do modelo.
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
       const c=ws.getCell(col+spacerRow);
-      c.border={left:thin,right:thin,top:thin,bottom:medium};
+      c.border={left:thin,right:thin,top:thin,bottom:medium,
+        ...(col!=="B"?{diagonal:{style:"thin",up:true}}:{})};
     });
     ws.getRow(totalRow).height=20.1;
     // Volume único: "PESO TOTAL" como no exemplo "1 de 1". Vários
@@ -6914,7 +6972,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     box("N"+totalRow+":R"+totalRow,"",{});
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
       const c=ws.getCell(col+totalRow);
-      c.border={left:thin,right:thin,top:thin,bottom:medium};
+      c.border={left:thin,right:thin,top:medium,bottom:thin};
     });
     let afterTotalRow=totalRow+1;
     if(sheetCount>1&&isLast){
@@ -6930,7 +6988,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
         box("N"+r+":R"+r,"kg",{size:11,bold:true});
         "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
           const c=ws.getCell(col+r);
-          c.border={left:thin,right:thin,top:thin,bottom:gi===geral.length-1?medium:thin};
+          c.border={left:thin,right:thin,top:thin,bottom:thin};
         });
       });
       afterTotalRow=totalRow+1+geral.length;
@@ -6939,16 +6997,30 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const obsStart=afterTotalRow+1,obsEnd=obsStart+5;
     ws.getRow(afterTotalRow).height=13.5;
     for(let r=obsStart;r<=obsEnd;r++)ws.getRow(r).height=13.15;
-    const obsCell=box("B"+obsStart+":R"+obsEnd,rom.notes,{size:11,align:"left",wrap:true});
-    obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
+    // Bloco de observações como B21:R26 do modelo: caixa com borda
+    // externa média e sem grade interna. Mescla só a primeira linha
+    // (texto, altura automática) e usa bordas internas brancas no
+    // resto sem borda interna — mesclar o bloco inteiro embaralha
+    // as bordas no ExcelJS.
     const cols="BCDEFGHIJKLMNOPQR";
+    ws.mergeCells("B"+obsStart+":R"+obsStart);
+    const obsLines=estLines(rom.notes,160,11,false);
+    ws.getRow(obsStart).height=Math.max(13.15,obsLines*13.5);
     for(let r=obsStart;r<=obsEnd;r++)for(const col of cols){
       ws.getCell(col+r).border={
-        left:col==="B"?medium:thin,right:col==="R"?medium:thin,
-        top:r===obsStart?medium:thin,bottom:r===obsEnd?medium:thin};
+        ...(col==="B"?{left:r===obsStart?thin:medium}:{}),
+        ...(col==="R"?{right:medium}:{}),
+        ...(r===obsStart?{top:medium}:{}),
+        ...(r===obsEnd?{bottom:medium}:{})};
     }
-    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
-    ws.pageMargins={left:0.236,right:0.236,top:0.748,bottom:0.748,header:0.315,footer:0.315};
+    const obsCell=ws.getCell("B"+obsStart);
+    obsCell.value=rom.notes||null;
+    obsCell.font=font(11,false);
+    obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
+    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1};
+    ws.pageMargins={left:0.2362204724409449,right:0.2362204724409449,
+      top:0.7480314960629921,bottom:0.7480314960629921,
+      header:0.31496062992125984,footer:0.31496062992125984};
     ws.pageSetup.printArea="B1:R"+obsEnd;
   });
   return wb;
@@ -7016,15 +7088,15 @@ function renderExpedicao(){
   if(expEdit)return renderExpedicaoEditor();
   const orders=(D.production_orders||[]).slice()
     .sort((a,b)=>String(costCenterOf(a)).localeCompare(String(costCenterOf(b))));
-  let h=`<div class="panel"><h2>🚚 Expedição — romaneio de despacho (L.T.D.)</h2>
+  let h=`<div class="panel"><h2>Expedição — romaneio de despacho (L.T.D.)</h2>
   <p class="muted">Pegue a LF e o sistema monta o romaneio: cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF; você completa título/projeto, código do documento, pedido de compra, tara, dimensões e NF, agrupa os itens por <b>volume</b> (cada aba do Excel é um volume), confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
   if(expSchemaMissing)
-    h+=`<div class="alert"><b>⚠ Tabela da Expedição ainda não criada no banco.</b> Rode o arquivo <b>expedicao-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, dá para criar o romaneio e baixar o Excel, só não salva na lista.</div>`;
+    h+=`<div class="alert"><b>Tabela da Expedição ainda não criada no banco.</b> Rode o arquivo <b>expedicao-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, dá para criar o romaneio e baixar o Excel, só não salva na lista.</div>`;
   if(offlineMode)
-    h+=`<div class="alert"><b>📴 Consulta offline:</b> romaneios salvos podem ser consultados e o Excel pode ser baixado com os dados deste aparelho. Criar, editar e excluir voltam quando a internet voltar.</div>`;
+    h+=`<div class="alert"><b>Consulta offline:</b> romaneios salvos podem ser consultados e o Excel pode ser baixado com os dados deste aparelho. Criar, editar e excluir voltam quando a internet voltar.</div>`;
   if(canWrite()){
     h+=`<div class="toolbar">
-      <button class="btn" onclick="document.getElementById('expLfFile').click()">📄 Soltar a LF (PDF/foto)</button>
+      <button class="btn" onclick="document.getElementById('expLfFile').click()">Soltar a LF (PDF/foto)</button>
       <input type="file" id="expLfFile" accept=".pdf,application/pdf,image/*" style="display:none" onchange="expImportLF(this)">
       <button class="btn sec" onclick="expNew()">＋ Romaneio manual</button>
     </div>
@@ -7082,9 +7154,9 @@ function renderExpedicaoEditor(){
     </tr>`;
   }).join("");
   $("view").innerHTML=`<div class="panel">
-  <h2>🚚 ${rom.id?"Romaneio":"Novo romaneio"} — conferência</h2>
+  <h2>${rom.id?"Romaneio":"Novo romaneio"} — conferência</h2>
   <p class="muted">Origem: ${esc(rom.source||"Manual")}${rom._sourceFile?" · "+esc(rom._sourceFile):""}. Confira o cabeçalho e os itens, complete o que é da expedição e baixe o Excel da L.T.D.${ro?" (somente consulta)":""}</p>
-  ${expSchemaMissing?`<div class="alert"><b>⚠ Tabela da Expedição ainda não criada no banco</b> (rode o <b>expedicao-schema.sql</b>). O Excel baixa normalmente; salvar na lista só depois do schema.</div>`:""}
+  ${expSchemaMissing?`<div class="alert"><b>Tabela da Expedição ainda não criada no banco</b> (rode o <b>expedicao-schema.sql</b>). O Excel baixa normalmente; salvar na lista só depois do schema.</div>`:""}
   <div class="grid3">
     ${expField("Título","exp_title",rom.title,"text",ro)}
     ${expField("Nossa REF. / centro de custo","exp_cost_center",rom.cost_center,"text",ro)}
@@ -7332,7 +7404,7 @@ function uniShowRawText(id){
   uniModalOpen=false;
   openModal(`<h2>Texto lido do arquivo</h2>
   <p class="muted"><b>${esc(entry.fileName)}</b>${entry.message?"<br>"+esc(entry.message):""}</p>
-  <div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">📋 Copiar texto lido</button>
+  <div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">Copiar texto lido</button>
   <button type="button" class="btn sec small" onclick="renderUniQueue()">← Voltar para a fila</button></div>
   <pre class="raw">${esc(entry.rawText||"(nenhum texto foi lido deste arquivo)")}</pre>`);
   $("modalBox").style.maxWidth="760px";
@@ -7343,7 +7415,7 @@ function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",mater
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
 function uniPanelHtml(context,compact){
   if(offlineMode)return "";
-  if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>📥 Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
+  if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
   // No Painel, o importador só oferece destino de aba liberada:
   // quem não tem PCP/Orçamentos não recebe esses destinos.
   const dashboardDests=context==="dashboard"?uniAllAllowedDestinations(profile):null;
@@ -7355,7 +7427,7 @@ function uniPanelHtml(context,compact){
   const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
-    <div class="uni-head"><div><h2>📥 Importar arquivo</h2>
+    <div class="uni-head"><div><h2>Importar arquivo</h2>
     <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item. <b>Planilha de obra</b> (LISTA FERRAMENTAS + UNIFORMES) é reconhecida sozinha: confere o estoque e o faltante gera relatório de compra.",
       pcp:"Jogue o arquivo aqui: nesta aba ele entra como <b>LF do PCP</b> e abre a conferência da LF.",
       compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra. A <b>planilha de obra</b> entra automática pelas abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas).",
@@ -7424,7 +7496,7 @@ function uniDeleteEntry(id,confirmed){
   if(!confirmed&&uniEntryEdited(entry)){
     uniShowConfirm("Excluir este arquivo da fila?",
       `Você fez alterações na conferência de <b>${esc(entry.fileName)}</b> e ainda não salvou. Excluir <b>só tira o arquivo da fila</b> e fecha a conferência — <b>não apaga nada que já foi salvo</b> no sistema.`,
-      "🗑 Excluir da fila",`hideDiscardConfirm();uniDeleteEntry('${entry.id}',true)`);
+      "Excluir da fila",`hideDiscardConfirm();uniDeleteEntry('${entry.id}',true)`);
     return;
   }
   const wasActive=id===uniActiveId;
@@ -7437,15 +7509,15 @@ function uniDeleteEntry(id,confirmed){
 const UNI_CLEARABLE=["concluido","cancelado","erro"];
 function uniClearButtonsHtml(){
   const n=uniQueue.filter(e=>UNI_CLEARABLE.includes(e.status)).length;
-  return `${n?`<button type="button" class="btn sec small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(false)">🧹 Limpar concluídos, cancelados e erros (${n})</button>`:""}
-  ${uniQueue.length?`<button type="button" class="btn danger small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(true)">🗑 Limpar fila (${uniQueue.length})</button>`:""}`;
+  return `${n?`<button type="button" class="btn sec small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(false)">Limpar concluídos, cancelados e erros (${n})</button>`:""}
+  ${uniQueue.length?`<button type="button" class="btn danger small" title="Só tira da fila, não apaga o que já foi salvo" onclick="uniClearQueue(true)">Limpar fila (${uniQueue.length})</button>`:""}`;
 }
 function uniClearQueue(all,confirmed){
   const active=uniQueue.find(e=>e.id===uniActiveId&&e.status==="conferindo");
   if(all&&!confirmed&&active&&uniEntryEdited(active)){
     uniShowConfirm("Limpar a fila inteira?",
       `Você fez alterações na conferência de <b>${esc(active.fileName)}</b> e ainda não salvou. Limpar a fila fecha essa conferência e <b>só tira os arquivos da fila</b> — <b>não apaga nada que já foi salvo</b> no sistema.`,
-      "🗑 Limpar fila","hideDiscardConfirm();uniClearQueue(true,true)");
+      "Limpar fila","hideDiscardConfirm();uniClearQueue(true,true)");
     return;
   }
   const before=uniQueue.length;
@@ -7470,7 +7542,7 @@ function uniResultRowHtml(e,compact){
     ${compact?"":`<div class="progress" style="margin-top:7px"><div style="width:${pct}%"></div></div>`}</div>
     <span class="badge ${e.status==="erro"?"out":e.status==="pronto"||e.status==="concluido"?"ok":e.status==="escolha"?"low":""}">${esc(uniStatusLabel(e))}</span>
     ${action}
-    <button type="button" class="btn danger small" title="Excluir da fila — só tira da fila, não apaga o que já foi salvo" onclick="uniDeleteEntry('${e.id}')">🗑 Excluir</button></div>`;
+    <button type="button" class="btn danger small" title="Excluir da fila — só tira da fila, não apaga o que já foi salvo" onclick="uniDeleteEntry('${e.id}')">Excluir</button></div>`;
 }
 function renderUniQueue(){
   uniModalOpen=true;
@@ -7480,7 +7552,7 @@ function renderUniQueue(){
   <p class="muted">O sistema lê e reconhece cada arquivo sozinho. <b>Salvar é só depois da conferência editável</b>, para documento errado não entrar direto no banco.</p>
   <div class="progress"><div style="width:${pct}%"></div></div>
   <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}<br>
-  <b>🗑 Excluir</b> só tira o arquivo da fila — <b>não apaga nada que já foi salvo</b> no sistema.</p>
+  <b>Excluir</b> só tira o arquivo da fila — <b>não apaga nada que já foi salvo</b> no sistema.</p>
   ${uniQueue.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${uniClearButtonsHtml()}</div>`:""}
   <div class="uni-results">${uniQueue.length?uniQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila ainda.</p>'}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -8158,7 +8230,7 @@ function renderUniChoice(entry){
     ${options.map(o=>`<button class="btn sec" style="text-align:left" onclick="uniChooseDestination('${entry.id}','${o}')">${esc(UNI_DEST_LABEL[o]||o)}</button>`).join("")}
     <button class="btn sec" onclick="renderUniQueue()">← Voltar para a fila</button>
   </div>
-  ${entry.rawText?`<details style="margin-top:14px"><summary><b>Texto lido do arquivo</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">📋 Copiar texto lido</button></div><pre class="raw">${esc(entry.rawText)}</pre></details>`:""}`);
+  ${entry.rawText?`<details style="margin-top:14px"><summary><b>Texto lido do arquivo</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyRawText('${entry.id}')">Copiar texto lido</button></div><pre class="raw">${esc(entry.rawText)}</pre></details>`:""}`);
   $("modalBox").style.maxWidth="760px";
   modalDirtyFlag=false;
 }
@@ -8236,7 +8308,7 @@ function renderEmployeeImportReview(){
       <div class="field"><label>Admissão</label><input class="emp-admission_date" type="date" value="${esc(item.admission_date||"")}"></div>
       <div class="field"><label>Situação</label><select class="emp-status">${options(["Ativo","Desligado"],item.status)}</select></div>
     </div>
-    <button type="button" class="btn danger small" style="margin-top:10px" onclick="employeeImportRemoveRow(${idx})">🗑 Excluir linha</button>
+    <button type="button" class="btn danger small" style="margin-top:10px" onclick="employeeImportRemoveRow(${idx})">Excluir linha</button>
     </div>`;
   }).join("");
   openModal(`<h2>Conferir colaboradores — importação</h2>
@@ -8350,10 +8422,10 @@ function installHelpHtml(info,hasPrompt){
     +'<li>Toque em <b>Compartilhar</b> — o quadrado com a seta para cima, na barra do Safari.</li>'
     +'<li>Toque em <b>“Adicionar à Tela de Início”</b>.</li>'
     +'<li>Toque em <b>Adicionar</b>. O ícone <b>Weghaux ERP</b> aparece na tela inicial, igual a um aplicativo.</li></ol>'
-    +(info.iosSafari?'':'<div class="install-note">⚠️ Você não está no Safari agora. Pelo Chrome ou pelo navegador interno do WhatsApp <b>não instala</b> no iPhone: copie o link, abra no <b>Safari</b> e siga os passos acima.</div>'
-      +'<button type="button" class="btn sec" onclick="copyInstallLink()">🔗 Copiar link do sistema</button>');
+    +(info.iosSafari?'':'<div class="install-note">Você não está no Safari agora. Pelo Chrome ou pelo navegador interno do WhatsApp <b>não instala</b> no iPhone: copie o link, abra no <b>Safari</b> e siga os passos acima.</div>'
+      +'<button type="button" class="btn sec" onclick="copyInstallLink()">Copiar link do sistema</button>');
   const androidSteps=(hasPrompt
-      ?'<p>Seu Android já liberou a instalação direta:</p><button type="button" class="btn" onclick="promptInstallApp()">📲 Instalar agora</button>'
+      ?'<p>Seu Android já liberou a instalação direta:</p><button type="button" class="btn" onclick="promptInstallApp()">Instalar agora</button>'
         +'<p class="muted" style="margin-top:10px">Se preferir fazer na mão pelo Chrome:</p>'
       :'')
     +'<ol class="install-steps">'
@@ -8362,7 +8434,7 @@ function installHelpHtml(info,hasPrompt){
     +'<li>Toque em <b>“Instalar app”</b> (ou <b>“Adicionar à tela inicial”</b>) e confirme em <b>Instalar</b>.</li></ol>'
     +'<p class="muted">Também existe um <b>APK</b> do Weghaux ERP para quem preferir: peça ao administrador, que pode compartilhar o arquivo pelo WhatsApp. Instalando pelo APK, o Android pede para autorizar a instalação pelo WhatsApp (“permitir desta fonte”) — é o comportamento normal fora da Play Store.</p>';
   const desktopSteps=(hasPrompt
-      ?'<p>Seu navegador já liberou a instalação direta:</p><button type="button" class="btn" onclick="promptInstallApp()">📲 Instalar agora</button>'
+      ?'<p>Seu navegador já liberou a instalação direta:</p><button type="button" class="btn" onclick="promptInstallApp()">Instalar agora</button>'
         +'<p class="muted" style="margin-top:10px">Se preferir fazer na mão:</p>'
       :'')
     +'<ol class="install-steps">'
@@ -8370,10 +8442,10 @@ function installHelpHtml(info,hasPrompt){
     +'<li>Clique no ícone de <b>instalar</b> na barra de endereço (à direita), ou no menu <b>⋮ → “Instalar WEGHAUX ENERGY ERP”</b>.</li>'
     +'<li>Confirme em <b>Instalar</b>. O ERP abre em janela própria, com ícone na área de trabalho.</li></ol>';
   const main=info.kind==="ios"
-    ?{title:"📲 Instalar no iPhone/iPad",body:'<p>No iPhone não existe APK — o aplicativo se instala pela <b>Tela de Início do Safari</b>, com o mesmo ícone, tela cheia e consulta offline:</p>'+iosSteps}
+    ?{title:"Instalar no iPhone/iPad",body:'<p>No iPhone não existe APK — o aplicativo se instala pela <b>Tela de Início do Safari</b>, com o mesmo ícone, tela cheia e consulta offline:</p>'+iosSteps}
     :info.kind==="android"
-    ?{title:"📲 Instalar no Android",body:androidSteps}
-    :{title:"📲 Instalar no computador",body:desktopSteps};
+    ?{title:"Instalar no Android",body:androidSteps}
+    :{title:"Instalar no computador",body:desktopSteps};
   const other=info.kind==="ios"
     ?'<details class="install-other"><summary>É Android?</summary>'+androidSteps+'</details>'
     :'<details class="install-other"><summary>É iPhone/iPad?</summary><p>No iPhone não existe APK: instala pela Tela de Início do Safari.</p>'+iosSteps+'</details>';
@@ -8384,7 +8456,7 @@ function installHelpHtml(info,hasPrompt){
 }
 function openInstallHelp(){
   const info=installPlatformInfo();
-  if(info.standalone){toast("Você já está usando o aplicativo instalado. ✅");return}
+  if(info.standalone){toast("Você já está usando o aplicativo instalado.");return}
   openModal(installHelpHtml(info,!!deferredInstallPrompt));
   const box=$("modalBox");if(box)box.style.maxWidth="560px";
 }
@@ -8395,13 +8467,13 @@ async function promptInstallApp(){
   try{
     await promptEvent.prompt();
     const choice=await promptEvent.userChoice;
-    if(choice&&choice.outcome==="accepted"){closeModal();toast("Instalando o Weghaux ERP… 📲")}
+    if(choice&&choice.outcome==="accepted"){closeModal();toast("Instalando o Weghaux ERP…")}
   }catch(e){console.warn(e)}
   setupInstallHelp();
 }
 function copyInstallLink(){
   const url=location.origin+location.pathname;
-  const done=()=>toast("Link copiado. Cole no Safari para instalar. 🔗");
+  const done=()=>toast("Link copiado. Cole no Safari para instalar.");
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(()=>toast(url));
   else toast(url);
 }
@@ -8433,7 +8505,7 @@ window.addEventListener("appinstalled",()=>{
   deferredInstallPrompt=null;
   dismissInstallInvite();
   setupInstallHelp();
-  toast("Weghaux ERP instalado. Abra pelo ícone na tela inicial. 📲");
+  toast("Weghaux ERP instalado. Abra pelo ícone na tela inicial.");
 });
 setupInstallHelp();
 
