@@ -1,8 +1,8 @@
 /* WEGHAUX ENERGY ERP — service worker
    Estratégia network-first para a página: atualização publicada aparece
    rápido e ninguém fica preso em versão velha. Arquivos estáticos do
-   próprio site e os scripts CDN essenciais (supabase-js, pdf.js e os
-   leitores de planilha/Word) são guardados como reserva para a
+   próprio site e os scripts CDN essenciais (supabase-js, pdf.js, os
+   leitores de planilha/Word e o gerador de Excel do romaneio) são guardados como reserva para a
    consulta offline abrir sem internet.
    Respostas da API do Supabase e qualquer outra requisição de dados
    NUNCA são cacheadas aqui: dado autenticado só existe no retrato
@@ -13,7 +13,7 @@
 /* Mantenha APP_VERSION igual ao APP_VERSION do index.html.
    O nome do cache muda a cada versão, forçando a atualização
    e apagando o cache da versão anterior na ativação. */
-var APP_VERSION = "1.6.3";
+var APP_VERSION = "1.7.0";
 var CACHE = "weghaux-erp-v" + APP_VERSION;
 var STATIC_FILES = [
   "./",
@@ -31,7 +31,8 @@ var CDN_SCRIPTS = [
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"
+  "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"
 ];
 
 self.addEventListener("install", function (event) {

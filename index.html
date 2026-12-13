@@ -646,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
   </div>
 </section>
 
@@ -671,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">📲 Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.3</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,15 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.6.3";
+const APP_VERSION="1.7.0";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.0",date:"13/12/2026",title:"Expedição: romaneio da LF em Excel",items:[
+    "Nova aba Expedição: romaneio L.T.D. em Excel a partir da LF. Solte a LF em PDF ou foto, escolha uma LF já lançada no PCP ou monte manual — cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF.",
+    "Na conferência você completa título/projeto, código do documento, pedido de compra, tara, volumes, dimensões e número da NF, ajusta os itens e baixa o Excel no mesmo layout da L.T.D. da empresa, com peso líquido, bruto e total calculados por fórmula. Romaneio grande pagina sozinho em várias abas \u201c1 de N\u201d, \u201c2 de N\u201d..., cada uma com o layout completo e o peso da aba, e a última aba traz o peso total geral somando todas. O peso que vem da LF é o total do item e entra como peso unitário sinalizado para conferir.",
+    "Romaneios salvos ficam na lista da Expedição para reabrir, editar, baixar o Excel de novo ou excluir (Administrador). Sem internet, dá para consultar os romaneios salvos e baixar o Excel; criar e editar voltam com a conexão.",
+    "A aba Expedição é liberada por pessoa em Acesso e funções, como as outras abas. Para salvar os romaneios, o Administrador roda o expedicao-schema.sql uma vez no Supabase; antes disso, o Excel já pode ser gerado normalmente."
+  ]},
   {version:"1.6.3",date:"13/12/2026",title:"Entradas e saídas dentro do Estoque",items:[
     "Entradas e saídas agora dentro do Estoque: saiu do menu lateral e virou a alternância Itens | Entradas e saídas no topo da aba Estoque, com o histórico completo de movimentações, filtros, nova entrada/saída e relatórios para assinatura no mesmo lugar.",
     "Acesso por aba simplificado: quem tem Estoque liberado vê itens e movimentações; quem tinha só Entradas e saídas liberado passa a ver o Estoque, sem precisar mexer no cadastro."
@@ -826,7 +832,7 @@ renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
 let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -852,8 +858,8 @@ function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
    Lançar movimentação offline (fila de escrita) NÃO existe nesta
    versão: é só consulta. */
 const OFFLINE_SNAPSHOT_KEY="weghaux_offline_snapshot_v1";
-const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items"];
-const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items"];
+const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios"];
+const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items","expedicao_romaneios"];
 const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","audit_log","app_functions","profiles"];
 function readOnlyMsg(){
   return offlineMode
@@ -1059,7 +1065,7 @@ function setupConnectivityListeners(){
 const MODULES=[
   ["dashboard","▦ Painel"],["estoque","📦 Estoque"],
   ["employees","👥 Colaboradores"],
-  ["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],
+  ["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],["expedicao","🚚 Expedição"],
   ["quotes","💰 Orçamentos"],["reports","📊 Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
 const MODULE_LABEL=Object.fromEntries(MODULES.map(([k,l])=>[k,l.replace(/^\S+\s+/,"")]));
@@ -1133,8 +1139,8 @@ const TABLE_MODULES={
   epi_deliveries:["estoque","employees","reports"],
   movements:["estoque","reports","compras"],
   tool_loans:["estoque"],
-  production_orders:["pcp","quotes"],
-  production_items:["pcp"],
+  production_orders:["pcp","quotes","expedicao"],
+  production_items:["pcp","expedicao"],
   production_steps:["pcp"],
   outsourcing_partners:["pcp"],
   production_services:["pcp"],
@@ -1145,7 +1151,8 @@ const TABLE_MODULES={
   material_separations:["compras","estoque"],
   separation_items:["compras","estoque"],
   service_rates:["quotes"],quotes:["quotes"],
-  quote_items:["quotes"],quote_cost_lines:["quotes"]
+  quote_items:["quotes"],quote_cost_lines:["quotes"],
+  expedicao_romaneios:["expedicao"]
 };
 function tableAllowedForProfile(table,p){
   const prof=p===undefined?profile:p;
@@ -1322,11 +1329,11 @@ async function loadAll(){
     }
     buildNav();render();return;
   }
-  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;
+  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;expSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
   const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets"];
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items",...priceTables];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios",...priceTables];
   let loadNetworkError=false,loadSuccessCount=0;
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
@@ -1339,6 +1346,7 @@ async function loadAll(){
       if(isNetworkError(error))loadNetworkError=true;
       if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else if(t.startsWith("purchase_")||t==="material_separations"||t==="separation_items")comprasSchemaMissing=true;
+      else if(t==="expedicao_romaneios")expSchemaMissing=true;
       else if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
       else if(t==="app_functions")accessSchemaMissing=true;
@@ -1409,12 +1417,12 @@ function render(){
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
-  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Estoque",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Estoque",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
-  ({dashboard:renderDashboard,estoque:renderEstoque,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,estoque:renderEstoque,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,expedicao:renderExpedicao,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -6586,6 +6594,634 @@ async function movementReceiptConfirm(movementId){
   }
   closeModal();
   printMovementReceipt(movementId,empId||undefined);
+}
+
+/* ---------- Expedição: romaneio L.T.D. a partir da LF (v1.7.0) ----------
+   Aba própria (módulo "expedicao" no Acesso e funções). O romaneio
+   nasce de 3 jeitos: soltar a LF (PDF/foto, mesmo parser do PCP),
+   escolher uma ordem/LF já lançada no PCP ou manual em branco.
+   Conferência editável antes de gerar; o Excel replica o layout da
+   L.T.D. da empresa (colunas B:R, legendas A.M./T.E., fórmulas de
+   peso líquido/bruto/total vivas, paisagem A3, logo). Romaneios
+   salvos ficam em expedicao_romaneios (expedicao-schema.sql); sem a
+   tabela no banco, a aba avisa e ainda gera o Excel sem salvar.
+   Offline: consulta dos romaneios do retrato e download do Excel
+   com os dados locais; criar/editar/excluir só online. */
+let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false;
+const EXP_TE_OPTIONS=[["PL","PL - Palet"],["CX","CX - Caixa"],["EV","EV - Envelope"],["S/E","S/E - Desembalado"],["EM","EM - Estrutura metálica"],["A","A - Amarrado"],["EN","EN - Engradado"]];
+const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"],["AB","AB - Abrigado (LF)"]];
+function expBlankItem(sub){
+  return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
+    peso_unit:null,tara:null,te:"",am:"",volumes:"",dimensoes:"",nf:"",peso_conferir:false};
+}
+function expBlankRomaneio(){
+  return {id:null,document_code:"",title:"",cost_center:"",sub_number:"",revision:"0",
+    purchase_order:"",client:"",dispatch_date:today(),project:"",equipment:"",notes:"",
+    source:"Manual",production_order_id:null,items:[expBlankItem("")]};
+}
+function expSplitPackaging(pack){
+  // Embalagem da LF vem como "CX/AB" (embalagem/armazenagem) ou só "CX".
+  const parts=String(pack||"").toUpperCase().split("/").map(s=>s.trim()).filter(Boolean);
+  let te="",am="";
+  const amMap={AC:"A.C","A.C":"A.C",ADL:"A.D.L","A.D.L":"A.D.L",AD:"A.D","A.D":"A.D",AB:"AB"};
+  for(const p of parts){
+    if(EXP_TE_OPTIONS.some(o=>o[0]===p)&&!te)te=p;
+    else if(amMap[p]&&!am)am=amMap[p];
+    else if(!te)te=p;
+    else if(!am)am=amMap[p]||p;
+  }
+  return {te,am};
+}
+function expItemFromLFItem(i,sub,fallbackTotalWeight){
+  // Peso da LF é o peso TOTAL do item: vira peso unitário
+  // (total ÷ quantidade), editável e sinalizado para conferir.
+  const quant=i.quantity==null?null:num(i.quantity);
+  let total=i.weight==null?null:num(i.weight);
+  if(total==null&&fallbackTotalWeight!=null)total=num(fallbackTotalWeight);
+  let pesoUnit=null,conferir=false;
+  if(total!=null){
+    pesoUnit=quant&&quant>0?Math.round((total/quant)*1000)/1000:total;
+    conferir=true;
+  }
+  const pack=expSplitPackaging(i.packaging);
+  return {sub:sub||"",unid:(i.unit||"CJ").toUpperCase(),pos:"",item:String(i.item_code||""),
+    quant,descricao:i.description||"",desenho:i.drawing_number||"",
+    peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volumes:"",dimensoes:"",nf:"",
+    peso_conferir:conferir};
+}
+function expRomaneioFromLF(parsed,fileName){
+  const o=(parsed&&parsed.order)||{};
+  const items=(parsed&&parsed.items)||[];
+  const rom=expBlankRomaneio();
+  rom.source="LF";
+  rom.cost_center=o.cost_center||o.reference||"";
+  rom.sub_number=o.sub_number||"";
+  rom.client=o.client||"";
+  rom.equipment=[o.equipment,o.detail].filter(Boolean).join(" — ");
+  rom.title=o.detail||"";
+  rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
+  rom.items=items.length
+    ?items.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,items.length===1?o.total_weight:null))
+    :[expBlankItem(rom.sub_number)];
+  rom._sourceFile=fileName||o.source_file_name||"";
+  return rom;
+}
+function expRomaneioFromOrder(order,items){
+  const rom=expBlankRomaneio();
+  rom.source="PCP";
+  rom.production_order_id=order.id||null;
+  rom.cost_center=costCenterOf(order);
+  rom.sub_number=order.sub_number||"";
+  rom.client=order.client||"";
+  rom.equipment=[order.equipment,order.detail].filter(Boolean).join(" — ");
+  rom.title=order.detail||"";
+  rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
+  const list=(items||[]).filter(i=>i.order_id===order.id);
+  rom.items=list.length
+    ?list.map(i=>expItemFromLFItem(i,rom.sub_number,list.length===1?order.total_weight:null))
+    :[expBlankItem(rom.sub_number)];
+  return rom;
+}
+function expNormalizeItem(i){
+  const base=expBlankItem("");
+  const out={...base,...(i||{})};
+  out.quant=out.quant===""||out.quant==null?null:num(out.quant);
+  out.peso_unit=out.peso_unit===""||out.peso_unit==null?null:num(out.peso_unit);
+  out.tara=out.tara===""||out.tara==null?null:num(out.tara);
+  ["sub","unid","pos","item","descricao","desenho","te","am","volumes","dimensoes","nf"]
+    .forEach(k=>{out[k]=String(out[k]??"").trim()});
+  out.peso_conferir=!!out.peso_conferir;
+  return out;
+}
+function expNormalizeRomaneio(rom){
+  const base=expBlankRomaneio();
+  const out={...base,...(rom||{})};
+  ["document_code","title","cost_center","sub_number","revision","purchase_order",
+   "client","project","equipment","notes","source"]
+    .forEach(k=>{out[k]=String(out[k]??"").trim()});
+  out.dispatch_date=out.dispatch_date?String(out.dispatch_date).slice(0,10):today();
+  out.items=(Array.isArray(out.items)&&out.items.length?out.items:[expBlankItem(out.sub_number)])
+    .map(expNormalizeItem);
+  return out;
+}
+function expRomaneioTotals(items){
+  let liquido=0,bruto=0;
+  for(const i of items||[]){
+    const pliq=(i.quant==null||i.peso_unit==null)?0:num(i.quant)*num(i.peso_unit);
+    liquido+=pliq;
+    bruto+=pliq+num(i.tara||0);
+  }
+  return {liquido:Math.round(liquido*100)/100,bruto:Math.round(bruto*100)/100};
+}
+function expFmtKg(v){return num(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function expRomaneioFileName(rom){
+  const r=expNormalizeRomaneio(rom);
+  const clean=s=>String(s||"").replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim();
+  if(r.document_code)return clean(r.document_code)+".xlsx";
+  const cc=clean(r.cost_center)||"SEM-REF";
+  const sub=clean(r.sub_number);
+  return "ROMANEIO-"+cc+(sub?"-SUB"+sub:"")+".xlsx";
+}
+function expRomaneioFromRow(row){
+  return expNormalizeRomaneio({
+    id:row.id,document_code:row.document_code,title:row.title,
+    cost_center:row.cost_center,sub_number:row.sub_number,revision:row.revision,
+    purchase_order:row.purchase_order,client:row.client,dispatch_date:row.dispatch_date,
+    project:row.project,equipment:row.equipment,notes:row.notes,source:row.source,
+    production_order_id:row.production_order_id,items:row.items});
+}
+function expRomaneioToRow(rom){
+  const r=expNormalizeRomaneio(rom);
+  const totals=expRomaneioTotals(r.items);
+  return {document_code:r.document_code||null,title:r.title||null,
+    cost_center:r.cost_center||null,sub_number:r.sub_number||null,
+    revision:r.revision||null,purchase_order:r.purchase_order||null,
+    client:r.client||null,dispatch_date:r.dispatch_date||null,
+    project:r.project||null,equipment:r.equipment||null,notes:r.notes||null,
+    source:r.source||"Manual",production_order_id:r.production_order_id||null,
+    items:r.items,net_weight:totals.liquido,gross_weight:totals.bruto};
+}
+/* ----- Excel da L.T.D. (layout do romaneio da empresa) ----- */
+/* Itens por aba do romaneio: romaneio maior pagina em várias abas
+   "1 de N", "2 de N", ... (o exemplo da empresa é a aba "1 de 1"),
+   cada uma com o layout completo. O exemplo tem 1 item + linha
+   vazia antes do PESO TOTAL; a capacidade abaixo mantém cada aba
+   legível em A3 paisagem (cabeçalho 16 linhas + itens + total +
+   observações). Se vier um romaneio maior de exemplo, é só ajustar
+   esta constante para calibrar com o padrão da empresa. */
+const EXP_ITEMS_PER_SHEET=15;
+function expBuildWorkbook(ExcelJS,romInput,logoBase64){
+  const rom=expNormalizeRomaneio(romInput);
+  const wb=new ExcelJS.Workbook();
+  wb.creator="WEGHAUX ENERGY ERP";
+  const chunks=[];
+  for(let i=0;i<rom.items.length;i+=EXP_ITEMS_PER_SHEET)
+    chunks.push(rom.items.slice(i,i+EXP_ITEMS_PER_SHEET));
+  if(!chunks.length)chunks.push([expBlankItem(rom.sub_number)]);
+  const sheetCount=chunks.length;
+  // Linha do PESO TOTAL de cada aba (depende de quantos itens ela tem),
+  // para a última aba somar o total geral de todas por fórmula.
+  const totalRowOf=chunk=>18+chunk.length;
+  chunks.forEach((chunk,sheetIdx)=>{
+    const isLast=sheetIdx===sheetCount-1;
+    const ws=wb.addWorksheet((sheetIdx+1)+" de "+sheetCount);
+    const widths={A:4.57,B:5.14,C:5.14,D:8.43,E:8.43,F:6.71,G:19.14,H:13.14,I:8.43,J:13.14,K:8.57,L:8.43,M:8.43,N:5.86,O:9.29,P:8.43,Q:15.71,R:9.29};
+    Object.entries(widths).forEach(([col,w])=>{ws.getColumn(col).width=w});
+    const thin={style:"thin"},medium={style:"medium"};
+    const borderAll={left:thin,right:thin,top:thin,bottom:thin};
+    const font=(size,bold)=>({name:"Arial",size:size||11,bold:!!bold});
+    const align=(h,wrap)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap});
+    const yellow={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF00"}};
+    function setCell(ref,value,opts){
+      const c=ws.getCell(ref);
+      c.value=value===""?null:value;
+      c.font=font(opts&&opts.size,opts&&opts.bold);
+      c.alignment=align(opts&&opts.align,opts&&opts.wrap);
+      if(!opts||opts.border!==false)c.border=borderAll;
+      if(opts&&opts.fill)c.fill=opts.fill;
+      if(opts&&opts.fmt)c.numberFormat=opts.fmt;
+      return c;
+    }
+    function box(range,value,opts){
+      ws.mergeCells(range);
+      const ref=range.split(":")[0];
+      setCell(ref,value,opts);
+      // Borda em todo o bloco mesclado, como no arquivo da empresa.
+      const [a,b]=range.split(":");
+      const colA=a.replace(/\d+/g,""),rowA=+a.replace(/\D+/g,"");
+      const colB=b.replace(/\d+/g,""),rowB=+b.replace(/\D+/g,"");
+      const cols="ABCDEFGHIJKLMNOPQR";
+      for(let r=rowA;r<=rowB;r++)for(let ci=cols.indexOf(colA);ci<=cols.indexOf(colB);ci++){
+        const c=ws.getCell(cols[ci]+r);
+        if(!opts||opts.border!==false)c.border=borderAll;
+        if(opts&&opts.fill)c.fill=opts.fill;
+      }
+      return ws.getCell(ref);
+    }
+    // Alturas das linhas do cabeçalho (iguais ao exemplo).
+    const heights={1:9,2:19.5,3:19.5,4:19.5,5:18,6:9,7:9,8:18,9:18,10:18,11:14.25,12:14.25,13:14.25,14:14.25,15:22.5,16:25.5};
+    Object.entries(heights).forEach(([r,h])=>{ws.getRow(+r).height=h});
+    // Topo: logo | título | bloco vazio.
+    box("B2:G4","",{});
+    box("H2:M4","L.T.D. - LISTA TÉCNICA DE DESPACHO",{size:16,bold:true,align:"center",wrap:true});
+    box("N2:R4","",{});
+    if(logoBase64){
+      try{
+        const imgId=wb.addImage({base64:logoBase64,extension:"png"});
+        ws.addImage(imgId,{tl:{col:1,row:1},ext:{width:300,height:72}});
+      }catch(e){console.warn("logo do romaneio",e)}
+    }
+    // Cabeçalho do documento (repete em todas as abas).
+    box("B5:I5","TÍTULO :"+rom.title,{size:13,bold:true});
+    box("J5:N5","Nossa REF.: "+rom.cost_center,{size:13,bold:true});
+    box("O5:R5","REVISÃO "+(rom.revision||"0"),{size:10,bold:true,align:"center"});
+    box("B6:I7",rom.document_code,{size:13,bold:true});
+    box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,fill:yellow});
+    box("O6:R7","",{});
+    box("B8:N8","CLIENTE:"+rom.client,{size:13,bold:true});
+    box("O8:P8","DATA:",{size:12,bold:true});
+    const dispatch=rom.dispatch_date?new Date(rom.dispatch_date+"T12:00:00"):null;
+    box("Q8:R8",dispatch,{size:12,bold:true,fmt:"dd/mm/yyyy"});
+    box("B9:M9","PROJETO: "+rom.project,{size:13,bold:true});
+    box("N9:R9","",{});
+    box("B10:N10","EQUIPAMENTO:"+rom.equipment,{size:13,bold:true});
+    box("O10:R10","",{});
+    // Legendas A.M. / T.E. + pesos DESTA aba (fórmulas vivas).
+    const firstItemRow=17,lastItemRow=16+chunk.length;
+    const legendAM=["A.M. - ÁREA DE ARMAZENAGEM.","A.C. - ÁREA COBERTA.","A.D.L - ÁREA DESCOBERTA COM LONA.","A.D. - ÁREA DESCOBERTA."];
+    const legendTE=[["T.E. - TIPO DE EMBALAGEM.","PL - PALET"],["CX - CAIXA.","EV - ENVELOPE"],
+      ["S/E - DESEMBALADO.","EM - ESTRUTURA METÁLICA"],["A - AMARRADO.","EN - ENGRADADO"]];
+    legendAM.forEach((txt,idx)=>{
+      const r=11+idx;
+      box("B"+r+":G"+r,txt,{size:9,border:false});
+      box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false});
+      box("K"+r+":M"+r,legendTE[idx][1],{size:9,border:false});
+    });
+    box("O11:P11","PESO LIQUIDO=",{size:11,bold:true,border:false});
+    box("Q11:R11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    box("O13:P13","PESO BRUTO= ",{size:11,bold:true,border:false});
+    box("Q13:R13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    // Cabeçalho da tabela (linhas 15-16).
+    const head=(range,txt,size)=>box(range,txt,{size:size||9,bold:true,align:"center",wrap:true});
+    head("B15:B16","SUB");head("C15:C16","UNID.");head("D15:D16","POS.");head("E15:E16","ITEM");
+    head("F15:F16","Quant.");head("G15:H16","DESCRIÇÃO",12);head("I15:J16","Desenho",12);
+    head("K15:M15","PESO (KG)",10);
+    head("K16:K16","P. UNIT.",10);head("L16:L16","P.LIQ",10);head("M16:M16","TARA",10);
+    head("N15:N16","T.E.");head("O15:O16","A.M.");head("P15:P16","Qtde de Volumes",10);
+    head("Q15:Q15","Dim. Volume",10);head("Q16:Q16","Comp x Larg x Alt.(cm)",10);
+    head("R15:R16","Nº NF",10);
+    // Itens desta aba.
+    chunk.forEach((i,idx)=>{
+      const r=firstItemRow+idx;
+      ws.getRow(r).height=17.25;
+      const subNum=/^\d+$/.test(i.sub)?Number(i.sub):i.sub;
+      setCell("B"+r,subNum,{size:11,bold:true,align:"center",fmt:typeof subNum==="number"?"000":"General"});
+      setCell("C"+r,i.unid,{size:11,align:"center"});
+      setCell("D"+r,i.pos,{size:10,bold:true,align:"center"});
+      setCell("E"+r,i.item,{size:11,align:"center",fmt:"@"});
+      setCell("F"+r,i.quant,{size:11,align:"center",fmt:"0.##"});
+      box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:true});
+      box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@"});
+      setCell("K"+r,i.peso_unit,{size:11,fmt:"0.00"});
+      setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")"},{size:11,fmt:"0.00"});
+      setCell("M"+r,i.tara,{size:11,align:"center",fmt:'_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'});
+      setCell("N"+r,i.te,{size:11,align:"center"});
+      setCell("O"+r,i.am,{size:11,align:"center"});
+      setCell("P"+r,i.volumes,{size:11,bold:true,align:"center"});
+      setCell("Q"+r,i.dimensoes,{size:11,bold:true,align:"center"});
+      setCell("R"+r,i.nf,{size:10,bold:true,align:"center",fill:yellow});
+    });
+    // Linha vazia (como a linha 18 do exemplo) + PESO TOTAL.
+    const spacerRow=lastItemRow+1,totalRow=totalRowOf(chunk);
+    ws.getRow(spacerRow).height=16.5;
+    "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
+      const c=ws.getCell(col+spacerRow);
+      c.border={left:thin,right:thin,top:thin,bottom:medium};
+    });
+    ws.getRow(totalRow).height=20.1;
+    // Aba única: "PESO TOTAL" como no exemplo. Várias abas: cada aba
+    // fecha o seu total e a última traz o PESO TOTAL GERAL somando
+    // os totais de todas as abas por fórmula entre abas.
+    let totalLabel="PESO TOTAL";
+    let totalFormula="SUM(L"+firstItemRow+":M"+lastItemRow+")";
+    if(sheetCount>1&&!isLast)totalLabel="PESO TOTAL (ESTA ABA)";
+    if(sheetCount>1&&isLast){
+      totalLabel="PESO TOTAL GERAL (TODAS AS ABAS)";
+      const parts=chunks.slice(0,-1).map((c,idx)=>
+        "'"+(idx+1)+" de "+sheetCount+"'!K"+totalRowOf(c));
+      parts.push("L"+firstItemRow+":M"+lastItemRow);
+      totalFormula="SUM("+parts.join(",")+")";
+    }
+    box("B"+totalRow+":J"+totalRow,totalLabel,{size:12,bold:true,align:"right"});
+    box("K"+totalRow+":M"+totalRow,{formula:totalFormula},
+      {size:12,bold:true,align:"center",fmt:"#,##0.00"});
+    box("N"+totalRow+":R"+totalRow,"",{});
+    "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
+      const c=ws.getCell(col+totalRow);
+      c.border={left:thin,right:thin,top:thin,bottom:medium};
+    });
+    // Observações/assinaturas (bloco mesclado, como B21:R26 do exemplo).
+    const obsStart=totalRow+2,obsEnd=obsStart+5;
+    ws.getRow(totalRow+1).height=13.5;
+    for(let r=obsStart;r<=obsEnd;r++)ws.getRow(r).height=13.15;
+    const obsCell=box("B"+obsStart+":R"+obsEnd,rom.notes,{size:11,align:"left",wrap:true});
+    obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
+    const cols="BCDEFGHIJKLMNOPQR";
+    for(let r=obsStart;r<=obsEnd;r++)for(const col of cols){
+      ws.getCell(col+r).border={
+        left:col==="B"?medium:thin,right:col==="R"?medium:thin,
+        top:r===obsStart?medium:thin,bottom:r===obsEnd?medium:thin};
+    }
+    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+    ws.pageMargins={left:0.236,right:0.236,top:0.748,bottom:0.748,header:0.315,footer:0.315};
+    ws.pageSetup.printArea="B1:R"+obsEnd;
+  });
+  return wb;
+}
+async function expLoadExcelJS(){
+  return uniLoadScript("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js","ExcelJS",
+    "A biblioteca de Excel (ExcelJS) não carregou. Verifique a internet e tente de novo.");
+}
+async function expLogoBase64(){
+  try{
+    const res=await fetch("weghaux-logo.png");
+    if(!res.ok)return null;
+    const buf=new Uint8Array(await res.arrayBuffer());
+    let bin="";
+    for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+    return btoa(bin);
+  }catch(e){return null}
+}
+async function expDownloadRomaneio(romInput){
+  const rom=expNormalizeRomaneio(romInput);
+  toast("Gerando o Excel do romaneio...");
+  try{
+    const ExcelJS=await expLoadExcelJS();
+    const logo=await expLogoBase64();
+    const wb=expBuildWorkbook(ExcelJS,rom,logo);
+    const buffer=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=expRomaneioFileName(rom);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast("Romaneio baixado: "+a.download);
+    return true;
+  }catch(e){
+    toast("Erro ao gerar o Excel: "+e.message);
+    return false;
+  }
+}
+/* ----- tela da Expedição ----- */
+function expRomaneioLabel(rom){
+  return (rom.document_code||"Romaneio")+" · "+(rom.client||"sem cliente")+
+    " · centro de custo "+(rom.cost_center||"-")+" · SUB "+(rom.sub_number||"-");
+}
+function expListHtml(){
+  const q=stripAccents(expSearch).toLowerCase();
+  const rows=(D.expedicao_romaneios||[]).map(expRomaneioFromRow)
+    .filter(r=>!q||stripAccents(expRomaneioLabel(r)).toLowerCase().includes(q));
+  if(expSchemaMissing)
+    return '<p class="muted">A tabela de romaneios ainda não existe no banco (rode o <b>expedicao-schema.sql</b>). Você já pode criar e baixar o Excel; salvar na lista fica disponível depois do schema.</p>';
+  if(!rows.length)
+    return '<p class="muted">'+(q?"Nenhum romaneio encontrado para a busca.":"Nenhum romaneio salvo ainda. Crie o primeiro a partir da LF, do PCP ou manual.")+"</p>";
+  return `<div style="overflow-x:auto"><table><tr><th>Código</th><th>Cliente</th><th>Centro de custo</th><th>SUB</th><th>Despacho</th><th>Itens</th><th>Peso bruto (kg)</th><th>Ações</th></tr>
+  ${rows.map(r=>{const t=expRomaneioTotals(r.items);return `<tr>
+    <td>${esc(r.document_code||"-")}</td><td>${esc(r.client||"-")}</td>
+    <td>${esc(r.cost_center||"-")}</td><td>${esc(r.sub_number||"-")}</td>
+    <td>${fmtD(r.dispatch_date)}</td><td>${r.items.length}</td><td>${expFmtKg(t.bruto)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn sec small" onclick="expOpen('${r.id}')">${canWrite()?"Abrir / editar":"Ver"}</button>
+      <button class="btn sec small" onclick="expDownloadSaved('${r.id}')">⬇ Excel</button>
+      ${isAdmin()?`<button class="btn danger small" onclick="expDelete('${r.id}')">Excluir</button>`:""}
+    </td></tr>`}).join("")}</table></div>`;
+}
+function renderExpedicao(){
+  if(expEdit)return renderExpedicaoEditor();
+  const orders=(D.production_orders||[]).slice()
+    .sort((a,b)=>String(costCenterOf(a)).localeCompare(String(costCenterOf(b))));
+  let h=`<div class="panel"><h2>🚚 Expedição — romaneio de despacho (L.T.D.)</h2>
+  <p class="muted">Pegue a LF e o sistema monta o romaneio: cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF; você completa título/projeto, código do documento, pedido de compra, tara, volumes, dimensões e NF, confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
+  if(expSchemaMissing)
+    h+=`<div class="alert"><b>⚠ Tabela da Expedição ainda não criada no banco.</b> Rode o arquivo <b>expedicao-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, dá para criar o romaneio e baixar o Excel, só não salva na lista.</div>`;
+  if(offlineMode)
+    h+=`<div class="alert"><b>📴 Consulta offline:</b> romaneios salvos podem ser consultados e o Excel pode ser baixado com os dados deste aparelho. Criar, editar e excluir voltam quando a internet voltar.</div>`;
+  if(canWrite()){
+    h+=`<div class="toolbar">
+      <button class="btn" onclick="document.getElementById('expLfFile').click()">📄 Soltar a LF (PDF/foto)</button>
+      <input type="file" id="expLfFile" accept=".pdf,application/pdf,image/*" style="display:none" onchange="expImportLF(this)">
+      <button class="btn sec" onclick="expNew()">＋ Romaneio manual</button>
+    </div>
+    <div class="toolbar">
+      <select id="expPcpOrder">
+        <option value="">Escolher LF já lançada no PCP...</option>
+        ${orders.map(o=>`<option value="${o.id}">${esc(costCenterOf(o)||"-")} · SUB ${esc(o.sub_number||"-")} · ${esc(o.client||"")} · ${esc(o.equipment||"")}</option>`).join("")}
+      </select>
+      <button class="btn sec" onclick="expFromPCP()">Gerar romaneio dessa LF</button>
+    </div>`;
+  }else if(!offlineMode){
+    h+=`<p class="muted">${readOnlyMsg()} Você pode consultar os romaneios e baixar o Excel.</p>`;
+  }
+  h+=`<div class="toolbar"><input id="expSearchInput" placeholder="Buscar romaneio por código, cliente, centro de custo ou SUB..." value="${esc(expSearch)}" oninput="expSearch=this.value;document.getElementById('expListWrap').innerHTML=expListHtml()"></div>
+  <div id="expListWrap">${expListHtml()}</div></div>`;
+  $("view").innerHTML=h;
+}
+function expField(label,id,value,type,disabled){
+  return `<div class="field"><label>${label}</label><input id="${id}" type="${type||"text"}" value="${esc(value??"")}" ${disabled?"disabled":""} oninput="expDirty=true"></div>`;
+}
+function renderExpedicaoEditor(){
+  const rom=expNormalizeRomaneio(expEdit);
+  expEdit=rom;
+  const ro=!canWrite();
+  const dis=ro?"disabled":"";
+  const totals=expRomaneioTotals(rom.items);
+  const itemRows=rom.items.map((i,idx)=>{
+    const pliq=(i.quant==null||i.peso_unit==null)?null:num(i.quant)*num(i.peso_unit);
+    const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()" style="min-width:64px">`;
+    const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true" style="min-width:86px"><option value="">-</option>${options(opts,val)}</select>`;
+    return `<tr class="exp-item-row">
+      <td>${inp("exp-i-sub",i.sub)}</td>
+      <td>${inp("exp-i-unid",i.unid)}</td>
+      <td>${inp("exp-i-pos",i.pos)}</td>
+      <td>${inp("exp-i-item",i.item)}</td>
+      <td>${inp("exp-i-quant",i.quant,"number","any")}</td>
+      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" ${dis} oninput="expDirty=true" style="min-width:180px"></td>
+      <td>${inp("exp-i-desenho",i.desenho)}</td>
+      <td>${inp("exp-i-peso",i.peso_unit,"number","any")}${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
+      <td class="exp-i-pliq" style="white-space:nowrap">${pliq==null?"-":expFmtKg(pliq)}</td>
+      <td>${inp("exp-i-tara",i.tara,"number","any")}</td>
+      <td>${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
+      <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
+      <td>${inp("exp-i-volumes",i.volumes)}</td>
+      <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
+      <td>${inp("exp-i-nf",i.nf)}</td>
+      <td>${ro?"":`<button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
+    </tr>`;
+  }).join("");
+  $("view").innerHTML=`<div class="panel">
+  <h2>🚚 ${rom.id?"Romaneio":"Novo romaneio"} — conferência</h2>
+  <p class="muted">Origem: ${esc(rom.source||"Manual")}${rom._sourceFile?" · "+esc(rom._sourceFile):""}. Confira o cabeçalho e os itens, complete o que é da expedição e baixe o Excel da L.T.D.${ro?" (somente consulta)":""}</p>
+  ${expSchemaMissing?`<div class="alert"><b>⚠ Tabela da Expedição ainda não criada no banco</b> (rode o <b>expedicao-schema.sql</b>). O Excel baixa normalmente; salvar na lista só depois do schema.</div>`:""}
+  <div class="grid3">
+    ${expField("Título","exp_title",rom.title,"text",ro)}
+    ${expField("Nossa REF. / centro de custo","exp_cost_center",rom.cost_center,"text",ro)}
+    ${expField("SUB","exp_sub_number",rom.sub_number,"text",ro)}
+    ${expField("Código do documento","exp_document_code",rom.document_code,"text",ro)}
+    ${expField("Pedido de compra","exp_purchase_order",rom.purchase_order,"text",ro)}
+    ${expField("Revisão","exp_revision",rom.revision,"text",ro)}
+    ${expField("Cliente","exp_client",rom.client,"text",ro)}
+    ${expField("Data do despacho","exp_dispatch_date",rom.dispatch_date,"date",ro)}
+    ${expField("Projeto","exp_project",rom.project,"text",ro)}
+  </div>
+  <div class="field"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
+  <div style="overflow-x:auto"><table>
+    <tr><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
+    <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
+    <th>Qtde volumes</th><th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
+    ${itemRows}
+  </table></div>
+  ${ro?"":`<div class="toolbar" style="margin-top:10px"><button class="btn sec" onclick="expAddItem()">＋ Adicionar item</button></div>`}
+  <p><b>Peso líquido:</b> <span id="expPesoLiquido">${expFmtKg(totals.liquido)}</span> kg ·
+     <b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg
+     <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara)</span></p>
+  <div class="field"><label>Observações (saem no bloco final do romaneio)</label>
+    <textarea id="exp_notes" rows="3" ${dis} oninput="expDirty=true">${esc(rom.notes)}</textarea></div>
+  <div class="toolbar">
+    <button class="btn" onclick="expDownloadCurrent()">⬇ Baixar Excel (L.T.D.)</button>
+    ${ro?"":`<button class="btn sec" onclick="expSave(false)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar romaneio</button>
+    <button class="btn sec" onclick="expSave(true)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar e baixar Excel</button>`}
+    <button class="btn sec" onclick="expClose()">← Voltar para a lista</button>
+  </div></div>`;
+}
+function expCollect(){
+  if(!expEdit)return null;
+  const v=id=>{const el=$(id);return el?el.value.trim():""};
+  const rom={...expEdit,
+    title:v("exp_title"),cost_center:v("exp_cost_center"),sub_number:v("exp_sub_number"),
+    document_code:v("exp_document_code"),purchase_order:v("exp_purchase_order"),
+    revision:v("exp_revision"),client:v("exp_client"),
+    dispatch_date:v("exp_dispatch_date")||today(),project:v("exp_project"),
+    equipment:v("exp_equipment"),notes:v("exp_notes")};
+  const rows=document.querySelectorAll(".exp-item-row");
+  if(rows.length){
+    rom.items=[...rows].map(r=>{
+      const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+      return {sub:g("exp-i-sub"),unid:g("exp-i-unid"),pos:g("exp-i-pos"),item:g("exp-i-item"),
+        quant:parseBRNumber(g("exp-i-quant")),descricao:g("exp-i-descricao"),desenho:g("exp-i-desenho"),
+        peso_unit:parseBRNumber(g("exp-i-peso")),tara:parseBRNumber(g("exp-i-tara")),
+        te:g("exp-i-te"),am:g("exp-i-am"),volumes:g("exp-i-volumes"),
+        dimensoes:g("exp-i-dimensoes"),nf:g("exp-i-nf"),
+        peso_conferir:g("exp-i-peso-conferir")==="1"};
+    });
+  }
+  expEdit=expNormalizeRomaneio(rom);
+  return expEdit;
+}
+function expRecalc(){
+  const rows=document.querySelectorAll(".exp-item-row");
+  const items=[...rows].map(r=>{
+    const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
+    const quant=parseBRNumber(g("exp-i-quant")),peso=parseBRNumber(g("exp-i-peso"));
+    const cell=r.querySelector(".exp-i-pliq");
+    if(cell)cell.textContent=(quant==null||peso==null)?"-":expFmtKg(quant*peso);
+    return {quant,peso_unit:peso,tara:parseBRNumber(g("exp-i-tara"))};
+  });
+  const totals=expRomaneioTotals(items);
+  if($("expPesoLiquido"))$("expPesoLiquido").textContent=expFmtKg(totals.liquido);
+  if($("expPesoBruto"))$("expPesoBruto").textContent=expFmtKg(totals.bruto);
+}
+function expNew(){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  expEdit=expBlankRomaneio();expDirty=false;render();
+}
+function expOpen(id){
+  const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
+  if(!row){toast("Romaneio não encontrado.");return}
+  expEdit=expRomaneioFromRow(row);expDirty=false;render();
+}
+function expClose(){
+  if(expDirty&&canWrite()&&!confirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."))return;
+  expEdit=null;expDirty=false;render();
+}
+function expAddItem(){
+  const rom=expCollect();if(!rom)return;
+  rom.items.push(expBlankItem(rom.sub_number));
+  expEdit=rom;expDirty=true;render();
+}
+function expRemoveItem(idx){
+  const rom=expCollect();if(!rom)return;
+  rom.items.splice(idx,1);
+  if(!rom.items.length)rom.items=[expBlankItem(rom.sub_number)];
+  expEdit=rom;expDirty=true;render();
+}
+function expFromPCP(){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const sel=$("expPcpOrder");
+  const order=(D.production_orders||[]).find(o=>o.id===(sel&&sel.value));
+  if(!order){toast("Escolha uma LF do PCP primeiro.");return}
+  expEdit=expRomaneioFromOrder(order,D.production_items||[]);
+  expDirty=true;render();
+  toast("Romaneio montado a partir da LF do PCP. Confira e complete a expedição.");
+}
+async function expImportLF(input){
+  const file=input.files&&input.files[0];
+  input.value="";
+  if(!file)return;
+  if(!canWrite()){toast(readOnlyMsg());return}
+  toast("Lendo a LF...");
+  try{
+    let text="";
+    const isPdf=/\.pdf$/i.test(file.name)||/pdf/i.test(file.type||"");
+    if(isPdf){
+      text=await extractPdfText(file);
+      if(text.replace(/\s/g,"").length<80){
+        try{
+          const ocrText=await uniOcrPdf(file,{});
+          if(ocrText.replace(/\s/g,"").length>text.replace(/\s/g,"").length)text=ocrText;
+        }catch(e){console.warn(e)}
+      }
+    }else{
+      text=await uniOcrPhoto(file,{});
+    }
+    const parsed=parseLFText(text,file.name);
+    expEdit=expRomaneioFromLF(parsed,file.name);
+    expDirty=true;render();
+    const missing=[];
+    if(!expEdit.client)missing.push("cliente");
+    if(!expEdit.cost_center)missing.push("centro de custo");
+    if(!parsed.items.length)missing.push("itens");
+    toast(missing.length
+      ?"LF lida, mas confira/completar: "+missing.join(", ")+"."
+      :"LF lida. Confira o romaneio e complete a expedição.");
+  }catch(e){
+    toast("Erro ao ler a LF: "+e.message);
+  }
+}
+async function expSave(downloadAfter){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const rom=expCollect();if(!rom)return;
+  if(expSchemaMissing){
+    toast("Tabela da Expedição ainda não criada: rode o expedicao-schema.sql. O Excel pode ser baixado sem salvar.");
+    if(downloadAfter)await expDownloadRomaneio(rom);
+    return;
+  }
+  const payload=expRomaneioToRow(rom);
+  if(!rom.id)payload.created_by=currentUser?currentUser.id:null;
+  let res;
+  if(rom.id)res=await sb.from("expedicao_romaneios").update(payload).eq("id",rom.id).select().single();
+  else res=await sb.from("expedicao_romaneios").insert(payload).select().single();
+  if(res.error){toast("Erro ao salvar o romaneio: "+res.error.message);return}
+  await audit(rom.id?"editar":"criar","expedicao_romaneios",res.data.id,{resumo:expRomaneioLabel(rom)});
+  expEdit=expRomaneioFromRow(res.data);
+  expDirty=false;
+  await loadAll();
+  // loadAll renderiza a lista; mantém o romaneio aberto na conferência.
+  expEdit=expRomaneioFromRow(res.data);
+  render();
+  toast("Romaneio salvo.");
+  if(downloadAfter)await expDownloadRomaneio(expEdit);
+}
+async function expDownloadCurrent(){
+  const rom=expCollect()||expEdit;
+  if(rom)await expDownloadRomaneio(rom);
+}
+async function expDownloadSaved(id){
+  const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
+  if(!row){toast("Romaneio não encontrado.");return}
+  await expDownloadRomaneio(expRomaneioFromRow(row));
+}
+async function expDelete(id){
+  if(!isAdmin()){toast("Somente Administrador pode excluir.");return}
+  const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
+  const label=row?expRomaneioLabel(expRomaneioFromRow(row)):"este romaneio";
+  if(!confirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
+  const {error}=await sb.from("expedicao_romaneios").delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir","expedicao_romaneios",id,{resumo:label});
+  if(expEdit&&expEdit.id===id){expEdit=null;expDirty=false}
+  await loadAll();
+  toast("Romaneio excluído.");
 }
 
 /* ---------- importação automática universal ----------
