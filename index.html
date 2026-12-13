@@ -659,6 +659,46 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
   .partner-address{white-space:normal}
 }
 
+/* ---------- colaboradores: ordem alfabética e lista horizontal (v1.8.0) ----------
+   Nome em uma linha só (reticências + tooltip apenas se não couber),
+   tabela cabendo na tela no PC; no celular cada colaborador vira card. */
+.employees-wrap{overflow-x:auto}
+.panel table.employees-table,table.employees-table{min-width:0;width:100%;table-layout:fixed;font-size:13.5px}
+table.employees-table th,table.employees-table td{padding:9px 8px;vertical-align:middle;overflow:hidden}
+table.employees-table th{white-space:nowrap}
+table.employees-table th.emp-th-wrap{white-space:normal;line-height:1.25}
+.emp-name{font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.emp-reg,.emp-date{white-space:nowrap;font-variant-numeric:tabular-nums}
+.emp-sector,.emp-role{overflow-wrap:anywhere;line-height:1.35}
+.emp-epis{text-align:center;font-variant-numeric:tabular-nums}
+.emp-actions{display:flex;flex-wrap:wrap;gap:6px}
+.emp-actions .btn.small{min-height:34px;padding:5px 10px}
+table.employees-table tr.emp-inactive td{opacity:.55}
+@media(max-width:1024px){
+  .employees-wrap{overflow:visible}
+  .panel table.employees-table,table.employees-table{min-width:0}
+  table.employees-table thead{display:none}
+  table.employees-table tbody tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.97)}
+  table.employees-table tbody tr:nth-child(even) td{background:transparent}
+  table.employees-table td{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed #e4ebf2;padding:7px 0;text-align:right;overflow:visible}
+  table.employees-table td:last-child{border-bottom:0}
+  table.employees-table td::before{content:attr(data-label);font-size:11px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;color:#7d93ab;text-align:left;flex:0 0 auto}
+  table.employees-table td.emp-main{display:block;text-align:left;padding-top:2px}
+  table.employees-table td.emp-main::before{display:none}
+  .emp-name{font-size:16px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .emp-epis{text-align:right}
+  .emp-actions{justify-content:flex-end}
+  .emp-actions .btn.small{min-height:40px}
+}
+@media print{
+  .emp-actions{display:none!important}
+  table.employees-table thead{display:table-header-group}
+  table.employees-table tbody tr{display:table-row;border:0;padding:0;margin:0}
+  table.employees-table td{display:table-cell;border-bottom:1px solid #e4ebf2;padding:5px 7px;text-align:left}
+  table.employees-table td::before{display:none}
+  .emp-name{white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -701,7 +741,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
   </div>
 </section>
 
@@ -715,7 +755,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
   </div>
 </section>
 
@@ -726,12 +766,12 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.9</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.0</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -742,7 +782,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.9</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -756,9 +796,14 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.9";
+const APP_VERSION="1.8.0";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.0",date:"13/12/2026",title:"Colaboradores: ordem alfabética e lista horizontal",items:[
+    "Colaboradores sempre em ordem alfabética pelo nome — na lista e em todos os lugares onde se escolhe um colaborador: entrega de EPI, empréstimo de ferramenta, saída de material, separação e filtros de relatório.",
+    "Lista horizontal e limpa no PC, igual à de parceiros: nome em uma linha só, matrícula, setor, cargo, admissão, situação, EPIs recebidos e ações cabendo na tela, sem rolagem lateral e sem nome quebrando palavra por palavra. No celular, cada colaborador vira um card limpo, com nome em destaque.",
+    "A busca por nome, matrícula, setor ou cargo continua igual, agora também sem acento. Colaborador desligado continua na ordem alfabética, esmaecido e com o selo da situação. Nenhum dado cadastrado foi alterado — mudou só a ordem e a forma de mostrar."
+  ]},
   {version:"1.7.9",date:"13/12/2026",title:"Estoque: Partes e peças sempre no plural",items:[
     "Ajuste de nome no Estoque: a categoria aparece sempre como Partes e peças — no filtro, no selo do item, no cadastro, na importação, no relatório de compra e no Painel.",
     "Nada muda no funcionamento: item de LF continua entrando em Partes e peças, com código igual ao número do desenho e localização Contêiner, e planilha com categoria escrita de outro jeito continua sendo reconhecida na importação."
@@ -1299,6 +1344,16 @@ function uniAllAllowedDestinations(p){
 }
 function matById(id){return D.materials.find(x=>x.id===id)}
 function empById(id){return D.employees.find(x=>x.id===id)}
+/* Colaboradores sempre em ordem alfabética (v1.8.0): sem acento nem
+   caixa, pt-BR, na lista e em todo seletor de colaborador. Só ordena
+   a exibição — nenhum dado salvo muda e desligado não vai para o fim. */
+function empSortKey(e){return String((e&&e.full_name)||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
+function compareEmployees(a,b){
+  const r=empSortKey(a).localeCompare(empSortKey(b),"pt-BR",{numeric:true});
+  if(r)return r;
+  return String((a&&a.registration)||"").localeCompare(String((b&&b.registration)||""),"pt-BR",{numeric:true});
+}
+function sortedEmployees(list){return (list||D.employees||[]).slice().sort(compareEmployees)}
 function toolById(id){return D.tools.find(x=>x.id===id)}
 
 /* ---------- configuração + autenticação ---------- */
@@ -2900,7 +2955,7 @@ function renderEpiDeliveries(){
   <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma entrega registrada.</p>'}</div>`;
 }
-function filterTable2(q,id){q=q.toLowerCase();document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
+function filterTable2(q,id){const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();q=norm(q);document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=norm(r.dataset.search).includes(q)?"":"none")}
 let sigCtx=null,sigDrawing=false;
 /* Entrega de EPI com vários itens (v1.6.2): lista editável, atalho
    "1 de cada EPI (todos)", uma assinatura só. Cada item vira um
@@ -2989,7 +3044,7 @@ function epiDeliveryForm(preselectMaterialId){
   epiFormItems=[];epiFormDeliveredAt=null;
   if(preselectMaterialId)epiAddToList(epiFormItems,preselectMaterialId,1);
   openModal(`<h2>Entrega de EPI</h2><form id="f"><div class="grid2">
-  ${field("Colaborador","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
+  ${field("Colaborador","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
   ${field("Responsável pela entrega","responsible","text",epiResponsibleName(profile.name))}
   </div>
   <div class="field"><label>Itens da entrega</label>
@@ -3116,7 +3171,7 @@ function movementForm(type,preselectMaterialId){
   ${field("Produto","material_id","select",options(D.materials.map(m=>[m.id,m.code+" · "+m.description+" (estoque "+num(m.quantity)+")"]),preselectMaterialId||""))}
   ${field("Quantidade","quantity","number","","step=\"any\" min=\"0.01\" required")}
   ${isIn?field("Fornecedor","supplier")+field("Número da nota fiscal","invoice_number")
-       :field("Colaborador solicitante","employee_id","select",options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
+       :field("Colaborador solicitante","employee_id","select",options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
   ${isIn?"":field("Motivo da retirada","reason")}
   ${field(isIn?"Responsável pelo recebimento":"Responsável pela liberação","responsible","text",profile.name||"")}
   </div>
@@ -3180,7 +3235,7 @@ function loanForm(preselectToolId){
   if(!D.tools.length||!D.employees.length){toast("Cadastre ferramenta e colaborador antes do empréstimo.");return}
   openModal(`<h2>Emprestar ferramenta</h2><form id="f"><div class="grid2">
   ${field("Ferramenta","tool_id","select",options(D.tools.map(t=>[t.id,t.code+" · "+t.description+" (disp. "+num(t.quantity_available)+")"]),preselectToolId||""))}
-  ${field("Colaborador responsável","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),""))}
+  ${field("Colaborador responsável","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),""))}
   ${field("Previsão de devolução","expected_return","date","")}
   ${field("Estado na retirada","condition","select",options(["Boa","Regular","Danificada"],"Boa"))}
   </div><div style="display:flex;gap:10px"><button class="btn">Registrar empréstimo</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
@@ -3206,19 +3261,32 @@ async function returnLoan(id){
 
 /* ---------- colaboradores ---------- */
 function renderEmployees(){
+  const list=sortedEmployees();
+  const rows=list.map(e=>{
+    const inactive=e.status==="Desligado";
+    const search=[e.full_name,e.registration,e.sector,e.role_title,e.status].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    return `<tr${inactive?' class="emp-inactive"':""} data-search="${esc(search)}">
+    <td class="emp-main" data-label="Nome"><div class="emp-name" title="${esc(e.full_name)}">${esc(e.full_name)}</div></td>
+    <td class="emp-reg" data-label="Matrícula">${esc(e.registration||"-")}</td>
+    <td class="emp-sector" data-label="Setor">${esc(e.sector||"-")}</td>
+    <td class="emp-role" data-label="Cargo">${esc(e.role_title||"-")}</td>
+    <td class="emp-date" data-label="Admissão">${fmtD(e.admission_date)}</td>
+    <td data-label="Situação"><span class="badge ${inactive?"out":"ok"}">${esc(e.status||"Ativo")}</span></td>
+    <td class="emp-epis" data-label="EPIs recebidos">${D.epi_deliveries.filter(d=>d.employee_id===e.id).length}</td>
+    <td data-label="Ações"><div class="emp-actions">
+      <button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
+      ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(e.full_name)}')">Excluir</button>`:""}
+    </div></td></tr>`;
+  }).join("");
   $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
     <input placeholder="Pesquisar por nome, matrícula, setor ou cargo..." oninput="filterTable2(this.value,'empTable')">
     ${writeBtn("+ Novo colaborador","employeeForm(null)")}
   </div>
-  <table id="empTable"><tr><th>Nome</th><th>Matrícula</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Situação</th><th>EPIs recebidos</th><th>Ações</th></tr>
-  ${D.employees.map(e=>`<tr data-search="${esc((e.full_name+" "+e.registration+" "+e.sector+" "+e.role_title).toLowerCase())}">
-  <td><b>${esc(e.full_name)}</b></td><td>${esc(e.registration||"-")}</td><td>${esc(e.sector||"-")}</td><td>${esc(e.role_title||"-")}</td>
-  <td>${fmtD(e.admission_date)}</td><td><span class="badge ${e.status==="Desligado"?"out":"ok"}">${esc(e.status||"Ativo")}</span></td>
-  <td>${D.epi_deliveries.filter(d=>d.employee_id===e.id).length}</td>
-  <td style="white-space:nowrap"><button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
-  ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
-  ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(e.full_name)}')">Excluir</button>`:""}</td></tr>`).join("")}
-  </table>${D.employees.length?"":'<p class="muted">Nenhum colaborador cadastrado.</p>'}</div>`;
+  ${list.length?`<div class="employees-wrap"><table id="empTable" class="employees-table">
+  <colgroup><col style="width:28%"><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:16%"></colgroup>
+  <thead><tr><th>Nome</th><th>Matrícula</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Situação</th><th class="emp-th-wrap">EPIs recebidos</th><th>Ações</th></tr></thead>
+  <tbody>${rows}</tbody></table></div>`:'<p class="muted">Nenhum colaborador cadastrado.</p>'}</div>`;
 }
 function employeeForm(id){
   const e=id?empById(id):{status:"Ativo"};
@@ -5249,7 +5317,7 @@ function renderReports(){
     ${field("Tipo","r_type","select",options([["","Entradas e saídas"],["entrada","Entradas"],["saida","Saídas"]],""))}
     ${field("Categoria","r_cat","select",options(CATS,"","Todas"))}
     ${field("Produto (nome/código)","r_product")}
-    ${field("Colaborador","r_employee","select",options(D.employees.map(e=>[e.id,e.full_name]),"","Todos"))}
+    ${field("Colaborador","r_employee","select",options(sortedEmployees().map(e=>[e.id,e.full_name]),"","Todos"))}
     ${field("Setor","r_sector")}${field("Responsável","r_resp")}
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -5261,7 +5329,7 @@ function renderReports(){
   </div>
   <div id="reportOut" style="margin-top:16px"></div></div>
   <div class="panel"><h2>Relatório individual de EPIs por funcionário</h2>
-  <div class="toolbar"><select id="epiEmp">${options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.registration||"")]),"","Selecione o colaborador")}</select>
+  <div class="toolbar"><select id="epiEmp">${options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.registration||"")]),"","Selecione o colaborador")}</select>
   <button class="btn" onclick="const id=document.getElementById('epiEmp').value;if(id)employeeEpiHistory(id);else toast('Selecione um colaborador.')">Abrir ficha de EPIs</button></div></div>`;
   runReport();
 }
@@ -7011,7 +7079,7 @@ function movementReceiptAsk(movementId){
   openModal(`<h2>Comprovante de saída — quem recebeu?</h2>
   <p class="muted">Esta saída não tem colaborador registrado. Selecione quem recebeu para imprimir o comprovante com assinatura. Se marcar para gravar, fica registrado na auditoria.</p>
   <div class="field"><label>Colaborador que recebeu</label>
-  <select id="receiptEmployee">${options(D.employees.map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"","Selecione...")}</select></div>
+  <select id="receiptEmployee">${options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"","Selecione...")}</select></div>
   <label style="font-weight:400"><input type="checkbox" id="receiptSaveEmployee" style="width:auto"> Gravar este colaborador na movimentação (com auditoria)</label>
   <div class="modal-actions">
     <button class="btn" onclick="movementReceiptConfirm('${movementId}')">Gerar comprovante</button>
