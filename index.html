@@ -646,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
   </div>
 </section>
 
@@ -671,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.3</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.4</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.3";
+const APP_VERSION="1.7.4";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.4",date:"13/12/2026",title:"Relatório de compras pelo WhatsApp ou e-mail",items:[
+    "Relatório de compras de itens faltantes: enviar pelo WhatsApp ou e-mail direto do detalhe do relatório, dentro do Estoque, além de copiar o resumo, imprimir e baixar a planilha.",
+    "O resumo compartilhado leva cliente/obra, centro de custo, data e a lista de itens com a quantidade a comprar — sem preços para ninguém, igual à planilha enviada para Compras. Relatório muito grande avisa para copiar o resumo e anexar a planilha manualmente."
+  ]},
   {version:"1.7.3",date:"13/12/2026",title:"Menu simplificado para apresentação",items:[
     "Menu simplificado para apresentação: Compras, Orçamentos e Relatórios ocultos por enquanto, para deixar o sistema direto ao ponto — Painel, Estoque, Colaboradores, PCP / Produção, Expedição e Acesso e funções (Administrador).",
     "Nada foi apagado: os dados e as marcações de acesso dessas abas continuam guardados e elas voltam depois. A lista de separação de obra e o relatório de compra continuam no Estoque, e os relatórios de dentro das abas (ficha de EPI, entradas e saídas, romaneio) seguem funcionando."
@@ -5739,7 +5743,10 @@ function renderPurchaseDetail(id){
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
     <button class="btn sec" onclick="printPurchaseReport('${r.id}')">Imprimir relatório de compra</button>
-    <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">⬇ Baixar planilha</button></div>
+    <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">Baixar planilha</button>
+    <button class="btn sec" onclick="sharePurchaseWhatsApp('${r.id}')">Enviar pelo WhatsApp</button>
+    <button class="btn sec" onclick="sharePurchaseEmail('${r.id}')">Enviar por e-mail</button>
+    <button class="btn sec" onclick="copyPurchaseSummary('${r.id}')">Copiar resumo</button></div>
   <h2>Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
   <p class="compact-head">${esc(r.client||"")}${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""} · Prazo: <b>${fmtD(r.needed_date)}</b> · <b>${items.length} item(ns) a comprar</b><br>
   Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""}${r.notes?" · "+esc(r.notes):""}</p>
@@ -5884,6 +5891,108 @@ function downloadPurchaseReportCsv(requestId){
   const r=(D.purchase_requests||[]).find(x=>x.id===requestId);if(!r)return;
   downloadPurchaseCsv(r,purchaseItemsOf(requestId),
     "relatorio-compra-"+(r.cost_center||ocCodeOf(r)));
+}
+/* Compartilhamento do relatório de itens faltantes (v1.7.4):
+   resumo em texto simples para WhatsApp/e-mail, SEM preços para
+   ninguém (igual ao CSV de Compras) — valor só aparece na tela e
+   na impressão de quem tem acesso a preços. Montar o texto não
+   exige rede: funciona também na consulta offline, com os dados
+   já carregados no aparelho. */
+const PURCHASE_SHARE_MAX_ITEMS=150;
+const PURCHASE_SHARE_MAX_URL=7000;
+function purchaseShareItems(requestId){
+  return purchaseItemsOf(requestId).filter(i=>
+    num(i.quantity_to_buy)>0&&!["Recebido","Cancelado"].includes(i.status));
+}
+function purchaseShareSummary(r,items,when){
+  const date=when instanceof Date&&!isNaN(when)?when:new Date();
+  const lines=["Relatório de compras — itens faltantes"];
+  const obra=[r&&r.client,r&&r.equipment,r&&r.detail]
+    .map(x=>String(x||"").trim()).filter(Boolean).join(" · ");
+  if(obra)lines.push("Cliente/obra: "+obra);
+  if(r&&r.cost_center)lines.push("Centro de custo: "+r.cost_center
+    +(r.sub_number?" · SUB "+r.sub_number:""));
+  else if(r&&r.sub_number)lines.push("SUB: "+r.sub_number);
+  lines.push("Data: "+date.toLocaleDateString("pt-BR"));
+  if(r&&r.needed_date)lines.push("Prazo: "+fmtD(r.needed_date));
+  lines.push("");
+  let seq=0;
+  for(const g of groupItemsByType(items||[])){
+    lines.push(g.label+":");
+    for(const i of g.items){
+      seq++;
+      const desc=String(i.description||"Item").replace(/\s+/g," ").trim();
+      lines.push(seq+". "+desc+" — "+qtyFmt(i.quantity_to_buy)
+        +" "+String(i.unit||"un").trim());
+    }
+    lines.push("");
+  }
+  lines.push("Total: "+seq+" item(ns) a comprar.");
+  return lines.join("\n");
+}
+function purchaseShareSubject(r){
+  const parts=[r&&r.cost_center?("centro de custo "+r.cost_center):"",
+    r&&r.client?String(r.client).trim():""].filter(Boolean);
+  return "Relatório de compras — itens faltantes"
+    +(parts.length?" — "+parts.join(" · "):"");
+}
+function purchaseShareData(requestId){
+  const r=(D.purchase_requests||[]).find(x=>x.id===requestId);
+  if(!r)return null;
+  const items=purchaseShareItems(requestId);
+  if(!items.length){
+    toast("Nenhum item faltante para compartilhar neste relatório.");
+    return null;
+  }
+  return {r,items,summary:purchaseShareSummary(r,items),
+    subject:purchaseShareSubject(r)};
+}
+function purchaseShareTooLong(data,url){
+  return data.items.length>PURCHASE_SHARE_MAX_ITEMS
+    ||String(url||"").length>PURCHASE_SHARE_MAX_URL;
+}
+function purchaseShareTooLongModal(requestId){
+  openModal(`<h2>Relatório muito grande para enviar por link</h2>
+  <p>Este relatório tem muitos itens e o texto pode não caber no
+  WhatsApp/e-mail por link. Copie o resumo para colar na conversa e
+  baixe a planilha para anexar manualmente.</p>
+  <div class="modal-actions">
+    <button class="btn" onclick="copyPurchaseSummary('${requestId}')">Copiar resumo</button>
+    <button class="btn sec" onclick="downloadPurchaseReportCsv('${requestId}')">Baixar planilha</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+function sharePurchaseWhatsApp(requestId){
+  const data=purchaseShareData(requestId);if(!data)return;
+  const url="https://wa.me/?text="+encodeURIComponent(data.summary);
+  if(purchaseShareTooLong(data,url))return purchaseShareTooLongModal(requestId);
+  window.open(url,"_blank","noopener");
+}
+function sharePurchaseEmail(requestId){
+  const data=purchaseShareData(requestId);if(!data)return;
+  const url="mailto:?subject="+encodeURIComponent(data.subject)
+    +"&body="+encodeURIComponent(data.summary);
+  if(purchaseShareTooLong(data,url))return purchaseShareTooLongModal(requestId);
+  window.location.href=url;
+}
+async function copyPurchaseSummary(requestId){
+  const data=purchaseShareData(requestId);if(!data)return;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(data.summary);
+    }else{
+      const ta=document.createElement("textarea");
+      ta.value=data.summary;ta.setAttribute("readonly","");
+      ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand("copy");
+      ta.remove();
+      if(!ok)throw new Error("copy");
+    }
+    toast("Resumo copiado ("+data.items.length+" item(ns), sem preços). Cole no WhatsApp ou e-mail.");
+  }catch(e){
+    toast("Não foi possível copiar automaticamente. Baixe a planilha ou imprima o relatório.");
+  }
 }
 function downloadSeparationPurchaseCsv(sepId){
   const s=(D.material_separations||[]).find(x=>x.id===sepId);if(!s)return;
