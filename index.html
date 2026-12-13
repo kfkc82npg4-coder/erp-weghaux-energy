@@ -741,7 +741,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
   </div>
 </section>
 
@@ -755,7 +755,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
   </div>
 </section>
 
@@ -766,12 +766,12 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.1</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -782,7 +782,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -796,9 +796,14 @@ table.employees-table tr.emp-inactive td{opacity:.55}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.0";
+const APP_VERSION="1.8.1";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.1",date:"13/12/2026",title:"Nomes padronizados",items:[
+    "Nomes padronizados em todo o sistema: colaborador aparece sempre com a primeira letra de cada palavra maiúscula e de/da/do/das/dos/e em minúsculas no meio — acabou nome em CAIXA ALTA misturado com nome em minúsculas na lista, nos seletores, no histórico e na ficha de EPI, nos relatórios e no responsável.",
+    "Cadastro novo de colaborador (manual ou importado) já grava o nome padronizado, e editar um cadastro antigo e salvar também padroniza. Nenhum dado antigo foi alterado no banco — a padronização é na forma de mostrar.",
+    "Empresa/parceiro com sigla continua como cadastrado (ex.: BSB, TM); só nome de empresa todo maiúsculo ou todo minúsculo, sem sigla, é uniformizado na exibição. Ordem alfabética e busca sem acento continuam iguais."
+  ]},
   {version:"1.8.0",date:"13/12/2026",title:"Colaboradores: ordem alfabética e lista horizontal",items:[
     "Colaboradores sempre em ordem alfabética pelo nome — na lista e em todos os lugares onde se escolhe um colaborador: entrega de EPI, empréstimo de ferramenta, saída de material, separação e filtros de relatório.",
     "Lista horizontal e limpa no PC, igual à de parceiros: nome em uma linha só, matrícula, setor, cargo, admissão, situação, EPIs recebidos e ações cabendo na tela, sem rolagem lateral e sem nome quebrando palavra por palavra. No celular, cada colaborador vira um card limpo, com nome em destaque.",
@@ -983,6 +988,81 @@ const money=v=>num(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const fmtDT=v=>v?new Date(v).toLocaleString("pt-BR"):"-";
 const fmtD=v=>v?new Date(String(v).slice(0,10)+"T12:00:00").toLocaleDateString("pt-BR"):"-";
 const today=()=>new Date().toISOString().slice(0,10);
+/* ---------- nomes padronizados (v1.8.1) ----------
+   Pessoa sempre com Primeira Letra Maiúscula em cada palavra e
+   partículas (de/da/do/das/dos/e) em minúsculas no meio, mesmo que
+   o cadastro antigo esteja em CAIXA ALTA ou minúsculas. É exibição:
+   nenhum dado antigo é migrado; cadastro novo/edição de colaborador
+   já grava padronizado. Empresa é conservadora: nome misto ou com
+   sigla (BSB, TM, BS...) fica como cadastrado; só uniformiza quando
+   está todo maiúsculo/minúsculo de forma óbvia e sem sigla. */
+const PERSON_NAME_PARTICLES=new Set(["de","da","do","das","dos","e"]);
+const PERSON_NAME_ROMAN=new Set(["II","III","IV","VI","VII","VIII","IX","XI","XII"]);
+const COMPANY_ACRONYMS=new Set(["BSB","TM","BS","WEGHAUX","CNC","EPI","EPC","PCP","NR","NF","MEI"]);
+const COMPANY_SUFFIXES=new Set(["LTDA","ME","EPP","EIRELI","S.A.","S/A","SA"]);
+/* Palavras comuns curtas de nome de empresa: fora desta lista, palavra
+   curta em nome todo maiúsculo/minúsculo pode ser sigla — não mexe. */
+const COMPANY_COMMON_WORDS=new Set(["CASA","LOJA","AUTO","MOTO","AÇO","ACO","SOL","MAR","RIO","SUL","VALE","NOVA","NOVO","BOA","BOM","REAL","LAR","LUZ","ARTE","VIDA","FLOR","AMOR","TUBO","CANO","PEÇA","PECA","REDE","OBRA","FOGO","ÁGUA","AGUA","SÃO","SAO","SANTA","SANTO","UNIÃO","UNIAO","FERRO","METAL","SOLDA","CORTE","DOBRA","TINTA","CAMPO","TERRA","PEDRA","VENTO","NORTE","LESTE","OESTE","GRUPO","VENDAS","COMPRA","PEÇAS","PECAS","PARTE","PARTES","CENTRO","CIDADE","MADEIRA","SERVIÇO","SERVICO","COMÉRCIO","COMERCIO","INDÚSTRIA","INDUSTRIA","TÉCNICA","TECNICA","SISTEMAS","PRODUTOS","MATERIAIS","SOLUÇÕES","SOLUCOES"]);
+function titleNameSegment(seg){
+  const lower=String(seg||"").toLocaleLowerCase("pt-BR");
+  return lower.replace(/\p{L}/u,c=>c.toLocaleUpperCase("pt-BR"));
+}
+function titleNameWord(word){
+  return String(word||"").split(/([-’'])/).map(part=>
+    (part==="-"||part==="’"||part==="'")?part:titleNameSegment(part)).join("");
+}
+function formatPersonName(value){
+  const name=String(value??"").replace(/\s+/g," ").trim();
+  if(!name||name.includes("@"))return name;
+  const words=name.split(" ");
+  return words.map((word,i)=>{
+    const bare=word.replace(/[.,;:]+$/,"");
+    const suffix=word.slice(bare.length);
+    const lower=bare.toLocaleLowerCase("pt-BR");
+    if(i>0&&i<words.length-1&&PERSON_NAME_PARTICLES.has(lower))return lower+suffix;
+    if(i>0&&PERSON_NAME_ROMAN.has(bare.toLocaleUpperCase("pt-BR")))return bare.toLocaleUpperCase("pt-BR")+suffix;
+    return titleNameWord(word);
+  }).join(" ");
+}
+function formatCompanyName(value){
+  const name=String(value??"").replace(/\s+/g," ").trim();
+  if(!name||name.includes("@"))return name;
+  const letters=name.match(/\p{L}/gu)||[];
+  const hasUpper=letters.some(c=>c===c.toLocaleUpperCase("pt-BR")&&c!==c.toLocaleLowerCase("pt-BR"));
+  const hasLower=letters.some(c=>c===c.toLocaleLowerCase("pt-BR")&&c!==c.toLocaleUpperCase("pt-BR"));
+  if(hasUpper&&hasLower)return name; /* misto: preserva sigla/grafia cadastrada */
+  const words=name.split(" ");
+  const coreOf=w=>w.replace(/[^\p{L}\p{N}/]/gu,"");
+  for(const word of words){
+    const core=coreOf(word),upper=core.toLocaleUpperCase("pt-BR");
+    if(!core||COMPANY_ACRONYMS.has(upper)||COMPANY_SUFFIXES.has(upper))continue;
+    if(PERSON_NAME_PARTICLES.has(core.toLocaleLowerCase("pt-BR")))continue;
+    if(/\d/.test(core))continue;
+    /* Sigla desconhecida: palavra curta fora das comuns (ex.: ABCD,
+       XYZ) pode ser sigla — na dúvida, não mexe no nome da empresa. */
+    if(core.length<=4&&!COMPANY_COMMON_WORDS.has(upper))return name;
+    if(words.length===1&&core.length<=4)return name;
+  }
+  return words.map((word,i)=>{
+    const core=coreOf(word),upper=core.toLocaleUpperCase("pt-BR");
+    if(COMPANY_ACRONYMS.has(upper)||COMPANY_SUFFIXES.has(upper))return upper;
+    const lower=word.toLocaleLowerCase("pt-BR");
+    if(i>0&&i<words.length-1&&PERSON_NAME_PARTICLES.has(lower))return lower;
+    return titleNameWord(word);
+  }).join(" ");
+}
+function empDisplayName(emp){
+  return formatPersonName(emp&&typeof emp==="object"?emp.full_name:emp);
+}
+function partnerDisplayName(partner){
+  return formatCompanyName(partner&&typeof partner==="object"?partner.name:partner);
+}
+function responsibleDisplayName(value){
+  const name=String(value??"").replace(/\s+/g," ").trim();
+  if(!name||name.includes("@"))return name;
+  if(/\b(ltda|eireli|s\.?a\.?)\b/i.test(name))return formatCompanyName(name);
+  return formatPersonName(name);
+}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3600)}
 function canWrite(){return !offlineMode&&profile&&["Administrador","Almoxarife"].includes(profile.role)}
 function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
@@ -1124,7 +1204,7 @@ function enterOfflineMode(snap){
   const auth=document.getElementById("auth");if(auth)auth.style.display="none";
   const app=document.getElementById("app");if(app)app.style.display="block";
   const ui=document.getElementById("userInfo");
-  if(ui)ui.innerHTML=esc(profile.name||profile.email)+"<br><b>"+esc(profile.role)+"</b> · Offline";
+  if(ui)ui.innerHTML=esc(formatPersonName(profile.name)||profile.email)+"<br><b>"+esc(profile.role)+"</b> · Offline";
   view=resolveAllowedView(view)||firstAllowedModule(profile)||"dashboard";
   buildNav();
   updateOfflineBanner();
@@ -1409,7 +1489,7 @@ async function init(){
 async function doSignUp(){
   const email=$("authEmail").value.trim(),password=$("authPass").value,name=$("authName").value.trim();
   if(!email||password.length<6){$("authMsg").textContent="Informe e-mail e senha com pelo menos 6 caracteres.";return}
-  localStorage.setItem("weghaux_pending_name",name);
+  localStorage.setItem("weghaux_pending_name",formatPersonName(name));
   const {data,error}=await sb.auth.signUp({email,password});
   if(error){$("authMsg").textContent=error.message;return}
   $("authMsg").textContent=data.session?"Conta criada. Entrando...":"Conta criada. Confirme o e-mail (se o Supabase pedir) e depois entre.";
@@ -1462,7 +1542,7 @@ async function enterApp(user){
     if(snapOff){enterOfflineMode(snapOff);return}
   }
   if(!prof){
-    const name=localStorage.getItem("weghaux_pending_name")||user.email;
+    const name=formatPersonName(localStorage.getItem("weghaux_pending_name"))||user.email;
     const ins=await sb.from("profiles").insert({id:user.id,name,role:"Consulta"}).select().single();
     prof=ins.data;
     if(ins.error) console.warn(ins.error);
@@ -1473,7 +1553,7 @@ async function enterApp(user){
   offlineMode=false;offlineSnapshotAt=null;updateOfflineBanner();
   $("accessGate").style.display="none";
   $("auth").style.display="none";$("app").style.display="block";
-  $("userInfo").innerHTML=esc(profile.name||user.email)+"<br><b>"+esc(profile.role)+"</b>";
+  $("userInfo").innerHTML=esc(formatPersonName(profile.name)||user.email)+"<br><b>"+esc(profile.role)+"</b>";
   view=resolveAllowedView(view)||"dashboard";
   buildNav(); await loadAll();
 }
@@ -1494,7 +1574,7 @@ async function loadAll(){
     if(mine){
       profile=mine;
       modulesSchemaMissing=!("allowed_modules" in mine);
-      $("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>";
+      $("userInfo").innerHTML=esc(formatPersonName(profile.name)||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>";
       if(profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
       if(allowedModulesForProfile(profile).length){view=firstAllowedModule(profile);return loadAll()}
     }
@@ -1527,7 +1607,7 @@ async function loadAll(){
   }
   // perfil pode ter mudado de nível/acesso/autorização
   const mine=D.profiles.find(p=>p.id===currentUser.id);
-  if(mine){profile=mine;modulesSchemaMissing=!("allowed_modules" in mine);$("userInfo").innerHTML=esc(profile.name||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
+  if(mine){profile=mine;modulesSchemaMissing=!("allowed_modules" in mine);$("userInfo").innerHTML=esc(formatPersonName(profile.name)||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   costCenterSchemaMissing=D.production_orders.length>0&&!D.production_orders.some(o=>Object.prototype.hasOwnProperty.call(o,"cost_center"));
   if(loadNetworkError&&loadSuccessCount===0){
@@ -1540,7 +1620,7 @@ async function loadAll(){
   if(!loadNetworkError)saveOfflineSnapshot();
 }
 async function audit(action,entity,entityId,details){
-  try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:profile.name||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
+  try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:formatPersonName(profile.name)||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
 const NAV=[...MODULES,["admin","Acesso e funções"]];
 function buildNav(){
@@ -1629,7 +1709,7 @@ function renderDashboard(){
     if(comprasPend.length)h+=`<div class="alert"><b>Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
   }
   if(sec.movements){
-    const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
+    const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(responsibleDisplayName(m.responsible)||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
     h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
         <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>
         <div style="margin:-4px 0 16px"><button type="button" class="btn sec small" onclick="go('movements')">⇅ Ver entradas e saídas no Estoque</button></div>`;
@@ -2203,7 +2283,7 @@ function materialDetail(id){
   <table>
   <tr><th>Código</th><td>${esc(m.code||"-")}</td><th>Categoria</th><td>${esc(m.category)}</td></tr>
   <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Rua</th><td>${ruaBadge(m)}</td></tr>
-  <tr><th>Fornecedor</th><td>${esc(m.supplier||"-")}</td><th>Marca/Fabricante</th><td>${esc(m.brand||m.manufacturer||"-")}</td></tr>
+  <tr><th>Fornecedor</th><td>${esc(formatCompanyName(m.supplier)||"-")}</td><th>Marca/Fabricante</th><td>${esc(m.brand||m.manufacturer||"-")}</td></tr>
   ${canSeePrices()?`<tr><th>Valor unitário</th><td>${money(m.unit_value)}</td><th>Cadastro</th><td>${fmtDT(m.created_at)}</td></tr>`:`<tr><th>Cadastro</th><td colspan="3">${fmtDT(m.created_at)}</td></tr>`}
   <tr><th>CA</th><td>${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}</td><th>Validade do produto</th><td>${fmtD(m.product_validity)}</td></tr>
   </table><p>${esc(m.notes||"")}</p>
@@ -2639,7 +2719,7 @@ function renderMaterialImportReview(){
   const parteCount=m.items.filter(i=>i._type==="parte").length;
   const matCount=m.items.length-epiCount-toolCount-parteCount;
   const head=`<h2>Conferir importação — ${esc(m.meta.source)}</h2>
-  <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(m.meta.supplier)+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
+  <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(formatCompanyName(m.meta.supplier))+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
   ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b>, <b>${epiCount} EPI(s)</b>, <b>${toolCount} ferramenta(s)</b> e <b>${parteCount} parte(s)/peça(s)</b>, separados automaticamente. Quantidade de cada item é editável aqui e depois no Estoque (botão Quantidade)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
   ${m.kind==="invoice"?'<div class="alert">Nota fiscal em PDF pode exigir ajuste manual conforme o layout do DANFE. O XML da NF-e é a leitura mais confiável.</div>':""}
   ${!m.items.length?'<div class="alert"><b>Nenhum item identificado.</b> Confira o arquivo. Para nota fiscal, prefira o XML da NF-e; para planilha, use o modelo baixado na aba.</div>':""}
@@ -2781,7 +2861,7 @@ async function saveMaterialImport(){
         .map(e=>({material_id:e.materialId,type:"entrada",quantity:num(e.item.quantity),
           supplier:e.item.supplier||matImport.meta.supplier||null,
           invoice_number:matImport.meta.invoiceNumber||null,
-          reason:"Importação de nota fiscal",responsible:profile.name||currentUser.email}));
+          reason:"Importação de nota fiscal",responsible:formatPersonName(profile.name)||currentUser.email}));
       if(movs.length){
         const {error}=await sb.from("movements").insert(movs);
         if(error)throw new Error("entrada de estoque: "+error.message);
@@ -2848,7 +2928,7 @@ async function saveMaterialImport(){
 function epiResponsibleName(v){
   const t=String(v??"").trim();
   if(!t||/@/.test(t))return "";
-  return t;
+  return formatPersonName(t);
 }
 function epiDeliveryCode(d){
   const dt=d&&d.delivered_at?new Date(d.delivered_at):null;
@@ -2888,7 +2968,7 @@ function epiSheetHtml(d,emp,mat,generatedAt,items){
   <p class="epi-sheet-sub">Equipamento de Proteção Individual — via para assinatura e arquivo</p>
   <h3>Colaborador</h3>
   <div class="epi-fields">
-    ${field("Nome",emp.full_name||"",true)}
+    ${field("Nome",empDisplayName(emp),true)}
     ${field("Matrícula",emp.registration||"")}
     ${field("CPF",cpf)}
     ${field("Setor",d.sector||emp.sector||"")}
@@ -2912,7 +2992,7 @@ function epiSheetHtml(d,emp,mat,generatedAt,items){
   <h3>Termo de recebimento (NR-6)</h3>
   <p class="epi-term">Declaro que recebi gratuitamente o(s) Equipamento(s) de Proteção Individual (EPI) descrito(s) acima, em perfeitas condições de uso, e que fui orientado(a) quanto ao seu uso correto. Comprometo-me a utilizá-lo(s) durante toda a jornada de trabalho nas atividades para as quais se destina(m), a conservá-lo(s) e guardá-lo(s) adequadamente, a comunicar imediatamente ao responsável qualquer dano, defeito ou extravio, e a devolvê-lo(s) ao término do contrato de trabalho ou quando for(em) substituído(s), conforme a Norma Regulamentadora nº 6 (NR-6).</p>
   <div class="epi-sigs">
-    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(emp.full_name||"Nome: ______________________________")}<br>Data: ____/____/________</div>
+    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(empDisplayName(emp)||"Nome: ______________________________")}<br>Data: ____/____/________</div>
     <div class="epi-sig-line"><b>Assinatura do responsável pela entrega</b><br>${esc(resp||"Nome: ______________________________")}<br>Data: ____/____/________</div>
   </div>
   <div class="epi-sheet-foot">WEGHAUX ENERGY ERP · v${APP_VERSION} · ficha gerada em ${esc(genTxt)}</div>
@@ -2948,7 +3028,7 @@ function renderEpiDeliveries(){
   <div class="toolbar"><input placeholder="Filtrar por colaborador, matrícula ou EPI..." oninput="filterTable2(this.value,'epiTable')"></div>
   <table id="epiTable"><tr><th>Data/hora</th><th>Colaborador</th><th>Setor/Cargo</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
   ${list.map(d=>{const e=empById(d.employee_id);return `<tr data-search="${esc(((e?.full_name||"")+" "+(e?.registration||"")+" "+(matById(d.material_id)?.description||"")).toLowerCase())}">
-  <td>${fmtDT(d.delivered_at)}</td><td><b>${esc(e?.full_name||"-")}</b><br><span class="muted">Matrícula ${esc(e?.registration||"-")}</span></td>
+  <td>${fmtDT(d.delivered_at)}</td><td><b>${esc(empDisplayName(e)||"-")}</b><br><span class="muted">Matrícula ${esc(e?.registration||"-")}</span></td>
   <td>${esc(d.sector||e?.sector||"-")}<br>${esc(d.role_title||e?.role_title||"")}</td>
   <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
   <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
@@ -3044,7 +3124,7 @@ function epiDeliveryForm(preselectMaterialId){
   epiFormItems=[];epiFormDeliveredAt=null;
   if(preselectMaterialId)epiAddToList(epiFormItems,preselectMaterialId,1);
   openModal(`<h2>Entrega de EPI</h2><form id="f"><div class="grid2">
-  ${field("Colaborador","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
+  ${field("Colaborador","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,empDisplayName(e)+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
   ${field("Responsável pela entrega","responsible","text",epiResponsibleName(profile.name))}
   </div>
   <div class="field"><label>Itens da entrega</label>
@@ -3088,7 +3168,7 @@ function epiDeliveryForm(preselectMaterialId){
         if(!item.deliveryId){
           const {data,error}=await sb.from("epi_deliveries").insert({
             employee_id:o.employee_id,material_id:item.material_id,quantity:num(item.quantity),
-            responsible:o.responsible,notes:o.notes,sector:emp?.sector||null,
+            responsible:responsibleDisplayName(o.responsible),notes:o.notes,sector:emp?.sector||null,
             role_title:emp?.role_title||null,signature:sig,delivered_at:deliveredAt
           }).select().single();
           if(error)throw new Error(error.message);
@@ -3100,11 +3180,11 @@ function epiDeliveryForm(preselectMaterialId){
           item.stockDone=true;
         }
         if(!item.movementDone){
-          const {error}=await sb.from("movements").insert({material_id:mat.id,type:"saida",quantity:num(item.quantity),employee_id:o.employee_id,sector:emp?.sector||null,reason:"Entrega de EPI",responsible:o.responsible});
+          const {error}=await sb.from("movements").insert({material_id:mat.id,type:"saida",quantity:num(item.quantity),employee_id:o.employee_id,sector:emp?.sector||null,reason:"Entrega de EPI",responsible:responsibleDisplayName(o.responsible)});
           if(error)throw new Error(error.message);
           item.movementDone=true;
         }
-        await audit("entrega_epi","epi_deliveries",item.deliveryId,{colaborador:emp?.full_name,epi:mat.description,quantidade:num(item.quantity)});
+        await audit("entrega_epi","epi_deliveries",item.deliveryId,{colaborador:empDisplayName(emp),epi:mat.description,quantidade:num(item.quantity)});
         savedNames.push(mat.description);
       }catch(err){
         item.error=err.message||String(err);
@@ -3157,8 +3237,8 @@ function movementsPanelHtml(){
   ${list.map(m=>{const e=empById(m.employee_id);return `<tr data-search="${esc(((matById(m.material_id)?.description||"")+" "+(e?.full_name||"")+" "+(m.sector||"")+" "+(m.responsible||"")+" "+m.type).toLowerCase())}">
   <td>${fmtDT(m.created_at)}</td><td><span class="badge ${m.type==="entrada"?"ok":"low"}">${m.type==="entrada"?"Entrada":"Saída"}</span>${m.admin_authorization?' <span class="badge out">autorização admin</span>':""}</td>
   <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td>
-  <td>${m.type==="entrada"?esc(m.supplier||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(e?.full_name||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
-  <td>${esc(m.reason||"-")}</td><td>${esc(m.responsible||"-")}</td>
+  <td>${m.type==="entrada"?esc(formatCompanyName(m.supplier)||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(empDisplayName(e)||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
+  <td>${esc(m.reason||"-")}</td><td>${esc(responsibleDisplayName(m.responsible)||"-")}</td>
   <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">Assinatura</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
 }
@@ -3171,9 +3251,9 @@ function movementForm(type,preselectMaterialId){
   ${field("Produto","material_id","select",options(D.materials.map(m=>[m.id,m.code+" · "+m.description+" (estoque "+num(m.quantity)+")"]),preselectMaterialId||""))}
   ${field("Quantidade","quantity","number","","step=\"any\" min=\"0.01\" required")}
   ${isIn?field("Fornecedor","supplier")+field("Número da nota fiscal","invoice_number")
-       :field("Colaborador solicitante","employee_id","select",options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
+       :field("Colaborador solicitante","employee_id","select",options(sortedEmployees().map(e=>[e.id,empDisplayName(e)+" · "+(e.sector||"")]),"",""))+field("Setor","sector")}
   ${isIn?"":field("Motivo da retirada","reason")}
-  ${field(isIn?"Responsável pelo recebimento":"Responsável pela liberação","responsible","text",profile.name||"")}
+  ${field(isIn?"Responsável pelo recebimento":"Responsável pela liberação","responsible","text",formatPersonName(profile.name))}
   </div>
   ${!isIn&&isAdmin()?'<label style="font-weight:400"><input type="checkbox" name="admin_authorization" style="width:auto"> Autorização administrativa para sair acima do saldo (fica registrada)</label>':""}
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn">Registrar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
@@ -3181,7 +3261,7 @@ function movementForm(type,preselectMaterialId){
     e.preventDefault();const o=formData(e.target);const qty=Number(o.quantity);const mat=matById(o.material_id);
     const adminAuth=!!e.target.querySelector('input[name="admin_authorization"]')?.checked;
     if(!isIn&&qty>num(mat.quantity)&&!adminAuth){toast("Saída bloqueada: quantidade maior que o saldo disponível ("+num(mat.quantity)+").");return}
-    const row={material_id:o.material_id,type,quantity:qty,responsible:o.responsible||null,
+    const row={material_id:o.material_id,type,quantity:qty,responsible:responsibleDisplayName(o.responsible)||null,
       supplier:o.supplier||null,invoice_number:o.invoice_number||null,
       employee_id:o.employee_id||null,sector:o.sector||empById(o.employee_id)?.sector||null,
       reason:o.reason||null,admin_authorization:adminAuth};
@@ -3198,7 +3278,7 @@ function movementForm(type,preselectMaterialId){
 function renderToolLoans(){
   return `<div class="panel"><h2>Empréstimos de ferramentas e histórico de utilização</h2>
   <table><tr><th>Ferramenta</th><th>Colaborador</th><th>Retirada</th><th>Previsão</th><th>Devolução</th><th>Estado</th><th>Situação</th><th></th></tr>
-  ${D.tool_loans.map(l=>`<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empById(l.employee_id)?.full_name||"-")}</td>
+  ${D.tool_loans.map(l=>`<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empDisplayName(empById(l.employee_id))||"-")}</td>
   <td>${fmtDT(l.checkout_at)}</td><td>${fmtD(l.expected_return)}</td><td>${l.returned_at?fmtDT(l.returned_at):"-"}</td>
   <td>${esc(l.condition||"-")}</td><td><span class="badge">${esc(l.status)}</span></td>
   <td>${canWrite()&&l.status==="Emprestada"?`<button class="btn sec small" onclick="returnLoan('${l.id}')">Devolver</button>`:""}</td></tr>`).join("")}
@@ -3211,7 +3291,7 @@ function toolDetail(id){
   ${t.photo_url?`<img src="${t.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
   <p>Código ${esc(t.code||"-")} · Disponível ${num(t.quantity_available)}/${num(t.quantity_total)} · ${esc(t.condition||"")} · ${esc(t.status||"")} · Rua: ${ruaBadge(t)}</p>
   <p>${esc(t.notes||"")}</p><h2>Histórico</h2>
-  ${loans.length?loans.map(l=>`<p>${fmtDT(l.checkout_at)} — ${esc(empById(l.employee_id)?.full_name||"-")} · ${esc(l.status)}${l.returned_at?" · devolvida "+fmtDT(l.returned_at):""}</p>`).join(""):'<p class="muted">Sem empréstimos.</p>'}
+  ${loans.length?loans.map(l=>`<p>${fmtDT(l.checkout_at)} — ${esc(empDisplayName(empById(l.employee_id))||"-")} · ${esc(l.status)}${l.returned_at?" · devolvida "+fmtDT(l.returned_at):""}</p>`).join(""):'<p class="muted">Sem empréstimos.</p>'}
   <button class="btn sec" onclick="closeModal()">Fechar</button>`);
 }
 function toolForm(id){
@@ -3235,7 +3315,7 @@ function loanForm(preselectToolId){
   if(!D.tools.length||!D.employees.length){toast("Cadastre ferramenta e colaborador antes do empréstimo.");return}
   openModal(`<h2>Emprestar ferramenta</h2><form id="f"><div class="grid2">
   ${field("Ferramenta","tool_id","select",options(D.tools.map(t=>[t.id,t.code+" · "+t.description+" (disp. "+num(t.quantity_available)+")"]),preselectToolId||""))}
-  ${field("Colaborador responsável","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),""))}
+  ${field("Colaborador responsável","employee_id","select",options(sortedEmployees(D.employees.filter(e=>e.status!=="Desligado")).map(e=>[e.id,empDisplayName(e)+" · "+(e.sector||"")]),""))}
   ${field("Previsão de devolução","expected_return","date","")}
   ${field("Estado na retirada","condition","select",options(["Boa","Regular","Danificada"],"Boa"))}
   </div><div style="display:flex;gap:10px"><button class="btn">Registrar empréstimo</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
@@ -3245,7 +3325,7 @@ function loanForm(preselectToolId){
     const {data,error}=await sb.from("tool_loans").insert({...o,status:"Emprestada",checkout_at:new Date().toISOString()}).select().single();
     if(error){toast("Erro: "+error.message);return}
     await sb.from("tools").update({quantity_available:num(t.quantity_available)-1,status:num(t.quantity_available)-1<=0?"Emprestada":t.status}).eq("id",t.id);
-    await audit("emprestimo_ferramenta","tool_loans",data.id,{ferramenta:t.description,colaborador:empById(o.employee_id)?.full_name});
+    await audit("emprestimo_ferramenta","tool_loans",data.id,{ferramenta:t.description,colaborador:empDisplayName(empById(o.employee_id))});
     closeModal();await loadAll();toast("Empréstimo registrado.");
   };
 }
@@ -3266,7 +3346,7 @@ function renderEmployees(){
     const inactive=e.status==="Desligado";
     const search=[e.full_name,e.registration,e.sector,e.role_title,e.status].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     return `<tr${inactive?' class="emp-inactive"':""} data-search="${esc(search)}">
-    <td class="emp-main" data-label="Nome"><div class="emp-name" title="${esc(e.full_name)}">${esc(e.full_name)}</div></td>
+    <td class="emp-main" data-label="Nome"><div class="emp-name" title="${esc(empDisplayName(e))}">${esc(empDisplayName(e))}</div></td>
     <td class="emp-reg" data-label="Matrícula">${esc(e.registration||"-")}</td>
     <td class="emp-sector" data-label="Setor">${esc(e.sector||"-")}</td>
     <td class="emp-role" data-label="Cargo">${esc(e.role_title||"-")}</td>
@@ -3276,7 +3356,7 @@ function renderEmployees(){
     <td data-label="Ações"><div class="emp-actions">
       <button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
       ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
-      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(e.full_name)}')">Excluir</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(empDisplayName(e))}')">Excluir</button>`:""}
     </div></td></tr>`;
   }).join("");
   $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
@@ -3291,7 +3371,7 @@ function renderEmployees(){
 function employeeForm(id){
   const e=id?empById(id):{status:"Ativo"};
   openModal(`<h2>${id?"Editar":"Novo"} colaborador</h2><form id="f"><div class="grid2">
-  ${field("Nome completo","full_name","text",e.full_name||"","required")}
+  ${field("Nome completo","full_name","text",empDisplayName(e),"required")}
   ${field("Matrícula","registration","text",e.registration||"")}
   ${field("Setor","sector","text",e.sector||"")}
   ${field("Cargo","role_title","text",e.role_title||"")}
@@ -3300,12 +3380,13 @@ function employeeForm(id){
   </div><div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async ev=>{
     ev.preventDefault();const o=cleanDates(formData(ev.target),["admission_date"]);
+    o.full_name=formatPersonName(o.full_name);
     await saveRow("employees",o,id,o.full_name);
   };
 }
 function employeeEpiHistory(id){
   const e=empById(id);const list=D.epi_deliveries.filter(d=>d.employee_id===id);
-  openModal(`<h2>EPIs de ${esc(e.full_name)}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
+  openModal(`<h2>EPIs de ${esc(empDisplayName(e))}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
   ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
   ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
   <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
@@ -4169,7 +4250,7 @@ function waLink(phone){
 function partnerContactHtml(p){
   if(!p)return "";
   const parts=[];
-  if(p.contact_name)parts.push(esc(p.contact_name));
+  if(p.contact_name)parts.push(esc(formatPersonName(p.contact_name)));
   if(p.phone){
     const wa=waLink(p.phone);
     parts.push(`<a href="tel:${esc(phoneDigits(p.phone))}">${esc(p.phone)}</a>`+
@@ -4228,7 +4309,7 @@ function partnerDetailsHtml(p){
   const rows=[];
   if(address)rows.push(`<div><b>Endereço:</b> ${esc(address)}</div>`);
   if(p.city)rows.push(`<div><b>Cidade:</b> ${esc(p.city)}</div>`);
-  if(p.contact_name)rows.push(`<div><b>Contato:</b> ${esc(p.contact_name)}</div>`);
+  if(p.contact_name)rows.push(`<div><b>Contato:</b> ${esc(formatPersonName(p.contact_name))}</div>`);
   if(p.notes)rows.push(`<div><b>Observações completas:</b><div class="partner-notes-full">${esc(p.notes)}</div></div>`);
   if(!rows.length)rows.push('<div class="muted">Sem observações cadastradas.</div>');
   return `<tr class="partner-details-row"><td colspan="7" data-label="Detalhes"><div class="partner-details">${rows.join("")}</div></td></tr>`;
@@ -4245,11 +4326,11 @@ function partnerListHtml(){
     const wa=p.phone?waLink(p.phone):"";
     const detailsOpen=partnerDetailsOpen.has(p.id);
     const main=`<tr${p.active===false?' class="partner-inactive"':""}>
-    <td class="partner-main" data-label="Parceiro"><div class="partner-name">${esc(p.name)}</div>
+    <td class="partner-main" data-label="Parceiro"><div class="partner-name">${esc(partnerDisplayName(p))}</div>
       <div class="partner-badges"><span class="badge">${esc(p.service_type||"Outro")}</span>${p.active===false?'<span class="badge out">Inativo</span>':""}</div>
       ${address?`<div class="partner-address" title="${esc(address)}">${esc(address)}</div>`:""}</td>
     <td class="partner-cnpj" data-label="CNPJ">${p.cnpj?esc(formatCNPJ(p.cnpj)):'<span class="muted">cadastrar</span>'}</td>
-    <td data-label="Contato">${p.contact_name?esc(p.contact_name):'<span class="muted">cadastrar</span>'}</td>
+    <td data-label="Contato">${p.contact_name?esc(formatPersonName(p.contact_name)):'<span class="muted">cadastrar</span>'}</td>
     <td class="partner-phone" data-label="Telefone / WhatsApp">${p.phone?`<a href="tel:${esc(phoneDigits(p.phone))}">${esc(p.phone)}</a>${wa?`<a class="partner-wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:""}`:'<span class="muted">cadastrar</span>'}</td>
     <td data-label="E-mail">${p.email?`<a class="partner-email" href="mailto:${esc(p.email)}" title="${esc(p.email)}">${esc(p.email)}</a>`:'<span class="muted">cadastrar</span>'}</td>
     <td class="partner-city" data-label="Cidade">${esc(p.city||"-")}</td>
@@ -4293,7 +4374,7 @@ function partnerForm(id){
   ${field("Nome / empresa","name","text",p.name||"","required")}
   <div class="field"><label>Tipo de serviço</label><select name="service_type" id="partnerServiceType">${options(PARTNER_TYPES,p.service_type||"Outro")}</select><div class="muted" id="partnerTypeHint" style="font-size:12px;margin-top:4px"></div></div>
   <div class="field"><label>CNPJ</label><input name="cnpj" value="${esc(p.cnpj?formatCNPJ(p.cnpj):"")}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="maskCNPJInput(this)"></div>
-  ${field("Nome do contato","contact_name","text",p.contact_name||"")}
+  ${field("Nome do contato","contact_name","text",formatPersonName(p.contact_name))}
   ${field("Telefone / WhatsApp","phone","tel",p.phone||"",'placeholder="(11) 99999-9999"')}
   ${field("E-mail","email","email",p.email||"")}
   ${field("Cidade","city","text",p.city||"")}
@@ -4329,7 +4410,7 @@ function partnerForm(id){
     if(o.cnpj&&!validCNPJ(o.cnpj)){toast("CNPJ inválido. Confira os 14 dígitos ou deixe em branco.");return}
     if(o.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)){toast("E-mail inválido.");return}
     const obj={name:o.name,service_type:o.service_type||"Outro",
-      cnpj:o.cnpj?formatCNPJ(o.cnpj):null,contact_name:o.contact_name||null,
+      cnpj:o.cnpj?formatCNPJ(o.cnpj):null,contact_name:formatPersonName(o.contact_name)||null,
       phone:o.phone||null,email:o.email||null,city:o.city||null,
       notes:o.notes||null,active:!!e.target.querySelector('input[name="active"]').checked};
     let res;
@@ -4342,7 +4423,7 @@ function partnerForm(id){
       return;
     }
     await audit(id?"editar_parceiro":"criar_parceiro","outsourcing_partners",res.data.id,
-      {parceiro:obj.name,processo:obj.service_type});
+      {parceiro:partnerDisplayName(obj),processo:obj.service_type});
     closeModal();await loadAll();toast("Parceiro salvo com sucesso.");
   };
 }
@@ -4352,14 +4433,14 @@ async function partnerToggleActive(id){
   const active=p.active===false;
   const {error}=await sb.from("outsourcing_partners").update({active}).eq("id",id);
   if(error){toast("Erro: "+error.message);return}
-  await audit(active?"reativar_parceiro":"desativar_parceiro","outsourcing_partners",id,{parceiro:p.name});
+  await audit(active?"reativar_parceiro":"desativar_parceiro","outsourcing_partners",id,{parceiro:partnerDisplayName(p)});
   await loadAll();toast(active?"Parceiro reativado.":"Parceiro desativado.");
 }
 function partnerDeleteAsk(id){
   if(!isAdmin()){toast("Somente o Administrador pode excluir parceiro.");return}
   const p=partnerById(id);if(!p)return;
   openModal(`<h2>Excluir parceiro?</h2>
-  <p>Excluir <b>${esc(p.name)}</b> do cadastro de parceiros terceirizados?</p>
+  <p>Excluir <b>${esc(partnerDisplayName(p))}</b> do cadastro de parceiros terceirizados?</p>
   <p class="muted">Etapas já vinculadas a ele ficam sem parceiro (o histórico da ordem é mantido). Para só tirar da lista de seleção, prefira <b>Desativar</b>.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn danger" onclick="partnerDeleteConfirm('${id}')">Excluir parceiro</button>
@@ -4371,7 +4452,7 @@ async function partnerDeleteConfirm(id){
   const p=partnerById(id);
   const {error}=await sb.from("outsourcing_partners").delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
-  await audit("excluir_parceiro","outsourcing_partners",id,{parceiro:p?p.name:""});
+  await audit("excluir_parceiro","outsourcing_partners",id,{parceiro:p?partnerDisplayName(p):""});
   closeModal();await loadAll();toast("Parceiro excluído.");
 }
 function pcpToggleExecution(stepId){
@@ -4528,7 +4609,7 @@ function partnerOptions(process,selectedId){
   const all=(D.outsourcing_partners||[]).slice()
     .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
   const usable=p=>(p.active!==false||p.id===selectedId)&&(p.service_type!=="Embalagens"||p.id===selectedId);
-  const opt=p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(p.name)}${p.active===false?" (inativo)":""}</option>`;
+  const opt=p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(partnerDisplayName(p))}${p.active===false?" (inativo)":""}</option>`;
   const doProcesso=all.filter(p=>usable(p)&&p.service_type===process);
   const outros=all.filter(p=>usable(p)&&p.service_type!==process);
   return `<option value="">Selecione o parceiro...</option>`+
@@ -4578,7 +4659,7 @@ function renderOrderServices(o,items){
       <td>${itemLabel(s.item_id)}</td>
       <td><span class="badge">${esc(s.process||"Outro")}</span><br><span class="muted">${esc(s.execution_type||"Interno")}</span></td>
       <td><b>${esc(s.service_description)}</b>${s.notes?`<br><span class="muted">${esc(s.notes)}</span>`:""}</td>
-      <td>${p?`<b>${esc(p.name)}</b><br>${partnerContactHtml(p)}`:'<span class="muted">interno / sem parceiro</span>'}</td>
+      <td>${p?`<b>${esc(partnerDisplayName(p))}</b><br>${partnerContactHtml(p)}`:'<span class="muted">interno / sem parceiro</span>'}</td>
       <td>${s.quantity!=null?num(s.quantity):"-"} ${esc(s.unit||"")}</td>
       <td><span class="badge ${s.status==="Concluído"?"ok":s.status==="Cancelado"?"out":s.status==="Em execução"?"low":""}">${esc(s.status)}</span></td>
       <td>${s.sent_at?"Envio "+fmtD(s.sent_at)+"<br>":""}${s.expected_return?"Prev. "+fmtD(s.expected_return)+"<br>":""}${s.returned_at?"Retorno "+fmtD(s.returned_at):""}${!s.sent_at&&!s.expected_return&&!s.returned_at?"-":""}</td>
@@ -4800,7 +4881,7 @@ function renderPCPDetail(orderId){
       <span>Peso: <b>${i.weight!=null?num(i.weight).toLocaleString("pt-BR")+" kg":"-"}</b></span>
       <span>Aquisição: <b>${esc(i.acquisition||"-")}</b></span>
       <span>Embalagem: <b>${esc(i.packaging||"-")}</b></span>
-      <span>Fornecedor: <b>${esc(i.supplier||"-")}</b></span>
+      <span>Fornecedor: <b>${esc(formatCompanyName(i.supplier)||"-")}</b></span>
       ${i.notes?`<span>Obs.: ${esc(i.notes)}</span>`:""}
     </div>
   </div>`).join("")}</div>`
@@ -4814,11 +4895,11 @@ function renderPCPDetail(orderId){
       <b>${s.sequence||""}. ${esc(s.step_name)}</b>
       <span class="badge ${s.status==="Concluída"?"ok":s.status==="Bloqueada"?"out":s.status==="Em andamento"?"low":""}">${esc(s.status)}</span>
     </div>
-    <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(s.responsible):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
+    <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(responsibleDisplayName(s.responsible)):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
     ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0"><b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
     ${canWrite()?`<div class="grid3">
       <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
-      <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(s.responsible||"")}"></div>
+      <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(responsibleDisplayName(s.responsible))}"></div>
       <div class="field"><label>Quantidade feita</label><input id="step-qty-${s.id}" type="number" step="any" value="${num(s.quantity_done)}"></div>
     </div>
     <div class="grid3">
@@ -4838,7 +4919,7 @@ function renderPCPDetail(orderId){
   </div>`).join(""):'<p class="muted">Nenhum processo nesta ordem. Rode o parceiros-schema.sql para normalizar as etapas.</p>'}
   ${legacySteps.length?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Histórico de etapas antigas com apontamento (${legacySteps.length})</summary>
     <table><tr><th>Etapa antiga</th><th>Status</th><th>Responsável</th><th>Qtd feita</th><th>Início / fim</th></tr>
-    ${legacySteps.map(s=>`<tr><td>${esc(s.step_name)}</td><td>${esc(s.status)}</td><td>${esc(s.responsible||"-")}</td><td>${num(s.quantity_done)}</td><td>${fmtDT(s.started_at)} → ${fmtDT(s.finished_at)}</td></tr>`).join("")}
+    ${legacySteps.map(s=>`<tr><td>${esc(s.step_name)}</td><td>${esc(s.status)}</td><td>${esc(responsibleDisplayName(s.responsible)||"-")}</td><td>${num(s.quantity_done)}</td><td>${fmtDT(s.started_at)} → ${fmtDT(s.finished_at)}</td></tr>`).join("")}
     </table><p class="muted">Somente leitura: não entra no progresso dos 3 processos atuais.</p></details>`:""}
   </div>`;
   $("view").innerHTML=h;
@@ -4855,7 +4936,7 @@ async function pcpSaveStep(stepId){
   if(!canWrite())return;
   const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
   const status=$("step-status-"+stepId).value;
-  const patch={status,responsible:$("step-resp-"+stepId).value.trim()||null,
+  const patch={status,responsible:responsibleDisplayName($("step-resp-"+stepId).value)||null,
     quantity_done:Number($("step-qty-"+stepId).value||0),
     notes:$("step-notes-"+stepId).value.trim()||null};
   if(!partnersSchemaMissing){
@@ -5317,7 +5398,7 @@ function renderReports(){
     ${field("Tipo","r_type","select",options([["","Entradas e saídas"],["entrada","Entradas"],["saida","Saídas"]],""))}
     ${field("Categoria","r_cat","select",options(CATS,"","Todas"))}
     ${field("Produto (nome/código)","r_product")}
-    ${field("Colaborador","r_employee","select",options(sortedEmployees().map(e=>[e.id,e.full_name]),"","Todos"))}
+    ${field("Colaborador","r_employee","select",options(sortedEmployees().map(e=>[e.id,empDisplayName(e)]),"","Todos"))}
     ${field("Setor","r_sector")}${field("Responsável","r_resp")}
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -5329,7 +5410,7 @@ function renderReports(){
   </div>
   <div id="reportOut" style="margin-top:16px"></div></div>
   <div class="panel"><h2>Relatório individual de EPIs por funcionário</h2>
-  <div class="toolbar"><select id="epiEmp">${options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.registration||"")]),"","Selecione o colaborador")}</select>
+  <div class="toolbar"><select id="epiEmp">${options(sortedEmployees().map(e=>[e.id,empDisplayName(e)+" · "+(e.registration||"")]),"","Selecione o colaborador")}</select>
   <button class="btn" onclick="const id=document.getElementById('epiEmp').value;if(id)employeeEpiHistory(id);else toast('Selecione um colaborador.')">Abrir ficha de EPIs</button></div></div>`;
   runReport();
 }
@@ -5356,7 +5437,7 @@ function runReport(){
   <table><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Categoria</th><th>Rua</th><th>Qtd</th><th>Colaborador</th><th>Setor</th><th>Responsável</th></tr>
   ${reportRows.map(m=>{const mat=matById(m.material_id);return `<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
   <td>${esc(mat?.description||"-")}</td><td>${esc(mat?.category||"-")}</td><td>${esc(mat?ruaOf(mat)||"Sem rua":"-")}</td><td>${num(m.quantity)}</td>
-  <td>${esc(empById(m.employee_id)?.full_name||"-")}</td><td>${esc(m.sector||"-")}</td><td>${esc(m.responsible||"-")}</td></tr>`}).join("")}
+  <td>${esc(empDisplayName(empById(m.employee_id))||"-")}</td><td>${esc(m.sector||"-")}</td><td>${esc(responsibleDisplayName(m.responsible)||"-")}</td></tr>`}).join("")}
   </table>${reportRows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}`;
 }
 function download(name,content,type){
@@ -5366,7 +5447,7 @@ function exportCSV(){
   const head=["Data/hora","Tipo","Codigo","Produto","Categoria","Rua","Quantidade","Colaborador","Setor","Fornecedor","Nota fiscal","Motivo","Responsavel"];
   const lines=[head.join(";")].concat(reportRows.map(m=>{const mat=matById(m.material_id);
     return[fmtDT(m.created_at),m.type,mat?.code||"",mat?.description||"",mat?.category||"",mat?ruaOf(mat):"",num(m.quantity),
-      empById(m.employee_id)?.full_name||"",m.sector||"",m.supplier||"",m.invoice_number||"",m.reason||"",m.responsible||""]
+      empDisplayName(empById(m.employee_id)),m.sector||"",formatCompanyName(m.supplier),m.invoice_number||"",m.reason||"",responsibleDisplayName(m.responsible)]
       .map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")}));
   download("weghaux-relatorio.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8");
 }
@@ -5508,7 +5589,7 @@ function renderAdmin(){
       (p.job_function&&!funcs.some(fn=>fn.name===p.job_function)?`<option value="${esc(p.job_function)}" selected>${esc(p.job_function)}</option>`:"");
     return `<div class="access-user">
     <div class="access-user-head">
-      <div><h3>${esc(p.name||"-")}${isSelf?' <span class="badge ok">você</span>':""}</h3>
+      <div><h3>${esc(formatPersonName(p.name)||"-")}${isSelf?' <span class="badge ok">você</span>':""}</h3>
       <span class="muted">${esc(p.job_function||"Sem função definida")} · ${esc(p.role||"Consulta")} · cadastro ${fmtDT(p.created_at)}</span></div>
       ${accessBadge(p.access_status)}
     </div>
@@ -5549,7 +5630,7 @@ function renderAdmin(){
   </div></details>`;
   h+=`<details class="access-details"><summary>Histórico de auditoria</summary>
   <div style="overflow-x:auto"><table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
-  ${D.audit_log.slice(0,300).map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(a.user_name||"-")}</td><td>${esc(a.action)}</td>
+  ${D.audit_log.slice(0,300).map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(formatPersonName(a.user_name)||"-")}</td><td>${esc(a.action)}</td>
   <td>${esc(a.entity)}</td><td class="muted">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join("")}
   </table></div>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</details>`;
   $("view").innerHTML=h;
@@ -6155,7 +6236,7 @@ async function purchaseReceiveItem(itemId){
     }
     const {data:mov,error}=await sb.from("movements").insert({
       material_id:mat.id,type:"entrada",quantity:qty,supplier:i.supplier||null,
-      invoice_number:null,responsible:profile.name||currentUser.email,
+      invoice_number:null,responsible:formatPersonName(profile.name)||currentUser.email,
       reason:"Recebimento da compra "+ocCodeOf(req)+" — centro de custo "+((req&&req.cost_center)||"-")}).select().single();
     if(error)throw new Error("entrada: "+error.message);
     await sb.from("materials").update({quantity:num(mat.quantity)+qty}).eq("id",mat.id);
@@ -6358,7 +6439,7 @@ function renderSeparationsSection(){
     const missing=items.filter(i=>num(i.quantity_missing)>0&&!["Separado","Entregue"].includes(i.status)).length;
     return `<tr><td><b>${esc(s.cost_center||"-")}</b></td>
     <td>${esc(s.client||"-")}<br><span class="muted">${esc(s.service_name||"")}</span></td>
-    <td>${esc(s.responsible||"-")}</td><td>${fmtD(s.needed_date)}</td>
+    <td>${esc(responsibleDisplayName(s.responsible)||"-")}</td><td>${fmtD(s.needed_date)}</td>
     <td>${items.length} item(ns)${missing?" · "+missing+" com falta":""}</td>
     <td>${separationBadge(s.status)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="separationDetailId='${s.id}';render()">Abrir</button>
@@ -6501,7 +6582,7 @@ function parseObraUniformRows(rows){
         :"Uniforme - "+(g.kind==="camisa"?"Camisa":"Calça")+' "'+g.size+'"';
       const notes=["Uniformes (aba UNIFORMES)","Tipo: EPI",
         g.kind==="botina"?"":"conferir padrão NR10/WEGHAUX",
-        "Quem usa: "+g.names.join(", ")].filter(Boolean).join(" · ");
+        "Quem usa: "+g.names.map(formatPersonName).join(", ")].filter(Boolean).join(" · ");
       return {item_code:"",description,quantity_requested:g.names.length,
         unit:"PÇ",item_type:"EPI",notes};
     });
@@ -6577,7 +6658,7 @@ function parseSeparationText(text,fileName,rows){
   };
   head.client=labelVal(["CLIENTE"]);
   head.service_name=labelVal(["SERVICE","SERVICO","OBRA","LOCAL"]);
-  head.responsible=labelVal(["RESPONSAVEL","SOLICITANTE","REQUISITANTE"]);
+  head.responsible=responsibleDisplayName(labelVal(["RESPONSAVEL","SOLICITANTE","REQUISITANTE"]));
   const dateM=String(text||"").match(/(?:DATA|ENTREGA|NECESSARIA|PRAZO)[^\d]{0,24}(\d{1,2}\/\d{1,2}\/\d{4})/i)
     ||String(text||"").match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
   if(dateM)head.needed_date=parseBRDate(dateM[1]);
@@ -6610,7 +6691,7 @@ function parseSeparationText(text,fileName,rows){
 }
 function separationManual(){
   if(!canWrite()){toast(readOnlyMsg());return}
-  sepImport={header:{cost_center:"",client:"",service_name:"",responsible:profile.name||"",needed_date:null},
+  sepImport={header:{cost_center:"",client:"",service_name:"",responsible:formatPersonName(profile.name),needed_date:null},
     items:[{item_code:"",description:"",quantity_requested:null,unit:"un",item_type:"",notes:""}],
     rawText:"",fileName:"",savedId:null,itemsSaved:false,purchaseDone:false};
   renderSeparationReview();
@@ -6620,7 +6701,7 @@ function collectSeparation(){
   const v=id=>{const el=$(id);return el?el.value.trim():""};
   if($("sep_cost_center"))Object.assign(sepImport.header,{
     cost_center:v("sep_cost_center"),client:v("sep_client"),service_name:v("sep_service"),
-    responsible:v("sep_responsible"),needed_date:v("sep_needed_date")||null});
+    responsible:responsibleDisplayName(v("sep_responsible")),needed_date:v("sep_needed_date")||null});
   const rows=document.querySelectorAll(".sep-item-row");
   if(rows.length){
     const prev=sepImport.items||[];
@@ -6702,7 +6783,7 @@ function renderSeparationReview(){
     ${f("Centro de custo / obra","sep_cost_center","text",hd.cost_center)}
     ${f("Cliente","sep_client","text",hd.client)}
     ${f("Local da obra / service","sep_service","text",hd.service_name)}
-    ${f("Responsável","sep_responsible","text",hd.responsible)}
+    ${f("Responsável","sep_responsible","text",responsibleDisplayName(hd.responsible))}
     ${f("Data necessária (início da parada)","sep_needed_date","date",hd.needed_date||"")}
   </div>
   ${cards||'<div class="alert"><b>Nenhum item identificado.</b> Adicione os itens manualmente abaixo.</div>'}
@@ -6807,7 +6888,7 @@ function renderSeparationDetail(id){
     ${canWrite()&&s.status!=="Entregue"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
   </div>
   <h2>Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
-  <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(s.responsible||"-")} · Data necessária: ${fmtD(s.needed_date)}${s.notes?"<br>"+esc(s.notes):""}</p>
+  <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(responsibleDisplayName(s.responsible)||"-")} · Data necessária: ${fmtD(s.needed_date)}${s.notes?"<br>"+esc(s.notes):""}</p>
   ${oc?`<div class="alert"><b>Relatório de compra ${esc(ocCodeOf(oc))}</b> gerado dos itens faltantes desta separação (saldo para compra = solicitado − em estoque), para o compras ir atrás.
     <button class="btn sec small" onclick="separationDetailId=null;purchaseDetailId='${oc.id}';render()">Abrir relatório de compra</button>
     <button class="btn sec small" onclick="printPurchaseReport('${oc.id}')">Imprimir relatório de compra</button>
@@ -6858,7 +6939,7 @@ async function deliverSeparation(id){
         }else{
           const mat=src.record;
           const {data:mov,error}=await sb.from("movements").insert({
-            material_id:mat.id,type:"saida",quantity:qty,responsible:profile.name||currentUser.email,
+            material_id:mat.id,type:"saida",quantity:qty,responsible:formatPersonName(profile.name)||currentUser.email,
             reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
           if(error)throw new Error("saída "+i.description+": "+error.message);
           if(!firstMovementId)firstMovementId=mov.id;
@@ -6900,7 +6981,7 @@ function printSeparation(id){
     <td>${esc(i.status)}</td></tr>`}).join("")
   ).join("");
   const body=`<p class="compact-head">Centro de custo <b>${esc(s.cost_center||"-")}</b> · Cliente <b>${esc(s.client||"-")}</b>${s.service_name?" · Local da obra: "+esc(s.service_name):""} · Data necessária <b>${fmtD(s.needed_date)}</b> · <b>${items.length} item(ns)</b>${missing.length?" · <b>"+missing.length+" com saldo para compra</b>":" · tudo disponível em estoque"}<br>
-  Responsável: ${esc(s.responsible||"-")} · Status: ${esc(s.status)}</p>
+  Responsável: ${esc(responsibleDisplayName(s.responsible)||"-")} · Status: ${esc(s.status)}</p>
   <table class="compact"><colgroup><col style="width:3.5%"><col style="width:50%"><col style="width:12%"><col style="width:9%"><col style="width:8%"><col style="width:10.5%"><col style="width:7%"></colgroup>
   <thead><tr><th>☐</th><th>Item</th><th>Rua</th><th class="num">Solicitado</th><th class="num">Em estoque</th><th class="num">Saldo p/ compra</th><th>Situação</th></tr></thead>
   <tbody>${rows||'<tr><td colspan="7">Sem itens.</td></tr>'}</tbody></table>
@@ -7053,8 +7134,8 @@ function printMovementsReport(type){
     <td>${esc(mat?ruaOf(mat)||"Sem rua":"-")}</td>
     <td>${num(m.quantity).toLocaleString("pt-BR")} ${esc(mat?mat.unit||"":"")}</td>
     <td>${esc(movementCostCenter(m)||"-")}</td>
-    <td>${esc(e?e.full_name:(m.supplier||"-"))}</td>
-    <td>${esc(m.responsible||"-")}</td>
+    <td>${esc(e?empDisplayName(e):(formatCompanyName(m.supplier)||"-"))}</td>
+    <td>${esc(responsibleDisplayName(m.responsible)||"-")}</td>
     <td>${esc(m.reason||(m.invoice_number?"NF "+m.invoice_number:"-"))}</td></tr>`}).join("")}</table>
   ${rows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}
   ${signatureLinesHtml("Recebido por (colaborador)","Entregue por (almoxarife)")}`;
@@ -7067,10 +7148,10 @@ function printMovementReceipt(movementId,employeeId){
   const body=`<p><b>Tipo:</b> ${m.type==="entrada"?"Entrada":"Saída"} · <b>Data/hora:</b> ${fmtDT(m.created_at)}<br>
   <b>Material:</b> ${esc(mat?mat.code||"-":"-")} · <b>${esc(mat?mat.description:"-")}</b> — <b>${num(m.quantity).toLocaleString("pt-BR")} ${esc(mat?mat.unit||"":"")}</b><br>
   <b>Centro de custo / obra:</b> ${esc(movementCostCenter(m)||"-")} · <b>Setor:</b> ${esc(m.sector||(emp?emp.sector||"":"")||"-")}<br>
-  <b>Motivo:</b> ${esc(m.reason||"-")}${m.invoice_number?" · <b>NF:</b> "+esc(m.invoice_number):""}${m.supplier?" · <b>Fornecedor:</b> "+esc(m.supplier):""}</p>
+  <b>Motivo:</b> ${esc(m.reason||"-")}${m.invoice_number?" · <b>NF:</b> "+esc(m.invoice_number):""}${m.supplier?" · <b>Fornecedor:</b> "+esc(formatCompanyName(m.supplier)):""}</p>
   <p>Declaro que recebi o material acima em perfeitas condições e me responsabilizo pelo seu uso na obra/service.</p>
-  ${signatureLinesHtml("Recebido por: "+(emp?emp.full_name:"___________________________"),
-    "Entregue por: "+(m.responsible||"___________________________"))}`;
+  ${signatureLinesHtml("Recebido por: "+(emp?empDisplayName(emp):"___________________________"),
+    "Entregue por: "+(responsibleDisplayName(m.responsible)||"___________________________"))}`;
   $("view").innerHTML=printPanelHtml("Comprovante de "+(m.type==="entrada"?"entrada":"saída")+" de material",body,"movements");
 }
 function movementReceiptAsk(movementId){
@@ -7079,7 +7160,7 @@ function movementReceiptAsk(movementId){
   openModal(`<h2>Comprovante de saída — quem recebeu?</h2>
   <p class="muted">Esta saída não tem colaborador registrado. Selecione quem recebeu para imprimir o comprovante com assinatura. Se marcar para gravar, fica registrado na auditoria.</p>
   <div class="field"><label>Colaborador que recebeu</label>
-  <select id="receiptEmployee">${options(sortedEmployees().map(e=>[e.id,e.full_name+" · "+(e.sector||"")]),"","Selecione...")}</select></div>
+  <select id="receiptEmployee">${options(sortedEmployees().map(e=>[e.id,empDisplayName(e)+" · "+(e.sector||"")]),"","Selecione...")}</select></div>
   <label style="font-weight:400"><input type="checkbox" id="receiptSaveEmployee" style="width:auto"> Gravar este colaborador na movimentação (com auditoria)</label>
   <div class="modal-actions">
     <button class="btn" onclick="movementReceiptConfirm('${movementId}')">Gerar comprovante</button>
@@ -7093,7 +7174,7 @@ async function movementReceiptConfirm(movementId){
     const {error}=await sb.from("movements").update({employee_id:empId}).eq("id",movementId);
     if(error){toast("Erro ao gravar colaborador: "+error.message);return}
     const m=(D.movements||[]).find(x=>x.id===movementId);if(m)m.employee_id=empId;
-    await audit("vincular_colaborador_saida","movements",movementId,{colaborador:empById(empId)?.full_name||empId});
+    await audit("vincular_colaborador_saida","movements",movementId,{colaborador:empDisplayName(empById(empId))||empId});
   }
   closeModal();
   printMovementReceipt(movementId,empId||undefined);
@@ -8268,7 +8349,7 @@ function rowsToEmployees(rows){
     const admission=uniParseDateValue(admissionRaw);
     const statusRaw=importNormHeader(raw.status||"");
     out.push({
-      full_name:fullName,registration:String(raw.registration??"").trim(),
+      full_name:formatPersonName(fullName),registration:String(raw.registration??"").trim(),
       sector:String(raw.sector??"").trim(),role_title:String(raw.role_title??"").trim(),
       admission_date:admission||"",
       status:/deslig|inativ/.test(statusRaw)?"Desligado":"Ativo",
@@ -8770,7 +8851,7 @@ function collectEmployeeImport(){
     empImport.items=[...rows].map((r,idx)=>{
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
       const prev=empImport.items[idx]||{};
-      return {full_name:g("emp-full_name"),registration:g("emp-registration"),sector:g("emp-sector"),
+      return {full_name:formatPersonName(g("emp-full_name")),registration:g("emp-registration"),sector:g("emp-sector"),
         role_title:g("emp-role_title"),admission_date:g("emp-admission_date"),
         status:g("emp-status")||"Ativo",_warning:prev._warning||""};
     });
@@ -8788,13 +8869,13 @@ function renderEmployeeImportReview(){
   const cards=m.items.map((item,idx)=>{
     const errs=employeeImportErrors(item),dup=employeeDuplicateOf(item);
     return `<div class="import-card emp-import-row ${errs.length?"has-error":""}">
-    <div class="import-card-head"><div class="lf-item-title">${esc(item.full_name||"sem nome")}</div>
+    <div class="import-card-head"><div class="lf-item-title">${esc(formatPersonName(item.full_name)||"sem nome")}</div>
     <span class="lf-item-qty">Matrícula ${esc(item.registration||"—")}</span></div>
-    ${dup?`<div style="margin-top:6px"><span class="badge low">já cadastrado</span> <span class="muted">${esc(dup.full_name)} · ${esc(dup.sector||"")} ${esc(dup.role_title||"")}</span></div>`:""}
+    ${dup?`<div style="margin-top:6px"><span class="badge low">já cadastrado</span> <span class="muted">${esc(empDisplayName(dup))} · ${esc(dup.sector||"")} ${esc(dup.role_title||"")}</span></div>`:""}
     ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
     ${errs.length?`<div class="import-error">Corrigir: ${esc(errs.join(", "))}</div>`:""}
     <div class="import-fields">
-      <div class="field wide"><label>Nome completo *</label><input class="emp-full_name" value="${esc(item.full_name)}"></div>
+      <div class="field wide"><label>Nome completo *</label><input class="emp-full_name" value="${esc(formatPersonName(item.full_name))}"></div>
       <div class="field"><label>Matrícula</label><input class="emp-registration" value="${esc(item.registration)}"></div>
       <div class="field"><label>Setor</label><input class="emp-sector" value="${esc(item.sector)}"></div>
       <div class="field"><label>Cargo</label><input class="emp-role_title" value="${esc(item.role_title)}"></div>
@@ -8837,7 +8918,7 @@ function buildEmployeeImportPlan(items,existingList,mode){
   return plan;
 }
 function employeeImportPayload(item){
-  return {full_name:item.full_name,registration:item.registration||null,sector:item.sector||null,
+  return {full_name:formatPersonName(item.full_name),registration:item.registration||null,sector:item.sector||null,
     role_title:item.role_title||null,admission_date:item.admission_date||null,status:item.status||"Ativo"};
 }
 async function saveEmployeeImport(){
