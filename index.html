@@ -741,7 +741,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
   </div>
 </section>
 
@@ -755,7 +755,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
   </div>
 </section>
 
@@ -766,12 +766,12 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.3</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -782,7 +782,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -796,9 +796,13 @@ table.employees-table tr.emp-inactive td{opacity:.55}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.2";
+const APP_VERSION="1.8.3";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.3",date:"13/12/2026",title:"Almoxarifado: novo nome do módulo e alerta de empréstimo vencido",items:[
+    "A aba Estoque agora se chama Almoxarifado, padrão de sistema industrial: almoxarifado é o setor que controla materiais, EPIs, ferramentas, partes e peças, ruas e entradas e saídas — estoque continua sendo o saldo de cada item (sem estoque, estoque mínimo, em estoque). Nenhum dado nem acesso mudou: quem tinha a aba liberada continua com ela, só o nome no menu, no título e em Acesso e funções mudou.",
+    "Alerta de empréstimo de ferramenta vencido: ferramenta emprestada com a devolução prevista vencida (ou vencendo hoje/amanhã) aparece em alerta no Painel e no Almoxarifado, com a ferramenta, quem está com ela e a data prevista, e botão para ir direto à lista de empréstimos. Na lista, o empréstimo vencido ganha selo próprio. Funciona também na consulta offline, com os dados do retrato guardado no aparelho."
+  ]},
   {version:"1.8.2",date:"13/12/2026",title:"Entradas e saídas: excluir lançamento errado",items:[
     "Entradas e saídas: excluir lançamento errado com estorno do saldo. Cada lançamento ganhou o botão Excluir (Administrador e Almoxarife, nunca na consulta offline): antes de apagar, o sistema mostra item, tipo, quantidade, data e o efeito no saldo — excluir uma entrada diminui o saldo e excluir uma saída devolve a quantidade ao estoque.",
     "Saldo nunca fica negativo por exclusão: se a entrada já foi consumida ou saiu depois, a exclusão é bloqueada com a explicação, sem apagar nada. A exclusão fica registrada na auditoria, com quem excluiu, o item, a quantidade e o saldo depois do estorno.",
@@ -1149,7 +1153,7 @@ function buildOfflineSnapshot(data,prof,user,savedAt,tables){
 }
 function saveOfflineSnapshotTo(storage,snapshot){
   // Tenta completo; se estourar a quota do aparelho, reduz para o
-  // núcleo operacional e depois só Estoque. Nunca quebra o app.
+  // núcleo operacional e depois só Almoxarifado. Nunca quebra o app.
   const levels=[
     snapshot,
     buildOfflineSnapshot(snapshot.data,snapshot.profile,{id:snapshot.userId,email:snapshot.profile.email},snapshot.savedAt,OFFLINE_CORE_TABLES),
@@ -1286,11 +1290,11 @@ function setupConnectivityListeners(){
    preços (can_access_quotes). "Acesso e funções" é só do Adm e
    não entra na seleção. */
 /* v1.6.3: "Entradas e saídas" saiu do menu e das abas marcáveis —
-   vive dentro do Estoque (alternância Itens | Entradas e saídas).
+   vive dentro do Almoxarifado (alternância Itens | Entradas e saídas).
    Perfil antigo com "movements" gravado é normalizado para
    "estoque" na leitura (normalizeAllowedModules), sem migração. */
 const MODULES=[
-  ["dashboard","Painel"],["estoque","Estoque"],
+  ["dashboard","Painel"],["estoque","Almoxarifado"],
   ["employees","Colaboradores"],
   ["pcp","PCP / Produção"],["compras","Compras"],["expedicao","Expedição"],
   ["quotes","Orçamentos"],["reports","Relatórios"]];
@@ -1304,7 +1308,7 @@ const MODULE_LABEL=Object.fromEntries(MODULES);
    profiles.allowed_modules. Para reativar: esvaziar esta lista
    (HIDDEN_MODULES=[]) e publicar nova versão; as marcações
    antigas voltam a valer sozinhas. A separação de obra e o
-   relatório de compra continuam acessíveis pelo Estoque. */
+   relatório de compra continuam acessíveis pelo Almoxarifado. */
 const HIDDEN_MODULES=["compras","quotes","reports"];
 const VISIBLE_MODULES=MODULES.filter(([k])=>!HIDDEN_MODULES.includes(k));
 const VISIBLE_MODULE_KEYS=VISIBLE_MODULES.map(m=>m[0]);
@@ -1314,7 +1318,7 @@ function normalizeAllowedModules(list){
   if(!Array.isArray(list))return null;
   // Compatibilidade v1.6.3: "movements" (Entradas e saídas) gravado
   // antes vira "estoque" — quem só tinha movimentações passa a ver
-  // o Estoque inteiro (itens + entradas/saídas).
+  // o Almoxarifado inteiro (itens + entradas/saídas).
   const keys=list.includes("movements")&&!list.includes("estoque")
     ?[...list,"estoque"]:list;
   return MODULE_KEYS.filter(k=>keys.includes(k));
@@ -1341,7 +1345,7 @@ function allowedModulesForProfile(p){
 function selectedModulesForAdminForm(p){
   // O que os chips mostram para o Admin editar (seleção gravada,
   // sem o filtro de preços). Aprovado antigo sem seleção = todas;
-  // pendente novo sem seleção = Estoque sugerido, editável.
+  // pendente novo sem seleção = Almoxarifado sugerido, editável.
   if(!p)return [];
   if(p.role==="Administrador")return VISIBLE_MODULE_KEYS.slice();
   const stored=normalizeAllowedModules(p.allowed_modules);
@@ -1350,7 +1354,7 @@ function selectedModulesForAdminForm(p){
 }
 function canAccessModule(key,p){
   if(isHiddenModule(key))return false; // v1.7.3: oculto p/ todos
-  if(key==="movements")key="estoque"; // v1.6.3: movimentações dentro do Estoque
+  if(key==="movements")key="estoque"; // v1.6.3: movimentações dentro do Almoxarifado
   if(key==="admin"){
     if(offlineMode)return false;
     const prof=p===undefined?profile:p;
@@ -1409,7 +1413,7 @@ function tableAllowedForProfile(table,p){
 }
 function uniDestinationModule(destination){
   return {lf:"pcp",quote:"quotes",employees:"employees",
-    // v1.7.3: separação vive no Estoque enquanto Compras está oculto.
+    // v1.7.3: separação vive no Almoxarifado enquanto Compras está oculto.
     separation:isHiddenModule("compras")?"estoque":"compras",
     invoice:"estoque",estoque:"estoque",
     materials:"estoque",epis:"estoque"}[destination]||null;
@@ -1635,11 +1639,11 @@ function buildNav(){
   $("nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
 function go(v){
-  // Abas antigas (Materiais/EPIs/Ferramentas) agora vivem dentro do Estoque.
+  // Abas antigas (Materiais/EPIs/Ferramentas) agora vivem dentro do Almoxarifado.
   if(v==="materials"){estoqueFilter="materiais";estoqueSection="itens";v="estoque"}
   else if(v==="epis"){estoqueFilter="epis";estoqueSection="itens";v="estoque"}
   else if(v==="tools"){estoqueFilter="ferramentas";estoqueSection="itens";v="estoque"}
-  // v1.6.3: atalho antigo de Entradas e saídas abre o Estoque já
+  // v1.6.3: atalho antigo de Entradas e saídas abre o Almoxarifado já
   // na visão de movimentações.
   else if(v==="movements"){estoqueSection="movements";v="estoque"}
   const allowed=resolveAllowedView(v);
@@ -1674,8 +1678,8 @@ function render(){
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
-  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Estoque",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
@@ -1687,9 +1691,61 @@ function stockBadge(m){
   return '<span class="badge ok">OK</span>';
 }
 function daysUntil(dateStr){if(!dateStr)return null;return Math.ceil((new Date(dateStr+"T12:00:00")-new Date())/86400000)}
+/* ---------- alerta de empréstimo de ferramenta (v1.8.3) ----------
+   Ferramenta emprestada com devolução prevista vencida (ou vencendo
+   hoje/amanhã) vira alerta no Painel e no Almoxarifado. Sem schema
+   novo: usa tool_loans.expected_return + status "Emprestada", que já
+   vêm no retrato offline. Quem não tem o Almoxarifado liberado não
+   vê (Painel filtra por seção; a aba nem abre sem acesso). */
+/* LOAN-PURE-START — funções puras do alerta, testadas em Node. */
+function loanTodayStr(now){
+  const d=now?new Date(now):new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function loanDueInfo(loan,todayStr){
+  if(!loan||loan.status!=="Emprestada"||!loan.expected_return)return null;
+  const due=String(loan.expected_return).slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due))return null;
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
+  const days=Math.round((Date.parse(due+"T12:00:00")-Date.parse(today+"T12:00:00"))/86400000);
+  if(isNaN(days))return null;
+  return {due,days,state:days<0?"vencido":days===0?"hoje":days===1?"amanha":"futuro"};
+}
+function loanAlerts(loans,todayStr){
+  return (loans||[]).map(loan=>({loan,info:loanDueInfo(loan,todayStr)}))
+    .filter(x=>x.info&&x.info.days<=1)
+    .sort((a,b)=>a.info.days-b.info.days||String(a.loan.expected_return).localeCompare(String(b.loan.expected_return)));
+}
+/* LOAN-PURE-END */
+function loanDueLabel(info){
+  if(info.state==="vencido")return "vencido há "+Math.abs(info.days)+(Math.abs(info.days)===1?" dia":" dias");
+  if(info.state==="hoje")return "vence hoje";
+  return "vence amanhã";
+}
+function loanAlertHtml(){
+  const alerts=loanAlerts(D.tool_loans);
+  if(!alerts.length)return "";
+  const overdue=alerts.filter(x=>x.info.state==="vencido").length;
+  const soon=alerts.length-overdue;
+  const title=overdue
+    ?overdue+" empréstimo(s) de ferramenta vencido(s)"+(soon?" e "+soon+" vencendo hoje/amanhã":"")
+    :soon+" empréstimo(s) de ferramenta vencendo hoje/amanhã";
+  const items=alerts.slice(0,8).map(({loan,info})=>
+    esc(toolById(loan.tool_id)?.description||"Ferramenta")+" com "+esc(empDisplayName(empById(loan.employee_id))||"-")+
+    " — devolução prevista "+fmtD(loan.expected_return)+" ("+loanDueLabel(info)+")").join(" · ");
+  return `<div class="alert"><b>Almoxarifado — ${title}:</b> ${items}${alerts.length>8?" · e mais "+(alerts.length-8):""} <button type="button" class="btn sec small" onclick="goToolLoans()">Ver empréstimos</button></div>`;
+}
+function goToolLoans(){
+  estoqueSection="itens";estoqueFilter="ferramentas";estoqueSituacao="todas";
+  go("estoque");
+  const panel=document.getElementById("toolLoansPanel");
+  if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function renderDashboard(){
   // Painel só mostra card/alerta de módulo liberado para a pessoa:
-  // quem só tem Estoque e Compras não vê PCP, Orçamentos etc.
+  // quem só tem Almoxarifado e Compras não vê PCP, Orçamentos etc.
   const sec=dashboardSectionsForProfile(profile);
   const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m)), partes=mats.filter(m=>isPartMaterial(m));
   const low=mats.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
@@ -1705,6 +1761,7 @@ function renderDashboard(){
   if(sec.estoque&&(low.length||out.length))h+=`<div class="alert"><b>Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
   if(sec.estoque&&toolsRuaSchemaMissing())h+=`<div class="alert"><b>Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
   if(sec.estoque&&caAlerts.length)h+=`<div class="alert"><b>CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
+  if(sec.estoque)h+=loanAlertHtml();
   if(sec.pcp){
     const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
     if(pcpLate.length)h+=`<div class="alert"><b>PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
@@ -1717,7 +1774,7 @@ function renderDashboard(){
     const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(responsibleDisplayName(m.responsible)||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
     h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
         <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>
-        <div style="margin:-4px 0 16px"><button type="button" class="btn sec small" onclick="go('movements')">⇅ Ver entradas e saídas no Estoque</button></div>`;
+        <div style="margin:-4px 0 16px"><button type="button" class="btn sec small" onclick="go('movements')">⇅ Ver entradas e saídas no Almoxarifado</button></div>`;
   }
   if(!cards.length&&!sec.pcp&&!sec.compras&&!sec.movements)
     h+=`<div class="panel"><h2>Painel</h2><p class="muted">Suas abas liberadas estão no menu ao lado. Se precisar de outra aba, fale com o Administrador.</p></div>`;
@@ -2057,8 +2114,8 @@ function toolStatusBadge(t){
 }
 function newStockItemForm(){
   if(!canWrite()){toast(readOnlyMsg());return}
-  openModal(`<h2>Novo item de estoque</h2>
-  <p class="muted">Escolha o tipo do item. Material, EPI, ferramenta e partes e peças ficam todos na aba Estoque.</p>
+  openModal(`<h2>Novo item do almoxarifado</h2>
+  <p class="muted">Escolha o tipo do item. Material, EPI, ferramenta e partes e peças ficam todos na aba Almoxarifado.</p>
   <div class="new-item-choices">
     <button type="button" class="btn" onclick="materialForm(null,false)">Material — matéria-prima, consumível, manutenção...</button>
     <button type="button" class="btn" onclick="materialForm(null,true)">EPI — com CA, validade e entrega assinada</button>
@@ -2175,7 +2232,7 @@ function estoqueExtrasHtml(){
   if(estoqueFilter==="todos"||estoqueFilter==="epis")h+=renderEpiDeliveries();
   if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")h+=renderToolLoans();
   // v1.7.3: Compras oculto — listas de separação (e o relatório de
-  // compra de cada uma) ficam acessíveis aqui no Estoque.
+  // compra de cada uma) ficam acessíveis aqui no Almoxarifado.
   if(isHiddenModule("compras")&&estoqueFilter==="todos")
     h+=renderSeparationsSection();
   return h;
@@ -2189,10 +2246,10 @@ function estoqueRefresh(){
   const r=$("estoqueResults");if(r)r.innerHTML=estoqueResultsHtml(items);
   const x=$("estoqueExtras");if(x)x.innerHTML=estoqueExtrasHtml();
 }
-/* v1.6.3: alternância Itens | Entradas e saídas dentro do Estoque. */
+/* v1.6.3: alternância Itens | Entradas e saídas dentro do Almoxarifado. */
 function estoqueSectionTabsHtml(){
   const btn=(key,label)=>`<button type="button" class="estoque-section-btn${estoqueSection===key?" active":""}" aria-pressed="${estoqueSection===key}" onclick="estoqueSetSection('${key}')">${label}</button>`;
-  return `<div class="estoque-sections" role="group" aria-label="Visão do Estoque">${btn("itens","Itens")}${btn("movements","⇅ Entradas e saídas")}</div>`;
+  return `<div class="estoque-sections" role="group" aria-label="Visão do Almoxarifado">${btn("itens","Itens")}${btn("movements","⇅ Entradas e saídas")}</div>`;
 }
 function estoqueSetSection(section){
   estoqueSection=section==="movements"?"movements":"itens";
@@ -2202,7 +2259,7 @@ function estoqueSetSection(section){
 }
 function renderEstoque(){
   // v1.7.3: com Compras oculto, o detalhe da separação e o
-  // relatório de compra abrem dentro do Estoque (mesmas telas).
+  // relatório de compra abrem dentro do Almoxarifado (mesmas telas).
   if(separationDetailId)return renderSeparationDetail(separationDetailId);
   if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
   if(estoqueSection==="movements"){
@@ -2216,6 +2273,7 @@ function renderEstoque(){
   const abaixo=items.filter(it=>estoqueSituacaoOf(it)==="abaixo").length;
   const caAlerts=epis.map(it=>it.raw).filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
   const loaned=D.tool_loans.filter(l=>l.status==="Emprestada").length;
+  const loanOverdue=loanAlerts(D.tool_loans).filter(x=>x.info.state==="vencido").length;
   const queue=canWrite()&&uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   let h=estoqueSectionTabsHtml()+`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
@@ -2223,24 +2281,26 @@ function renderEstoque(){
       ${writeBtn("+ Novo item","newStockItemForm()")}
       ${canWrite()?`<label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
       <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
-      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra como estoque, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
+      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra no almoxarifado, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
     </div>
     ${queue}
-    <div class="sap-strip" aria-label="Indicadores do estoque">
+    <div class="sap-strip" aria-label="Indicadores do almoxarifado">
       <span><b>${items.length}</b> itens</span><span class="sap-sep">·</span>
       <span>saldo total <b>${totalQty}</b></span><span class="sap-sep">·</span>
       <button type="button" class="sap-strip-btn" onclick="estoqueSetSituacao('sem')"><b class="${sem?"sap-bad":""}">${sem}</b> sem estoque</button><span class="sap-sep">·</span>
       <button type="button" class="sap-strip-btn" onclick="estoqueSetSituacao('abaixo')"><b class="${abaixo?"sap-bad":""}">${abaixo}</b> abaixo do mínimo</button>
       ${caAlerts.length?`<span class="sap-sep">·</span><span><b class="sap-bad">${caAlerts.length}</b> EPI(s) com CA a vencer (30 dias)</span>`:""}
       ${loaned?`<span class="sap-sep">·</span><span><b>${loaned}</b> ferramenta(s) emprestada(s)</span>`:""}
+      ${loanOverdue?`<span class="sap-sep">·</span><button type="button" class="sap-strip-btn" onclick="goToolLoans()"><b class="sap-bad">${loanOverdue}</b> empréstimo(s) vencido(s)</button>`:""}
     </div>
     ${caAlerts.length?`<div class="alert"><b>CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`:""}
+    ${loanAlertHtml()}
     <div class="sap-search-row">
       <div class="sap-search-wrap">
         <span class="sap-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg></span>
         <input id="estoqueQ" class="sap-search" type="search" autocomplete="off"
           placeholder="Pesquisar por código, item, categoria, rua, marca, patrimônio, tamanho ou CA...  (atalho: / ou Ctrl+K)"
-          value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)" aria-label="Pesquisar itens do estoque">
+          value="${esc(estoqueQuery)}" oninput="estoqueSearch(this.value)" aria-label="Pesquisar itens do almoxarifado">
         <button type="button" id="estoqueClearQ" class="sap-clear" aria-label="Limpar busca" title="Limpar busca"
           style="display:${estoqueQuery?"":"none"}" onclick="estoqueClearSearch()">✕</button>
       </div>
@@ -2395,7 +2455,7 @@ function importCategory(v,onlyEpi){
   // e Ferragens, EPI / Uniformes) em vez de cair em Outros.
   return {category:raw,warning:""};
 }
-/* EPI x material item a item: lista mista jogada no Estoque é separada
+/* EPI x material item a item: lista mista jogada no Almoxarifado é separada
    automaticamente. Categoria/tipo explícito e CA mandam; palavra de EPI
    (luva, capacete, óculos...) entra como EPI; o resto é material. O filtro
    ativo (onlyEpi) só decide item sem nenhum sinal claro. */
@@ -2410,7 +2470,7 @@ function importItemType(raw,onlyEpiHint){
   if(control.includes("ativo")||control.includes("patrimonio")){
     // Ativo/Patrimônio: máquina/equipamento/ferramenta e elevação viram
     // Ferramenta (empréstimo/devolução); infraestrutura/mobiliário
-    // (Patrimônio e Infraestrutura) fica Material/patrimônio no Estoque.
+    // (Patrimônio e Infraestrutura) fica Material/patrimônio no Almoxarifado.
     if(catNorm.includes("ferramenta")||catNorm.includes("maquina")||catNorm.includes("elevacao")||catNorm.includes("movimentacao"))return "ferramenta";
     const desc=importNormHeader(raw.description||"");
     if(/\b(robo|robos|painel|paineis|maquina|bomba|aspirador|furadeira|lixadeira|martelete|gerador|compressor)\b/.test(desc))return "ferramenta";
@@ -2725,7 +2785,7 @@ function renderMaterialImportReview(){
   const matCount=m.items.length-epiCount-toolCount-parteCount;
   const head=`<h2>Conferir importação — ${esc(m.meta.source)}</h2>
   <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(formatCompanyName(m.meta.supplier))+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
-  ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b>, <b>${epiCount} EPI(s)</b>, <b>${toolCount} ferramenta(s)</b> e <b>${parteCount} parte(s)/peça(s)</b>, separados automaticamente. Quantidade de cada item é editável aqui e depois no Estoque (botão Quantidade)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
+  ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b>, <b>${epiCount} EPI(s)</b>, <b>${toolCount} ferramenta(s)</b> e <b>${parteCount} parte(s)/peça(s)</b>, separados automaticamente. Quantidade de cada item é editável aqui e depois no Almoxarifado (botão Quantidade)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
   ${m.kind==="invoice"?'<div class="alert">Nota fiscal em PDF pode exigir ajuste manual conforme o layout do DANFE. O XML da NF-e é a leitura mais confiável.</div>':""}
   ${!m.items.length?'<div class="alert"><b>Nenhum item identificado.</b> Confira o arquivo. Para nota fiscal, prefira o XML da NF-e; para planilha, use o modelo baixado na aba.</div>':""}
   <form id="importForm">
@@ -2744,7 +2804,7 @@ function renderMaterialImportReview(){
     <div class="import-fields">
       <div class="field"><label>Código</label><input class="imp-code" value="${esc(item.code)}"></div>
       <div class="field wide"><label>Descrição *</label><input class="imp-description" value="${esc(item.description)}"></div>
-      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"],["parte","Partes e peças"]],item._type||"material")}</select></div>
+      <div class="field"><label>Tipo no Almoxarifado</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"],["parte","Partes e peças"]],item._type||"material")}</select></div>
       <div class="field"><label>Categoria</label><select class="imp-category">${options(CATS.includes(item.category)?CATS:[item.category,...CATS],item.category)}</select></div>
       <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
       <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
@@ -2914,7 +2974,7 @@ async function saveMaterialImport(){
       novos:counts.insert,somados:counts.sum,substituidos:counts.replace,pulados:counts.skip,
       entrada_estoque:!!(matImport.kind==="invoice"&&matImport.stockEntry)
     });
-    const toolTotal=matImport.items.filter(i=>i._type==="ferramenta").length;const msg=`Importação concluída: ${counts.insert} novo(s), ${counts.sum} somado(s), ${counts.replace} substituído(s), ${counts.skip} pulado(s)${toolTotal?", "+toolTotal+" ferramenta(s)":""}. Quantidades podem ser ajustadas no Estoque pelo botão Quantidade.`;
+    const toolTotal=matImport.items.filter(i=>i._type==="ferramenta").length;const msg=`Importação concluída: ${counts.insert} novo(s), ${counts.sum} somado(s), ${counts.replace} substituído(s), ${counts.skip} pulado(s)${toolTotal?", "+toolTotal+" ferramenta(s)":""}. Quantidades podem ser ajustadas no Almoxarifado pelo botão Quantidade.`;
     matImport=null;uniMarkActiveDone();
     closeModal();await loadAll();toast(msg);
   }catch(e){
@@ -3274,10 +3334,10 @@ function movementDeletePlan(m,mat,links){
   if(links.purchaseItem)warnings.push("Este lançamento é o recebimento de uma compra: o item da ordem de compra volta para Comprado (pode ser recebido de novo) e a ordem deixa de constar como recebida, se era o caso.");
   if(links.separationItem)warnings.push("Este lançamento é a baixa de uma separação de obra: o item da separação volta para separação parcial e pode ser separado/entregue de novo.");
   if(links.epiDelivery)warnings.push("Este lançamento é uma entrega de EPI: a entrega e a ficha desse item também serão excluídas do histórico do colaborador.");
-  if(!mat)warnings.push("O item não está mais cadastrado no Estoque: só o lançamento será apagado, sem ajuste de saldo.");
+  if(!mat)warnings.push("O item não está mais cadastrado no Almoxarifado: só o lançamento será apagado, sem ajuste de saldo.");
   return {qty,isIn,delta,current,newQty,blocked,warnings,
     blockReason:blocked
-      ?"Não dá para excluir esta entrada: o saldo atual é "+current+" e excluir a entrada de "+qty+" deixaria o saldo em "+newQty+". Esse material já saiu ou foi consumido depois da entrada — corrija primeiro a saída correspondente ou ajuste a quantidade do item no Estoque."
+      ?"Não dá para excluir esta entrada: o saldo atual é "+current+" e excluir a entrada de "+qty+" deixaria o saldo em "+newQty+". Esse material já saiu ou foi consumido depois da entrada — corrija primeiro a saída correspondente ou ajuste a quantidade do item no Almoxarifado."
       :""};
 }
 function movementDeleteConfirmText(m,mat,plan,dateText){
@@ -3366,8 +3426,8 @@ async function deleteMovement(id){
   if(del.error||!del.data||!del.data.length){
     const ok=await compensarSaldo();
     toast(del.error
-      ?"Erro ao excluir o lançamento: "+del.error.message+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Estoque.")
-      :"Não foi possível excluir: seu usuário não tem permissão de exclusão no banco (rode o excluir-movimentacao-schema.sql uma vez no Supabase) ou o lançamento já foi apagado."+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Estoque."));
+      ?"Erro ao excluir o lançamento: "+del.error.message+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Almoxarifado.")
+      :"Não foi possível excluir: seu usuário não tem permissão de exclusão no banco (rode o excluir-movimentacao-schema.sql uma vez no Supabase) ou o lançamento já foi apagado."+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Almoxarifado."));
     await loadAll().catch(()=>{});
     return;
   }
@@ -3419,7 +3479,7 @@ async function deleteMovement(id){
     ?"Lançamento excluído e saldo estornado, mas ficou pendência: "+pendencias.join("; ")+". Ajuste manualmente."
     :"Lançamento excluído e saldo estornado"+(mat?" para "+plan.newQty:"")+".");
 }
-/* Compatibilidade: chamada antiga abre o Estoque em Entradas e saídas. */
+/* Compatibilidade: chamada antiga abre o Almoxarifado em Entradas e saídas. */
 function renderMovements(){estoqueSection="movements";view="estoque";renderEstoque()}
 function movementForm(type,preselectMaterialId){
   if(!D.materials.length){toast("Cadastre um material primeiro.");return}
@@ -3451,14 +3511,14 @@ function movementForm(type,preselectMaterialId){
   };
 }
 
-/* ---------- ferramentas (dentro do Estoque) ---------- */
+/* ---------- ferramentas (dentro do Almoxarifado) ---------- */
 function renderToolLoans(){
-  return `<div class="panel"><h2>Empréstimos de ferramentas e histórico de utilização</h2>
+  return `<div class="panel" id="toolLoansPanel"><h2>Empréstimos de ferramentas e histórico de utilização</h2>
   <table><tr><th>Ferramenta</th><th>Colaborador</th><th>Retirada</th><th>Previsão</th><th>Devolução</th><th>Estado</th><th>Situação</th><th></th></tr>
-  ${D.tool_loans.map(l=>`<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empDisplayName(empById(l.employee_id))||"-")}</td>
+  ${D.tool_loans.map(l=>{const due=loanDueInfo(l);return `<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td><td>${esc(empDisplayName(empById(l.employee_id))||"-")}</td>
   <td>${fmtDT(l.checkout_at)}</td><td>${fmtD(l.expected_return)}</td><td>${l.returned_at?fmtDT(l.returned_at):"-"}</td>
-  <td>${esc(l.condition||"-")}</td><td><span class="badge">${esc(l.status)}</span></td>
-  <td>${canWrite()&&l.status==="Emprestada"?`<button class="btn sec small" onclick="returnLoan('${l.id}')">Devolver</button>`:""}</td></tr>`).join("")}
+  <td>${esc(l.condition||"-")}</td><td><span class="badge">${esc(l.status)}</span>${due&&due.state==="vencido"?' <span class="badge out">Vencido</span>':due&&due.days<=1?' <span class="badge low">'+(due.state==="hoje"?"Vence hoje":"Vence amanhã")+"</span>":""}</td>
+  <td>${canWrite()&&l.status==="Emprestada"?`<button class="btn sec small" onclick="returnLoan('${l.id}')">Devolver</button>`:""}</td></tr>`}).join("")}
   </table>${D.tool_loans.length?"":'<p class="muted">Nenhum empréstimo registrado.</p>'}</div>`;
 }
 function toolDetail(id){
@@ -4369,7 +4429,7 @@ async function lfSave(){
     await loadAll();
     toast(fabItems.length
       ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) no relatório de compra":"")+"."
-      :"Nenhum item de fabricação nesta LF: foi tudo para o relatório de compra/Estoque, sem criar ordem PCP vazia.");
+      :"Nenhum item de fabricação nesta LF: foi tudo para o relatório de compra/Almoxarifado, sem criar ordem PCP vazia.");
   }catch(e){
     // Se Compras foi criada antes do erro, guardar os ids para o
     // Cancelar conseguir excluir o que esta importação criou.
@@ -4728,7 +4788,7 @@ function lfItemCardHtml(i,idx){
       <div class="field"><label>Destino</label><select class="lf-i-dest">
         <option value="pcp" ${dest==="pcp"?"selected":""}>Fabricação (PCP)</option>
         <option value="compras" ${dest==="compras"?"selected":""}>${esc(LF_DEST_LABEL.compras)}</option>
-        <option value="estoque" ${dest==="estoque"?"selected":""}>Estoque</option>
+        <option value="estoque" ${dest==="estoque"?"selected":""}>Almoxarifado</option>
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
     </div>
@@ -4770,7 +4830,7 @@ function renderLFConference(){
     <button class="btn" onclick="lfSave()">✔ Confirmar e salvar</button>
     <button class="btn danger" onclick="lfCancelAsk()">✕ Cancelar importação</button>
   </div>
-  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram o relatório de compra da mesma obra, acessível pelo Estoque. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
+  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram o relatório de compra da mesma obra, acessível pelo Almoxarifado. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
   ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="lfCopyRawText()">Copiar texto lido</button> <span class="muted">Se algum campo vier errado, copie e envie o texto exato para ajuste da leitura.</span></div><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
@@ -5675,7 +5735,7 @@ function accessModulesSummary(p){
   const stored=normalizeAllowedModules(p.allowed_modules);
   if(stored===null)
     return (p.access_status==="Pendente"
-      ?"Sugestão para aprovar: <b>Estoque</b>. Marque as abas que a pessoa vai usar e clique em Aprovar ou Salvar."
+      ?"Sugestão para aprovar: <b>Almoxarifado</b>. Marque as abas que a pessoa vai usar e clique em Aprovar ou Salvar."
       :"Vê <b>todas as abas</b> (ainda sem restrição gravada). Desmarque o que não for dela e clique em Salvar.")+hiddenNote;
   const visible=stored.filter(k=>!isHiddenModule(k));
   if(!visible.length)return "<b>Nenhuma aba liberada</b> — a pessoa vê só a tela de aguardando liberação."+hiddenNote;
@@ -5756,7 +5816,7 @@ function renderAdmin(){
   if(modulesSchemaMissing)h+=`<div class="alert"><b>Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
   const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
   h+=`<div class="panel"><h2>Acesso e funções — quem entra e o que cada um vê</h2>
-  <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Estoque sugerido) e só acessa depois da sua aprovação. <b>Compras, Orçamentos e Relatórios estão ocultos por enquanto</b> (menu simplificado) — as marcações dessas abas continuam guardadas e voltam quando elas forem reativadas. <b>Preços</b> continuam só para o Administrador e quem ele autorizar.</p>
+  <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Almoxarifado sugerido) e só acessa depois da sua aprovação. <b>Compras, Orçamentos e Relatórios estão ocultos por enquanto</b> (menu simplificado) — as marcações dessas abas continuam guardadas e voltam quando elas forem reativadas. <b>Preços</b> continuam só para o Administrador e quem ele autorizar.</p>
   ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b> Marque as abas de cada uma e clique em Aprovar.</div>`:""}
   ${D.profiles.map(p=>{
     const isSelf=p.id===currentUser.id;
@@ -6017,14 +6077,14 @@ async function importBackup(input){
 /* ---------- Compras + separação + classificação PCP x Compras ----------
    Item comercial da LF (C=Compra, I=Importação) NÃO é produção:
    vai para Compras vinculado à obra. F=Fabricação vai ao PCP.
-   E=Estoque e lista de separação conferem o almoxarifado e a
+   E=Almoxarifado e lista de separação conferem o almoxarifado e a
    quantidade faltante gera requisição de compras da obra. */
 let comprasSchemaMissing=false,purchaseDetailId=null,purchaseSearch="",purchaseStatusFilter="";
 let separationDetailId=null,sepImport=null,quoteImportMeta=null;
 const PURCHASE_STATUS=["Pendente","Cotando","Aprovado","Comprado","Recebido","Cancelado"];
 const PURCHASE_ITEM_STATUS=["Pendente","Cotado","Aprovado","Comprado","Recebido","Cancelado"];
 const SEPARATION_STATUS=["Pendente","Separando","Separado","Entregue","Cancelado"];
-const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:isHiddenModule("compras")?"Compra (relatório no Estoque)":"Compras (comercial)",estoque:"Estoque"};
+const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:isHiddenModule("compras")?"Compra (relatório no Almoxarifado)":"Compras (comercial)",estoque:"Almoxarifado"};
 const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
 function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
 function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
@@ -6322,7 +6382,7 @@ function renderPurchaseDetail(id){
         ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description).replace(/'/g,"\'")}')">Excluir</button>`:""}`:""}</td></tr>`}).join("")
   ).join("");
   let h=`<div class="panel"><div class="toolbar">
-    <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar${isHiddenModule("compras")?" ao Estoque":" às compras"}</button>
+    <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar${isHiddenModule("compras")?" ao Almoxarifado":" às compras"}</button>
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
     <button class="btn sec" onclick="printPurchaseReport('${r.id}')">Imprimir relatório de compra</button>
@@ -8116,9 +8176,9 @@ async function expDelete(id){
    entrar no banco sem conferência. */
 let uniQueue=[],uniProcessing=false,uniModalOpen=false,uniActiveId=null,uniSeq=0,uniQueueContext="dashboard";
 const UNI_ACCEPT=".pdf,.xlsx,.xls,.csv,.docx,.doc,.xml,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*";
-const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Estoque · Nota fiscal",estoque:"Estoque · Materiais e EPIs",materials:"Estoque · Materiais",epis:"Estoque · EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
+const UNI_DEST_LABEL={lf:"PCP / LF",invoice:"Almoxarifado · Nota fiscal",estoque:"Almoxarifado · Materiais e EPIs",materials:"Almoxarifado · Materiais",epis:"Almoxarifado · EPIs",employees:"Colaboradores",separation:"Separação de material (obra/service)",quote:"Orçamentos",unknown:"Não reconhecido",choice:"Escolher destino"};
 /* Destino fixo da aba: arquivo jogado dentro de uma aba é daquela aba,
-   sem pergunta de destino e sem cair em outra área (planilha no Estoque
+   sem pergunta de destino e sem cair em outra área (planilha no Almoxarifado
    não vira PCP). Só o Painel reconhece sozinho e pergunta se não souber. */
 function uniFixedDestination(entry,classification){
   if(entry.forceDestination)return entry.forceDestination;
@@ -8161,7 +8221,7 @@ function uniShowRawText(id){
   modalDirtyFlag=false;
 }
 function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
-function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Estoque",materials:"Estoque",epis:"Estoque",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
+function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Almoxarifado",materials:"Almoxarifado",epis:"Almoxarifado",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
 function uniPanelHtml(context,compact){
   if(offlineMode)return "";
@@ -8178,7 +8238,7 @@ function uniPanelHtml(context,compact){
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>Importar arquivo</h2>
-    <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra como estoque</b> — material e EPI misturados são separados automaticamente item a item. <b>Planilha de obra</b> (LISTA FERRAMENTAS + UNIFORMES) é reconhecida sozinha: confere o estoque e o faltante gera relatório de compra.",
+    <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra no almoxarifado</b> — material e EPI misturados são separados automaticamente item a item. <b>Planilha de obra</b> (LISTA FERRAMENTAS + UNIFORMES) é reconhecida sozinha: confere o estoque e o faltante gera relatório de compra.",
       pcp:"Jogue o arquivo aqui: nesta aba ele entra como <b>LF do PCP</b> e abre a conferência da LF.",
       compras:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de separação de obra</b>, confere o estoque e o faltante gera relatório de compra. A <b>planilha de obra</b> entra automática pelas abas LISTA FERRAMENTAS e UNIFORMES (as outras abas são ignoradas).",
       employees:"Jogue o arquivo aqui: nesta aba ele entra como <b>lista de colaboradores</b>.",
@@ -8607,19 +8667,19 @@ function uniPrepareDestination(entry,destination){
     const hdr=entry.rows&&entry.rows.length?uniHeaderInfo(entry.rows):null;
     const recognizable=items.length&&(!hdr||hdr.mat.includes("description")||items.some(i=>num(i.quantity)>0));
     if(!recognizable){
-      entry.payload=null;entry.destination="estoque";entry.typeLabel="Estoque · Materiais e EPIs";
+      entry.payload=null;entry.destination="estoque";entry.typeLabel="Almoxarifado · Materiais e EPIs";
       entry.status="erro";entry.progress=100;
-      entry.message="Não achei itens de estoque nesta planilha/arquivo. Confira as colunas (código, descrição, quantidade) ou use o modelo de planilha da aba Estoque. O texto lido fica guardado aqui para copiar.";
+      entry.message="Não achei itens de estoque nesta planilha/arquivo. Confira as colunas (código, descrição, quantidade) ou use o modelo de planilha da aba Almoxarifado. O texto lido fica guardado aqui para copiar.";
       return entry;
     }
     const epiCount=items.filter(i=>i._type==="epi").length;
     const toolCount=items.filter(i=>i._type==="ferramenta").length;
     const parteCount=items.filter(i=>i._type==="parte").length;
     entry.payload={kind:"materials",data:uniMakeMatImport(items,
-      {source:"Estoque — materiais, EPIs e ferramentas (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
+      {source:"Almoxarifado — materiais, EPIs e ferramentas (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
       "sheet",epiCount===items.length,text)};
     entry.destination="estoque";
-    entry.typeLabel="Estoque · Materiais, EPIs e Ferramentas";
+    entry.typeLabel="Almoxarifado · Materiais, EPIs e Ferramentas";
     entry.message=`${items.length} item(ns) de estoque: ${items.length-epiCount-toolCount-parteCount} material(is), ${epiCount} EPI(s), ${toolCount} ferramenta(s) e ${parteCount} parte(s)/peça(s), separados automaticamente. Confira antes de salvar.`;
   }else if(destination==="separation"){
     const parsed=entry.obraSeparation||parseSeparationText(text,fileName,entry.rows);
@@ -8657,7 +8717,7 @@ function uniPrepareDestination(entry,destination){
 }
 function uniApplyClassification(entry,classification){
   // Planilha de obra (LISTA FERRAMENTAS + UNIFORMES) é inequívoca: confere
-  // o estoque e o faltante gera relatório de compra, caia ela no Estoque,
+  // o estoque e o faltante gera relatório de compra, caia ela no Almoxarifado,
   // em Compras ou no Painel.
   if(entry.obraSeparation)return uniPrepareDestination(entry,"separation");
   // Aba manda no destino (inclui o botão "Lista de separação de obra"):
@@ -8723,7 +8783,7 @@ async function uniReadSpreadsheetRows(file,entry){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:"",raw:true});
     const cls=uniClassifyRows(rows,file.name);
     // Dentro de uma aba, a melhor folha é a que tem mais do destino da aba
-    // (no Estoque, mais itens de material/EPI), não a de outro tipo.
+    // (no Almoxarifado, mais itens de material/EPI), não a de outro tipo.
     let score=cls.score;
     if(fixed==="estoque"||fixed==="invoice")score=uniGenericMaterialItems("",rows,false).length*10+(cls.scores.materials||0);
     else if(fixed==="lf")score=cls.scores.lf||0;
@@ -8909,7 +8969,7 @@ async function uniProcessEntry(entry){
       entry.payload={kind:"materials",data:uniMakeMatImport(generic.items,
         {source:"Materiais (XML)",fileName:name,supplier:"",invoiceNumber:"",invoiceDate:""},
         "sheet",generic.items.every(i=>i._type==="epi"),generic.text)};
-      entry.destination="estoque";entry.typeLabel="Estoque · Materiais e EPIs (XML)";
+      entry.destination="estoque";entry.typeLabel="Almoxarifado · Materiais e EPIs (XML)";
       entry.confidence="média";entry.status="pronto";entry.progress=100;
       entry.message=generic.items.length+" item(ns) identificado(s) no XML. Confira antes de salvar.";
       return entry;
@@ -8947,7 +9007,7 @@ function uniOpenResult(id){
   }
   if(entry.payload.kind==="separation"&&!canAccessModule("compras")&&!canAccessModule("estoque")){
     entry.status="erro";
-    entry.message="Lista de separação é do Estoque, aba que você não tem liberada. Fale com o Administrador se precisar.";
+    entry.message="Lista de separação é do Almoxarifado, aba que você não tem liberada. Fale com o Administrador se precisar.";
     renderUniQueue();return;
   }
   entry.status="conferindo";
@@ -8965,7 +9025,7 @@ function uniOpenResult(id){
     renderEmployeeImportReview();
   }else{
     matImport=entry.payload.data;
-    // Material/EPI importado cai na aba Estoque, já no filtro do tipo certo.
+    // Material/EPI importado cai na aba Almoxarifado, já no filtro do tipo certo.
     estoqueFilter=matImport.onlyEpi?"epis":(matImport.items.some(i=>i._type!=="material")?"todos":"materiais");estoqueSection="itens";view="estoque";render();
     renderMaterialImportReview();
   }
