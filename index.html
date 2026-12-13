@@ -699,6 +699,33 @@ table.employees-table tr.emp-inactive td{opacity:.55}
   .emp-name{white-space:normal}
 }
 
+
+/* ---------- v1.8.4: atenção, ficha, etiquetas, linha do tempo ---------- */
+.attention-list{display:grid;gap:8px}
+.attention-item{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-left:5px solid #f59e0b;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit}
+.attention-item.urgent{border-left-color:#dc2626}
+.attention-item b{color:var(--navy)}
+.attention-item .muted{display:block;margin-top:2px}
+.day-summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.55}
+.exp-labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.exp-label{border:2px solid #33475e;border-radius:14px;padding:18px;background:#fff;break-inside:avoid}
+.exp-label .vol{font-size:34px;font-weight:900;color:var(--navy);line-height:1.05}
+.exp-label .code{font-size:20px;font-weight:800;letter-spacing:.4px;overflow-wrap:anywhere}
+.exp-check{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.96)}
+.exp-check label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:8px 0}
+.exp-check input[type=checkbox]{width:auto;margin-top:3px}
+.timeline{display:grid;gap:0;margin-top:8px}
+.timeline-ev{display:grid;grid-template-columns:118px 18px 1fr;gap:10px;position:relative;padding:0 0 14px}
+.timeline-ev:before{content:"";position:absolute;left:126px;top:18px;bottom:-2px;width:2px;background:#dbe7f3}
+.timeline-ev:last-child:before{display:none}
+.timeline-dot{width:13px;height:13px;border-radius:50%;background:var(--sky);border:3px solid #dbeafe;margin-top:3px;z-index:1}
+.timeline-ev.late .timeline-dot{background:#dc2626;border-color:#fee2e2}
+.timeline-ev.done .timeline-dot{background:#16a34a;border-color:#dcfce7}
+.pcp-quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pcp-quick .btn{min-height:46px;flex:1 1 130px}
+.access-presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:700px){.timeline-ev{grid-template-columns:86px 16px 1fr}.timeline-ev:before{left:93px}}
+@media print{.exp-labels{grid-template-columns:1fr 1fr}.attention-item{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -741,7 +768,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
   </div>
 </section>
 
@@ -755,7 +782,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
   </div>
 </section>
 
@@ -766,12 +793,12 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.3</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.3</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.4</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -782,7 +809,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -796,9 +823,17 @@ table.employees-table tr.emp-inactive td{opacity:.55}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.3";
+const APP_VERSION="1.8.4";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.4",date:"13/12/2026",title:"Ideias aprovadas: atenção do dia, compra sugerida, ficha, etiquetas e PCP",items:[
+    "Painel com Precisa de atenção hoje: empréstimo vencido, item sem estoque ou abaixo do mínimo, CA vencendo, usuário aguardando aprovação, LF perto do prazo, retorno de parceiro vencido e separação pendente numa fila única, da mais urgente para a menos urgente — clicando, vai direto para a tela certa. Botão Resumo do dia monta o texto pronto do dia (entradas, saídas, entregas de EPI, empréstimos vencidos, itens abaixo do mínimo e romaneios) para copiar ou enviar pelo WhatsApp, sem preços.",
+    "Almoxarifado com Compra sugerida pelo ponto de pedido: item abaixo do estoque mínimo entra na lista com a quantidade faltante para voltar ao mínimo, para enviar pelo WhatsApp, e-mail ou copiar — sem preços no texto compartilhado.",
+    "Colaboradores com Ficha completa numa tela só: EPIs recebidos e a trocar, ferramentas atualmente com a pessoa e retiradas recentes. Lista de troca de EPI por colaborador e setor a partir do CA vencido ou vencendo em até 30 dias.",
+    "Expedição com etiqueta imprimível de cada volume (cliente, centro de custo, SUB, volume X de N, pesos e código em destaque) e checklist de conferência do volume no romaneio — desenho/quantidade conferidos, caixa fechada e observação da foto — salvo junto do romaneio ao salvar.",
+    "PCP com apontamento rápido pelo celular (Começou / Terminou em cada processo: Usinagem, Corte e Dobra e Pintura e Jateamento), linha do tempo da LF mostrando onde cada etapa está — inclusive no terceirizado, com previsão de retorno — e alerta de retorno de parceiro vencido no Painel e no PCP.",
+    "Acesso e funções com perfis prontos num clique (Almoxarife, PCP, Expedição e Consulta marcam as abas certas, sem liberar preços) e auditoria fácil de ler para o Administrador, com filtro por pessoa, ação e período."
+  ]},
   {version:"1.8.3",date:"13/12/2026",title:"Almoxarifado: novo nome do módulo e alerta de empréstimo vencido",items:[
     "A aba Estoque agora se chama Almoxarifado, padrão de sistema industrial: almoxarifado é o setor que controla materiais, EPIs, ferramentas, partes e peças, ruas e entradas e saídas — estoque continua sendo o saldo de cada item (sem estoque, estoque mínimo, em estoque). Nenhum dado nem acesso mudou: quem tinha a aba liberada continua com ela, só o nome no menu, no título e em Acesso e funções mudou.",
     "Alerta de empréstimo de ferramenta vencido: ferramenta emprestada com a devolução prevista vencida (ou vencendo hoje/amanhã) aparece em alerta no Painel e no Almoxarifado, com a ferramenta, quem está com ela e a data prevista, e botão para ir direto à lista de empréstimos. Na lista, o empréstimo vencido ganha selo próprio. Funciona também na consulta offline, com os dados do retrato guardado no aparelho."
@@ -1758,14 +1793,8 @@ function renderDashboard(){
   if(sec.estoque||sec.employees)cards.push([D.epi_deliveries.length,"Entregas de EPI"]);
   let h=uniPanelHtml("dashboard");
   if(cards.length)h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
-  if(sec.estoque&&(low.length||out.length))h+=`<div class="alert"><b>Alertas de reposição:</b> ${[...out,...low].slice(0,12).map(m=>esc(m.code||"")+" "+esc(m.description)+" ("+num(m.quantity)+")").join(" · ")}</div>`;
+  h+=attentionHtml(sec);
   if(sec.estoque&&toolsRuaSchemaMissing())h+=`<div class="alert"><b>Rua das ferramentas ainda não criada no banco.</b> Rode o arquivo <b>rua-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Material e EPI já gravam a rua normalmente.</div>`;
-  if(sec.estoque&&caAlerts.length)h+=`<div class="alert"><b>CA vencido ou vencendo em até 30 dias:</b> ${caAlerts.map(m=>esc(m.description)+" — CA "+esc(m.ca||"-")+", vence "+fmtD(m.ca_validity)).join(" · ")}</div>`;
-  if(sec.estoque)h+=loanAlertHtml();
-  if(sec.pcp){
-    const pcpLate=(D.production_orders||[]).filter(o=>{const d=daysUntil(o.delivery_date);return d!==null&&d<=7&&!["Concluída","Expedida","Cancelada"].includes(o.status)});
-    if(pcpLate.length)h+=`<div class="alert"><b>PCP — ordens com entrega vencida ou em até 7 dias:</b> ${pcpLate.map(o=>"Centro de custo "+esc(costCenterOf(o)||"-")+" · SUB "+esc(o.sub_number||"-")+" ("+esc(o.client||"")+", entrega "+fmtD(o.delivery_date)+")").join(" · ")}</div>`;
-  }
   if(sec.compras){
     const comprasPend=(D.purchase_requests||[]).filter(r=>!["Recebido","Cancelado"].includes(r.status));
     if(comprasPend.length)h+=`<div class="alert"><b>Compras pendentes:</b> ${comprasPend.slice(0,8).map(r=>"Centro de custo "+esc(r.cost_center||"-")+" · SUB "+esc(r.sub_number||"-")+" ("+esc(r.client||"")+")").join(" · ")}</div>`;
@@ -1779,6 +1808,555 @@ function renderDashboard(){
   if(!cards.length&&!sec.pcp&&!sec.compras&&!sec.movements)
     h+=`<div class="panel"><h2>Painel</h2><p class="muted">Suas abas liberadas estão no menu ao lado. Se precisar de outra aba, fale com o Administrador.</p></div>`;
   $("view").innerHTML=h;
+}
+
+
+/* ---------- v1.8.4: ideias aprovadas (sem reserva de material por LF) ----------
+   Pacote aprovado pelo Maatheus: Painel (atenção + resumo do dia),
+   Almoxarifado (compra sugerida), Colaboradores (ficha + troca de EPI),
+   Expedição (etiqueta + checklist do volume), PCP (apontamento rápido,
+   linha do tempo da LF e alerta de retorno do parceiro) e Acesso
+   (perfis prontos + auditoria legível). Sem schema novo: usa as tabelas
+   existentes; o checklist do volume viaja no JSON de itens do romaneio
+   (campo conferencia no primeiro item de cada volume). Foto da peça/volume
+   não tem anexo nesta versão (exigiria storage): fica a observação de onde
+   a foto ficou. Preços nunca entram em texto compartilhado nem na auditoria
+   exibida; offline continua somente consulta. */
+/* V184-PURE-START — funções puras testadas em Node. */
+function v184DateKey(v){
+  if(!v)return "";
+  const str=String(v);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str.slice(0,10))&&str.length<=10)return str.slice(0,10);
+  const d=new Date(v);if(isNaN(d))return "";
+  const pad=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function v184DaysDiff(fromKey,toKey){
+  const a=Date.parse(fromKey+"T12:00:00"),b=Date.parse(toKey+"T12:00:00");
+  if(isNaN(a)||isNaN(b))return null;
+  return Math.round((b-a)/86400000);
+}
+function v184FmtDateKey(key){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key||""));
+  return m?m[3]+"/"+m[2]+"/"+m[1]:"-";
+}
+function partnerReturnAlerts(steps,services,orders,partners,todayStr){
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
+  const orderById={};(orders||[]).forEach(o=>{orderById[o.id]=o});
+  const partnerByIdMap={};(partners||[]).forEach(p=>{partnerByIdMap[p.id]=p});
+  const out=[];
+  const push=(kind,row,process)=>{
+    if(!row||row.execution_type!=="Terceirizado"||!row.expected_return||row.returned_at)return;
+    if(["Concluída","Concluído","Cancelada","Cancelado"].includes(row.status))return;
+    const due=v184DateKey(row.expected_return);
+    const days=v184DaysDiff(today,due);
+    if(days===null||days>1)return;
+    const order=orderById[row.order_id]||{};
+    const partner=partnerByIdMap[row.partner_id]||{};
+    out.push({kind,id:row.id,order_id:row.order_id,process:process||row.step_name||row.process||"",
+      partner:partner.name||"Parceiro",client:order.client||"",
+      cost_center:order.cost_center||order.reference||"",sub_number:order.sub_number||"",
+      due,days,state:days<0?"vencido":days===0?"hoje":"amanha"});
+  };
+  (steps||[]).forEach(s=>push("etapa",s,s.step_name));
+  (services||[]).forEach(s=>push("servico",s,s.process));
+  return out.sort((a,b)=>a.days-b.days||String(a.partner).localeCompare(String(b.partner),"pt-BR"));
+}
+function attentionItems(data,opts){
+  data=data||{};opts=opts||{};
+  const sec=opts.sections||{};
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(opts.today||""))?opts.today:loanTodayStr();
+  const items=[];
+  const mats=data.materials||[];
+  if(sec.estoque){
+    const loans=loanAlerts(data.tool_loans||[],today);
+    const overdue=loans.filter(x=>x.info.state==="vencido");
+    const soon=loans.filter(x=>x.info.state!=="vencido");
+    if(overdue.length)items.push({urgency:100+Math.min(30,Math.abs(overdue[0].info.days)),kind:"loans",
+      title:overdue.length+" empréstimo(s) de ferramenta vencido(s)",
+      detail:"O mais antigo venceu há "+Math.abs(overdue[0].info.days)+" dia(s). Toque para ver quem está com cada ferramenta."});
+    if(soon.length)items.push({urgency:70,kind:"loans",
+      title:soon.length+" empréstimo(s) vencendo hoje/amanhã",
+      detail:"Devolução prevista para hoje ou amanhã."});
+    const out=mats.filter(m=>num(m.quantity)<=0&&num(m.min_stock)>0);
+    const low=mats.filter(m=>num(m.quantity)>0&&num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock));
+    if(out.length)items.push({urgency:88,kind:"lowstock",
+      title:out.length+" item(ns) sem estoque (com estoque mínimo)",
+      detail:out.slice(0,4).map(m=>(m.code?m.code+" ":"")+m.description).join(" · ")+(out.length>4?" · e mais "+(out.length-4):"")});
+    if(low.length)items.push({urgency:60,kind:"lowstock",
+      title:low.length+" item(ns) abaixo do estoque mínimo",
+      detail:low.slice(0,4).map(m=>(m.code?m.code+" ":"")+m.description+" ("+num(m.quantity)+"/"+num(m.min_stock)+")").join(" · ")+(low.length>4?" · e mais "+(low.length-4):"")});
+    const ca=mats.filter(m=>isEpiMaterial(m)).map(m=>({m,d:v184DaysDiff(today,v184DateKey(m.ca_validity))}))
+      .filter(x=>x.d!==null&&x.d<=30).sort((a,b)=>a.d-b.d);
+    const caOut=ca.filter(x=>x.d<0),caSoon=ca.filter(x=>x.d>=0);
+    if(caOut.length)items.push({urgency:92,kind:"ca",
+      title:caOut.length+" EPI(s) com CA vencido",
+      detail:caOut.slice(0,4).map(x=>x.m.description+" — CA "+(x.m.ca||"-")+", venceu "+v184FmtDateKey(v184DateKey(x.m.ca_validity))).join(" · ")});
+    if(caSoon.length)items.push({urgency:65,kind:"ca",
+      title:caSoon.length+" EPI(s) com CA vencendo em até 30 dias",
+      detail:caSoon.slice(0,4).map(x=>x.m.description+" — vence "+v184FmtDateKey(v184DateKey(x.m.ca_validity))).join(" · ")});
+    const seps=(data.material_separations||[]).filter(s=>["Pendente","Separando"].includes(s.status));
+    if(seps.length)items.push({urgency:55,kind:"separation",
+      title:seps.length+" separação(ões) de obra pendente(s)",
+      detail:seps.slice(0,4).map(s=>"Centro de custo "+(s.cost_center||"-")+(s.client?" · "+s.client:"")).join(" · ")});
+  }
+  if(sec.pcp){
+    const returns=partnerReturnAlerts(data.production_steps,data.production_services,
+      data.production_orders,data.outsourcing_partners,today);
+    const retOut=returns.filter(r=>r.state==="vencido"),retSoon=returns.filter(r=>r.state!=="vencido");
+    if(retOut.length)items.push({urgency:94,kind:"partner-return",
+      title:retOut.length+" retorno(s) de parceiro vencido(s)",
+      detail:retOut.slice(0,4).map(r=>r.partner+" · "+r.process+" · centro de custo "+(r.cost_center||"-")+" (previsto "+v184FmtDateKey(r.due)+")").join(" · ")});
+    if(retSoon.length)items.push({urgency:68,kind:"partner-return",
+      title:retSoon.length+" retorno(s) de parceiro vencendo hoje/amanhã",
+      detail:retSoon.slice(0,4).map(r=>r.partner+" · "+r.process+" · centro de custo "+(r.cost_center||"-")).join(" · ")});
+    const late=(data.production_orders||[]).map(o=>({o,d:v184DaysDiff(today,v184DateKey(o.delivery_date))}))
+      .filter(x=>x.d!==null&&x.d<=7&&!["Concluída","Expedida","Cancelada"].includes(x.o.status))
+      .sort((a,b)=>a.d-b.d);
+    const lateOut=late.filter(x=>x.d<0),lateSoon=late.filter(x=>x.d>=0);
+    if(lateOut.length)items.push({urgency:90,kind:"lf",
+      title:lateOut.length+" LF(s) com entrega vencida",
+      detail:lateOut.slice(0,4).map(x=>"Centro de custo "+(x.o.cost_center||x.o.reference||"-")+" · SUB "+(x.o.sub_number||"-")+" · "+(x.o.client||"")).join(" · ")});
+    if(lateSoon.length)items.push({urgency:62,kind:"lf",
+      title:lateSoon.length+" LF(s) com entrega em até 7 dias",
+      detail:lateSoon.slice(0,4).map(x=>"Centro de custo "+(x.o.cost_center||x.o.reference||"-")+" · SUB "+(x.o.sub_number||"-")+" · entrega "+v184FmtDateKey(v184DateKey(x.o.delivery_date))).join(" · ")});
+  }
+  if(opts.isAdmin){
+    const pending=(data.profiles||[]).filter(p=>p.access_status==="Pendente");
+    if(pending.length)items.push({urgency:75,kind:"pending",
+      title:pending.length+" pessoa(s) aguardando aprovação",
+      detail:pending.slice(0,4).map(p=>formatPersonName(p.name)||"Sem nome").join(" · ")});
+  }
+  return items.sort((a,b)=>b.urgency-a.urgency||a.title.localeCompare(b.title,"pt-BR"));
+}
+function daySummaryText(data,todayStr){
+  data=data||{};
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
+  const movs=(data.movements||[]).filter(m=>v184DateKey(m.created_at)===today);
+  const entradas=movs.filter(m=>m.type==="entrada"),saidas=movs.filter(m=>m.type==="saida");
+  const sumQty=list=>list.reduce((s,m)=>s+num(m.quantity),0);
+  const epis=(data.epi_deliveries||[]).filter(d=>v184DateKey(d.delivered_at||d.created_at)===today);
+  const overdue=loanAlerts(data.tool_loans||[],today).filter(x=>x.info.state==="vencido").length;
+  const low=(data.materials||[]).filter(m=>num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock)).length;
+  const romaneios=(data.expedicao_romaneios||[]).filter(r=>
+    v184DateKey(r.dispatch_date)===today||v184DateKey(r.created_at)===today).length;
+  const lines=[
+    "Resumo do dia — WEGHAUX ENERGY ("+v184FmtDateKey(today)+")",
+    "Entradas: "+entradas.length+" lançamento(s), "+qtyFmt(sumQty(entradas))+" unidade(s)",
+    "Saídas: "+saidas.length+" lançamento(s), "+qtyFmt(sumQty(saidas))+" unidade(s)",
+    "Entregas de EPI: "+epis.length,
+    "Empréstimos de ferramenta vencidos: "+overdue,
+    "Itens sem estoque ou abaixo do mínimo: "+low,
+    "Romaneios de expedição do dia: "+romaneios
+  ];
+  return lines.join("\n");
+}
+function suggestedPurchaseItems(materials){
+  return (materials||[])
+    .filter(m=>num(m.min_stock)>0&&num(m.quantity)<num(m.min_stock))
+    .map(m=>({id:m.id,code:m.code||"",description:m.description||"Item",
+      unit:m.unit||"un",quantity:num(m.quantity),min_stock:num(m.min_stock),
+      quantity_to_buy:Math.round((num(m.min_stock)-num(m.quantity))*1000)/1000,
+      location:m.location||"",supplier:m.supplier||"",category:m.category||""}))
+    .sort((a,b)=>(a.quantity<=0?0:1)-(b.quantity<=0?0:1)
+      ||String(a.description).localeCompare(String(b.description),"pt-BR",{numeric:true}));
+}
+function suggestedPurchaseText(items,when){
+  const date=when instanceof Date&&!isNaN(when)?when:new Date();
+  const lines=["Compra sugerida — ponto de pedido (almoxarifado)",
+    "Data: "+date.toLocaleDateString("pt-BR"),""];
+  (items||[]).forEach((i,idx)=>{
+    lines.push((idx+1)+". "+(i.code?i.code+" · ":"")+i.description
+      +" — comprar "+qtyFmt(i.quantity_to_buy)+" "+i.unit
+      +" (em estoque: "+qtyFmt(i.quantity)+" · mínimo: "+qtyFmt(i.min_stock)+")"
+      +(i.location?" · rua "+i.location:""));
+  });
+  lines.push("","Total: "+(items||[]).length+" item(ns) para repor até o estoque mínimo.");
+  return lines.join("\n");
+}
+function epiExchangeList(deliveries,materials,employees,todayStr){
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
+  const matMap={},empMap={};
+  (materials||[]).forEach(m=>{matMap[m.id]=m});
+  (employees||[]).forEach(e=>{empMap[e.id]=e});
+  const latest={};
+  (deliveries||[]).forEach(d=>{
+    const key=d.employee_id+"|"+d.material_id;
+    const at=String(d.delivered_at||d.created_at||"");
+    if(!latest[key]||at>String(latest[key].delivered_at||latest[key].created_at||""))latest[key]=d;
+  });
+  return Object.values(latest).map(d=>{
+    const m=matMap[d.material_id],e=empMap[d.employee_id];
+    if(!m||!e||e.status==="Desligado")return null;
+    const days=v184DaysDiff(today,v184DateKey(m.ca_validity));
+    if(days===null||days>30)return null;
+    return {employee_id:e.id,employee:empDisplayName(e),sector:e.sector||"",
+      material_id:m.id,description:m.description||"EPI",ca:m.ca||"",
+      ca_validity:m.ca_validity||"",days,quantity:num(d.quantity),
+      delivered_at:d.delivered_at||d.created_at||""};
+  }).filter(Boolean)
+    .sort((a,b)=>a.days-b.days||a.employee.localeCompare(b.employee,"pt-BR"));
+}
+function employeeSheetData(employeeId,data,todayStr){
+  data=data||{};
+  const byDateDesc=(a,b)=>String(b.delivered_at||b.created_at||"").localeCompare(String(a.delivered_at||a.created_at||""));
+  const deliveries=(data.epi_deliveries||[]).filter(d=>d.employee_id===employeeId).slice().sort(byDateDesc);
+  const exchange=epiExchangeList(data.epi_deliveries,data.materials,data.employees,todayStr)
+    .filter(x=>x.employee_id===employeeId);
+  const openLoans=(data.tool_loans||[]).filter(l=>l.employee_id===employeeId&&l.status==="Emprestada")
+    .slice().sort((a,b)=>String(a.expected_return||"9999").localeCompare(String(b.expected_return||"9999")));
+  const movements=(data.movements||[]).filter(m=>m.employee_id===employeeId).slice()
+    .sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||""))).slice(0,10);
+  return {deliveries,exchange,openLoans,movements};
+}
+function accessPresetModules(preset){
+  const presets={
+    almoxarife:["dashboard","estoque","employees"],
+    pcp:["dashboard","pcp","estoque","expedicao"],
+    expedicao:["dashboard","expedicao","estoque"],
+    consulta:["dashboard","estoque","employees","expedicao"]
+  };
+  return (presets[preset]||[]).filter(k=>VISIBLE_MODULE_KEYS.includes(k));
+}
+function auditReadableDetails(details){
+  const priceKey=/price|preco|preço|valor|orcamento|orçamento|budget|unit_value|custo/i;
+  const parts=[];
+  const walk=(obj,prefix)=>{
+    if(!obj||typeof obj!=="object")return;
+    Object.entries(obj).forEach(([k,v])=>{
+      if(priceKey.test(k))return;
+      const label=prefix?prefix+"."+k:k;
+      if(v&&typeof v==="object"&&!Array.isArray(v))walk(v,label);
+      else if(v!==null&&v!==undefined&&v!=="")
+        parts.push(label+": "+(Array.isArray(v)?v.join(", "):String(v)));
+    });
+  };
+  walk(details||{},"");
+  return parts.length?parts.join(" · "):"-";
+}
+function auditFilter(log,filters){
+  filters=filters||{};
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const person=norm(filters.person),action=norm(filters.action);
+  return (log||[]).filter(a=>{
+    const day=v184DateKey(a.created_at);
+    if(filters.from&&day<filters.from)return false;
+    if(filters.to&&day>filters.to)return false;
+    if(person&&!norm(formatPersonName(a.user_name)||a.user_name).includes(person))return false;
+    if(action&&!norm((a.action||"")+" "+(a.entity||"")).includes(action))return false;
+    return true;
+  });
+}
+function expLabelData(rom){
+  const r=expNormalizeRomaneio(rom);
+  const groups=expVolumeGroups(r.items);
+  return groups.map((g,idx)=>({
+    index:idx+1,total:groups.length,volume:g.volume,
+    client:r.client||"",cost_center:r.cost_center||"",sub_number:r.sub_number||"",
+    document_code:r.document_code||"",equipment:r.equipment||"",
+    liquido:g.liquido,bruto:g.bruto,tara:g.tara,te:g.te||"",dimensoes:g.dimensoes||"",
+    items:g.items.length,
+    desenhos:[...new Set(g.items.map(i=>i.desenho).filter(Boolean))]
+  }));
+}
+function pcpTimelineData(order,steps,services,partners,todayStr){
+  const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
+  const partnerMap={};(partners||[]).forEach(p=>{partnerMap[p.id]=p});
+  const events=[];
+  const add=(date,title,detail,state)=>{if(date)events.push({date:v184DateKey(date),title,detail:detail||"",state:state||""})};
+  if(order)add(order.order_date,"LF lançada","Centro de custo "+(order.cost_center||order.reference||"-")+" · SUB "+(order.sub_number||"-"),"done");
+  const stepList=(steps||[]).filter(s=>PCP_STEPS.includes(s.step_name))
+    .sort((a,b)=>(num(a.sequence)||PCP_STEPS.indexOf(a.step_name))-(num(b.sequence)||PCP_STEPS.indexOf(b.step_name)));
+  stepList.forEach(s=>{
+    const partner=s.execution_type==="Terceirizado"?(partnerMap[s.partner_id]||{}).name:"";
+    add(s.started_at,s.step_name+" — começou",(s.responsible?responsibleDisplayName(s.responsible):"")+(partner?" · no parceiro "+partner:""),s.status==="Concluída"?"done":"");
+    if(s.execution_type==="Terceirizado"){
+      add(s.sent_at,s.step_name+" — enviado ao parceiro",partner||"","");
+      if(s.expected_return&&!s.returned_at){
+        const days=v184DaysDiff(today,v184DateKey(s.expected_return));
+        add(s.expected_return,s.step_name+" — previsão de retorno",
+          (partner?partner+" · ":"")+(days!==null&&days<0?"vencido há "+Math.abs(days)+" dia(s)":days===0?"vence hoje":days===1?"vence amanhã":""),
+          days!==null&&days<0?"late":"");
+      }
+      add(s.returned_at,s.step_name+" — retornou do parceiro",partner||"","done");
+    }
+    add(s.finished_at,s.step_name+" — terminou",num(s.quantity_done)?"Qtd feita: "+num(s.quantity_done):"","done");
+  });
+  (services||[]).forEach(s=>{
+    const partner=s.execution_type==="Terceirizado"?(partnerMap[s.partner_id]||{}).name:"";
+    const label=(s.process||"Serviço")+(s.service_description?" — "+s.service_description:"");
+    add(s.sent_at,label+" · enviado",partner||"","");
+    if(s.expected_return&&!s.returned_at&&!["Concluído","Cancelado"].includes(s.status)){
+      const days=v184DaysDiff(today,v184DateKey(s.expected_return));
+      add(s.expected_return,label+" · previsão de retorno",
+        (partner?partner+" · ":"")+(days!==null&&days<0?"vencido há "+Math.abs(days)+" dia(s)":""),
+        days!==null&&days<0?"late":"");
+    }
+    add(s.returned_at,label+" · retornou",partner||"","done");
+  });
+  if(order&&order.delivery_date)add(order.delivery_date,"Entrega prevista ao cliente",order.client||"",
+    v184DaysDiff(today,v184DateKey(order.delivery_date))<0&&!["Concluída","Expedida","Cancelada"].includes(order.status)?"late":"");
+  events.sort((a,b)=>a.date.localeCompare(b.date));
+  const current=stepList.map(s=>({
+    step_name:s.step_name,status:s.status,
+    where:s.status==="Concluída"?"Concluída":
+      s.execution_type==="Terceirizado"&&s.sent_at&&!s.returned_at?"No parceiro "+(((partnerMap[s.partner_id]||{}).name)||"terceirizado"):
+      s.execution_type==="Terceirizado"?"Terceirizado "+(((partnerMap[s.partner_id]||{}).name)||""):"Na fábrica",
+    expected_return:s.expected_return||"",returned_at:s.returned_at||""
+  }));
+  return {events,current};
+}
+/* V184-PURE-END */
+function attentionGo(kind){
+  if(kind==="loans")return goToolLoans();
+  if(kind==="lowstock"){estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="abaixo";return go("estoque")}
+  if(kind==="ca"){estoqueSection="itens";estoqueFilter="epis";estoqueSituacao="todas";return go("estoque")}
+  if(kind==="pending")return go("admin");
+  if(kind==="lf"||kind==="partner-return"){pcpOrderId=null;return go("pcp")}
+  if(kind==="separation"){estoqueSection="itens";estoqueFilter="todos";go("estoque");
+    const el=document.getElementById("separationsPanel");if(el)el.scrollIntoView({behavior:"smooth"});return}
+  go("dashboard");
+}
+function attentionHtml(sec){
+  const items=attentionItems(D,{sections:sec,isAdmin:isAdmin()});
+  let h=`<div class="panel"><div class="toolbar" style="justify-content:space-between">
+    <h2 style="margin:0">Precisa de atenção hoje</h2>
+    <button type="button" class="btn sec small" onclick="daySummaryModal()">Resumo do dia</button></div>`;
+  if(!items.length)h+=`<p class="muted">Nada pendente nos alertas do sistema. Bom trabalho.</p>`;
+  else h+=`<div class="attention-list">${items.map(i=>
+    `<button type="button" class="attention-item${i.urgency>=88?" urgent":""}" onclick="attentionGo('${i.kind}')">
+      <span><b>${esc(i.title)}</b><span class="muted">${esc(i.detail)}</span></span><span aria-hidden="true">›</span>
+    </button>`).join("")}</div>`;
+  return h+"</div>";
+}
+async function copyText184(text,okMsg){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+    else{
+      const ta=document.createElement("textarea");
+      ta.value=text;ta.setAttribute("readonly","");
+      ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      const ok=document.execCommand("copy");ta.remove();
+      if(!ok)throw new Error("copy");
+    }
+    toast(okMsg||"Texto copiado.");
+  }catch(e){toast("Não foi possível copiar automaticamente. Selecione o texto e copie na mão.")}
+}
+function daySummaryModal(){
+  const text=daySummaryText(D);
+  openModal(`<h2>Resumo do dia</h2>
+  <p class="muted">Texto pronto, sem preços, para colar no WhatsApp ou e-mail.</p>
+  <div class="day-summary">${esc(text)}</div>
+  <div class="modal-actions">
+    <button class="btn" onclick="copyText184(daySummaryText(D),'Resumo do dia copiado.')">Copiar</button>
+    <button class="btn sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(daySummaryText(D)),'_blank','noopener')">Enviar pelo WhatsApp</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+function suggestedPurchaseModal(){
+  const items=suggestedPurchaseItems(D.materials);
+  if(!items.length){
+    openModal(`<h2>Compra sugerida — ponto de pedido</h2>
+    <p class="muted">Nenhum item abaixo do estoque mínimo agora. Quando um item bater o ponto de pedido, ele entra aqui com a quantidade faltante para voltar ao mínimo.</p>
+    <div class="modal-actions"><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
+    return;
+  }
+  const text=suggestedPurchaseText(items);
+  openModal(`<h2>Compra sugerida — ponto de pedido</h2>
+  <p class="muted">${items.length} item(ns) abaixo do estoque mínimo. Quantidade sugerida = faltante para voltar ao mínimo. O texto compartilhado vai sem preços.</p>
+  <div style="overflow-x:auto"><table><tr><th>Código</th><th>Item</th><th>Em estoque</th><th>Mínimo</th><th>Comprar</th><th>Rua</th></tr>
+  ${items.map(i=>`<tr><td>${esc(i.code||"-")}</td><td>${esc(i.description)}</td><td>${qtyFmt(i.quantity)} ${esc(i.unit)}</td>
+  <td>${qtyFmt(i.min_stock)}</td><td><b>${qtyFmt(i.quantity_to_buy)} ${esc(i.unit)}</b></td><td>${esc(i.location||"-")}</td></tr>`).join("")}
+  </table></div>
+  <div class="day-summary" style="margin-top:12px">${esc(text)}</div>
+  <div class="modal-actions">
+    <button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials))),'_blank','noopener')">Enviar pelo WhatsApp</button>
+    <button class="btn sec" onclick="window.location.href='mailto:?subject='+encodeURIComponent('Compra sugerida — ponto de pedido (almoxarifado)')+'&body='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials)))">Enviar por e-mail</button>
+    <button class="btn sec" onclick="copyText184(suggestedPurchaseText(suggestedPurchaseItems(D.materials)),'Compra sugerida copiada (sem preços).')">Copiar</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+function employeeSheet(id){
+  const e=empById(id);if(!e)return;
+  const data=employeeSheetData(id,D);
+  const exchangeIds=new Set(data.exchange.map(x=>x.material_id));
+  openModal(`<h2>Ficha de ${esc(empDisplayName(e))}</h2>
+  <p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"-")} · ${esc(e.role_title||"-")} · admissão ${fmtD(e.admission_date)} · ${esc(e.status||"Ativo")}</p>
+  <h3>EPIs a trocar</h3>
+  ${data.exchange.length?`<table><tr><th>EPI</th><th>CA</th><th>Validade do CA</th><th>Situação</th></tr>
+    ${data.exchange.map(x=>`<tr><td>${esc(x.description)}</td><td>${esc(x.ca||"-")}</td><td>${fmtD(x.ca_validity)}</td>
+    <td><span class="badge ${x.days<0?"out":"low"}">${x.days<0?"CA vencido há "+Math.abs(x.days)+" dia(s)":"vence em "+x.days+" dia(s)"}</span></td></tr>`).join("")}</table>`
+    :'<p class="muted">Nenhum EPI com CA vencido ou vencendo em até 30 dias.</p>'}
+  <h3>Ferramentas atualmente com ele(a)</h3>
+  ${data.openLoans.length?`<table><tr><th>Ferramenta</th><th>Retirada</th><th>Devolução prevista</th><th>Situação</th></tr>
+    ${data.openLoans.map(l=>{const info=loanDueInfo(l);return `<tr><td>${esc(toolById(l.tool_id)?.description||"-")}</td>
+    <td>${fmtDT(l.checkout_at)}</td><td>${fmtD(l.expected_return)}</td>
+    <td>${info&&info.days<=1?`<span class="badge ${info.state==="vencido"?"out":"low"}">${esc(loanDueLabel(info))}</span>`:'<span class="badge ok">No prazo</span>'}</td></tr>`}).join("")}</table>`
+    :'<p class="muted">Nenhuma ferramenta emprestada no momento.</p>'}
+  <h3>EPIs recebidos</h3>
+  ${data.deliveries.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Ficha</th></tr>
+    ${data.deliveries.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td>
+    <td>${esc(matById(d.material_id)?.description||"-")}${exchangeIds.has(d.material_id)?' <span class="badge low">a trocar</span>':""}</td>
+    <td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
+    <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`).join("")}</table>`
+    :'<p class="muted">Nenhuma entrega de EPI registrada.</p>'}
+  <h3>Retiradas recentes</h3>
+  ${data.movements.length?`<table><tr><th>Data/hora</th><th>Tipo</th><th>Item</th><th>Qtd</th><th>Motivo</th></tr>
+    ${data.movements.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${m.type==="entrada"?"Entrada":"Saída"}</td>
+    <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.reason||"-")}</td></tr>`).join("")}</table>`
+    :'<p class="muted">Nenhuma retirada registrada.</p>'}
+  <div class="modal-actions">
+    <button class="btn sec" onclick="window.print()">Imprimir / PDF</button>
+    <button class="btn sec" onclick="employeeEpiHistory('${e.id}')">Histórico EPI com assinatura</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+function epiExchangeModal(){
+  const list=epiExchangeList(D.epi_deliveries,D.materials,D.employees);
+  openModal(`<h2>Troca de EPI — CA vencido ou vencendo</h2>
+  <p class="muted">Última entrega de cada EPI por colaborador, com CA vencido ou vencendo em até 30 dias, em ordem de urgência.</p>
+  ${list.length?`<div style="overflow-x:auto"><table><tr><th>Colaborador</th><th>Setor</th><th>EPI</th><th>CA</th><th>Validade</th><th>Situação</th></tr>
+    ${list.map(x=>`<tr><td>${esc(x.employee)}</td><td>${esc(x.sector||"-")}</td><td>${esc(x.description)}</td>
+    <td>${esc(x.ca||"-")}</td><td>${fmtD(x.ca_validity)}</td>
+    <td><span class="badge ${x.days<0?"out":"low"}">${x.days<0?"vencido há "+Math.abs(x.days)+" dia(s)":"vence em "+x.days+" dia(s)"}</span></td></tr>`).join("")}
+    </table></div>`
+    :'<p class="muted">Nenhuma troca de EPI pendente pelo CA.</p>'}
+  <div class="modal-actions">
+    <button class="btn sec" onclick="window.print()">Imprimir / PDF</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+function printExpLabels(romInput){
+  const rom=expNormalizeRomaneio(romInput);
+  const labels=expLabelData(rom);
+  const body=`<p class="muted">Recorte e cole uma etiqueta em cada volume. Confira o volume X de N na coletagem.</p>
+  <div class="exp-labels">${labels.map(l=>`<div class="exp-label">
+    <div class="muted">WEGHAUX ENERGY · Expedição</div>
+    <div class="vol">Volume ${l.index} de ${l.total}</div>
+    <div class="code">${esc(l.document_code||("Centro de custo "+(l.cost_center||"-")))}</div>
+    <p><b>Cliente:</b> ${esc(l.client||"-")}<br>
+    <b>Centro de custo:</b> ${esc(l.cost_center||"-")} · <b>SUB:</b> ${esc(l.sub_number||"-")}<br>
+    ${l.equipment?`<b>Equipamento:</b> ${esc(l.equipment)}<br>`:""}
+    <b>Itens no volume:</b> ${l.items}${l.desenhos.length?" · desenho(s): "+esc(l.desenhos.join(", ")):""}<br>
+    <b>Peso líquido:</b> ${expFmtKg(l.liquido)} kg · <b>Peso bruto:</b> ${expFmtKg(l.bruto)} kg
+    ${l.te?`<br><b>Embalagem:</b> ${esc(l.te)}`:""}${l.dimensoes?` · <b>Dimensões:</b> ${esc(l.dimensoes)}`:""}</p>
+  </div>`).join("")}</div>`;
+  $("view").innerHTML=printPanelHtml("Etiquetas dos volumes — "+expRomaneioLabel(rom),body,"expedicao");
+}
+function printExpLabelsCurrent(){
+  const rom=expCollect()||expEdit;
+  if(rom)printExpLabels(rom);
+}
+function printExpLabelsSaved(id){
+  const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
+  if(!row){toast("Romaneio não encontrado.");return}
+  printExpLabels(expRomaneioFromRow(row));
+}
+function expChecklistOf(rom,volume){
+  const item=(rom.items||[]).find(i=>Math.max(1,Math.floor(num(i.volume))||1)===volume&&i.conferencia);
+  return item?item.conferencia:{};
+}
+function expChecklistHtml(rom,ro){
+  const groups=expVolumeGroups(rom.items);
+  const dis=ro?"disabled":"";
+  return `<h3>Checklist de conferência dos volumes</h3>
+  <p class="muted">Confira antes de fechar: desenho e quantidade dentro da caixa, caixa fechada e foto registrada. O checklist salva junto do romaneio ao clicar em Salvar romaneio. A foto em si fica no celular/arquivo da expedição — anote onde ela ficou.</p>
+  ${groups.map((g,idx)=>{
+    const c=expChecklistOf(rom,g.volume);
+    return `<div class="exp-check" data-exp-check-volume="${g.volume}">
+    <b>Volume ${idx+1} de ${groups.length}</b> <span class="muted">(${g.items.length} item(ns) · bruto ${expFmtKg(g.bruto)} kg)</span>
+    <label><input type="checkbox" class="exp-check-desenho" ${c.desenho_quantidade?"checked":""} ${dis}> Desenho e quantidade conferidos item a item</label>
+    <label><input type="checkbox" class="exp-check-caixa" ${c.caixa_fechada?"checked":""} ${dis}> Caixa/engradado fechado e identificado</label>
+    <div class="field"><label>Foto do volume fechado — onde ficou</label>
+      <input class="exp-check-foto" type="text" value="${esc(c.foto_obs||"")}" ${dis} placeholder="Ex.: foto no celular do almoxarife, 13/12 16h" oninput="expDirty=true"></div>
+    ${c.conferido_por?`<span class="muted">Conferido por ${esc(responsibleDisplayName(c.conferido_por))}${c.conferido_em?" em "+fmtDT(c.conferido_em):""}</span>`:""}
+    </div>`;
+  }).join("")}`;
+}
+function accessApplyPreset(profileId,preset){
+  const target=(D.profiles||[]).find(p=>p.id===profileId);if(!target)return;
+  const roleEl=$("acc-role-"+profileId);
+  if(roleEl&&roleEl.value==="Administrador"){
+    toast("Administrador vê todas as abas. Para usar um perfil pronto, mude o nível antes.");return;
+  }
+  const mods=accessPresetModules(preset);
+  document.querySelectorAll(`input[name="acc-module-${profileId}"]`).forEach(el=>{
+    el.checked=mods.includes(el.value);
+  });
+  // Nível de escrita do sistema é Administrador/Almoxarife: perfil
+  // operacional (Almoxarife/PCP/Expedição) entra como Almoxarife para
+  // poder lançar/apontar/salvar, sem preços; Consulta só visualiza.
+  if(roleEl)roleEl.value=preset==="consulta"?"Consulta":"Almoxarife";
+  const quotesEl=$("acc-quotes-"+profileId);
+  if(quotesEl)quotesEl.checked=false;
+  accessModulesChanged(profileId);
+  toast("Perfil aplicado nas marcações (sem preços). Clique em Salvar para valer.");
+}
+const AUDIT_ACTION_LABEL={criar:"Criou",editar:"Editou",excluir:"Excluiu",
+  emprestimo_ferramenta:"Emprestou ferramenta",devolucao_ferramenta:"Devolveu ferramenta",
+  apontar_etapa:"Apontou etapa do PCP",alterar_status_ordem:"Alterou status da ordem",
+  excluir_movimentacao:"Excluiu lançamento",excluir_parceiro:"Excluiu parceiro"};
+function auditListHtml(){
+  const filters={
+    person:$("auditPerson")?$("auditPerson").value:"",
+    action:$("auditAction")?$("auditAction").value:"",
+    from:$("auditFrom")?$("auditFrom").value:"",
+    to:$("auditTo")?$("auditTo").value:""
+  };
+  const rows=auditFilter(D.audit_log||[],filters).slice(0,300);
+  if(!rows.length)return '<p class="muted">Nenhum registro de auditoria para esse filtro.</p>';
+  return `<div style="overflow-x:auto"><table><tr><th>Data/hora</th><th>Quem</th><th>O que fez</th><th>Onde</th><th>Detalhes</th></tr>
+  ${rows.map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(formatPersonName(a.user_name)||"-")}</td>
+  <td>${esc(AUDIT_ACTION_LABEL[a.action]||a.action)}</td><td>${esc(a.entity||"-")}</td>
+  <td class="muted">${esc(auditReadableDetails(a.details))}</td></tr>`).join("")}</table></div>
+  <p class="muted">${rows.length} registro(s) mostrado(s), do mais recente para o mais antigo. Valores/preços não são exibidos aqui.</p>`;
+}
+function auditRefresh(){
+  const el=$("auditListWrap");if(el)el.innerHTML=auditListHtml();
+}
+function partnerReturnAlertHtml(){
+  const alerts=partnerReturnAlerts(D.production_steps,D.production_services,
+    D.production_orders,D.outsourcing_partners);
+  if(!alerts.length)return "";
+  const overdue=alerts.filter(a=>a.state==="vencido").length;
+  return `<div class="alert"><b>Retorno de parceiro ${overdue?"vencido":"vencendo"}:</b> ${
+    alerts.slice(0,8).map(a=>esc(a.partner)+" · "+esc(a.process)+" · centro de custo "+esc(a.cost_center||"-")+
+      " — previsto "+fmtD(a.due)+(a.state==="vencido"?" (vencido há "+Math.abs(a.days)+" dia(s))":a.state==="hoje"?" (vence hoje)":" (vence amanhã)")).join(" · ")
+  }${alerts.length>8?" · e mais "+(alerts.length-8):""}</div>`;
+}
+function pcpTimelineHtml(order){
+  const steps=D.production_steps.filter(s=>s.order_id===order.id);
+  const services=(D.production_services||[]).filter(s=>s.order_id===order.id);
+  const tl=pcpTimelineData(order,steps,services,D.outsourcing_partners);
+  return `<div class="panel"><h2>Linha do tempo da LF — onde está cada etapa</h2>
+  ${tl.current.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${tl.current.map(c=>
+    `<span class="badge ${c.status==="Concluída"?"ok":c.status==="Bloqueada"?"out":c.status==="Em andamento"?"low":""}">${esc(c.step_name)}: ${esc(c.where)}${c.expected_return&&!c.returned_at?" · retorno previsto "+fmtD(c.expected_return):""}</span>`).join("")}</div>`:""}
+  ${tl.events.length?`<div class="timeline">${tl.events.map(ev=>
+    `<div class="timeline-ev ${esc(ev.state)}"><span class="muted">${v184FmtDateKey(ev.date)}</span>
+     <span class="timeline-dot"></span><span><b>${esc(ev.title)}</b>${ev.detail?`<br><span class="muted">${esc(ev.detail)}</span>`:""}</span></div>`).join("")}</div>`
+    :'<p class="muted">Nenhum apontamento ainda. Use Começou/Terminou em cada processo para a linha do tempo andar.</p>'}
+  </div>`;
+}
+async function pcpQuickStep(stepId,status){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
+  const respEl=$("step-resp-"+stepId),notesEl=$("step-notes-"+stepId),qtyEl=$("step-qty-"+stepId);
+  const patch={status};
+  if(respEl&&respEl.value.trim())patch.responsible=responsibleDisplayName(respEl.value);
+  if(notesEl)patch.notes=notesEl.value.trim()||null;
+  if(qtyEl&&qtyEl.value!=="")patch.quantity_done=Number(qtyEl.value||0);
+  if(status==="Em andamento"&&!step.started_at)patch.started_at=new Date().toISOString();
+  if(status==="Concluída"){
+    if(!step.started_at)patch.started_at=new Date().toISOString();
+    patch.finished_at=new Date().toISOString();
+  }
+  const {error}=await sb.from("production_steps").update(patch).eq("id",stepId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("apontar_etapa","production_steps",stepId,
+    {etapa:step.step_name,status,apontamento_rapido:true,responsavel:patch.responsible||step.responsible||null});
+  await loadAll();
+  toast(status==="Em andamento"?step.step_name+" começou.":step.step_name+" terminou.");
 }
 
 /* ---------- modal / formulário genérico ---------- */
@@ -2281,6 +2859,7 @@ function renderEstoque(){
       ${writeBtn("+ Novo item","newStockItemForm()")}
       ${canWrite()?`<label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
       <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
+      <button type="button" class="btn sec" onclick="suggestedPurchaseModal()">Compra sugerida (${suggestedPurchaseItems(D.materials).length})</button>
       <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra no almoxarifado, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
     </div>
     ${queue}
@@ -3591,6 +4170,7 @@ function renderEmployees(){
     <td data-label="Situação"><span class="badge ${inactive?"out":"ok"}">${esc(e.status||"Ativo")}</span></td>
     <td class="emp-epis" data-label="EPIs recebidos">${D.epi_deliveries.filter(d=>d.employee_id===e.id).length}</td>
     <td data-label="Ações"><div class="emp-actions">
+      <button class="btn sec small" onclick="employeeSheet('${e.id}')">Ficha</button>
       <button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
       ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
       ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(empDisplayName(e))}')">Excluir</button>`:""}
@@ -3599,6 +4179,7 @@ function renderEmployees(){
   $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
     <input placeholder="Pesquisar por nome, matrícula, setor ou cargo..." oninput="filterTable2(this.value,'empTable')">
     ${writeBtn("+ Novo colaborador","employeeForm(null)")}
+    <button class="btn sec" onclick="epiExchangeModal()">Troca de EPI (${epiExchangeList(D.epi_deliveries,D.materials,D.employees).length})</button>
   </div>
   ${list.length?`<div class="employees-wrap"><table id="empTable" class="employees-table">
   <colgroup><col style="width:28%"><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:16%"></colgroup>
@@ -4722,6 +5303,7 @@ function renderPCP(){
     <select onchange="pcpStatusFilter=this.value;render()">${options(PCP_ORDER_STATUS,pcpStatusFilter,"Todos os status")}</select>
   </div>
   <div id="pcpList">${pcpListHtml(list)}</div></div>`;
+  h+=partnerReturnAlertHtml();
   h+=renderPartnersSection();
   $("view").innerHTML=h;
 }
@@ -5124,6 +5706,7 @@ function renderPCPDetail(orderId){
   </div>`).join("")}</div>`
   :'<p class="muted">Nenhum item nesta ordem.</p>'}
   </div>
+  ${pcpTimelineHtml(o)}
   ${renderOrderServices(o,items)}
   <div class="panel"><h2>Processos de produção — apontamento</h2>
   <p class="muted">Somente Usinagem, Corte e Dobra e Pintura e Jateamento — interno ou terceirizado com parceiro.</p>
@@ -5134,14 +5717,18 @@ function renderPCPDetail(orderId){
     </div>
     <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(responsibleDisplayName(s.responsible)):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
     ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0"><b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
-    ${canWrite()?`<div class="grid3">
+    ${canWrite()?`<div class="pcp-quick">
+      <button type="button" class="btn" onclick="pcpQuickStep('${s.id}','Em andamento')" ${s.status==="Em andamento"||s.status==="Concluída"?"disabled":""}>Começou</button>
+      <button type="button" class="btn sec" onclick="pcpQuickStep('${s.id}','Concluída')" ${s.status==="Concluída"?"disabled":""}>Terminou</button>
+    </div>
+    <div class="grid3">
       <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
       <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(responsibleDisplayName(s.responsible))}"></div>
       <div class="field"><label>Quantidade feita</label><input id="step-qty-${s.id}" type="number" step="any" value="${num(s.quantity_done)}"></div>
     </div>
     <div class="grid3">
       <div class="field"><label>Execução</label><select id="step-exec-${s.id}" onchange="pcpToggleExecution('${s.id}')">${options(["Interno","Terceirizado"],s.execution_type||"Interno")}</select></div>
-      <div class="field"><label>Observação</label><input id="step-notes-${s.id}" value="${esc(s.notes||"")}"></div>
+      <div class="field"><label>Observação (foto da peça: anote onde ficou)</label><input id="step-notes-${s.id}" value="${esc(s.notes||"")}" placeholder="Ex.: foto no celular do responsável"></div>
     </div>
     <div id="step-partner-box-${s.id}" style="display:${s.execution_type==="Terceirizado"?"block":"none"}">
       <div class="grid3">
@@ -5843,6 +6430,14 @@ function renderAdmin(){
           ${p.role==="Administrador"?"Sempre (Adm)":"Autorizado pelo Adm"}</label></div>
     </div>
     <div class="access-modules">
+      <div class="access-presets" aria-label="Perfis prontos">
+        <span class="muted"><b>Perfil pronto:</b></span>
+        <button type="button" class="btn sec small" onclick="accessApplyPreset('${p.id}','almoxarife')">Almoxarife</button>
+        <button type="button" class="btn sec small" onclick="accessApplyPreset('${p.id}','pcp')">PCP</button>
+        <button type="button" class="btn sec small" onclick="accessApplyPreset('${p.id}','expedicao')">Expedição</button>
+        <button type="button" class="btn sec small" onclick="accessApplyPreset('${p.id}','consulta')">Consulta</button>
+        <span class="muted">Administrador vê todas as abas. Perfil pronto não libera preços.</span>
+      </div>
       <div class="access-modules-head"><b>Abas que a pessoa pode usar</b>
         <span class="access-quick">
           <button type="button" class="btn sec small" onclick="accessSetModules('${p.id}',true)">Todas as abas</button>
@@ -5865,11 +6460,15 @@ function renderAdmin(){
     <button class="btn" onclick="exportBackup()">Baixar backup JSON</button>
     <label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>
   </div></details>`;
-  h+=`<details class="access-details"><summary>Histórico de auditoria</summary>
-  <div style="overflow-x:auto"><table><tr><th>Data/hora</th><th>Usuário</th><th>Ação</th><th>Registro</th><th>Detalhes</th></tr>
-  ${D.audit_log.slice(0,300).map(a=>`<tr><td>${fmtDT(a.created_at)}</td><td>${esc(formatPersonName(a.user_name)||"-")}</td><td>${esc(a.action)}</td>
-  <td>${esc(a.entity)}</td><td class="muted">${esc(JSON.stringify(a.details||{}))}</td></tr>`).join("")}
-  </table></div>${D.audit_log.length?"":'<p class="muted">Nenhuma alteração registrada ainda.</p>'}</details>`;
+  h+=`<details class="access-details"><summary>Auditoria — quem fez o quê</summary>
+  <p class="muted">Somente Administrador. Filtre por pessoa, ação ou período. Valores e preços não são exibidos aqui.</p>
+  <div class="toolbar">
+    <input id="auditPerson" placeholder="Pessoa..." oninput="auditRefresh()">
+    <input id="auditAction" placeholder="Ação ou área (ex.: excluir, PCP)..." oninput="auditRefresh()">
+    <label class="muted">De <input id="auditFrom" type="date" onchange="auditRefresh()"></label>
+    <label class="muted">Até <input id="auditTo" type="date" onchange="auditRefresh()"></label>
+  </div>
+  <div id="auditListWrap">${auditListHtml()}</div></details>`;
   $("view").innerHTML=h;
 }
 function renderAppFunctions(){
@@ -6667,7 +7266,7 @@ function itemStockBadge(status){
 }
 function renderSeparationsSection(){
   const list=D.material_separations||[];
-  return `<div class="panel"><h2>Lista de separação de obra</h2>
+  return `<div class="panel" id="separationsPanel"><h2>Lista de separação de obra</h2>
   <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a <b>planilha de obra</b> (o sistema lê só as abas <b>LISTA FERRAMENTAS</b> e <b>UNIFORMES</b>, calcula os uniformes por tamanho e ignora as outras abas) ou a lista de separação em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta com a rua e o <b>saldo para compra</b>, e o que não tiver gera o <b>relatório de compra</b> da obra para o compras ir atrás. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
   <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${isHiddenModule('compras')?'estoque':'compras'}','separation')"></label>
   <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
@@ -7891,6 +8490,7 @@ function expListHtml(){
     <td style="white-space:nowrap">
       <button class="btn sec small" onclick="expOpen('${r.id}')">${canWrite()?"Abrir / editar":"Ver"}</button>
       <button class="btn sec small" onclick="expDownloadSaved('${r.id}')">⬇ Excel</button>
+      <button class="btn sec small" onclick="printExpLabelsSaved('${r.id}')">Etiquetas</button>
       ${isAdmin()?`<button class="btn danger small" onclick="expDelete('${r.id}')">Excluir</button>`:""}
     </td></tr>`}).join("")}</table></div>`;
 }
@@ -7995,10 +8595,12 @@ function renderExpedicaoEditor(){
   <p><b>Peso líquido:</b> <span id="expPesoLiquido">${expFmtKg(totals.liquido)}</span> kg ·
      <b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg
      <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara)</span></p>
+  ${expChecklistHtml(rom,ro)}
   <div class="field"><label>Observações (saem no bloco final do romaneio)</label>
     <textarea id="exp_notes" rows="3" ${dis} oninput="expDirty=true">${esc(rom.notes)}</textarea></div>
   <div class="toolbar">
     <button class="btn" onclick="expDownloadCurrent()">⬇ Baixar Excel (L.T.D.)</button>
+    <button class="btn sec" onclick="printExpLabelsCurrent()">Etiquetas dos volumes</button>
     ${ro?"":`<button class="btn sec" onclick="expSave(false)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar romaneio</button>
     <button class="btn sec" onclick="expSave(true)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar e baixar Excel</button>`}
     <button class="btn sec" onclick="expClose()">← Voltar para a lista</button>
@@ -8026,6 +8628,27 @@ function expCollect(){
     });
   }
   expEdit=expNormalizeRomaneio(rom);
+  // Checklist do volume (v1.8.4): viaja no JSON de itens do romaneio,
+  // no primeiro item de cada volume, sem schema novo.
+  document.querySelectorAll("[data-exp-check-volume]").forEach(box=>{
+    const vol=Math.max(1,Math.floor(num(box.dataset.expCheckVolume))||1);
+    const first=expEdit.items.find(i=>Math.max(1,Math.floor(num(i.volume))||1)===vol);
+    if(!first)return;
+    const prev=first.conferencia||{};
+    const desenho=box.querySelector(".exp-check-desenho");
+    const caixa=box.querySelector(".exp-check-caixa");
+    const foto=box.querySelector(".exp-check-foto");
+    const conf={
+      desenho_quantidade:!!(desenho&&desenho.checked),
+      caixa_fechada:!!(caixa&&caixa.checked),
+      foto_obs:foto?foto.value.trim():""
+    };
+    if(conf.desenho_quantidade||conf.caixa_fechada||conf.foto_obs){
+      conf.conferido_por=prev.conferido_por||(profile?profile.name||"":"");
+      conf.conferido_em=prev.conferido_em||new Date().toISOString();
+      first.conferencia=conf;
+    }else delete first.conferencia;
+  });
   return expEdit;
 }
 function expRecalc(){
