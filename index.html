@@ -646,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.5</button>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.5</button>
   </div>
 </section>
 
@@ -671,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.5</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.4</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.5</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.5</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.4";
+const APP_VERSION="1.7.5";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.5",date:"13/12/2026",title:"Parceiros: novo tipo Embalagens",items:[
+    "Parceiros: novo tipo Embalagens, para fornecedores de caixas, engradados e paletes de madeira (como a Nipack) entrarem no cadastro com o tipo certo, sem cair em Outro.",
+    "Embalagens é tipo de parceiro/fornecedor: os processos de produção do PCP continuam somente Usinagem, Corte e Dobra e Pintura e Jateamento, e parceiro de Embalagens não entra como etapa nem em orçamento de serviço de produção."
+  ]},
   {version:"1.7.4",date:"13/12/2026",title:"Relatório de compras pelo WhatsApp ou e-mail",items:[
     "Relatório de compras de itens faltantes: enviar pelo WhatsApp ou e-mail direto do detalhe do relatório, dentro do Estoque, além de copiar o resumo, imprimir e baixar a planilha.",
     "O resumo compartilhado leva cliente/obra, centro de custo, data e a lista de itens com a quantidade a comprar — sem preços para ninguém, igual à planilha enviada para Compras. Relatório muito grande avisa para copiar o resumo e anexar a planilha manualmente."
@@ -3122,7 +3126,10 @@ function employeeEpiHistory(id){
 let pcpImport=null, pcpOrderId=null, pcpSearch="", pcpStatusFilter="", pcpSchemaMissing=false, partnersSchemaMissing=false;
 let partnerSearch="", partnerProcessFilter="", costCenterSchemaMissing=false;
 const PCP_STEPS=["Usinagem","Corte e Dobra","Pintura e Jateamento"];
-const PARTNER_TYPES=[...PCP_STEPS,"Outro"];
+const PARTNER_TYPES=[...PCP_STEPS,"Embalagens","Outro"];
+/* Embalagens é tipo de parceiro/fornecedor (caixas, paletes, engradados),
+   NÃO é processo de produção: PCP_STEPS continua só com os 3 processos
+   e parceiro de Embalagens não é oferecido em etapa/serviço do PCP. */
 function costCenterOf(o){return (o&&(o.cost_center||o.reference))||""}
 async function insertProductionOrder(payload){
   let result=await sb.from("production_orders").insert(payload).select().single();
@@ -3947,7 +3954,7 @@ function partnerListHtml(){
       (!q||[p.name,p.service_type,p.cnpj,p.contact_name,p.city].join(" ").toLowerCase().includes(q)))
     .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
   if(!list.length)return '<p class="muted">Nenhum parceiro encontrado. Cadastre o primeiro parceiro terceirizado.</p>';
-  return `<table><tr><th>Parceiro</th><th>Processo</th><th>CNPJ</th><th>Contato</th><th>Cidade</th><th>Situação</th><th>Ações</th></tr>
+  return `<table><tr><th>Parceiro</th><th>Tipo de serviço</th><th>CNPJ</th><th>Contato</th><th>Cidade</th><th>Situação</th><th>Ações</th></tr>
   ${list.map(p=>`<tr${p.active===false?' style="opacity:.55"':""}>
     <td><b>${esc(p.name)}</b>${p.notes?`<br><span class="muted">${esc(p.notes)}</span>`:""}</td>
     <td><span class="badge">${esc(p.service_type||"Outro")}</span></td>
@@ -3962,14 +3969,14 @@ function partnerListHtml(){
 }
 function renderPartnersSection(){
   let h=`<div class="panel"><h2>Parceiros terceirizados</h2>
-  <p class="muted">Empresas onde terceirizamos <b>Usinagem</b>, <b>Corte e Dobra</b> e <b>Pintura e Jateamento</b>. Complete CNPJ e contato de cada parceiro. Aqui não entram preços.</p>`;
+  <p class="muted">Empresas onde terceirizamos <b>Usinagem</b>, <b>Corte e Dobra</b>, <b>Pintura e Jateamento</b> e <b>Embalagens</b> (caixas, engradados e paletes). Os processos de produção do PCP continuam só os três primeiros. Complete CNPJ e contato de cada parceiro. Aqui não entram preços.</p>`;
   if(partnersSchemaMissing){
     h+=`<div class="alert"><b>Tabela de parceiros ainda não criada no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
     return h;
   }
   h+=`<div class="toolbar">
     <input placeholder="Buscar parceiro, CNPJ, contato ou cidade..." value="${esc(partnerSearch)}" oninput="partnerSearch=this.value;renderPartnerListOnly()">
-    <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os processos")}</select>
+    <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os tipos")}</select>
     ${canWrite()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>':'<span class="muted">'+readOnlyMsg()+'</span>'}
   </div>
   <div id="partnerList">${partnerListHtml()}</div></div>`;
@@ -3985,7 +3992,7 @@ function partnerForm(id){
   openModal(`<h2>${id?"Editar":"Novo"} parceiro terceirizado</h2>
   <form id="partnerF"><div class="grid2">
   ${field("Nome / empresa","name","text",p.name||"","required")}
-  ${field("Processo","service_type","select",options(PARTNER_TYPES,p.service_type||"Usinagem"))}
+  ${field("Tipo de serviço","service_type","select",options(PARTNER_TYPES,p.service_type||"Usinagem"))}
   <div class="field"><label>CNPJ</label><input name="cnpj" value="${esc(p.cnpj?formatCNPJ(p.cnpj):"")}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="maskCNPJInput(this)"></div>
   ${field("Nome do contato","contact_name","text",p.contact_name||"")}
   ${field("Telefone / WhatsApp","phone","tel",p.phone||"",'placeholder="(11) 99999-9999"')}
@@ -4202,13 +4209,13 @@ function budgetByService(serviceId){
 function partnerOptions(process,selectedId){
   const all=(D.outsourcing_partners||[]).slice()
     .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
-  const usable=p=>p.active!==false||p.id===selectedId;
+  const usable=p=>(p.active!==false||p.id===selectedId)&&(p.service_type!=="Embalagens"||p.id===selectedId);
   const opt=p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(p.name)}${p.active===false?" (inativo)":""}</option>`;
   const doProcesso=all.filter(p=>usable(p)&&p.service_type===process);
   const outros=all.filter(p=>usable(p)&&p.service_type!==process);
   return `<option value="">Selecione o parceiro...</option>`+
     (doProcesso.length?`<optgroup label="Parceiros de ${esc(process)}">${doProcesso.map(opt).join("")}</optgroup>`:"")+
-    (outros.length?`<optgroup label="Outros processos (ver todos)">${outros.map(opt).join("")}</optgroup>`:"");
+    (outros.length?`<optgroup label="Outros tipos (ver todos)">${outros.map(opt).join("")}</optgroup>`:"");
 }
 function serviceBudgetTotals(orderId){
   // Só é chamado para quem pode ver preços; sem acesso, nada é calculado/exibido.
