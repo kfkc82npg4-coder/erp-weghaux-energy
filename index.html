@@ -646,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
   </div>
 </section>
 
@@ -671,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">📲 Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.0</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.1</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.0</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.1</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.0</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,14 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.0";
+const APP_VERSION="1.7.1";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.1",date:"13/12/2026",title:"Romaneio: uma aba por volume",items:[
+    "Romaneio: uma aba por volume, igual ao modelo da Braskem. Cada item tem o campo Volume na conferência — itens com o mesmo número de volume vão juntos na mesma aba do Excel (\u201c1 de N\u201d, \u201c2 de N\u201d...), e só a primeira linha do volume leva tipo de embalagem, área de armazenagem, quantidade de volumes, dimensões e tara; os itens acessórios da mesma caixa vão nas linhas seguintes.",
+    "Ao soltar a LF ou escolher uma do PCP, cada item já entra em seu próprio volume (1, 2, 3...); para juntar itens na mesma caixa, é só repetir o número do volume. Botões rápidos \u201c1 volume por item\u201d e \u201c1 volume para todos\u201d ajudam a reagrupar, e a conferência mostra quantos volumes são e o peso líquido/bruto de cada um.",
+    "A última aba do Excel traz o peso total geral (líquido e bruto de todos os volumes) somando as abas por fórmula, dentro da área de impressão. Romaneio de um volume só continua saindo como \u201c1 de 1\u201d, igual ao modelo de sempre, e o Excel continua editável para ajustar o que precisar."
+  ]},
   {version:"1.7.0",date:"13/12/2026",title:"Expedição: romaneio da LF em Excel",items:[
     "Nova aba Expedição: romaneio L.T.D. em Excel a partir da LF. Solte a LF em PDF ou foto, escolha uma LF já lançada no PCP ou monte manual — cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF.",
     "Na conferência você completa título/projeto, código do documento, pedido de compra, tara, volumes, dimensões e número da NF, ajusta os itens e baixa o Excel no mesmo layout da L.T.D. da empresa, com peso líquido, bruto e total calculados por fórmula. Romaneio grande pagina sozinho em várias abas \u201c1 de N\u201d, \u201c2 de N\u201d..., cada uma com o layout completo e o peso da aba, e a última aba traz o peso total geral somando todas. O peso que vem da LF é o total do item e entra como peso unitário sinalizado para conferir.",
@@ -6596,13 +6601,17 @@ async function movementReceiptConfirm(movementId){
   printMovementReceipt(movementId,empId||undefined);
 }
 
-/* ---------- Expedição: romaneio L.T.D. a partir da LF (v1.7.0) ----------
+/* ---------- Expedição: romaneio L.T.D. a partir da LF (v1.7.1) ----------
    Aba própria (módulo "expedicao" no Acesso e funções). O romaneio
    nasce de 3 jeitos: soltar a LF (PDF/foto, mesmo parser do PCP),
    escolher uma ordem/LF já lançada no PCP ou manual em branco.
    Conferência editável antes de gerar; o Excel replica o layout da
    L.T.D. da empresa (colunas B:R, legendas A.M./T.E., fórmulas de
-   peso líquido/bruto/total vivas, paisagem A3, logo). Romaneios
+   peso líquido/bruto/total vivas, paisagem A3, logo). Modelo de
+   volumes (v1.7.1, igual ao romaneio grande da Braskem): CADA ABA
+   DO EXCEL É UM VOLUME — itens com o mesmo nº de volume ficam na
+   mesma aba e só a primeira linha leva T.E./A.M./"X de N"/dimensão/
+   tara (tara é do volume). Romaneios
    salvos ficam em expedicao_romaneios (expedicao-schema.sql); sem a
    tabela no banco, a aba avisa e ainda gera o Excel sem salvar.
    Offline: consulta dos romaneios do retrato e download do Excel
@@ -6610,9 +6619,9 @@ async function movementReceiptConfirm(movementId){
 let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false;
 const EXP_TE_OPTIONS=[["PL","PL - Palet"],["CX","CX - Caixa"],["EV","EV - Envelope"],["S/E","S/E - Desembalado"],["EM","EM - Estrutura metálica"],["A","A - Amarrado"],["EN","EN - Engradado"]];
 const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"],["AB","AB - Abrigado (LF)"]];
-function expBlankItem(sub){
+function expBlankItem(sub,volume){
   return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
-    peso_unit:null,tara:null,te:"",am:"",volumes:"",dimensoes:"",nf:"",peso_conferir:false};
+    peso_unit:null,tara:null,te:"",am:"",volume:volume||1,volumes:"",dimensoes:"",nf:"",peso_conferir:false};
 }
 function expBlankRomaneio(){
   return {id:null,document_code:"",title:"",cost_center:"",sub_number:"",revision:"0",
@@ -6632,7 +6641,7 @@ function expSplitPackaging(pack){
   }
   return {te,am};
 }
-function expItemFromLFItem(i,sub,fallbackTotalWeight){
+function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   // Peso da LF é o peso TOTAL do item: vira peso unitário
   // (total ÷ quantidade), editável e sinalizado para conferir.
   const quant=i.quantity==null?null:num(i.quantity);
@@ -6646,7 +6655,7 @@ function expItemFromLFItem(i,sub,fallbackTotalWeight){
   const pack=expSplitPackaging(i.packaging);
   return {sub:sub||"",unid:(i.unit||"CJ").toUpperCase(),pos:"",item:String(i.item_code||""),
     quant,descricao:i.description||"",desenho:i.drawing_number||"",
-    peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volumes:"",dimensoes:"",nf:"",
+    peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volume:volume||1,volumes:"",dimensoes:"",nf:"",
     peso_conferir:conferir};
 }
 function expRomaneioFromLF(parsed,fileName){
@@ -6661,7 +6670,7 @@ function expRomaneioFromLF(parsed,fileName){
   rom.title=o.detail||"";
   rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
   rom.items=items.length
-    ?items.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,items.length===1?o.total_weight:null))
+    ?items.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,items.length===1?o.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
   rom._sourceFile=fileName||o.source_file_name||"";
   return rom;
@@ -6678,13 +6687,15 @@ function expRomaneioFromOrder(order,items){
   rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
   const list=(items||[]).filter(i=>i.order_id===order.id);
   rom.items=list.length
-    ?list.map(i=>expItemFromLFItem(i,rom.sub_number,list.length===1?order.total_weight:null))
+    ?list.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,list.length===1?order.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
   return rom;
 }
-function expNormalizeItem(i){
+function expNormalizeItem(i,idx){
   const base=expBlankItem("");
   const out={...base,...(i||{})};
+  const volRaw=i&&i.volume!=null&&i.volume!==""?Math.floor(num(i.volume)):0;
+  out.volume=volRaw>=1?volRaw:(idx||0)+1;
   out.quant=out.quant===""||out.quant==null?null:num(out.quant);
   out.peso_unit=out.peso_unit===""||out.peso_unit==null?null:num(out.peso_unit);
   out.tara=out.tara===""||out.tara==null?null:num(out.tara);
@@ -6701,7 +6712,7 @@ function expNormalizeRomaneio(rom){
     .forEach(k=>{out[k]=String(out[k]??"").trim()});
   out.dispatch_date=out.dispatch_date?String(out.dispatch_date).slice(0,10):today();
   out.items=(Array.isArray(out.items)&&out.items.length?out.items:[expBlankItem(out.sub_number)])
-    .map(expNormalizeItem);
+    .map((i,idx)=>expNormalizeItem(i,idx));
   return out;
 }
 function expRomaneioTotals(items){
@@ -6712,6 +6723,25 @@ function expRomaneioTotals(items){
     bruto+=pliq+num(i.tara||0);
   }
   return {liquido:Math.round(liquido*100)/100,bruto:Math.round(bruto*100)/100};
+}
+function expVolumeGroups(items){
+  // Agrupa por volume (ordenado pelo nº do volume, mantendo a ordem
+  // dos itens dentro do volume). Tara é do volume: soma as taras
+  // preenchidas nos itens dele e sai só na primeira linha da aba.
+  const byVol=new Map();
+  (items||[]).forEach(i=>{
+    const v=Math.max(1,Math.floor(num(i.volume))||1);
+    if(!byVol.has(v))byVol.set(v,[]);
+    byVol.get(v).push(i);
+  });
+  return [...byVol.keys()].sort((a,b)=>a-b).map(v=>{
+    const list=byVol.get(v);
+    const t=expRomaneioTotals(list);
+    const tara=Math.round(list.reduce((acc,i)=>acc+num(i.tara||0),0)*100)/100;
+    const firstNonEmpty=k=>{const f=list.find(i=>String(i[k]||"").trim());return f?f[k]:""};
+    return {volume:v,items:list,liquido:t.liquido,bruto:t.bruto,tara:tara||null,
+      te:firstNonEmpty("te"),am:firstNonEmpty("am"),dimensoes:firstNonEmpty("dimensoes")};
+  });
 }
 function expFmtKg(v){return num(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function expRomaneioFileName(rom){
@@ -6742,27 +6772,20 @@ function expRomaneioToRow(rom){
     items:r.items,net_weight:totals.liquido,gross_weight:totals.bruto};
 }
 /* ----- Excel da L.T.D. (layout do romaneio da empresa) ----- */
-/* Itens por aba do romaneio: romaneio maior pagina em várias abas
-   "1 de N", "2 de N", ... (o exemplo da empresa é a aba "1 de 1"),
-   cada uma com o layout completo. O exemplo tem 1 item + linha
-   vazia antes do PESO TOTAL; a capacidade abaixo mantém cada aba
-   legível em A3 paisagem (cabeçalho 16 linhas + itens + total +
-   observações). Se vier um romaneio maior de exemplo, é só ajustar
-   esta constante para calibrar com o padrão da empresa. */
-const EXP_ITEMS_PER_SHEET=15;
+/* Uma aba por VOLUME, igual ao romaneio grande da empresa
+   (Braskem: 20 volumes = abas "1 de 20"..."20 de 20"): itens do
+   mesmo volume na mesma aba; só a primeira linha leva T.E., A.M.,
+   "X de N", dimensões e a tara do volume. A última aba traz o
+   peso total geral (líquido e bruto) somando as abas por fórmula. */
 function expBuildWorkbook(ExcelJS,romInput,logoBase64){
   const rom=expNormalizeRomaneio(romInput);
   const wb=new ExcelJS.Workbook();
   wb.creator="WEGHAUX ENERGY ERP";
-  const chunks=[];
-  for(let i=0;i<rom.items.length;i+=EXP_ITEMS_PER_SHEET)
-    chunks.push(rom.items.slice(i,i+EXP_ITEMS_PER_SHEET));
-  if(!chunks.length)chunks.push([expBlankItem(rom.sub_number)]);
-  const sheetCount=chunks.length;
-  // Linha do PESO TOTAL de cada aba (depende de quantos itens ela tem),
-  // para a última aba somar o total geral de todas por fórmula.
-  const totalRowOf=chunk=>18+chunk.length;
-  chunks.forEach((chunk,sheetIdx)=>{
+  const groups=expVolumeGroups(rom.items);
+  if(!groups.length)groups.push({volume:1,items:[expBlankItem(rom.sub_number)],tara:null,te:"",am:"",dimensoes:""});
+  const sheetCount=groups.length;
+  groups.forEach((group,sheetIdx)=>{
+    const chunk=group.items;
     const isLast=sheetIdx===sheetCount-1;
     const ws=wb.addWorksheet((sheetIdx+1)+" de "+sheetCount);
     const widths={A:4.57,B:5.14,C:5.14,D:8.43,E:8.43,F:6.71,G:19.14,H:13.14,I:8.43,J:13.14,K:8.57,L:8.43,M:8.43,N:5.86,O:9.29,P:8.43,Q:15.71,R:9.29};
@@ -6864,34 +6887,27 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@"});
       setCell("K"+r,i.peso_unit,{size:11,fmt:"0.00"});
       setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")"},{size:11,fmt:"0.00"});
-      setCell("M"+r,i.tara,{size:11,align:"center",fmt:'_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'});
-      setCell("N"+r,i.te,{size:11,align:"center"});
-      setCell("O"+r,i.am,{size:11,align:"center"});
-      setCell("P"+r,i.volumes,{size:11,bold:true,align:"center"});
-      setCell("Q"+r,i.dimensoes,{size:11,bold:true,align:"center"});
+      setCell("M"+r,idx===0?group.tara:null,{size:11,align:"center",fmt:'_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'});
+      setCell("N"+r,idx===0?group.te:"",{size:11,align:"center"});
+      setCell("O"+r,idx===0?group.am:"",{size:11,align:"center"});
+      setCell("P"+r,idx===0?(sheetIdx+1)+" de "+sheetCount:"",{size:11,bold:true,align:"center"});
+      setCell("Q"+r,idx===0?group.dimensoes:"",{size:11,bold:true,align:"center"});
       setCell("R"+r,i.nf,{size:10,bold:true,align:"center",fill:yellow});
     });
     // Linha vazia (como a linha 18 do exemplo) + PESO TOTAL.
-    const spacerRow=lastItemRow+1,totalRow=totalRowOf(chunk);
+    const spacerRow=lastItemRow+1,totalRow=18+chunk.length;
     ws.getRow(spacerRow).height=16.5;
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
       const c=ws.getCell(col+spacerRow);
       c.border={left:thin,right:thin,top:thin,bottom:medium};
     });
     ws.getRow(totalRow).height=20.1;
-    // Aba única: "PESO TOTAL" como no exemplo. Várias abas: cada aba
-    // fecha o seu total e a última traz o PESO TOTAL GERAL somando
-    // os totais de todas as abas por fórmula entre abas.
-    let totalLabel="PESO TOTAL";
-    let totalFormula="SUM(L"+firstItemRow+":M"+lastItemRow+")";
-    if(sheetCount>1&&!isLast)totalLabel="PESO TOTAL (ESTA ABA)";
-    if(sheetCount>1&&isLast){
-      totalLabel="PESO TOTAL GERAL (TODAS AS ABAS)";
-      const parts=chunks.slice(0,-1).map((c,idx)=>
-        "'"+(idx+1)+" de "+sheetCount+"'!K"+totalRowOf(c));
-      parts.push("L"+firstItemRow+":M"+lastItemRow);
-      totalFormula="SUM("+parts.join(",")+")";
-    }
+    // Volume único: "PESO TOTAL" como no exemplo "1 de 1". Vários
+    // volumes: cada aba fecha o PESO TOTAL (ESTE VOLUME) e a última
+    // traz logo abaixo o total geral líquido/bruto de todos os
+    // volumes, somando o cabeçalho (Q11/Q13) de cada aba por fórmula.
+    const totalLabel=sheetCount>1?"PESO TOTAL (ESTE VOLUME)":"PESO TOTAL";
+    const totalFormula="SUM(L"+firstItemRow+":M"+lastItemRow+")";
     box("B"+totalRow+":J"+totalRow,totalLabel,{size:12,bold:true,align:"right"});
     box("K"+totalRow+":M"+totalRow,{formula:totalFormula},
       {size:12,bold:true,align:"center",fmt:"#,##0.00"});
@@ -6900,9 +6916,28 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const c=ws.getCell(col+totalRow);
       c.border={left:thin,right:thin,top:thin,bottom:medium};
     });
+    let afterTotalRow=totalRow+1;
+    if(sheetCount>1&&isLast){
+      const geral=[["PESO TOTAL GERAL — LÍQUIDO (TODOS OS VOLUMES)","Q11"],
+                   ["PESO TOTAL GERAL — BRUTO (TODOS OS VOLUMES)","Q13"]];
+      geral.forEach(([label,cell],gi)=>{
+        const r=totalRow+1+gi;
+        ws.getRow(r).height=20.1;
+        box("B"+r+":J"+r,label,{size:12,bold:true,align:"right"});
+        const parts=groups.map((g,idx)=>"'"+(idx+1)+" de "+sheetCount+"'!"+cell);
+        box("K"+r+":M"+r,{formula:"SUM("+parts.join(",")+")"},
+          {size:12,bold:true,align:"center",fmt:"#,##0.00"});
+        box("N"+r+":R"+r,"kg",{size:11,bold:true});
+        "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
+          const c=ws.getCell(col+r);
+          c.border={left:thin,right:thin,top:thin,bottom:gi===geral.length-1?medium:thin};
+        });
+      });
+      afterTotalRow=totalRow+1+geral.length;
+    }
     // Observações/assinaturas (bloco mesclado, como B21:R26 do exemplo).
-    const obsStart=totalRow+2,obsEnd=obsStart+5;
-    ws.getRow(totalRow+1).height=13.5;
+    const obsStart=afterTotalRow+1,obsEnd=obsStart+5;
+    ws.getRow(afterTotalRow).height=13.5;
     for(let r=obsStart;r<=obsEnd;r++)ws.getRow(r).height=13.15;
     const obsCell=box("B"+obsStart+":R"+obsEnd,rom.notes,{size:11,align:"left",wrap:true});
     obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
@@ -6970,7 +7005,7 @@ function expListHtml(){
   ${rows.map(r=>{const t=expRomaneioTotals(r.items);return `<tr>
     <td>${esc(r.document_code||"-")}</td><td>${esc(r.client||"-")}</td>
     <td>${esc(r.cost_center||"-")}</td><td>${esc(r.sub_number||"-")}</td>
-    <td>${fmtD(r.dispatch_date)}</td><td>${r.items.length}</td><td>${expFmtKg(t.bruto)}</td>
+    <td>${fmtD(r.dispatch_date)}</td><td>${r.items.length} · ${expVolumeGroups(r.items).length} vol.</td><td>${expFmtKg(t.bruto)}</td>
     <td style="white-space:nowrap">
       <button class="btn sec small" onclick="expOpen('${r.id}')">${canWrite()?"Abrir / editar":"Ver"}</button>
       <button class="btn sec small" onclick="expDownloadSaved('${r.id}')">⬇ Excel</button>
@@ -6982,7 +7017,7 @@ function renderExpedicao(){
   const orders=(D.production_orders||[]).slice()
     .sort((a,b)=>String(costCenterOf(a)).localeCompare(String(costCenterOf(b))));
   let h=`<div class="panel"><h2>🚚 Expedição — romaneio de despacho (L.T.D.)</h2>
-  <p class="muted">Pegue a LF e o sistema monta o romaneio: cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF; você completa título/projeto, código do documento, pedido de compra, tara, volumes, dimensões e NF, confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
+  <p class="muted">Pegue a LF e o sistema monta o romaneio: cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF; você completa título/projeto, código do documento, pedido de compra, tara, dimensões e NF, agrupa os itens por <b>volume</b> (cada aba do Excel é um volume), confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
   if(expSchemaMissing)
     h+=`<div class="alert"><b>⚠ Tabela da Expedição ainda não criada no banco.</b> Rode o arquivo <b>expedicao-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, dá para criar o romaneio e baixar o Excel, só não salva na lista.</div>`;
   if(offlineMode)
@@ -7010,6 +7045,13 @@ function renderExpedicao(){
 function expField(label,id,value,type,disabled){
   return `<div class="field"><label>${label}</label><input id="${id}" type="${type||"text"}" value="${esc(value??"")}" ${disabled?"disabled":""} oninput="expDirty=true"></div>`;
 }
+function expVolumeSummaryHtml(items){
+  const groups=expVolumeGroups(items);
+  const parts=groups.map((g,idx)=>
+    "Volume "+(idx+1)+" de "+groups.length+": "+g.items.length+(g.items.length===1?" item":" itens")+
+    " · líq. "+expFmtKg(g.liquido)+" kg · bruto "+expFmtKg(g.bruto)+" kg");
+  return "<b>"+groups.length+(groups.length===1?" volume":" volumes")+"</b> — "+parts.join(" &nbsp;|&nbsp; ");
+}
 function renderExpedicaoEditor(){
   const rom=expNormalizeRomaneio(expEdit);
   expEdit=rom;
@@ -7021,6 +7063,7 @@ function renderExpedicaoEditor(){
     const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()" style="min-width:64px">`;
     const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true" style="min-width:86px"><option value="">-</option>${options(opts,val)}</select>`;
     return `<tr class="exp-item-row">
+      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="min-width:56px;font-weight:700;text-align:center"></td>
       <td>${inp("exp-i-sub",i.sub)}</td>
       <td>${inp("exp-i-unid",i.unid)}</td>
       <td>${inp("exp-i-pos",i.pos)}</td>
@@ -7033,7 +7076,6 @@ function renderExpedicaoEditor(){
       <td>${inp("exp-i-tara",i.tara,"number","any")}</td>
       <td>${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
       <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
-      <td>${inp("exp-i-volumes",i.volumes)}</td>
       <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
       <td>${inp("exp-i-nf",i.nf)}</td>
       <td>${ro?"":`<button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
@@ -7055,13 +7097,19 @@ function renderExpedicaoEditor(){
     ${expField("Projeto","exp_project",rom.project,"text",ro)}
   </div>
   <div class="field"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
+  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel.</p>
   <div style="overflow-x:auto"><table>
-    <tr><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
+    <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
     <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
-    <th>Qtde volumes</th><th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
+    <th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
     ${itemRows}
   </table></div>
-  ${ro?"":`<div class="toolbar" style="margin-top:10px"><button class="btn sec" onclick="expAddItem()">＋ Adicionar item</button></div>`}
+  ${ro?"":`<div class="toolbar" style="margin-top:10px">
+    <button class="btn sec" onclick="expAddItem()">＋ Adicionar item</button>
+    <button class="btn sec" onclick="expVolumesSequential()">1 volume por item</button>
+    <button class="btn sec" onclick="expVolumesAllOne()">1 volume para todos</button>
+  </div>`}
+  <p id="expVolumeSummary">${expVolumeSummaryHtml(rom.items)}</p>
   <p><b>Peso líquido:</b> <span id="expPesoLiquido">${expFmtKg(totals.liquido)}</span> kg ·
      <b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg
      <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara)</span></p>
@@ -7090,7 +7138,7 @@ function expCollect(){
       return {sub:g("exp-i-sub"),unid:g("exp-i-unid"),pos:g("exp-i-pos"),item:g("exp-i-item"),
         quant:parseBRNumber(g("exp-i-quant")),descricao:g("exp-i-descricao"),desenho:g("exp-i-desenho"),
         peso_unit:parseBRNumber(g("exp-i-peso")),tara:parseBRNumber(g("exp-i-tara")),
-        te:g("exp-i-te"),am:g("exp-i-am"),volumes:g("exp-i-volumes"),
+        te:g("exp-i-te"),am:g("exp-i-am"),volume:parseBRNumber(g("exp-i-volume")),
         dimensoes:g("exp-i-dimensoes"),nf:g("exp-i-nf"),
         peso_conferir:g("exp-i-peso-conferir")==="1"};
     });
@@ -7105,11 +7153,13 @@ function expRecalc(){
     const quant=parseBRNumber(g("exp-i-quant")),peso=parseBRNumber(g("exp-i-peso"));
     const cell=r.querySelector(".exp-i-pliq");
     if(cell)cell.textContent=(quant==null||peso==null)?"-":expFmtKg(quant*peso);
-    return {quant,peso_unit:peso,tara:parseBRNumber(g("exp-i-tara"))};
+    return {quant,peso_unit:peso,tara:parseBRNumber(g("exp-i-tara")),
+      volume:parseBRNumber(g("exp-i-volume"))};
   });
   const totals=expRomaneioTotals(items);
   if($("expPesoLiquido"))$("expPesoLiquido").textContent=expFmtKg(totals.liquido);
   if($("expPesoBruto"))$("expPesoBruto").textContent=expFmtKg(totals.bruto);
+  if($("expVolumeSummary"))$("expVolumeSummary").innerHTML=expVolumeSummaryHtml(items);
 }
 function expNew(){
   if(!canWrite()){toast(readOnlyMsg());return}
@@ -7126,8 +7176,21 @@ function expClose(){
 }
 function expAddItem(){
   const rom=expCollect();if(!rom)return;
-  rom.items.push(expBlankItem(rom.sub_number));
+  const nextVol=Math.max(0,...rom.items.map(i=>i.volume||0))+1;
+  rom.items.push(expBlankItem(rom.sub_number,nextVol));
   expEdit=rom;expDirty=true;render();
+}
+function expVolumesSequential(){
+  const rom=expCollect();if(!rom)return;
+  rom.items.forEach((i,idx)=>{i.volume=idx+1});
+  expEdit=rom;expDirty=true;render();
+  toast("Cada item em seu próprio volume.");
+}
+function expVolumesAllOne(){
+  const rom=expCollect();if(!rom)return;
+  rom.items.forEach(i=>{i.volume=1});
+  expEdit=rom;expDirty=true;render();
+  toast("Todos os itens no volume 1 (uma aba só).");
 }
 function expRemoveItem(idx){
   const rom=expCollect();if(!rom)return;
