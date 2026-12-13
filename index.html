@@ -701,7 +701,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
   </div>
 </section>
 
@@ -715,7 +715,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
   </div>
 </section>
 
@@ -726,12 +726,12 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.9</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.8</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.9</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -742,7 +742,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.8</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.9</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -756,15 +756,19 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.8";
+const APP_VERSION="1.7.9";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.9",date:"13/12/2026",title:"Estoque: Partes e peças sempre no plural",items:[
+    "Ajuste de nome no Estoque: a categoria aparece sempre como Partes e peças — no filtro, no selo do item, no cadastro, na importação, no relatório de compra e no Painel.",
+    "Nada muda no funcionamento: item de LF continua entrando em Partes e peças, com código igual ao número do desenho e localização Contêiner, e planilha com categoria escrita de outro jeito continua sendo reconhecida na importação."
+  ]},
   {version:"1.7.8",date:"13/12/2026",title:"Estoque: nova aba Partes e peças",items:[
     "Estoque: nova aba Partes e peças. O filtro do Estoque agora é Todos, Materiais, EPIs, Ferramentas e Partes e peças, com contagem, busca, rua, saldo, mínimo, ordenação e paginação iguais aos outros tipos.",
-    "Item de LF (como o Eixo Isolador) entra como parte/peça: o relatório de compra gerado da LF marca o item como Partes e peças e, ao receber a compra, ele é cadastrado no Estoque nessa categoria, com desenho e centro de custo nas observações. Cadastro manual também tem a opção Partes e peças no Novo item, e planilha importada com categoria Partes e peças (ou peça/peças) classifica certo na conferência.",
-    "O código da parte/peça é o número do desenho (ex.: Eixo Isolador, código 112.123.000): cadastro, importação e LF usam o desenho como código quando houver, a busca acha pelo desenho e o mesmo desenho não duplica — soma/atualiza o item existente. Sem desenho, o código manual continua valendo, sem travar.",
-    "Parte/peça nasce com localização Contêiner (é onde elas ficam), editável para detalhar Contêiner 1, prateleira etc.; o filtro de rua acha Contêiner e localização já preenchida na mão não é sobrescrita.",
-    "Parte/peça movimenta por entrada e saída normal, é conferida na lista de separação de obra antes de gerar compra e não entra em entrega de EPI nem em empréstimo de ferramenta. O Painel ganhou o contador de partes e peças cadastradas, sem dupla contagem no total."
+    "Item de LF (como o Eixo Isolador) entra em Partes e peças: o relatório de compra gerado da LF marca o item como Partes e peças e, ao receber a compra, ele é cadastrado no Estoque nessa categoria, com desenho e centro de custo nas observações. Cadastro manual também tem a opção Partes e peças no Novo item, e planilha importada com categoria Partes e peças (ou peça/peças) classifica certo na conferência.",
+    "O código do item de Partes e peças é o número do desenho (ex.: Eixo Isolador, código 112.123.000): cadastro, importação e LF usam o desenho como código quando houver, a busca acha pelo desenho e o mesmo desenho não duplica — soma/atualiza o item existente. Sem desenho, o código manual continua valendo, sem travar.",
+    "Item de Partes e peças nasce com localização Contêiner (é onde eles ficam), editável para detalhar Contêiner 1, prateleira etc.; o filtro de rua acha Contêiner e localização já preenchida na mão não é sobrescrita.",
+    "Item de Partes e peças movimenta por entrada e saída normal, é conferido na lista de separação de obra antes de gerar compra e não entra em entrega de EPI nem em empréstimo de ferramenta. O Painel ganhou o contador de partes e peças cadastradas, sem dupla contagem no total."
   ]},
   {version:"1.7.7",date:"13/12/2026",title:"Parceiros: lista limpa e horizontal, endereço resumido",items:[
     "Parceiros: lista limpa e horizontal, endereço resumido. Vale para todos os parceiros, atuais e futuros: as observações não são mais despejadas na lista — sob o nome aparece só o endereço resumido (rua, número, cidade e CEP, quando cadastrado nas observações) e o texto completo fica no botão Detalhes de cada parceiro ou no Editar.",
@@ -1753,7 +1757,7 @@ function estoqueAllItems(){
   const items=[];
   D.materials.forEach(m=>{
     const epi=isEpiMaterial(m),parte=!epi&&isPartMaterial(m);
-    const it={kind:"material",typeKey:epi?"epis":parte?"partes":"materiais",typeLabel:epi?"EPI":parte?"Parte/peça":"Material",
+    const it={kind:"material",typeKey:epi?"epis":parte?"partes":"materiais",typeLabel:epi?"EPI":parte?"Partes e peças":"Material",
       id:m.id,code:m.code||"",description:m.description||"",category:m.category||"",
       rua:ruaOf(m),ruaKey:ruaKey(m),saldo:num(m.quantity),minimo:num(m.min_stock),
       unit:m.unit||"",raw:m};
@@ -1889,7 +1893,7 @@ function ruaKey(item){return ruaOf(item).toLowerCase()||"__sem_rua__"}
 function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
 function isEpiMaterial(m){return m.category==="EPIs"||/^epi\b/i.test(String(m.category||""))}
 const PART_CATEGORY="Partes e peças";
-/* Parte/peça é material com categoria própria (v1.7.8): item de LF
+/* Partes e peças: material com categoria própria (v1.7.8): item de LF
    (ex.: Eixo Isolador) mora aqui, sem tabela nem schema novos. */
 function drawingFromText(v){
   const m=String(v||"").match(/desenho\s*[:nº°]*\s*([0-9][0-9A-Za-z.\-\/]*[0-9A-Za-z])/i);
@@ -2155,7 +2159,7 @@ function materialForm(id,mode){
   const onlyParte=mode==="parte"||mode==="partes";
   const m=id?matById(id):{category:onlyEpi?"EPIs":onlyParte?PART_CATEGORY:"Outros",unit:"un",quantity:0,min_stock:0,location:onlyParte?"Contêiner":""};
   const isParte=onlyParte||(id&&isPartMaterial(m));
-  openModal(`<h2>${id?"Editar":"Novo"} ${onlyEpi?"EPI":isParte?"parte/peça":"material"}</h2>
+  openModal(`<h2>${isParte?(id?"Editar item de Partes e peças":"Novo item de Partes e peças"):(id?"Editar":"Novo")+" "+(onlyEpi?"EPI":"material")}</h2>
   <form id="f"><div class="grid2">
   ${field(isParte?"Código (número do desenho)":"Código interno","code","text",m.code||"",isParte?'placeholder="Ex.: 112.123.000"':"required")}
   ${field("Descrição","description","text",m.description||"","required")}
@@ -2168,7 +2172,7 @@ function materialForm(id,mode){
   ${field("Marca","brand","text",m.brand||"")}
   ${canSeePrices()?field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"'):""}
   </div>
-  ${isParte?'<p class="muted">Parte/peça de LF: localização já vem Contêiner (edite para Contêiner 1, prateleira etc. se quiser detalhar). Anote desenho, centro de custo e equipamento nas observações. Movimenta por entrada e saída normal; não entra em entrega de EPI nem em empréstimo de ferramenta.</p>':`<h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
+  ${isParte?'<p class="muted">Item de Partes e peças de LF: localização já vem Contêiner (edite para Contêiner 1, prateleira etc. se quiser detalhar). Anote desenho, centro de custo e equipamento nas observações. Movimenta por entrada e saída normal; não entra em entrega de EPI nem em empréstimo de ferramenta.</p>':`<h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
   ${field("CA (Certificado de Aprovação)","ca","text",m.ca||"")}
   ${field("Fabricante","manufacturer","text",m.manufacturer||"")}
   ${field("Tamanho","size","text",m.size||"")}
@@ -2181,11 +2185,11 @@ function materialForm(id,mode){
   $("f").onsubmit=async e=>{
     e.preventDefault();let o=formData(e.target);
     if(isParte||o.category===PART_CATEGORY){
-      // Código da parte/peça é o número do desenho (v1.7.8).
+      // Código do item de Partes e peças é o número do desenho (v1.7.8).
       const desenho=drawingFromText(o.notes);
       if(!o.code&&desenho)o.code=desenho;
       if(o.code&&desenho&&o.code!==desenho&&!/desenho/i.test(o.notes||""))o.notes=(o.notes?o.notes+" · ":"")+"Desenho "+desenho;
-      if(!o.code){toast("Informe o código da parte/peça — de preferência o número do desenho.");return}
+      if(!o.code){toast("Informe o código do item de Partes e peças — de preferência o número do desenho.");return}
       const dup=!id?D.materials.find(x=>estoqueNorm(x.code)===estoqueNorm(o.code)):null;
       if(dup){
         if(!confirm("Já existe item com o código/desenho "+o.code+": "+dup.description+" (saldo "+num(dup.quantity)+").\n\nOK = somar a quantidade neste item existente (sem duplicar). Cancelar = voltar e revisar."))return;
@@ -2592,7 +2596,7 @@ function renderMaterialImportReview(){
   const cardHtml=(item,idx)=>{
     const errs=importItemErrors(item),dup=importDuplicateOf(item),isEpi=item._type==="epi",isTool=item._type==="ferramenta",isParte=item._type==="parte";
     return `<div class="import-card import-row ${errs.length?"has-error":""}" data-idx="${idx}">
-    <div class="import-card-head"><div class="lf-item-title"><span class="badge ${isEpi?"tipo-epi":isTool?"tipo-ferramenta":isParte?"tipo-parte":"tipo-material"}">${isEpi?"EPI":isTool?"Ferramenta":isParte?"Parte/peça":"Material"}</span> ${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
+    <div class="import-card-head"><div class="lf-item-title"><span class="badge ${isEpi?"tipo-epi":isTool?"tipo-ferramenta":isParte?"tipo-parte":"tipo-material"}">${isEpi?"EPI":isTool?"Ferramenta":isParte?"Partes e peças":"Material"}</span> ${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
     <span class="lf-item-qty">${item.quantity??0} ${esc(item.unit||"un")}</span></div>
     ${dup?`<div style="margin-top:6px"><span class="badge low">código já cadastrado</span> <span class="muted">${esc(dup.description)} · estoque atual ${num(dup.quantity)} ${esc(dup.unit||"")}</span></div>`:""}
     ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
@@ -2600,7 +2604,7 @@ function renderMaterialImportReview(){
     <div class="import-fields">
       <div class="field"><label>Código</label><input class="imp-code" value="${esc(item.code)}"></div>
       <div class="field wide"><label>Descrição *</label><input class="imp-description" value="${esc(item.description)}"></div>
-      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"],["parte","Parte/peça"]],item._type||"material")}</select></div>
+      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"],["parte","Partes e peças"]],item._type||"material")}</select></div>
       <div class="field"><label>Categoria</label><select class="imp-category">${options(CATS.includes(item.category)?CATS:[item.category,...CATS],item.category)}</select></div>
       <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
       <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
@@ -5770,7 +5774,7 @@ function stockCheckItem(item,materials){
   return {material:mats[0]||null,materials:mats,tool:tools[0]||null,tools,stockItems,
     match:stockItems.length?"descricao":"",inStock,missing,
     rua:withRua?ruaOf(withRua):"",
-    stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":isPartMaterial(first)?"Parte/peça":"Material")+" · "+(first.code||"-")+" "+first.description):"",
+    stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":isPartMaterial(first)?"Partes e peças":"Material")+" · "+(first.code||"-")+" "+first.description):"",
     status:!stockItems.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
 }
 function isCommercialDescription(description){
