@@ -796,9 +796,14 @@ table.employees-table tr.emp-inactive td{opacity:.55}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.1";
+const APP_VERSION="1.8.2";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.2",date:"13/12/2026",title:"Entradas e saídas: excluir lançamento errado",items:[
+    "Entradas e saídas: excluir lançamento errado com estorno do saldo. Cada lançamento ganhou o botão Excluir (Administrador e Almoxarife, nunca na consulta offline): antes de apagar, o sistema mostra item, tipo, quantidade, data e o efeito no saldo — excluir uma entrada diminui o saldo e excluir uma saída devolve a quantidade ao estoque.",
+    "Saldo nunca fica negativo por exclusão: se a entrada já foi consumida ou saiu depois, a exclusão é bloqueada com a explicação, sem apagar nada. A exclusão fica registrada na auditoria, com quem excluiu, o item, a quantidade e o saldo depois do estorno.",
+    "Lançamento ligado a outro registro não dessincroniza: recebimento de compra volta o item da ordem para Comprado (dá para receber de novo), separação de obra volta o item para separação parcial e entrega de EPI exclui junto a entrega e a ficha daquele item — tudo avisado na confirmação antes de apagar, nunca em silêncio."
+  ]},
   {version:"1.8.1",date:"13/12/2026",title:"Nomes padronizados",items:[
     "Nomes padronizados em todo o sistema: colaborador aparece sempre com a primeira letra de cada palavra maiúscula e de/da/do/das/dos/e em minúsculas no meio — acabou nome em CAIXA ALTA misturado com nome em minúsculas na lista, nos seletores, no histórico e na ficha de EPI, nos relatórios e no responsável.",
     "Cadastro novo de colaborador (manual ou importado) já grava o nome padronizado, e editar um cadastro antigo e salvar também padroniza. Nenhum dado antigo foi alterado no banco — a padronização é na forma de mostrar.",
@@ -3233,14 +3238,186 @@ function movementsPanelHtml(){
     <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('entrada')">Entradas</button>
     <button class="btn sec" onclick="reportRows=D.movements;printMovementsReport('saida')">Saídas</button>
   </div>
-  <table id="movTable"><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Fornecedor/NF ou Colaborador/Setor</th><th>Motivo</th><th>Responsável</th><th>Comprovante</th></tr>
+  <table id="movTable"><tr><th>Data/hora</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Fornecedor/NF ou Colaborador/Setor</th><th>Motivo</th><th>Responsável</th><th>Ações</th></tr>
   ${list.map(m=>{const e=empById(m.employee_id);return `<tr data-search="${esc(((matById(m.material_id)?.description||"")+" "+(e?.full_name||"")+" "+(m.sector||"")+" "+(m.responsible||"")+" "+m.type).toLowerCase())}">
   <td>${fmtDT(m.created_at)}</td><td><span class="badge ${m.type==="entrada"?"ok":"low"}">${m.type==="entrada"?"Entrada":"Saída"}</span>${m.admin_authorization?' <span class="badge out">autorização admin</span>':""}</td>
   <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td>
   <td>${m.type==="entrada"?esc(formatCompanyName(m.supplier)||"-")+(m.invoice_number?" · NF "+esc(m.invoice_number):""):esc(empDisplayName(e)||"-")+" · "+esc(m.sector||e?.sector||"")}</td>
   <td>${esc(m.reason||"-")}</td><td>${esc(responsibleDisplayName(m.responsible)||"-")}</td>
-  <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">Assinatura</button></td></tr>`}).join("")}
+  <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">Assinatura</button>${canWrite()?`<button class="btn danger small" onclick="deleteMovement('${m.id}')">Excluir</button>`:""}</div></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
+}
+/* ---------- excluir lançamento com estorno (v1.8.2) ----------
+   Lançamento errado em Entradas e saídas pode ser apagado por quem
+   pode escrever (Administrador/Almoxarife), nunca offline, com
+   confirmação mostrando o efeito no saldo e registro na auditoria.
+   Estorno: excluir Entrada diminui o saldo; excluir Saída devolve.
+   Entrada já consumida (saldo ficaria negativo) é bloqueada.
+   Vínculos nunca dessincronizam em silêncio — cascata avisada na
+   confirmação: recebimento de compra volta o item para Comprado,
+   separação volta o item para separação parcial e entrega de EPI
+   exclui junto a entrega/ficha daquele item. Ferramenta não gera
+   movimentação (empréstimo/separação baixam o disponível direto na
+   tabela tools), então não há lançamento de ferramenta para excluir
+   aqui. A exclusão no banco exige a policy do arquivo
+   excluir-movimentacao-schema.sql (quem pode escrever); sem ele, só
+   o Administrador consegue apagar e o sistema avisa sem estornar. */
+/* MOVDEL-PURE-START — funções puras do estorno, testadas em Node. */
+function movementDeletePlan(m,mat,links){
+  links=links||{};
+  const qty=num(m&&m.quantity),isIn=!!m&&m.type==="entrada";
+  const delta=isIn?-qty:qty;
+  const current=mat?num(mat.quantity):null;
+  const newQty=mat?current+delta:null;
+  const blocked=!!(mat&&isIn&&newQty<0);
+  const warnings=[];
+  if(links.purchaseItem)warnings.push("Este lançamento é o recebimento de uma compra: o item da ordem de compra volta para Comprado (pode ser recebido de novo) e a ordem deixa de constar como recebida, se era o caso.");
+  if(links.separationItem)warnings.push("Este lançamento é a baixa de uma separação de obra: o item da separação volta para separação parcial e pode ser separado/entregue de novo.");
+  if(links.epiDelivery)warnings.push("Este lançamento é uma entrega de EPI: a entrega e a ficha desse item também serão excluídas do histórico do colaborador.");
+  if(!mat)warnings.push("O item não está mais cadastrado no Estoque: só o lançamento será apagado, sem ajuste de saldo.");
+  return {qty,isIn,delta,current,newQty,blocked,warnings,
+    blockReason:blocked
+      ?"Não dá para excluir esta entrada: o saldo atual é "+current+" e excluir a entrada de "+qty+" deixaria o saldo em "+newQty+". Esse material já saiu ou foi consumido depois da entrada — corrija primeiro a saída correspondente ou ajuste a quantidade do item no Estoque."
+      :""};
+}
+function movementDeleteConfirmText(m,mat,plan,dateText){
+  const lines=[
+    "Excluir este lançamento de "+(plan.isIn?"ENTRADA":"SAÍDA")+"?",
+    "",
+    "Item: "+(mat?mat.description:"(item não cadastrado)"),
+    "Quantidade: "+plan.qty+(mat&&mat.unit?" "+mat.unit:""),
+    "Data: "+(dateText||"-"),
+    m&&m.reason?"Motivo: "+m.reason:"",
+    ""
+  ];
+  if(mat)lines.push(plan.isIn
+    ?"Efeito no saldo: diminui de "+plan.current+" para "+plan.newQty+"."
+    :"Efeito no saldo: devolve ao estoque, de "+plan.current+" para "+plan.newQty+".");
+  plan.warnings.forEach(w=>lines.push("",w));
+  lines.push("","A exclusão fica registrada na auditoria e não pode ser desfeita.");
+  return lines.filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n");
+}
+/* Entrega de EPI não guarda o id da movimentação: casa pelo item,
+   colaborador e quantidade, escolhendo a entrega mais próxima no
+   tempo do lançamento. Sem casamento, exclui só o lançamento. */
+function movementEpiDeliveryMatch(m,deliveries){
+  if(!m||m.type!=="saida"||String(m.reason||"").trim()!=="Entrega de EPI")return null;
+  const t=new Date(m.created_at).getTime();
+  const cands=(deliveries||[]).filter(d=>d.material_id===m.material_id
+    &&(d.employee_id||null)===(m.employee_id||null)
+    &&num(d.quantity)===num(m.quantity));
+  if(!cands.length)return null;
+  cands.sort((a,b)=>Math.abs(new Date(a.delivered_at||a.created_at).getTime()-t)
+                   -Math.abs(new Date(b.delivered_at||b.created_at).getTime()-t));
+  return cands[0];
+}
+/* MOVDEL-PURE-END */
+function movementLinksOf(m){
+  const purchaseItem=(D.purchase_items||[]).find(i=>i.stock_entry_movement_id===m.id)||null;
+  const separationItem=(D.separation_items||[]).find(i=>i.movement_id===m.id)||null;
+  const epiDelivery=movementEpiDeliveryMatch(m,D.epi_deliveries);
+  return {purchaseItem,separationItem,epiDelivery};
+}
+async function deleteMovement(id){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const m=(D.movements||[]).find(x=>x.id===id);
+  if(!m){toast("Lançamento não encontrado. Toque em Atualizar.");return}
+  // Saldo e lançamento relidos do banco: a tela pode estar velha e o
+  // estorno não pode partir de saldo desatualizado.
+  let fresh=m,mat=m.material_id?matById(m.material_id):null;
+  try{
+    const {data,error}=await sb.from("movements").select("*").eq("id",id).maybeSingle();
+    if(error)throw new Error(error.message);
+    if(!data){toast("Este lançamento já foi excluído. Atualizando a lista.");await loadAll();return}
+    fresh=data;
+    if(fresh.material_id){
+      const r=await sb.from("materials").select("*").eq("id",fresh.material_id).maybeSingle();
+      if(r.error)throw new Error(r.error.message);
+      mat=r.data||null;
+    }
+  }catch(e){toast("Não foi possível conferir o lançamento no banco: "+e.message);return}
+  const links=movementLinksOf(fresh);
+  const plan=movementDeletePlan(fresh,mat,links);
+  if(plan.blocked){alert(plan.blockReason);return}
+  if(!confirm(movementDeleteConfirmText(fresh,mat,plan,fmtDT(fresh.created_at))))return;
+  // 1) Estorna o saldo primeiro, com trava otimista (só grava se o
+  // saldo ainda for o conferido). Se apagar o lançamento falhar, o
+  // saldo é compensado de volta — nunca estorna duas vezes.
+  let saldoEstornado=false;
+  if(mat){
+    const {data,error}=await sb.from("materials").update({quantity:plan.newQty})
+      .eq("id",mat.id).eq("quantity",plan.current).select("id");
+    if(error){toast("Erro ao estornar o saldo: "+error.message+" — nada foi excluído.");return}
+    if(!data||!data.length){
+      toast("O saldo mudou enquanto você confirmava. Toque em Atualizar e tente de novo — nada foi excluído.");
+      await loadAll();return;
+    }
+    saldoEstornado=true;
+  }
+  const compensarSaldo=async()=>{
+    if(!saldoEstornado)return true;
+    const {data,error}=await sb.from("materials").update({quantity:plan.current})
+      .eq("id",mat.id).eq("quantity",plan.newQty).select("id");
+    return !error&&data&&data.length>0;
+  };
+  // 2) Apaga o lançamento. Zero linhas = sem permissão no banco
+  // (policy antiga, só Administrador) ou já apagado por outra pessoa.
+  const del=await sb.from("movements").delete().eq("id",id).select("id");
+  if(del.error||!del.data||!del.data.length){
+    const ok=await compensarSaldo();
+    toast(del.error
+      ?"Erro ao excluir o lançamento: "+del.error.message+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Estoque.")
+      :"Não foi possível excluir: seu usuário não tem permissão de exclusão no banco (rode o excluir-movimentacao-schema.sql uma vez no Supabase) ou o lançamento já foi apagado."+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Estoque."));
+    await loadAll().catch(()=>{});
+    return;
+  }
+  // 3) Cascata dos vínculos, avisada na confirmação. Falha aqui não
+  // desfaz a exclusão: é relatada como pendência, sem fingir sucesso.
+  const pendencias=[];
+  if(links.purchaseItem){
+    const i=links.purchaseItem;
+    const r=await sb.from("purchase_items")
+      .update({status:"Comprado",stock_entry_movement_id:null}).eq("id",i.id).select("id");
+    if(r.error||!r.data||!r.data.length)pendencias.push("o item da ordem de compra não voltou para Comprado");
+    else{
+      const req=(D.purchase_requests||[]).find(x=>x.id===i.request_id);
+      if(req&&req.status==="Recebido"){
+        const r2=await sb.from("purchase_requests").update({status:"Comprado"}).eq("id",req.id).select("id");
+        if(r2.error||!r2.data||!r2.data.length)pendencias.push("a ordem de compra continua como Recebido");
+      }
+    }
+  }
+  if(links.separationItem){
+    const i=links.separationItem;
+    const r=await sb.from("separation_items")
+      .update({status:"Parcial",movement_id:null}).eq("id",i.id).select("id");
+    if(r.error||!r.data||!r.data.length)pendencias.push("o item da separação não voltou para separação parcial");
+    else{
+      const sep=(D.material_separations||[]).find(x=>x.id===i.separation_id);
+      if(sep&&sep.status==="Entregue"){
+        const r2=await sb.from("material_separations").update({status:"Separado"}).eq("id",sep.id).select("id");
+        if(r2.error||!r2.data||!r2.data.length)pendencias.push("a separação continua como Entregue");
+      }
+    }
+  }
+  if(links.epiDelivery){
+    const r=await sb.from("epi_deliveries").delete().eq("id",links.epiDelivery.id).select("id");
+    if(r.error||!r.data||!r.data.length)pendencias.push("a entrega/ficha de EPI não foi excluída do histórico");
+  }
+  await audit("excluir_movimentacao","movements",id,{
+    tipo:fresh.type,produto:mat?mat.description:"(item não cadastrado)",
+    codigo:mat?mat.code||"":"",quantidade:plan.qty,
+    data_lancamento:fresh.created_at,motivo:fresh.reason||"",
+    responsavel_lancamento:fresh.responsible||"",
+    saldo_antes:plan.current,saldo_apos:plan.newQty,
+    vinculos:[links.purchaseItem?"recebimento_compra":"",
+              links.separationItem?"separacao_obra":"",
+              links.epiDelivery?"entrega_epi":""].filter(Boolean),
+    pendencias});
+  await loadAll();
+  toast(pendencias.length
+    ?"Lançamento excluído e saldo estornado, mas ficou pendência: "+pendencias.join("; ")+". Ajuste manualmente."
+    :"Lançamento excluído e saldo estornado"+(mat?" para "+plan.newQty:"")+".");
 }
 /* Compatibilidade: chamada antiga abre o Estoque em Entradas e saídas. */
 function renderMovements(){estoqueSection="movements";view="estoque";renderEstoque()}
