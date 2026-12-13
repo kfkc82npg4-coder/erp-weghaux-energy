@@ -478,6 +478,12 @@ table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowr
 
 /* ---------- estoque simplificado estilo SAP (v1.4.0) ---------- */
 .sap-panel{padding:16px 18px}
+.estoque-sections{display:inline-flex;gap:4px;padding:4px;margin-bottom:14px;background:#e6edf5;border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
+.estoque-section-btn{border:0;background:transparent;color:var(--navy);font-weight:700;font-size:14px;padding:9px 18px;min-height:42px;border-radius:999px;cursor:pointer}
+.estoque-section-btn:hover{background:#d7e4f2}
+.estoque-section-btn.active{background:var(--navy);color:#fff}
+@media(max-width:700px){.estoque-sections{display:flex}.estoque-section-btn{flex:1 1 auto;padding:9px 10px}}
+@media print{.estoque-sections{display:none!important}}
 .sap-topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .sap-topbar .btn{min-height:42px;display:inline-flex;align-items:center}
 .sap-import{margin:0;cursor:pointer}
@@ -640,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
   </div>
 </section>
 
@@ -654,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
   </div>
 </section>
 
@@ -665,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">📲 Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.3</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.2</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.3</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -681,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -695,9 +701,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.6.2";
+const APP_VERSION="1.6.3";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.6.3",date:"13/12/2026",title:"Entradas e saídas dentro do Estoque",items:[
+    "Entradas e saídas agora dentro do Estoque: saiu do menu lateral e virou a alternância Itens | Entradas e saídas no topo da aba Estoque, com o histórico completo de movimentações, filtros, nova entrada/saída e relatórios para assinatura no mesmo lugar.",
+    "Acesso por aba simplificado: quem tem Estoque liberado vê itens e movimentações; quem tinha só Entradas e saídas liberado passa a ver o Estoque, sem precisar mexer no cadastro."
+  ]},
   {version:"1.6.2",date:"13/12/2026",title:"Ficha de entrega de EPI para imprimir",items:[
     "Ficha de entrega de EPI para imprimir e assinar no papel: ao registrar uma entrega, o sistema oferece \u201c🖨️ Imprimir ficha (PDF)\u201d na hora, e no histórico de entregas cada entrega tem o botão Ficha para reimprimir quando precisar — inclusive entregas antigas.",
     "Entrega com vários EPIs de uma vez: monte a lista item a item ou toque em \u201c＋ 1 de cada EPI (todos)\u201d para o kit completo com 1 de cada, ajuste quantidades, remova o que não for entregar e registre com uma assinatura só — a ficha impressa lista todos os itens entregues.",
@@ -814,6 +824,7 @@ function openVersionNews(){
 }
 renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
+let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
 let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Outros"];
@@ -1041,9 +1052,13 @@ function setupConnectivityListeners(){
    Orçamentos exige as duas coisas: aba marcada E autorização de
    preços (can_access_quotes). "Acesso e funções" é só do Adm e
    não entra na seleção. */
+/* v1.6.3: "Entradas e saídas" saiu do menu e das abas marcáveis —
+   vive dentro do Estoque (alternância Itens | Entradas e saídas).
+   Perfil antigo com "movements" gravado é normalizado para
+   "estoque" na leitura (normalizeAllowedModules), sem migração. */
 const MODULES=[
   ["dashboard","▦ Painel"],["estoque","📦 Estoque"],
-  ["movements","⇅ Entradas e saídas"],["employees","👥 Colaboradores"],
+  ["employees","👥 Colaboradores"],
   ["pcp","🏭 PCP / Produção"],["compras","🛒 Compras"],
   ["quotes","💰 Orçamentos"],["reports","📊 Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
@@ -1051,7 +1066,12 @@ const MODULE_LABEL=Object.fromEntries(MODULES.map(([k,l])=>[k,l.replace(/^\S+\s+
 let modulesSchemaMissing=false;
 function normalizeAllowedModules(list){
   if(!Array.isArray(list))return null;
-  return MODULE_KEYS.filter(k=>list.includes(k));
+  // Compatibilidade v1.6.3: "movements" (Entradas e saídas) gravado
+  // antes vira "estoque" — quem só tinha movimentações passa a ver
+  // o Estoque inteiro (itens + entradas/saídas).
+  const keys=list.includes("movements")&&!list.includes("estoque")
+    ?[...list,"estoque"]:list;
+  return MODULE_KEYS.filter(k=>keys.includes(k));
 }
 function isApprovedForModules(p){
   return !!p&&(!p.access_status||p.access_status==="Aprovado");
@@ -1080,6 +1100,7 @@ function selectedModulesForAdminForm(p){
   return p.access_status==="Pendente"?["estoque"]:MODULE_KEYS.slice();
 }
 function canAccessModule(key,p){
+  if(key==="movements")key="estoque"; // v1.6.3: movimentações dentro do Estoque
   if(key==="admin"){
     if(offlineMode)return false;
     const prof=p===undefined?profile:p;
@@ -1092,25 +1113,25 @@ function firstAllowedModule(p){
 }
 function resolveAllowedView(requested,p){
   let v=requested;
-  if(v==="materials"||v==="epis"||v==="tools")v="estoque";
+  if(v==="materials"||v==="epis"||v==="tools"||v==="movements")v="estoque";
   if(canAccessModule(v,p))return v;
   return firstAllowedModule(p);
 }
 function dashboardSectionsForProfile(p){
   return{
     estoque:canAccessModule("estoque",p),
-    movements:canAccessModule("movements",p),
+    movements:canAccessModule("estoque",p),
     employees:canAccessModule("employees",p),
     pcp:canAccessModule("pcp",p),
     compras:canAccessModule("compras",p)
   };
 }
 const TABLE_MODULES={
-  materials:["estoque","movements","compras","reports","pcp"],
-  tools:["estoque","movements","compras","reports","pcp"],
-  employees:["employees","estoque","movements","reports"],
+  materials:["estoque","compras","reports","pcp"],
+  tools:["estoque","compras","reports","pcp"],
+  employees:["employees","estoque","reports"],
   epi_deliveries:["estoque","employees","reports"],
-  movements:["movements","estoque","reports","compras"],
+  movements:["estoque","reports","compras"],
   tool_loans:["estoque"],
   production_orders:["pcp","quotes"],
   production_items:["pcp"],
@@ -1351,13 +1372,16 @@ function buildNav(){
 }
 function go(v){
   // Abas antigas (Materiais/EPIs/Ferramentas) agora vivem dentro do Estoque.
-  if(v==="materials"){estoqueFilter="materiais";v="estoque"}
-  else if(v==="epis"){estoqueFilter="epis";v="estoque"}
-  else if(v==="tools"){estoqueFilter="ferramentas";v="estoque"}
+  if(v==="materials"){estoqueFilter="materiais";estoqueSection="itens";v="estoque"}
+  else if(v==="epis"){estoqueFilter="epis";estoqueSection="itens";v="estoque"}
+  else if(v==="tools"){estoqueFilter="ferramentas";estoqueSection="itens";v="estoque"}
+  // v1.6.3: atalho antigo de Entradas e saídas abre o Estoque já
+  // na visão de movimentações.
+  else if(v==="movements"){estoqueSection="movements";v="estoque"}
   const allowed=resolveAllowedView(v);
   if(!allowed){view="dashboard";$("sidebar").classList.remove("open");render();return}
   if(allowed!==v)toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
-  view=allowed;if(view==="estoque")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
+  view=allowed;if(view==="estoque"&&estoqueSection==="itens")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
 }
 function renderWaitingModules(){
   $("pageTitle").textContent="Aguardando liberação";
@@ -1384,12 +1408,13 @@ function render(){
     view=allowed;
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
-  const titles={dashboard:"Painel",estoque:"Estoque",movements:"Entradas e saídas",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:"Materiais, EPIs e ferramentas em uma aba só",movements:"Controle de entradas e saídas do almoxarifado",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const inMovements=view==="estoque"&&estoqueSection==="movements";
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Estoque",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
-  ({dashboard:renderDashboard,estoque:renderEstoque,movements:renderMovements,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,estoque:renderEstoque,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -1426,7 +1451,8 @@ function renderDashboard(){
   if(sec.movements){
     const movTable=list=>list.length?`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Responsável</th></tr>${list.map(m=>`<tr><td>${fmtDT(m.created_at)}</td><td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.responsible||"-")}</td></tr>`).join("")}</table>`:'<p class="muted">Nenhum registro ainda.</p>';
     h+=`<div class="grid2"><div class="panel"><h2>Últimas entradas</h2>${movTable(D.movements.filter(m=>m.type==="entrada").slice(0,8))}</div>
-        <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>`;
+        <div class="panel"><h2>Últimas saídas</h2>${movTable(D.movements.filter(m=>m.type==="saida").slice(0,8))}</div></div>
+        <div style="margin:-4px 0 16px"><button type="button" class="btn sec small" onclick="go('movements')">⇅ Ver entradas e saídas no Estoque</button></div>`;
   }
   if(!cards.length&&!sec.pcp&&!sec.compras&&!sec.movements)
     h+=`<div class="panel"><h2>Painel</h2><p class="muted">Suas abas liberadas estão no menu ao lado. Se precisar de outra aba, fale com o Administrador.</p></div>`;
@@ -1662,7 +1688,7 @@ function estoqueFocusSearch(){
   el.focus();const v=el.value;el.setSelectionRange(v.length,v.length);
 }
 document.addEventListener("keydown",e=>{
-  if(view!=="estoque")return;
+  if(view!=="estoque"||estoqueSection!=="itens")return;
   if($("modalWrap")&&$("modalWrap").style.display==="flex")return;
   if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==="k"){e.preventDefault();estoqueFocusSearch();return}
   if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&!document.activeElement?.isContentEditable){
@@ -1880,7 +1906,22 @@ function estoqueRefresh(){
   const r=$("estoqueResults");if(r)r.innerHTML=estoqueResultsHtml(items);
   const x=$("estoqueExtras");if(x)x.innerHTML=estoqueExtrasHtml();
 }
+/* v1.6.3: alternância Itens | Entradas e saídas dentro do Estoque. */
+function estoqueSectionTabsHtml(){
+  const btn=(key,label)=>`<button type="button" class="estoque-section-btn${estoqueSection===key?" active":""}" aria-pressed="${estoqueSection===key}" onclick="estoqueSetSection('${key}')">${label}</button>`;
+  return `<div class="estoque-sections" role="group" aria-label="Visão do Estoque">${btn("itens","📦 Itens")}${btn("movements","⇅ Entradas e saídas")}</div>`;
+}
+function estoqueSetSection(section){
+  estoqueSection=section==="movements"?"movements":"itens";
+  view="estoque";
+  if(estoqueSection==="itens")estoqueAutoFocus=true;
+  render();
+}
 function renderEstoque(){
+  if(estoqueSection==="movements"){
+    $("view").innerHTML=estoqueSectionTabsHtml()+movementsPanelHtml();
+    return;
+  }
   const items=estoqueAllItems();
   const epis=items.filter(it=>it.typeKey==="epis");
   const totalQty=items.reduce((s,it)=>s+it.saldo,0);
@@ -1890,7 +1931,7 @@ function renderEstoque(){
   const loaned=D.tool_loans.filter(l=>l.status==="Emprestada").length;
   const queue=canWrite()&&uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
-  let h=`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
+  let h=estoqueSectionTabsHtml()+`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
     <div class="sap-topbar">
       ${writeBtn("+ Novo item","newStockItemForm()")}
       ${canWrite()?`<label class="btn sec sap-import">📥 Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
@@ -2864,9 +2905,9 @@ function initSig(){
 function clearSig(){const c=$("sig");sigCtx.clearRect(0,0,c.width,c.height)}
 
 /* ---------- movimentações ---------- */
-function renderMovements(){
+function movementsPanelHtml(){
   const list=D.movements;
-  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+  return `<div class="panel"><div class="toolbar">
     <input placeholder="Filtrar por produto, colaborador, setor ou responsável..." oninput="filterTable2(this.value,'movTable')">
     ${writeBtn("+ Nova entrada","movementForm('entrada')")}
     ${canWrite()?'<button class="btn" onclick="movementForm(\'saida\')">+ Nova saída</button>':""}
@@ -2883,6 +2924,8 @@ function renderMovements(){
   <td><button class="btn sec small" onclick="movementReceiptAsk('${m.id}')">🖨 Assinatura</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma movimentação registrada.</p>'}</div>`;
 }
+/* Compatibilidade: chamada antiga abre o Estoque em Entradas e saídas. */
+function renderMovements(){estoqueSection="movements";view="estoque";renderEstoque()}
 function movementForm(type,preselectMaterialId){
   if(!D.materials.length){toast("Cadastre um material primeiro.");return}
   const isIn=type==="entrada";
@@ -7401,7 +7444,7 @@ function uniOpenResult(id){
   }else{
     matImport=entry.payload.data;
     // Material/EPI importado cai na aba Estoque, já no filtro do tipo certo.
-    estoqueFilter=matImport.onlyEpi?"epis":(matImport.items.some(i=>i._type!=="material")?"todos":"materiais");view="estoque";render();
+    estoqueFilter=matImport.onlyEpi?"epis":(matImport.items.some(i=>i._type!=="material")?"todos":"materiais");estoqueSection="itens";view="estoque";render();
     renderMaterialImportReview();
   }
   entry._confSnapshot=uniDomState();
