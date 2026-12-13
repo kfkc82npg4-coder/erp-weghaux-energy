@@ -472,6 +472,7 @@ table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowr
 .badge.tipo-material{background:#e0ecfa;color:#0e4d8f}
 .badge.tipo-epi{background:#fef3c7;color:#92400e}
 .badge.tipo-ferramenta{background:#e6f4ea;color:#166534}
+.badge.tipo-parte{background:#ede9fe;color:#5b21b6}
 .new-item-choices{display:grid;gap:10px;margin-top:6px}
 .new-item-choices .btn{text-align:left;min-height:52px}
 @media(max-width:700px){.seg{display:flex;width:100%}.seg button{flex:1 1 40%}}
@@ -700,7 +701,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.7</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
   </div>
 </section>
 
@@ -714,7 +715,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.7</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
   </div>
 </section>
 
@@ -725,12 +726,12 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.7</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.8</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.7</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.8</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -741,7 +742,7 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.7</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.8</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -755,9 +756,16 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.7";
+const APP_VERSION="1.7.8";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.8",date:"13/12/2026",title:"Estoque: nova aba Partes e peças",items:[
+    "Estoque: nova aba Partes e peças. O filtro do Estoque agora é Todos, Materiais, EPIs, Ferramentas e Partes e peças, com contagem, busca, rua, saldo, mínimo, ordenação e paginação iguais aos outros tipos.",
+    "Item de LF (como o Eixo Isolador) entra como parte/peça: o relatório de compra gerado da LF marca o item como Partes e peças e, ao receber a compra, ele é cadastrado no Estoque nessa categoria, com desenho e centro de custo nas observações. Cadastro manual também tem a opção Partes e peças no Novo item, e planilha importada com categoria Partes e peças (ou peça/peças) classifica certo na conferência.",
+    "O código da parte/peça é o número do desenho (ex.: Eixo Isolador, código 112.123.000): cadastro, importação e LF usam o desenho como código quando houver, a busca acha pelo desenho e o mesmo desenho não duplica — soma/atualiza o item existente. Sem desenho, o código manual continua valendo, sem travar.",
+    "Parte/peça nasce com localização Contêiner (é onde elas ficam), editável para detalhar Contêiner 1, prateleira etc.; o filtro de rua acha Contêiner e localização já preenchida na mão não é sobrescrita.",
+    "Parte/peça movimenta por entrada e saída normal, é conferida na lista de separação de obra antes de gerar compra e não entra em entrega de EPI nem em empréstimo de ferramenta. O Painel ganhou o contador de partes e peças cadastradas, sem dupla contagem no total."
+  ]},
   {version:"1.7.7",date:"13/12/2026",title:"Parceiros: lista limpa e horizontal, endereço resumido",items:[
     "Parceiros: lista limpa e horizontal, endereço resumido. Vale para todos os parceiros, atuais e futuros: as observações não são mais despejadas na lista — sob o nome aparece só o endereço resumido (rua, número, cidade e CEP, quando cadastrado nas observações) e o texto completo fica no botão Detalhes de cada parceiro ou no Editar.",
     "No PC, a lista é uma tabela horizontal enxuta (parceiro e tipo, CNPJ, contato, telefone/WhatsApp, e-mail, cidade e ações) cabendo na tela, sem rolagem lateral. No celular, cada parceiro vira um card limpo, sem texto gigante. A busca continua encontrando também pelo texto das observações, e nenhum dado cadastrado foi apagado ou encurtado — mudou só a forma de mostrar."
@@ -918,7 +926,7 @@ let sb=null, currentUser=null, profile=null, view="dashboard";
 let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
 let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[]};
-const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Outros"];
+const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Partes e peças","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0);
@@ -1523,7 +1531,7 @@ function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
   const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Estoque",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Estoque · controle de entradas e saídas do almoxarifado":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
@@ -1539,14 +1547,14 @@ function renderDashboard(){
   // Painel só mostra card/alerta de módulo liberado para a pessoa:
   // quem só tem Estoque e Compras não vê PCP, Orçamentos etc.
   const sec=dashboardSectionsForProfile(profile);
-  const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m));
+  const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m)), partes=mats.filter(m=>isPartMaterial(m));
   const low=mats.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
   const out=mats.filter(m=>num(m.quantity)<=0);
   const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
   const totalQty=mats.reduce((s,m)=>s+num(m.quantity),0);
   const cards=[];
   if(sec.estoque)cards.push([mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],
-    [low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"]);
+    [low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"],[partes.length,"Partes e peças cadastradas"]);
   if(sec.estoque||sec.employees)cards.push([D.epi_deliveries.length,"Entregas de EPI"]);
   let h=uniPanelHtml("dashboard");
   if(cards.length)h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
@@ -1744,8 +1752,8 @@ function estoqueSituacaoOf(it){
 function estoqueAllItems(){
   const items=[];
   D.materials.forEach(m=>{
-    const epi=isEpiMaterial(m);
-    const it={kind:"material",typeKey:epi?"epis":"materiais",typeLabel:epi?"EPI":"Material",
+    const epi=isEpiMaterial(m),parte=!epi&&isPartMaterial(m);
+    const it={kind:"material",typeKey:epi?"epis":parte?"partes":"materiais",typeLabel:epi?"EPI":parte?"Parte/peça":"Material",
       id:m.id,code:m.code||"",description:m.description||"",category:m.category||"",
       rua:ruaOf(m),ruaKey:ruaKey(m),saldo:num(m.quantity),minimo:num(m.min_stock),
       unit:m.unit||"",raw:m};
@@ -1849,10 +1857,10 @@ function estoqueShowMenu(btn,items,extraHtml){
 function estoqueMenuPick(idx){const fn=estoqueMenuActions[idx];estoqueCloseMenu();if(fn)fn()}
 function estoqueItemMenu(btn,kind,id){
   const it=estoqueAllItems().find(x=>x.kind===kind&&x.id===id);if(!it)return;
-  const epi=it.typeKey==="epis",tool=kind==="tool";
+  const epi=it.typeKey==="epis",parte=it.typeKey==="partes",tool=kind==="tool";
   const items=[{label:"Ver detalhes",fn:()=>tool?toolDetail(id):materialDetail(id)}];
   if(canWrite()){
-    items.push({label:"Editar",fn:()=>tool?toolForm(id):materialForm(id,epi)});
+    items.push({label:"Editar",fn:()=>tool?toolForm(id):materialForm(id,epi?true:parte?"parte":false)});
     items.push({label:"Quantidade",fn:()=>adjustStockQuantity(tool?"tool":"material",id)});
     items.push({label:"Rua",fn:()=>adjustStockRua(tool?"tool":"material",id)});
     if(!tool&&!epi)items.push({label:"Entrada",fn:()=>movementForm("entrada",id)});
@@ -1880,6 +1888,17 @@ function ruaOf(item){return String(item&&item.location||"").trim()}
 function ruaKey(item){return ruaOf(item).toLowerCase()||"__sem_rua__"}
 function ruaBadge(item){const r=ruaOf(item);return r?`<span class="badge">${esc(r)}</span>`:'<span class="badge low">Sem rua</span>'}
 function isEpiMaterial(m){return m.category==="EPIs"||/^epi\b/i.test(String(m.category||""))}
+const PART_CATEGORY="Partes e peças";
+/* Parte/peça é material com categoria própria (v1.7.8): item de LF
+   (ex.: Eixo Isolador) mora aqui, sem tabela nem schema novos. */
+function drawingFromText(v){
+  const m=String(v||"").match(/desenho\s*[:nº°]*\s*([0-9][0-9A-Za-z.\-\/]*[0-9A-Za-z])/i);
+  return m?m[1].replace(/\.+$/,""):"";
+}
+function isPartMaterial(m){
+  const n=estoqueNorm((m&&m.category)||"");
+  return ["partes e pecas","parte e peca","partes","pecas","parte","peca"].includes(n);
+}
 function caBadge(m){
   const d=daysUntil(m.ca_validity);
   if(d===null)return "";
@@ -1895,11 +1914,12 @@ function toolStatusBadge(t){
 function newStockItemForm(){
   if(!canWrite()){toast(readOnlyMsg());return}
   openModal(`<h2>Novo item de estoque</h2>
-  <p class="muted">Escolha o tipo do item. Material, EPI e ferramenta ficam todos na aba Estoque.</p>
+  <p class="muted">Escolha o tipo do item. Material, EPI, ferramenta e partes e peças ficam todos na aba Estoque.</p>
   <div class="new-item-choices">
     <button type="button" class="btn" onclick="materialForm(null,false)">Material — matéria-prima, consumível, manutenção...</button>
     <button type="button" class="btn" onclick="materialForm(null,true)">EPI — com CA, validade e entrega assinada</button>
     <button type="button" class="btn" onclick="toolForm(null)">Ferramenta — com empréstimo e devolução</button>
+    <button type="button" class="btn" onclick="materialForm(null,'parte')">Partes e peças — item de LF, com desenho e centro de custo</button>
   </div>`);
   modalDirtyFlag=false;
 }
@@ -1930,13 +1950,13 @@ async function adjustStockRua(kind,id){
   await loadAll();toast(rua?"Rua atualizada: "+rua:"Rua limpa.");
 }
 function estoqueFiltersHtml(items){
-  const counts={todos:items.length,materiais:0,epis:0,ferramentas:0};
+  const counts={todos:items.length,materiais:0,epis:0,ferramentas:0,partes:0};
   items.forEach(it=>counts[it.typeKey]++);
   const base=estoqueFilterItems(items,{type:estoqueFilter,query:estoqueQuery,rua:estoqueRuaFilter,situacao:"todas"});
   const sit={em:0,sem:0,abaixo:0};
   base.forEach(it=>{const s=estoqueSituacaoOf(it);if(s!=="sem")sit.em++;if(s==="sem")sit.sem++;if(s==="abaixo")sit.abaixo++});
   const chip=(active,label,onclick)=>`<button type="button" class="chip${active?" active":""}" aria-pressed="${active}" onclick="${onclick}">${label}</button>`;
-  const typeChips=[["todos","Todos"],["materiais","Materiais"],["epis","EPIs"],["ferramentas","Ferramentas"]]
+  const typeChips=[["todos","Todos"],["materiais","Materiais"],["epis","EPIs"],["ferramentas","Ferramentas"],["partes","Partes e peças"]]
     .map(([k,l])=>chip(estoqueFilter===k,`${l} (${counts[k]})`,`estoqueSetFilter('${k}')`)).join("");
   const sitChips=[["em","Em estoque"],["sem","Sem estoque"],["abaixo","Abaixo do mínimo"]]
     .map(([k,l])=>chip(estoqueSituacao===k,`${l} (${sit[k]})`,`estoqueSetSituacao('${k}')`)).join("");
@@ -1959,12 +1979,14 @@ function estoqueSaldoHtml(it){
   return `<span class="sap-saldo${bad?" bad":low?" low":""}">${it.saldo}</span>${extra}`;
 }
 function estoqueRowHtml(it,showPrices){
-  const m=it.raw,epi=it.typeKey==="epis",tool=it.kind==="tool";
+  const m=it.raw,epi=it.typeKey==="epis",parte=it.typeKey==="partes",tool=it.kind==="tool";
   const sub=tool
     ? [esc(m.condition||""),toolStatusBadge(m)].filter(Boolean).join(" · ")
     : epi
       ? `CA ${esc(m.ca||"-")} · validade ${fmtD(m.ca_validity)}${caBadge(m)}${m.size?" · tam. "+esc(m.size):""}`
-      : [esc(it.category),esc(m.brand||m.manufacturer||"")].filter(Boolean).join(" · ");
+      : parte
+        ? [esc(it.category),esc(m.brand||m.manufacturer||""),esc(m.notes||"")].filter(Boolean).join(" · ")
+        : [esc(it.category),esc(m.brand||m.manufacturer||"")].filter(Boolean).join(" · ");
   let primary="";
   if(canWrite()){
     primary=tool?`<button class="btn sec small" onclick="loanForm('${it.id}')">Emprestar</button>`
@@ -1976,7 +1998,7 @@ function estoqueRowHtml(it,showPrices){
   return `<tr>
     <td data-label="Código" class="sap-code">${esc(it.code||"-")}</td>
     <td data-label="Item"><div class="sap-item">${m.photo_url?`<img class="thumb sap-thumb" src="${m.photo_url}" alt="">`:""}<div><b>${esc(it.description)}</b>${sub?`<div class="sap-sub">${sub}</div>`:""}</div></div></td>
-    <td data-label="Tipo"><span class="badge tipo-${epi?"epi":tool?"ferramenta":"material"}">${it.typeLabel}</span></td>
+    <td data-label="Tipo"><span class="badge tipo-${epi?"epi":tool?"ferramenta":parte?"parte":"material"}">${it.typeLabel}</span></td>
     <td data-label="Rua">${ruaBadge(m)}</td>
     <td data-label="Saldo" class="sap-num">${estoqueSaldoHtml(it)}</td>
     <td data-label="Mínimo" class="sap-num">${it.minimo==null?"—":it.minimo}</td>
@@ -2057,7 +2079,7 @@ function renderEstoque(){
       ${writeBtn("+ Novo item","newStockItemForm()")}
       ${canWrite()?`<label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
       <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
-      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra como estoque, material/EPI/ferramenta separados automaticamente. Nada é salvo sem conferir.</span>`:""}
+      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra como estoque, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
     </div>
     ${queue}
     <div class="sap-strip" aria-label="Indicadores do estoque">
@@ -2128,11 +2150,14 @@ function materialDetail(id){
   </table><p>${esc(m.notes||"")}</p>
   <button class="btn sec" onclick="closeModal()">Fechar</button>`);
 }
-function materialForm(id,onlyEpi){
-  const m=id?matById(id):{category:onlyEpi?"EPIs":"Outros",unit:"un",quantity:0,min_stock:0};
-  openModal(`<h2>${id?"Editar":"Novo"} ${onlyEpi?"EPI":"material"}</h2>
+function materialForm(id,mode){
+  const onlyEpi=mode===true||mode==="epi";
+  const onlyParte=mode==="parte"||mode==="partes";
+  const m=id?matById(id):{category:onlyEpi?"EPIs":onlyParte?PART_CATEGORY:"Outros",unit:"un",quantity:0,min_stock:0,location:onlyParte?"Contêiner":""};
+  const isParte=onlyParte||(id&&isPartMaterial(m));
+  openModal(`<h2>${id?"Editar":"Novo"} ${onlyEpi?"EPI":isParte?"parte/peça":"material"}</h2>
   <form id="f"><div class="grid2">
-  ${field("Código interno","code","text",m.code||"","required")}
+  ${field(isParte?"Código (número do desenho)":"Código interno","code","text",m.code||"",isParte?'placeholder="Ex.: 112.123.000"':"required")}
   ${field("Descrição","description","text",m.description||"","required")}
   ${field("Categoria","category","select",options(CATS,m.category))}
   ${field("Unidade de medida","unit","text",m.unit||"un")}
@@ -2143,18 +2168,35 @@ function materialForm(id,onlyEpi){
   ${field("Marca","brand","text",m.brand||"")}
   ${canSeePrices()?field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"'):""}
   </div>
-  <h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
+  ${isParte?'<p class="muted">Parte/peça de LF: localização já vem Contêiner (edite para Contêiner 1, prateleira etc. se quiser detalhar). Anote desenho, centro de custo e equipamento nas observações. Movimenta por entrada e saída normal; não entra em entrega de EPI nem em empréstimo de ferramenta.</p>':`<h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
   ${field("CA (Certificado de Aprovação)","ca","text",m.ca||"")}
   ${field("Fabricante","manufacturer","text",m.manufacturer||"")}
   ${field("Tamanho","size","text",m.size||"")}
   ${field("Validade do CA","ca_validity","date",m.ca_validity||"")}
   ${field("Validade do produto","product_validity","date",m.product_validity||"")}
-  </div>
+  </div>`}
   ${photoField(m.photo_url)}
-  ${field("Observações","notes","textarea",m.notes||"")}
+  ${field(isParte?"Observações (desenho, centro de custo, equipamento)":"Observações","notes","textarea",m.notes||"")}
   <div style="display:flex;gap:10px"><button class="btn">Salvar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async e=>{
     e.preventDefault();let o=formData(e.target);
+    if(isParte||o.category===PART_CATEGORY){
+      // Código da parte/peça é o número do desenho (v1.7.8).
+      const desenho=drawingFromText(o.notes);
+      if(!o.code&&desenho)o.code=desenho;
+      if(o.code&&desenho&&o.code!==desenho&&!/desenho/i.test(o.notes||""))o.notes=(o.notes?o.notes+" · ":"")+"Desenho "+desenho;
+      if(!o.code){toast("Informe o código da parte/peça — de preferência o número do desenho.");return}
+      const dup=!id?D.materials.find(x=>estoqueNorm(x.code)===estoqueNorm(o.code)):null;
+      if(dup){
+        if(!confirm("Já existe item com o código/desenho "+o.code+": "+dup.description+" (saldo "+num(dup.quantity)+").\n\nOK = somar a quantidade neste item existente (sem duplicar). Cancelar = voltar e revisar."))return;
+        const qty=num(dup.quantity)+num(o.quantity);
+        const {error}=await sb.from("materials").update({quantity:qty,...(o.location&&o.location!=="Contêiner"?{location:o.location}:!dup.location?{location:"Contêiner"}:{})}).eq("id",dup.id);
+        if(error){toast("Erro: "+error.message);return}
+        await audit("somar_parte_peca","materials",dup.id,{item:dup.description,codigo:o.code,quantidade:qty});
+        closeModal();await loadAll();toast("Quantidade somada em "+dup.description+" ("+o.code+"). Saldo agora: "+qty+".");
+        return;
+      }
+    }
     o=cleanNums(o,["quantity","min_stock","unit_value"]);if(!canSeePrices())o.unit_value=m.unit_value??null;o=cleanDates(o,["ca_validity","product_validity"]);
     o=await applyPhoto(e.target,o,m.photo_url);
     await saveRow("materials",o,id,o.description);
@@ -2162,10 +2204,11 @@ function materialForm(id,onlyEpi){
 }
 /* ---------- importar materiais: planilha e nota fiscal ---------- */
 let matImport=null;
-const IMPORT_FIELDS=["code","description","category","unit","quantity","min_stock","location","supplier","brand","unit_value","notes","ca","size","family","control_type","patrimony","model","status_item","original_description","acquisition_date"];
+const IMPORT_FIELDS=["code","description","drawing_number","category","unit","quantity","min_stock","location","supplier","brand","unit_value","notes","ca","size","family","control_type","patrimony","model","status_item","original_description","acquisition_date"];
 const IMPORT_HEADER_ALIASES={
   code:["codigo","cod","codigo interno","cod produto","codigo produto","cprod","referencia","sku","codigo material","codigo rastreio erp","codigo rastreio"],
   description:["descricao","material","produto","descricao material","descricao do material","nome","item","xprod","denominacao","descricao produto","descricao padronizada"],
+  drawing_number:["desenho","n desenho","numero desenho","desenho numero","num desenho"],
   category:["categoria","grupo","tipo"],
   unit:["unidade","un","und","ucom","unidade medida"],
   quantity:["quantidade","qtd","qtde","estoque","saldo","quantidade atual","qcom","qtd ref","quantidade ref"],
@@ -2202,7 +2245,7 @@ function importCategory(v,onlyEpi){
   const n=importNormHeader(raw);
   const found=CATS.find(c=>importNormHeader(c)===n);
   if(found)return {category:found,warning:""};
-  const syn={"epi":"EPIs","epis":"EPIs","equipamento de protecao":"EPIs","materia prima":"Matéria-prima","consumivel":"Consumíveis","consumiveis":"Consumíveis","manutencao":"Materiais de manutenção","escritorio":"Materiais de escritório","ferramenta":"Ferramentas","epc":"EPCs","epcs":"EPCs"};
+  const syn={"partes e pecas":PART_CATEGORY,"parte e peca":PART_CATEGORY,"partes":PART_CATEGORY,"pecas":PART_CATEGORY,"parte":PART_CATEGORY,"peca":PART_CATEGORY,"epi":"EPIs","epis":"EPIs","equipamento de protecao":"EPIs","materia prima":"Matéria-prima","consumivel":"Consumíveis","consumiveis":"Consumíveis","manutencao":"Materiais de manutenção","escritorio":"Materiais de escritório","ferramenta":"Ferramentas","epc":"EPCs","epcs":"EPCs"};
   if(syn[n])return {category:syn[n],warning:""};
   // Categoria da planilha padronizada é mantida como veio (ex.: Fixadores
   // e Ferragens, EPI / Uniformes) em vez de cair em Outros.
@@ -2229,8 +2272,10 @@ function importItemType(raw,onlyEpiHint){
     if(/\b(robo|robos|painel|paineis|maquina|bomba|aspirador|furadeira|lixadeira|martelete|gerador|compressor)\b/.test(desc))return "ferramenta";
     return "material";
   }
+  if(control.includes("parte")||control.includes("peca"))return "parte";
   const cat=importCategory(catRaw,false);
   const explicitCat=catRaw&&!cat.warning?cat.category:"";
+  if(explicitCat===PART_CATEGORY)return "parte";
   if(explicitCat==="EPIs"||catNorm.startsWith("epi"))return "epi";
   if(String(raw.ca??"").trim())return "epi";
   if(explicitCat)return "material";
@@ -2241,8 +2286,9 @@ function importItemType(raw,onlyEpiHint){
   return onlyEpiHint?"epi":"material";
 }
 function normalizeImportItem(raw,onlyEpi){
-  const type=["epi","material","ferramenta"].includes(raw._type)?raw._type:importItemType(raw,onlyEpi);
+  let type=["epi","material","ferramenta","parte"].includes(raw._type)?raw._type:importItemType(raw,onlyEpi);
   const cat=importCategory(raw.category,false);
+  if(type==="material"&&cat.category===PART_CATEGORY)type="parte";
   const extraNotes=[
     String(raw.status_item??"").trim()?"Status: "+String(raw.status_item).trim():"",
     String(raw.patrimony??"").trim()?"Nº Patrimônio: "+String(raw.patrimony).trim():"",
@@ -2258,7 +2304,7 @@ function normalizeImportItem(raw,onlyEpi){
     _type:type,
     code:String(raw.code??"").trim(),
     description:String(raw.description??"").trim(),
-    category:type==="epi"?(cat.category&&/^epi\b/i.test(cat.category)?cat.category:"EPIs"):(cat.category==="EPIs"?"Outros":cat.category),
+    category:type==="epi"?(cat.category&&/^epi\b/i.test(cat.category)?cat.category:"EPIs"):type==="parte"?PART_CATEGORY:(cat.category==="EPIs"?"Outros":cat.category),
     unit:String(raw.unit??"").trim()||"un",
     quantity:importNumber(raw.quantity),
     min_stock:importNumber(raw.min_stock),
@@ -2276,6 +2322,16 @@ function normalizeImportItem(raw,onlyEpi){
     acquisition_date:String(raw.acquisition_date??"").trim(),
     _warning:cat.warning||raw._warning||""
   };
+  if(type==="parte"){
+    const desenho=String(raw.drawing_number??"").trim()||drawingFromText(item.notes)||drawingFromText(item.description);
+    if(desenho){
+      if(item.code&&item.code!==desenho&&!item.notes.includes(item.code))
+        item.notes=[item.notes,"Código original: "+item.code].filter(Boolean).join(" · ");
+      item.code=desenho;
+      if(!/desenho/i.test(item.notes))item.notes=[item.notes,"Desenho "+desenho].filter(Boolean).join(" · ");
+    }
+    if(!item.location)item.location="Contêiner";
+  }
   if(item.quantity==null)item.quantity=0;
   if(item.min_stock==null)item.min_stock=0;
   return item;
@@ -2506,7 +2562,7 @@ function collectMaterialImport(){
         unit:g("imp-unit"),quantity:g("imp-quantity"),min_stock:g("imp-min_stock"),
         location:g("imp-location"),supplier:g("imp-supplier"),brand:g("imp-brand"),
         unit_value:canSeePrices()?g("imp-unit_value"):prev.unit_value,
-        notes:g("imp-notes"),ca:g("imp-ca"),size:g("imp-size"),family:prev.family||"",control_type:prev.control_type||"",patrimony:prev.patrimony||"",model:prev.model||"",status_item:prev.status_item||"",original_description:prev.original_description||"",acquisition_date:prev.acquisition_date||"",_warning:prev._warning||""
+        notes:g("imp-notes"),drawing_number:prev.drawing_number||"",ca:g("imp-ca"),size:g("imp-size"),family:prev.family||"",control_type:prev.control_type||"",patrimony:prev.patrimony||"",model:prev.model||"",status_item:prev.status_item||"",original_description:prev.original_description||"",acquisition_date:prev.acquisition_date||"",_warning:prev._warning||""
       },matImport.onlyEpi)};
     }).sort((a,b)=>a.idx-b.idx).map(x=>x.item);
     matImport.onlyEpi=matImport.items.length>0&&matImport.items.every(i=>i._type==="epi");
@@ -2521,10 +2577,11 @@ function renderMaterialImportReview(){
   const errCount=m.items.filter(i=>importItemErrors(i).length).length;
   const epiCount=m.items.filter(i=>i._type==="epi").length;
   const toolCount=m.items.filter(i=>i._type==="ferramenta").length;
-  const matCount=m.items.length-epiCount-toolCount;
+  const parteCount=m.items.filter(i=>i._type==="parte").length;
+  const matCount=m.items.length-epiCount-toolCount-parteCount;
   const head=`<h2>Conferir importação — ${esc(m.meta.source)}</h2>
   <p class="muted">Arquivo: <b>${esc(m.meta.fileName||"")}</b>${m.meta.supplier?" · Fornecedor: <b>"+esc(m.meta.supplier)+"</b>":""}${m.meta.invoiceNumber?" · NF-e <b>"+esc(m.meta.invoiceNumber)+"</b>":""}${m.meta.invoiceDate?" · "+fmtD(m.meta.invoiceDate):""}<br>
-  ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b>, <b>${epiCount} EPI(s)</b> e <b>${toolCount} ferramenta(s)</b>, separados automaticamente. Quantidade de cada item é editável aqui e depois no Estoque (botão Quantidade)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
+  ${m.items.length} item(ns) lido(s) — <b>${matCount} material(is)</b>, <b>${epiCount} EPI(s)</b>, <b>${toolCount} ferramenta(s)</b> e <b>${parteCount} parte(s)/peça(s)</b>, separados automaticamente. Quantidade de cada item é editável aqui e depois no Estoque (botão Quantidade)${dupCount?" · "+dupCount+" com código já cadastrado":""}${errCount?" · <b>"+errCount+" com erro para corrigir/remover</b>":""}. Nada é salvo antes de confirmar.</p>
   ${m.kind==="invoice"?'<div class="alert">Nota fiscal em PDF pode exigir ajuste manual conforme o layout do DANFE. O XML da NF-e é a leitura mais confiável.</div>':""}
   ${!m.items.length?'<div class="alert"><b>Nenhum item identificado.</b> Confira o arquivo. Para nota fiscal, prefira o XML da NF-e; para planilha, use o modelo baixado na aba.</div>':""}
   <form id="importForm">
@@ -2533,9 +2590,9 @@ function renderMaterialImportReview(){
     ${m.kind==="invoice"?`<div class="field"><label>Estoque</label><label style="font-weight:400"><input type="checkbox" id="impStockEntry" style="width:auto" ${m.stockEntry?"checked":""}> Lançar entrada no estoque ao salvar</label></div>`:""}
   </div>`;
   const cardHtml=(item,idx)=>{
-    const errs=importItemErrors(item),dup=importDuplicateOf(item),isEpi=item._type==="epi",isTool=item._type==="ferramenta";
+    const errs=importItemErrors(item),dup=importDuplicateOf(item),isEpi=item._type==="epi",isTool=item._type==="ferramenta",isParte=item._type==="parte";
     return `<div class="import-card import-row ${errs.length?"has-error":""}" data-idx="${idx}">
-    <div class="import-card-head"><div class="lf-item-title"><span class="badge ${isEpi?"tipo-epi":isTool?"tipo-ferramenta":"tipo-material"}">${isEpi?"EPI":isTool?"Ferramenta":"Material"}</span> ${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
+    <div class="import-card-head"><div class="lf-item-title"><span class="badge ${isEpi?"tipo-epi":isTool?"tipo-ferramenta":isParte?"tipo-parte":"tipo-material"}">${isEpi?"EPI":isTool?"Ferramenta":isParte?"Parte/peça":"Material"}</span> ${esc(item.code||"sem código")} · ${esc(item.description||"sem descrição")}</div>
     <span class="lf-item-qty">${item.quantity??0} ${esc(item.unit||"un")}</span></div>
     ${dup?`<div style="margin-top:6px"><span class="badge low">código já cadastrado</span> <span class="muted">${esc(dup.description)} · estoque atual ${num(dup.quantity)} ${esc(dup.unit||"")}</span></div>`:""}
     ${item._warning?`<div class="import-error">${esc(item._warning)}</div>`:""}
@@ -2543,7 +2600,7 @@ function renderMaterialImportReview(){
     <div class="import-fields">
       <div class="field"><label>Código</label><input class="imp-code" value="${esc(item.code)}"></div>
       <div class="field wide"><label>Descrição *</label><input class="imp-description" value="${esc(item.description)}"></div>
-      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"]],item._type||"material")}</select></div>
+      <div class="field"><label>Tipo no Estoque</label><select class="imp-type" onchange="importTypeChange()">${options([["material","Material"],["epi","EPI"],["ferramenta","Ferramenta"],["parte","Parte/peça"]],item._type||"material")}</select></div>
       <div class="field"><label>Categoria</label><select class="imp-category">${options(CATS.includes(item.category)?CATS:[item.category,...CATS],item.category)}</select></div>
       <div class="field"><label>Unidade</label><input class="imp-unit" value="${esc(item.unit)}"></div>
       <div class="field"><label>Quantidade</label><input class="imp-quantity" type="number" step="any" min="0" value="${item.quantity??0}"></div>
@@ -2563,7 +2620,7 @@ function renderMaterialImportReview(){
     if(!list.length)return "";
     return `<h3 style="margin:16px 0 8px">${title} (${list.length})</h3>`+list.map(([item,idx])=>cardHtml(item,idx)).join("");
   };
-  const cards=groupHtml("Materiais","material")+groupHtml("EPIs","epi")+groupHtml("Ferramentas","ferramenta");
+  const cards=groupHtml("Materiais","material")+groupHtml("EPIs","epi")+groupHtml("Ferramentas","ferramenta")+groupHtml("Partes e peças","parte");
   const raw=m.rawText?`<details style="margin:12px 0"><summary><b>Texto extraído do documento</b></summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="uniCopyText(matImport&&matImport.rawText)">Copiar texto lido</button></div><pre class="raw">${esc(m.rawText)}</pre></details>`:"";
   openModal(head+cards+raw+
     `<div style="display:flex;gap:10px"><button type="button" class="btn" id="impSaveBtn" onclick="saveMaterialImport()" ${m.items.length?"":"disabled"}>Confirmar importação</button>`+
@@ -2578,9 +2635,10 @@ function materialImportPayload(item,existing,mode,showPrices){
     supplier:item.supplier||null,brand:item.brand||null,notes:item.notes||null,
     ca:item.ca||null,size:item.size||null
   };
-  if(existing&&mode==="sum")return {action:"sum",payload:{quantity:num(existing.quantity)+num(item.quantity),...(item.location?{location:item.location}:{})}};
+  if(existing&&mode==="sum")return {action:"sum",payload:{quantity:num(existing.quantity)+num(item.quantity),...(item.location&&item.location!=="Contêiner"?{location:item.location}:!existing.location&&item.location?{location:item.location}:{})}};
   if(existing&&mode==="skip")return {action:"skip",payload:null};
   if(existing&&mode==="replace"){
+    if(item.location==="Contêiner"&&existing.location)base.location=existing.location;
     base.unit_value=(showPrices&&item.unit_value!=null)?item.unit_value:(existing.unit_value??null);
     return {action:"replace",payload:base};
   }
@@ -3948,15 +4006,15 @@ async function lfSave(){
     }
     let purchaseAdded=0;
     const toBuy=[
-      ...buyItems.map(i=>({item_code:i.item_code,description:i.description,drawing_number:i.drawing_number,
+      ...buyItems.map(i=>({item_code:i.drawing_number||i.item_code,description:i.description,drawing_number:i.drawing_number,
         quantity_needed:num(i.quantity),quantity_in_stock:num(i._cls.stock.inStock),
         quantity_to_buy:Math.max(0,num(i.quantity)-num(i._cls.stock.inStock))||num(i.quantity),
         unit:i.unit,supplier:i.supplier,acquisition:i._cls.acquisition||"Compra",
-        notes:"Item comercial da LF ("+(i.acquisition||"sem código")+")"})),
-      ...stockMissing.map(i=>({item_code:i.item_code,description:i.description,drawing_number:i.drawing_number,
+        notes:"Partes e peças · Item comercial da LF ("+(i.acquisition||"sem código")+")"+(i.drawing_number?" · Desenho "+i.drawing_number:"")})),
+      ...stockMissing.map(i=>({item_code:i.drawing_number||i.item_code,description:i.description,drawing_number:i.drawing_number,
         quantity_needed:num(i.quantity),quantity_in_stock:num(i._cls.stock.inStock),
         quantity_to_buy:num(i._cls.stock.missing),unit:i.unit,supplier:i.supplier,
-        acquisition:"Compra",notes:"Faltante de estoque da LF (aquisição E)"}))
+        acquisition:"Compra",notes:"Partes e peças · Faltante de estoque da LF (aquisição E)"+(i.drawing_number?" · Desenho "+i.drawing_number:"")}))
     ].filter(i=>num(i.quantity_to_buy)>0);
     if(toBuy.length&&!pcpImport.purchaseDone){
       const res=await ensurePurchaseRequest({
@@ -5685,7 +5743,7 @@ function stockCheckItem(item,materials){
   // dois sem contar o mesmo registro duas vezes. Se o tipo aponta para um
   // lado e nada casa lá, tenta o outro (cadastro antigo pode estar trocado).
   const type=sepItemType(item);
-  const code=item.item_code||item.code,desc=item.description;
+  const code=item.drawing_number||item.item_code||item.code,desc=item.description;
   const matList=materials||D.materials||[];
   const toolList=D.tools||[];
   const fromMaterials=()=>findMaterialsForItem(code,desc,matList).materials
@@ -5712,7 +5770,7 @@ function stockCheckItem(item,materials){
   return {material:mats[0]||null,materials:mats,tool:tools[0]||null,tools,stockItems,
     match:stockItems.length?"descricao":"",inStock,missing,
     rua:withRua?ruaOf(withRua):"",
-    stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":"Material")+" · "+(first.code||"-")+" "+first.description):"",
+    stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":isPartMaterial(first)?"Parte/peça":"Material")+" · "+(first.code||"-")+" "+first.description):"",
     status:!stockItems.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
 }
 function isCommercialDescription(description){
@@ -6009,10 +6067,16 @@ async function purchaseReceiveItem(itemId){
     let mat=found.material;
     if(!mat){
       // Material comprado entra no estoque único do almoxarifado.
+      // Item vindo de LF entra como Partes e peças (v1.7.8).
+      const fromLF=(req&&req.source==="LF")||/partes e pe/i.test(i.notes||"");
       const payload={
-        code:i.item_code||("CMP-"+Date.now().toString(36).toUpperCase()),
-        description:i.description,category:"Outros",unit:i.unit||"un",quantity:0,min_stock:0,
-        supplier:i.supplier||null,notes:"Cadastrado pelo recebimento da compra."};
+        code:(fromLF?(i.drawing_number||drawingFromText(i.notes)||i.item_code):i.item_code)||("CMP-"+Date.now().toString(36).toUpperCase()),
+        description:i.description,category:fromLF?PART_CATEGORY:"Outros",unit:i.unit||"un",quantity:0,min_stock:0,
+        supplier:i.supplier||null,location:fromLF?"Contêiner":null,
+        notes:["Cadastrado pelo recebimento da compra.",
+          i.drawing_number?"Desenho "+i.drawing_number:"",
+          req&&req.cost_center?"Centro de custo "+req.cost_center:"",
+          req&&req.equipment?"Equipamento "+req.equipment:""].filter(Boolean).join(" · ")};
       const {data,error}=await sb.from("materials").insert(payload).select().single();
       if(error)throw new Error("cadastrar material: "+error.message);
       mat=data;D.materials.unshift(mat);
@@ -8220,12 +8284,13 @@ function uniPrepareDestination(entry,destination){
     }
     const epiCount=items.filter(i=>i._type==="epi").length;
     const toolCount=items.filter(i=>i._type==="ferramenta").length;
+    const parteCount=items.filter(i=>i._type==="parte").length;
     entry.payload={kind:"materials",data:uniMakeMatImport(items,
       {source:"Estoque — materiais, EPIs e ferramentas (arquivo)",fileName,supplier:"",invoiceNumber:"",invoiceDate:""},
       "sheet",epiCount===items.length,text)};
     entry.destination="estoque";
     entry.typeLabel="Estoque · Materiais, EPIs e Ferramentas";
-    entry.message=`${items.length} item(ns) de estoque: ${items.length-epiCount-toolCount} material(is), ${epiCount} EPI(s) e ${toolCount} ferramenta(s), separados automaticamente. Confira antes de salvar.`;
+    entry.message=`${items.length} item(ns) de estoque: ${items.length-epiCount-toolCount-parteCount} material(is), ${epiCount} EPI(s), ${toolCount} ferramenta(s) e ${parteCount} parte(s)/peça(s), separados automaticamente. Confira antes de salvar.`;
   }else if(destination==="separation"){
     const parsed=entry.obraSeparation||parseSeparationText(text,fileName,entry.rows);
     entry.payload={kind:"separation",data:{...parsed,savedId:null,itemsSaved:false,purchaseDone:false,saving:false}};
