@@ -397,6 +397,60 @@ table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
 }
 
 
+/* ---------- ficha de entrega de EPI (papel p/ assinar e arquivar) ---------- */
+@page epi-ficha{size:A4 portrait;margin:12mm}
+.epi-sheet{background:#fff;border:1px solid #cfdae6;border-radius:10px;padding:26px 28px;max-width:820px;margin:0 auto;color:#17212b}
+.epi-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid var(--navy)}
+.epi-sheet-head .brand-logo{width:210px;height:60px}
+.epi-sheet-meta{text-align:right;color:#46617e;font-size:12.5px;line-height:1.55}
+.epi-sheet-meta b{color:var(--navy);font-size:13.5px;letter-spacing:.4px}
+.epi-sheet h2{text-align:center;font-size:21px;margin:18px 0 4px;color:var(--navy);letter-spacing:.3px}
+.epi-sheet-sub{text-align:center;color:#46617e;font-size:13px;margin:0 0 16px}
+.epi-sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:16px 0 7px;padding-bottom:4px;border-bottom:1px solid #d7dee6}
+.epi-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:14px;line-height:1.5}
+.epi-fields .wide{grid-column:1/-1}
+.epi-fields b{color:#33475e}
+table.epi-items{width:100%;border-collapse:collapse;font-size:14px}
+table.epi-items th{background:#eef3f9;color:var(--navy);text-align:left;padding:7px 9px;border:1px solid #d7dee6;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+table.epi-items td{padding:8px 9px;border:1px solid #d7dee6;vertical-align:top}
+table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowrap}
+.epi-term{font-size:13.5px;line-height:1.65;text-align:justify;margin:6px 0 0}
+.epi-sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:58px}
+.epi-sig-line{border-top:1.5px solid #33475e;padding-top:7px;font-size:13.5px;line-height:1.5}
+.epi-sig-line b{color:var(--navy)}
+.epi-sheet-foot{margin-top:26px;padding-top:9px;border-top:1px solid #cfdae6;color:#7d93ab;font-size:10.5px;text-align:center}
+@media(max-width:700px){.epi-sheet{padding:18px 14px}.epi-fields,.epi-sigs{grid-template-columns:1fr}.epi-sheet-head{flex-direction:column;align-items:flex-start}.epi-sheet-meta{text-align:left}}
+@media print{
+  body.epi-ficha-print main{page:epi-ficha}
+  body.epi-ficha-print .print-head,body.epi-ficha-print .print-foot{display:none!important}
+  body.epi-ficha-print .panel{border:0;padding:0}
+  .epi-sheet{border:0;border-radius:0;padding:0;max-width:none}
+  .epi-sheet-head .brand-logo{width:190px;height:54px}
+  .epi-sheet h2{font-size:20px;margin-top:14px}
+  .epi-sigs{margin-top:52px}
+  .epi-sheet{break-inside:avoid}
+}
+
+.epi-form-items{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.epi-form-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;flex-wrap:wrap}
+.epi-form-item.over{border-color:#fca5a5;background:#fff7f7}
+.epi-form-item.saved{border-color:#86efac;background:#f0fdf4}
+.epi-form-item-main{flex:1 1 220px;min-width:0}
+.epi-form-item-main b{display:block;overflow-wrap:anywhere}
+.epi-form-item input[type=number]{width:92px}
+.epi-stock-warn{color:var(--bad);font-weight:750;font-size:13px}
+.epi-form-summary{font-size:13.5px;color:#33475e;margin:6px 0}
+.epi-sheet.compact table.epi-items{font-size:11.5px}
+.epi-sheet.compact table.epi-items th,.epi-sheet.compact table.epi-items td{padding:4px 6px}
+.epi-sheet.compact .epi-term{font-size:12px;line-height:1.5}
+.epi-sheet.compact h3{margin-top:11px}
+@media print{
+  table.epi-items thead{display:table-header-group}
+  table.epi-items tr{break-inside:avoid}
+  .epi-sigs{break-inside:avoid}
+  .epi-sheet{break-inside:auto}
+}
+
 /* ---------- importação automática universal ---------- */
 .uni-panel{border-left:5px solid var(--sky)}
 .uni-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
@@ -586,7 +640,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
   </div>
 </section>
 
@@ -600,7 +654,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">📲 Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
   </div>
 </section>
 
@@ -611,12 +665,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">📲 Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.1</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.6.2</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.1</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.6.2</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -627,7 +681,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.1</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.6.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -641,9 +695,14 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.6.1";
-const APP_BUILD_DATE="12/12/2026";
+const APP_VERSION="1.6.2";
+const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.6.2",date:"13/12/2026",title:"Ficha de entrega de EPI para imprimir",items:[
+    "Ficha de entrega de EPI para imprimir e assinar no papel: ao registrar uma entrega, o sistema oferece \u201c🖨️ Imprimir ficha (PDF)\u201d na hora, e no histórico de entregas cada entrega tem o botão Ficha para reimprimir quando precisar — inclusive entregas antigas.",
+    "Entrega com vários EPIs de uma vez: monte a lista item a item ou toque em \u201c＋ 1 de cada EPI (todos)\u201d para o kit completo com 1 de cada, ajuste quantidades, remova o que não for entregar e registre com uma assinatura só — a ficha impressa lista todos os itens entregues.",
+    "A ficha sai em A4 com logo, número do registro, colaborador (matrícula, setor e cargo), EPI com código, CA e tamanho quando cadastrados, quantidade, responsável pela entrega, observações e o termo de recebimento da NR-6, com linhas em branco para o colaborador e o responsável assinarem com caneta e arquivar. A assinatura digital na tela continua igual, guardada no sistema."
+  ]},
   {version:"1.6.1",date:"12/12/2026",title:"Instalar no Android e no iPhone",items:[
     "Instalar no Android e no iPhone: botão \u201c📲 Instalar app\u201d na tela de entrada e no menu lateral, com o passo a passo do seu aparelho. No Android, instala pelo Chrome (ou pelo APK que o administrador compartilhar); no iPhone/iPad, pelo Safari em Compartilhar → Adicionar à Tela de Início — no iPhone não existe APK, é esse o caminho, com o mesmo ícone, tela cheia e consulta offline.",
     "Depois de instalar, abra o aplicativo uma vez com internet (Wi-Fi ou 5G) e entre com seu usuário para ativar a consulta offline. Quem já está usando o app instalado não vê o convite de instalação."
@@ -1312,6 +1371,7 @@ function renderWaitingModules(){
 }
 function render(){
   document.body.classList.remove("compact-print");
+  document.body.classList.remove("epi-ficha-print");
   updateOfflineBanner();
   // Guarda de rota: aba não liberada nunca renderiza, mesmo se o
   // estado interno apontar para ela. Sem aba nenhuma, tela de espera.
@@ -2500,49 +2560,297 @@ async function saveMaterialImport(){
   }
 }
 
+
+/* ---------- ficha de entrega de EPI imprimível (v1.6.2) ----------
+   Papel para o colaborador assinar com caneta e arquivar (arquivo
+   morto), além da assinatura digital que continua no sistema.
+   Nunca mostra e-mail: responsável gravado como e-mail (entregas
+   antigas) sai em branco para preencher à mão. */
+function epiResponsibleName(v){
+  const t=String(v??"").trim();
+  if(!t||/@/.test(t))return "";
+  return t;
+}
+function epiDeliveryCode(d){
+  const dt=d&&d.delivered_at?new Date(d.delivered_at):null;
+  const ymd=dt&&!isNaN(dt)?String(dt.getFullYear())+String(dt.getMonth()+1).padStart(2,"0")+String(dt.getDate()).padStart(2,"0"):"";
+  const tail=String((d&&d.id)||"").replace(/[^a-zA-Z0-9]/g,"").slice(-6).toUpperCase()||"000000";
+  return "EPI-"+(ymd?ymd+"-":"")+tail;
+}
+function epiDeliveryGroup(d,all){
+  // Entregas gravadas juntas compartilham o mesmo instante exato
+  // (delivered_at), colaborador, responsável e observações. Só agrupa
+  // nesse caso seguro — nunca mistura entregas de dias/momentos
+  // diferentes; sem grupo, a ficha é do item individual.
+  if(!d)return[];
+  const list=Array.isArray(all)?all:[d];
+  const same=list.filter(x=>x&&x.employee_id===d.employee_id
+    &&String(x.delivered_at||"")===String(d.delivered_at||"")
+    &&String(x.responsible||"")===String(d.responsible||"")
+    &&String(x.notes||"")===String(d.notes||""));
+  return same.length?same:[d];
+}
+function epiSheetHtml(d,emp,mat,generatedAt,items){
+  d=d||{};emp=emp||{};
+  const rows=(Array.isArray(items)&&items.length?items:[{delivery:d,mat:mat||{}}])
+    .slice().sort((a,b)=>String((a.mat||{}).description||"").localeCompare(String((b.mat||{}).description||""),"pt-BR"));
+  const resp=epiResponsibleName(d.responsible);
+  const cpf=String(emp.cpf||"").trim();
+  const gen=generatedAt?new Date(generatedAt):new Date();
+  const genTxt=isNaN(gen)?"":gen.toLocaleString("pt-BR");
+  const totalQty=rows.reduce((sum,r)=>sum+num(r.delivery&&r.delivery.quantity),0);
+  const field=(label,value,wide)=>value?`<div${wide?' class="wide"':""}><b>${esc(label)}:</b> ${esc(value)}</div>`:"";
+  return `<div class="epi-sheet${rows.length>12?" compact":""}">
+  <div class="epi-sheet-head">
+    <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
+    <div class="epi-sheet-meta"><b>WEGHAUX ENERGY</b><br>Almoxarifado · Segurança do trabalho<br>Registro nº <b>${esc(epiDeliveryCode(d))}</b><br>Entrega em ${esc(fmtDT(d.delivered_at))}</div>
+  </div>
+  <h2>Ficha de Entrega de EPI</h2>
+  <p class="epi-sheet-sub">Equipamento de Proteção Individual — via para assinatura e arquivo</p>
+  <h3>Colaborador</h3>
+  <div class="epi-fields">
+    ${field("Nome",emp.full_name||"",true)}
+    ${field("Matrícula",emp.registration||"")}
+    ${field("CPF",cpf)}
+    ${field("Setor",d.sector||emp.sector||"")}
+    ${field("Cargo / função",d.role_title||emp.role_title||"")}
+  </div>
+  <h3>${rows.length>1?"EPIs entregues ("+rows.length+" itens · "+esc(totalQty.toLocaleString("pt-BR"))+" peça(s))":"EPI entregue"}</h3>
+  <table class="epi-items"><thead><tr><th>#</th><th>Código</th><th>Descrição</th><th>CA</th><th>Tamanho</th><th class="num">Quantidade</th></tr></thead>
+  <tbody>${rows.map((r,i)=>{const m=r.mat||{},del=r.delivery||{};return `<tr>
+    <td class="num">${i+1}</td>
+    <td>${esc(m.code||"-")}</td>
+    <td><b>${esc(m.description||"-")}</b></td>
+    <td>${esc(m.ca||"-")}</td>
+    <td>${esc(m.size||"-")}</td>
+    <td class="num"><b>${esc(num(del.quantity).toLocaleString("pt-BR"))}</b> ${esc(m.unit||"un")}</td>
+  </tr>`}).join("")}</tbody></table>
+  <div class="epi-fields" style="margin-top:10px">
+    ${field("Responsável pela entrega",resp)}
+    ${field("Data/hora da entrega",fmtDT(d.delivered_at))}
+    ${field("Observações",String(d.notes||"").trim(),true)}
+  </div>
+  <h3>Termo de recebimento (NR-6)</h3>
+  <p class="epi-term">Declaro que recebi gratuitamente o(s) Equipamento(s) de Proteção Individual (EPI) descrito(s) acima, em perfeitas condições de uso, e que fui orientado(a) quanto ao seu uso correto. Comprometo-me a utilizá-lo(s) durante toda a jornada de trabalho nas atividades para as quais se destina(m), a conservá-lo(s) e guardá-lo(s) adequadamente, a comunicar imediatamente ao responsável qualquer dano, defeito ou extravio, e a devolvê-lo(s) ao término do contrato de trabalho ou quando for(em) substituído(s), conforme a Norma Regulamentadora nº 6 (NR-6).</p>
+  <div class="epi-sigs">
+    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(emp.full_name||"Nome: ______________________________")}<br>Data: ____/____/________</div>
+    <div class="epi-sig-line"><b>Assinatura do responsável pela entrega</b><br>${esc(resp||"Nome: ______________________________")}<br>Data: ____/____/________</div>
+  </div>
+  <div class="epi-sheet-foot">WEGHAUX ENERGY ERP · v${APP_VERSION} · ficha gerada em ${esc(genTxt)}</div>
+  </div>`;
+}
+function printEpiSheet(deliveryId){
+  const d=(D.epi_deliveries||[]).find(x=>x.id===deliveryId);
+  if(!d){toast("Entrega não encontrada para gerar a ficha.");return}
+  const group=epiDeliveryGroup(d,D.epi_deliveries);
+  const items=group.map(del=>({delivery:del,mat:matById(del.material_id)}));
+  closeModal();
+  document.body.classList.remove("compact-print");
+  document.body.classList.add("epi-ficha-print");
+  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+    <button class="btn sec" onclick="go('${view}')">← Voltar</button>
+    <button class="btn" onclick="window.print()">🖨 Imprimir ficha (PDF)</button></div>
+    ${epiSheetHtml(d,empById(d.employee_id),matById(d.material_id),null,items)}</div>`;
+  window.scrollTo(0,0);
+}
+function epiSheetOffer(deliveryId,itemCount){
+  const n=num(itemCount)||1;
+  openModal(`<h2>✅ Entrega de EPI registrada</h2>
+  <p class="muted">Estoque atualizado${n>1?" — "+n+" itens numa entrega só":""}. Quer imprimir a <b>ficha de entrega</b> ${n>1?"com todos os itens ":""}para o colaborador assinar no papel e arquivar? Dá para reimprimir depois pelo histórico de entregas, no botão <b>Ficha</b>.</p>
+  <div class="modal-actions">
+    <button class="btn" onclick="printEpiSheet('${deliveryId}')">🖨️ Imprimir ficha (PDF)</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+}
+
 function renderEpiDeliveries(){
   const list=D.epi_deliveries;
   return `<div class="panel"><h2>Entregas de EPI</h2>
   <div class="toolbar"><input placeholder="Filtrar por colaborador, matrícula ou EPI..." oninput="filterTable2(this.value,'epiTable')"></div>
-  <table id="epiTable"><tr><th>Data/hora</th><th>Colaborador</th><th>Setor/Cargo</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th></tr>
+  <table id="epiTable"><tr><th>Data/hora</th><th>Colaborador</th><th>Setor/Cargo</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
   ${list.map(d=>{const e=empById(d.employee_id);return `<tr data-search="${esc(((e?.full_name||"")+" "+(e?.registration||"")+" "+(matById(d.material_id)?.description||"")).toLowerCase())}">
   <td>${fmtDT(d.delivered_at)}</td><td><b>${esc(e?.full_name||"-")}</b><br><span class="muted">Matrícula ${esc(e?.registration||"-")}</span></td>
   <td>${esc(d.sector||e?.sector||"-")}<br>${esc(d.role_title||e?.role_title||"")}</td>
-  <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(d.responsible||"-")}</td>
-  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td></tr>`}).join("")}
+  <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
+  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">🖨 Ficha</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma entrega registrada.</p>'}</div>`;
 }
 function filterTable2(q,id){q=q.toLowerCase();document.querySelectorAll("#"+id+" tr[data-search]").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
 let sigCtx=null,sigDrawing=false;
+/* Entrega de EPI com vários itens (v1.6.2): lista editável, atalho
+   "1 de cada EPI (todos)", uma assinatura só. Cada item vira um
+   registro/movimentação como antes, mesmo colaborador/data/
+   responsável/observações/assinatura — é isso que permite agrupar
+   a ficha. Regra de saldo é a de sempre: quantidade maior que o
+   estoque não registra (item destacado para ajustar/remover). */
+let epiFormItems=[],epiFormDeliveredAt=null;
+function epiAddToList(list,materialId,quantity){
+  if(!materialId)return{added:false,duplicate:false};
+  if(list.some(i=>i.material_id===materialId))return{added:false,duplicate:true};
+  list.push({material_id:materialId,quantity:num(quantity)||1,deliveryId:null,stockDone:false,movementDone:false,error:""});
+  return{added:true,duplicate:false};
+}
+function epiAddAllToList(list,epis){
+  let added=0,already=0;
+  (epis||[]).forEach(m=>{const r=epiAddToList(list,m.id,1);if(r.added)added++;else if(r.duplicate)already++});
+  return{added,already};
+}
+function epiFormOverStock(item){
+  const mat=matById(item.material_id);
+  return !item.deliveryId&&mat&&num(item.quantity)>num(mat.quantity);
+}
+function epiRenderFormItems(){
+  const box=$("epiItemsList");if(!box)return;
+  if(!epiFormItems.length){
+    box.innerHTML='<p class="muted">Nenhum item na entrega ainda. Adicione item a item ou toque em <b>＋ 1 de cada EPI (todos)</b>.</p>';
+  }else{
+    box.innerHTML=epiFormItems.map((item,idx)=>{
+      const mat=matById(item.material_id)||{};
+      const over=epiFormOverStock(item);
+      const meta=[mat.code,mat.ca?"CA "+mat.ca:"",mat.size?"tam. "+mat.size:""].filter(Boolean).join(" · ");
+      return `<div class="epi-form-item${over?" over":""}${item.deliveryId?" saved":""}">
+      <div class="epi-form-item-main"><b>${esc(mat.description||"-")}</b>
+      <span class="muted">${esc(meta)}${meta?" · ":""}estoque ${esc(num(mat.quantity).toLocaleString("pt-BR"))} ${esc(mat.unit||"un")}</span>
+      ${over?'<br><span class="epi-stock-warn">⚠ Quantidade maior que o estoque — ajuste ou remova para registrar.</span>':""}
+      ${item.deliveryId?'<br><span style="color:var(--ok);font-weight:750;font-size:13px">✓ Registrado</span>':""}
+      ${item.error?'<br><span class="epi-stock-warn">Erro: '+esc(item.error)+'</span>':""}</div>
+      <label style="margin:0">Qtd<br><input type="number" step="any" min="0.01" value="${esc(item.quantity)}" ${item.deliveryId?"disabled":""} onchange="epiFormSetQty(${idx},this.value)"></label>
+      ${item.deliveryId?"":`<button type="button" class="btn sec small" onclick="epiFormRemove(${idx})">Remover</button>`}
+      </div>`;
+    }).join("");
+  }
+  const over=epiFormItems.filter(epiFormOverStock).length;
+  const saved=epiFormItems.filter(i=>i.deliveryId).length;
+  const sum=$("epiItemsSummary");
+  if(sum)sum.innerHTML=epiFormItems.length
+    ?`<b>${epiFormItems.length} item(ns)</b> na entrega${saved?" · "+saved+" já registrado(s)":""}${over?' · <span class="epi-stock-warn">'+over+" acima do estoque</span>":""}`
+    :"";
+  const clean=$("epiRemoveOverBtn");
+  if(clean)clean.style.display=over?"":"none";
+}
+function epiFormSetQty(idx,value){
+  const item=epiFormItems[idx];if(!item||item.deliveryId)return;
+  item.quantity=num(value);epiRenderFormItems();
+}
+function epiFormRemove(idx){
+  const item=epiFormItems[idx];if(!item||item.deliveryId)return;
+  epiFormItems.splice(idx,1);epiRenderFormItems();
+}
+function epiFormAddSelected(){
+  const sel=$("epiAddSelect"),qtyEl=$("epiAddQty");
+  const mat=matById(sel?sel.value:"");
+  const r=epiAddToList(epiFormItems,sel?sel.value:"",qtyEl?qtyEl.value:1);
+  if(r.duplicate)toast((mat?mat.description:"Item")+" já está na lista — ajuste a quantidade na linha dele.");
+  else if(r.added)toast("Item adicionado à entrega.");
+  epiRenderFormItems();
+}
+function epiFormAddAll(){
+  const epis=D.materials.filter(isEpiMaterial);
+  const r=epiAddAllToList(epiFormItems,epis);
+  toast(r.added
+    ?"Kit montado: "+r.added+" EPI(s) com 1 de cada"+(r.already?" ("+r.already+" já estava(m) na lista, sem duplicar)":"")+". Ajuste ou remova o que não for entregar."
+    :"Todos os EPIs já estão na lista — nada duplicado.");
+  epiRenderFormItems();
+}
+function epiFormRemoveOverStock(){
+  const before=epiFormItems.length;
+  epiFormItems=epiFormItems.filter(i=>!epiFormOverStock(i));
+  toast((before-epiFormItems.length)+" item(ns) acima do estoque removido(s) da lista.");
+  epiRenderFormItems();
+}
 function epiDeliveryForm(preselectMaterialId){
   const epis=D.materials.filter(isEpiMaterial);
   if(!epis.length||!D.employees.length){toast("Cadastre ao menos um EPI e um colaborador antes da entrega.");return}
+  epiFormItems=[];epiFormDeliveredAt=null;
+  if(preselectMaterialId)epiAddToList(epiFormItems,preselectMaterialId,1);
   openModal(`<h2>Entrega de EPI</h2><form id="f"><div class="grid2">
   ${field("Colaborador","employee_id","select",options(D.employees.filter(e=>e.status!=="Desligado").map(e=>[e.id,e.full_name+" · "+(e.registration||"")+" · "+(e.sector||"")]),""))}
-  ${field("EPI entregue","material_id","select",options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),preselectMaterialId||""))}
-  ${field("Quantidade","quantity","number",1,'step="any" min="0.01" required')}
-  ${field("Responsável pela entrega","responsible","text",profile.name||"")}
+  ${field("Responsável pela entrega","responsible","text",epiResponsibleName(profile.name))}
   </div>
+  <div class="field"><label>Itens da entrega</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+    <div style="flex:1 1 240px"><select id="epiAddSelect">${options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),"")}</select></div>
+    <div><label style="margin:0">Qtd<br><input id="epiAddQty" type="number" step="any" min="0.01" value="1" style="width:92px"></label></div>
+    <button type="button" class="btn sec" onclick="epiFormAddSelected()">＋ Adicionar item</button>
+    <button type="button" class="btn" onclick="epiFormAddAll()">＋ 1 de cada EPI (todos)</button>
+    <button type="button" class="btn sec" id="epiRemoveOverBtn" style="display:none" onclick="epiFormRemoveOverStock()">Remover itens acima do estoque</button>
+  </div>
+  <p class="epi-form-summary" id="epiItemsSummary"></p>
+  <div class="epi-form-items" id="epiItemsList"></div></div>
   ${field("Observações","notes","textarea","")}
-  <div class="field"><label>Assinatura do colaborador (assine com o dedo ou mouse)</label>
+  <div class="field"><label>Assinatura do colaborador (assine com o dedo ou mouse) — uma só para todos os itens</label>
   <canvas id="sig" width="700" height="150"></canvas>
   <button type="button" class="btn sec small" onclick="clearSig()">Limpar assinatura</button></div>
-  <div style="display:flex;gap:10px"><button class="btn">Registrar entrega</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
-  initSig();
+  <div id="epiFormResult"></div>
+  <div style="display:flex;gap:10px"><button class="btn" id="epiSubmitBtn">Registrar entrega</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  initSig();epiRenderFormItems();
   $("f").onsubmit=async e=>{
-    e.preventDefault();const o=formData(e.target);const qty=Number(o.quantity);
-    const mat=matById(o.material_id),emp=empById(o.employee_id);
-    if(qty>num(mat.quantity)){toast("Quantidade maior que o estoque disponível ("+num(mat.quantity)+").");return}
+    e.preventDefault();const o=formData(e.target);
+    const emp=empById(o.employee_id);
+    if(!emp){toast("Selecione o colaborador.");return}
+    if(!epiFormItems.length){toast("Adicione ao menos um EPI à entrega.");return}
+    const invalid=epiFormItems.filter(i=>!i.deliveryId&&!(num(i.quantity)>0));
+    if(invalid.length){toast("Quantidade inválida em "+invalid.length+" item(ns) — corrija para registrar.");return}
+    const over=epiFormItems.filter(epiFormOverStock);
+    if(over.length){
+      toast(over.length+" item(ns) com quantidade maior que o estoque disponível. Ajuste ou remova (destaque vermelho) para registrar.");
+      epiRenderFormItems();return;
+    }
+    const btn=$("epiSubmitBtn");if(btn){btn.disabled=true;btn.textContent="Registrando..."}
     const sig=$("sig").toDataURL("image/png");
-    const {data,error}=await sb.from("epi_deliveries").insert({
-      employee_id:o.employee_id,material_id:o.material_id,quantity:qty,responsible:o.responsible,notes:o.notes,
-      sector:emp?.sector||null,role_title:emp?.role_title||null,signature:sig,delivered_at:new Date().toISOString()
-    }).select().single();
-    if(error){toast("Erro: "+error.message);return}
-    await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
-    await sb.from("movements").insert({material_id:mat.id,type:"saida",quantity:qty,employee_id:o.employee_id,sector:emp?.sector||null,reason:"Entrega de EPI",responsible:o.responsible});
-    await audit("entrega_epi","epi_deliveries",data.id,{colaborador:emp?.full_name,epi:mat.description,quantidade:qty});
-    closeModal();await loadAll();toast("Entrega registrada e estoque atualizado.");
+    if(!epiFormDeliveredAt)epiFormDeliveredAt=new Date().toISOString();
+    const deliveredAt=epiFormDeliveredAt;
+    const savedNames=[],failedNames=[];
+    for(const item of epiFormItems){
+      const mat=matById(item.material_id);
+      item.error="";
+      try{
+        if(!item.deliveryId){
+          const {data,error}=await sb.from("epi_deliveries").insert({
+            employee_id:o.employee_id,material_id:item.material_id,quantity:num(item.quantity),
+            responsible:o.responsible,notes:o.notes,sector:emp?.sector||null,
+            role_title:emp?.role_title||null,signature:sig,delivered_at:deliveredAt
+          }).select().single();
+          if(error)throw new Error(error.message);
+          item.deliveryId=data.id;
+        }
+        if(!item.stockDone){
+          const {error}=await sb.from("materials").update({quantity:num(mat.quantity)-num(item.quantity)}).eq("id",mat.id);
+          if(error)throw new Error(error.message);
+          item.stockDone=true;
+        }
+        if(!item.movementDone){
+          const {error}=await sb.from("movements").insert({material_id:mat.id,type:"saida",quantity:num(item.quantity),employee_id:o.employee_id,sector:emp?.sector||null,reason:"Entrega de EPI",responsible:o.responsible});
+          if(error)throw new Error(error.message);
+          item.movementDone=true;
+        }
+        await audit("entrega_epi","epi_deliveries",item.deliveryId,{colaborador:emp?.full_name,epi:mat.description,quantidade:num(item.quantity)});
+        savedNames.push(mat.description);
+      }catch(err){
+        item.error=err.message||String(err);
+        failedNames.push((mat?mat.description:item.material_id)+" ("+item.error+")");
+      }
+      epiRenderFormItems();
+    }
+    if(!failedNames.length){
+      const firstId=epiFormItems[0].deliveryId,count=epiFormItems.length;
+      closeModal();await loadAll();
+      toast(count>1?"Entrega registrada: "+count+" itens, estoque atualizado.":"Entrega registrada e estoque atualizado.");
+      epiSheetOffer(firstId,count);
+      return;
+    }
+    // Falha parcial: mantém a tela aberta, itens gravados ficam
+    // marcados e travados — tentar de novo só grava os restantes.
+    await loadAll().catch(()=>{});
+    epiRenderFormItems();
+    const res=$("epiFormResult");
+    if(res)res.innerHTML=`<div class="alert"><b>⚠ Nem tudo gravou.</b><br>
+      ${savedNames.length?"<b>Gravado(s):</b> "+esc(savedNames.join("; "))+".<br>":""}
+      <b>Não gravado(s):</b> ${esc(failedNames.join("; "))}.<br>
+      Corrija e toque em <b>Tentar registrar os restantes</b> — o que já gravou não duplica.</div>`;
+    if(btn){btn.disabled=false;btn.textContent="Tentar registrar os restantes"}
+    toast("Falha parcial: "+savedNames.length+" gravado(s), "+failedNames.length+" não. Veja o aviso na tela.");
   };
 }
 function initSig(){
@@ -2704,9 +3012,10 @@ function employeeForm(id){
 function employeeEpiHistory(id){
   const e=empById(id);const list=D.epi_deliveries.filter(d=>d.employee_id===id);
   openModal(`<h2>EPIs de ${esc(e.full_name)}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
-  ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th></tr>
-  ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(d.responsible||"-")}</td>
-  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td></tr>`).join("")}</table>`
+  ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
+  ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
+  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">🖨 Ficha</button></td></tr>`).join("")}</table>`
   :'<p class="muted">Nenhuma entrega de EPI para este colaborador.</p>'}
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
@@ -5201,6 +5510,7 @@ function signatureLinesHtml(leftLabel,rightLabel,compact){
 }
 function printPanelHtml(title,bodyHtml,backView,compact){
   document.body.classList.toggle("compact-print",!!compact);
+  document.body.classList.remove("epi-ficha-print");
   return `<div class="panel${compact?" compact-report":""}"><div class="toolbar">
     <button class="btn sec" onclick="go('${backView||view}')">← Voltar</button>
     <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button></div>
