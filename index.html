@@ -621,7 +621,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </div>
     <div id="loginBox" style="display:none;margin-top:18px">
       <h2>Acesso ao sistema</h2>
-      <p class="auth-sub">Almoxarifado · PCP · Produção · Orçamentos</p>
+      <p class="auth-sub">Almoxarifado · PCP · Produção · Expedição</p>
       <div class="field"><label>Nome (só no cadastro)</label><input id="authName" autocomplete="name"></div>
       <div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email"></div>
       <div class="field"><label>Senha</label><input id="authPass" type="password" autocomplete="current-password"></div>
@@ -646,7 +646,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
   </div>
 </section>
 
@@ -660,7 +660,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
   </div>
 </section>
 
@@ -671,12 +671,12 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.2</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.7.3</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.2</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.7.3</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -687,7 +687,7 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.2</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.7.3</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -701,9 +701,13 @@ aside .app-version:hover{color:#fff;background:rgba(255,255,255,.12)}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.7.2";
+const APP_VERSION="1.7.3";
 const APP_BUILD_DATE="13/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.7.3",date:"13/12/2026",title:"Menu simplificado para apresentação",items:[
+    "Menu simplificado para apresentação: Compras, Orçamentos e Relatórios ocultos por enquanto, para deixar o sistema direto ao ponto — Painel, Estoque, Colaboradores, PCP / Produção, Expedição e Acesso e funções (Administrador).",
+    "Nada foi apagado: os dados e as marcações de acesso dessas abas continuam guardados e elas voltam depois. A lista de separação de obra e o relatório de compra continuam no Estoque, e os relatórios de dentro das abas (ficha de EPI, entradas e saídas, romaneio) seguem funcionando."
+  ]},
   {version:"1.7.2",date:"13/12/2026",title:"Romaneio em Excel no visual do modelo",items:[
     "Romaneio em Excel agora sai no visual do modelo da empresa: mesmas larguras de coluna, fontes, bordas e legendas, sem a grade da planilha, com a logo no tamanho certo e o endereço da WEGHAUX no topo direito.",
     "Peso unitário e peso líquido em todas as linhas de item; tara, tipo de embalagem (caixa), área de armazenagem e dimensões uma vez só por volume, na primeira linha — cada volume continua sendo uma aba (\u201c1 de 5\u201d, \u201c2 de 5\u201d...).",
@@ -1080,6 +1084,19 @@ const MODULES=[
   ["quotes","Orçamentos"],["reports","Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
 const MODULE_LABEL=Object.fromEntries(MODULES);
+/* v1.7.3: ocultação temporária para apresentação (pedido do
+   Maatheus: "vamos ser simples agora... voltamos depois com eles").
+   Compras, Orçamentos e Relatórios somem do menu de todo mundo,
+   inclusive Administrador, e das abas marcáveis em Acesso e
+   funções — SEM apagar código, dados nem marcações gravadas em
+   profiles.allowed_modules. Para reativar: esvaziar esta lista
+   (HIDDEN_MODULES=[]) e publicar nova versão; as marcações
+   antigas voltam a valer sozinhas. A separação de obra e o
+   relatório de compra continuam acessíveis pelo Estoque. */
+const HIDDEN_MODULES=["compras","quotes","reports"];
+const VISIBLE_MODULES=MODULES.filter(([k])=>!HIDDEN_MODULES.includes(k));
+const VISIBLE_MODULE_KEYS=VISIBLE_MODULES.map(m=>m[0]);
+function isHiddenModule(key){return HIDDEN_MODULES.includes(key)}
 let modulesSchemaMissing=false;
 function normalizeAllowedModules(list){
   if(!Array.isArray(list))return null;
@@ -1099,11 +1116,14 @@ function priceAuthorizedForProfile(p){
 function allowedModulesForProfile(p){
   const prof=p===undefined?profile:p;
   if(!isApprovedForModules(prof))return [];
-  if(prof.role==="Administrador")return MODULE_KEYS.filter(k=>k!=="quotes"||!offlineMode);
+  if(prof.role==="Administrador")
+    return VISIBLE_MODULE_KEYS.filter(k=>k!=="quotes"||!offlineMode);
   const stored=normalizeAllowedModules(prof.allowed_modules);
-  const modules=stored===null?MODULE_KEYS.slice():stored;
+  const modules=(stored===null?MODULE_KEYS.slice():stored)
+    .filter(k=>!isHiddenModule(k));
   // Aba Orçamentos marcada sem autorização de preços não libera valores.
   // Offline, Orçamentos some para todo mundo: preço nunca vai ao aparelho.
+  // v1.7.3: módulos ocultos não liberam nada, nem para o Adm.
   return modules.filter(k=>k!=="quotes"||(!offlineMode&&priceAuthorizedForProfile(prof)));
 }
 function selectedModulesForAdminForm(p){
@@ -1111,12 +1131,13 @@ function selectedModulesForAdminForm(p){
   // sem o filtro de preços). Aprovado antigo sem seleção = todas;
   // pendente novo sem seleção = Estoque sugerido, editável.
   if(!p)return [];
-  if(p.role==="Administrador")return MODULE_KEYS.slice();
+  if(p.role==="Administrador")return VISIBLE_MODULE_KEYS.slice();
   const stored=normalizeAllowedModules(p.allowed_modules);
-  if(stored!==null)return stored;
-  return p.access_status==="Pendente"?["estoque"]:MODULE_KEYS.slice();
+  if(stored!==null)return stored.filter(k=>!isHiddenModule(k));
+  return p.access_status==="Pendente"?["estoque"]:VISIBLE_MODULE_KEYS.slice();
 }
 function canAccessModule(key,p){
+  if(isHiddenModule(key))return false; // v1.7.3: oculto p/ todos
   if(key==="movements")key="estoque"; // v1.6.3: movimentações dentro do Estoque
   if(key==="admin"){
     if(offlineMode)return false;
@@ -1158,7 +1179,7 @@ const TABLE_MODULES={
   production_service_budgets:["pcp"],
   purchase_requests:["compras","estoque","pcp"],
   purchase_items:["compras","estoque","pcp"],
-  purchase_item_budgets:["compras"],
+  purchase_item_budgets:["compras","estoque"],
   material_separations:["compras","estoque"],
   separation_items:["compras","estoque"],
   service_rates:["quotes"],quotes:["quotes"],
@@ -1176,7 +1197,9 @@ function tableAllowedForProfile(table,p){
 }
 function uniDestinationModule(destination){
   return {lf:"pcp",quote:"quotes",employees:"employees",
-    separation:"compras",invoice:"estoque",estoque:"estoque",
+    // v1.7.3: separação vive no Estoque enquanto Compras está oculto.
+    separation:isHiddenModule("compras")?"estoque":"compras",
+    invoice:"estoque",estoque:"estoque",
     materials:"estoque",epis:"estoque"}[destination]||null;
 }
 function uniDestinationAllowed(destination,p){
@@ -1399,7 +1422,8 @@ function go(v){
   else if(v==="movements"){estoqueSection="movements";v="estoque"}
   const allowed=resolveAllowedView(v);
   if(!allowed){view="dashboard";$("sidebar").classList.remove("open");render();return}
-  if(allowed!==v)toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
+  if(allowed!==v&&!isHiddenModule(v))
+    toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
   view=allowed;if(view==="estoque"&&estoqueSection==="itens")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
 }
 function renderWaitingModules(){
@@ -1914,6 +1938,10 @@ function estoqueExtrasHtml(){
   let h="";
   if(estoqueFilter==="todos"||estoqueFilter==="epis")h+=renderEpiDeliveries();
   if(estoqueFilter==="todos"||estoqueFilter==="ferramentas")h+=renderToolLoans();
+  // v1.7.3: Compras oculto — listas de separação (e o relatório de
+  // compra de cada uma) ficam acessíveis aqui no Estoque.
+  if(isHiddenModule("compras")&&estoqueFilter==="todos")
+    h+=renderSeparationsSection();
   return h;
 }
 function estoqueRefresh(){
@@ -1937,6 +1965,10 @@ function estoqueSetSection(section){
   render();
 }
 function renderEstoque(){
+  // v1.7.3: com Compras oculto, o detalhe da separação e o
+  // relatório de compra abrem dentro do Estoque (mesmas telas).
+  if(separationDetailId)return renderSeparationDetail(separationDetailId);
+  if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
   if(estoqueSection==="movements"){
     $("view").innerHTML=estoqueSectionTabsHtml()+movementsPanelHtml();
     return;
@@ -3829,13 +3861,15 @@ async function lfSave(){
       {centro_custo:o.cost_center||o.reference,sub:o.sub_number,cliente:o.client,
        arquivo:o.source_file_name,itens_fabricacao:fabItems.length,
        itens_compras:buyItems.length,itens_estoque:stockItems.length});
+    const lfPurchaseId=pcpImport.purchaseRequestId||null;
     pcpImport=null;uniMarkActiveDone();
     if(orderId){pcpOrderId=orderId;view="pcp"}
+    else if(isHiddenModule("compras")&&canAccessModule("estoque")){view="estoque";estoqueSection="itens";purchaseDetailId=lfPurchaseId;separationDetailId=null}
     else{view=resolveAllowedView("compras")||"pcp";purchaseDetailId=null}
     await loadAll();
     toast(fabItems.length
-      ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) em Compras":"")+"."
-      :"Nenhum item de fabricação nesta LF: foi tudo para Compras/Estoque, sem criar ordem PCP vazia.");
+      ?"LF salva: "+fabItems.length+" item(ns) de fabricação no PCP"+(toBuy.length?", "+toBuy.length+" item(ns) comercial(is)/faltante(s) no relatório de compra":"")+"."
+      :"Nenhum item de fabricação nesta LF: foi tudo para o relatório de compra/Estoque, sem criar ordem PCP vazia.");
   }catch(e){
     // Se Compras foi criada antes do erro, guardar os ids para o
     // Cancelar conseguir excluir o que esta importação criou.
@@ -4106,7 +4140,7 @@ function lfItemCardHtml(i,idx){
       <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
       <div class="field"><label>Destino</label><select class="lf-i-dest">
         <option value="pcp" ${dest==="pcp"?"selected":""}>Fabricação (PCP)</option>
-        <option value="compras" ${dest==="compras"?"selected":""}>Compras (comercial)</option>
+        <option value="compras" ${dest==="compras"?"selected":""}>${esc(LF_DEST_LABEL.compras)}</option>
         <option value="estoque" ${dest==="estoque"?"selected":""}>Estoque</option>
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
@@ -4120,7 +4154,7 @@ function renderLFConference(){
   const f=(label,id,type,val)=>`<div class="field"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val??"")}"></div>`;
   let h=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
   <h2>Conferência da LF${o.source_file_name?" — "+esc(o.source_file_name):""}</h2>
-  <p class="muted">Somente o essencial da LF. Item <b>F</b> (fabricação) vai ao PCP; item <b>C/I</b> (compra/importação) é comercial e vai para <b>Compras</b>; item <b>E</b> confere o estoque e o faltante vai para Compras. Você pode trocar o destino de cada item.</p>`;
+  <p class="muted">Somente o essencial da LF. Item <b>F</b> (fabricação) vai ao PCP; item <b>C/I</b> (compra/importação) é comercial e gera <b>relatório de compra</b>; item <b>E</b> confere o estoque e o faltante entra no relatório de compra. Você pode trocar o destino de cada item.</p>`;
   if(pcpImport.lowText)h+=`<div class="alert"><b>Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
   const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento",!o.detail&&"Detalhe"].filter(Boolean);
   if(missingFields.length)h+=`<div class="alert"><b>Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
@@ -4136,7 +4170,7 @@ function renderLFConference(){
   </div>
   <input type="hidden" id="lf_total_weight" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}">
   <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
-  const groups=[["pcp","Itens de fabricação (PCP)"],["compras","Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
+  const groups=[["pcp","Itens de fabricação (PCP)"],["compras",isHiddenModule("compras")?"Itens comerciais (relatório de compra)":"Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
   for(const [dest,label] of groups){
     const entries=pcpImport.items.map((i,idx)=>[i,idx]).filter(([i])=>lfItemDestination(i)===dest);
     h+=`<h2 style="margin-top:16px">${label} (${entries.length})</h2>`;
@@ -4146,10 +4180,10 @@ function renderLFConference(){
   h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn sec" onclick="lfCancelAsk()">← Voltar</button>
     <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
-    <button class="btn" onclick="lfSave()">✔ Confirmar e salvar (PCP + Compras)</button>
+    <button class="btn" onclick="lfSave()">✔ Confirmar e salvar</button>
     <button class="btn danger" onclick="lfCancelAsk()">✕ Cancelar importação</button>
   </div>
-  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram a ordem de compra em Compras da mesma obra. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
+  <p class="muted">Cancelar ou voltar nesta conferência cancela a importação: a LF não entra na lista do PCP. Fabricação cria a ordem do PCP com os processos ${PCP_STEPS.join(" → ")}. Comercial e faltante de estoque geram o relatório de compra da mesma obra, acessível pelo Estoque. Sem item de fabricação, nenhuma ordem PCP vazia é criada.</p>
   ${pcpImport.rawText?`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Texto bruto lido (diagnóstico)</summary><div style="margin:8px 0"><button type="button" class="btn sec small" onclick="lfCopyRawText()">Copiar texto lido</button> <span class="muted">Se algum campo vier errado, copie e envie o texto exato para ajuste da leitura.</span></div><pre class="raw">${esc(pcpImport.rawText)}</pre></details>`:""}
   </div>`;
   return h;
@@ -5046,30 +5080,45 @@ async function checkAccessAgain(){
 }
 
 function accessModulesSummary(p){
-  if(p.role==="Administrador")return "Vê <b>todas as abas</b> (Administrador).";
+  // v1.7.3: resumo só das abas visíveis; marcações dos módulos
+  // ocultos continuam gravadas e voltam quando eles reativarem.
+  const hiddenNote=HIDDEN_MODULES.length
+    ?" Compras, Orçamentos e Relatórios estão ocultos por enquanto (marcações guardadas).":"";
+  if(p.role==="Administrador")return "Vê <b>todas as abas</b> (Administrador)."+hiddenNote;
   const stored=normalizeAllowedModules(p.allowed_modules);
   if(stored===null)
-    return p.access_status==="Pendente"
+    return (p.access_status==="Pendente"
       ?"Sugestão para aprovar: <b>Estoque</b>. Marque as abas que a pessoa vai usar e clique em Aprovar ou Salvar."
-      :"Vê <b>todas as abas</b> (ainda sem restrição gravada). Desmarque o que não for dela e clique em Salvar.";
-  if(!stored.length)return "<b>Nenhuma aba liberada</b> — a pessoa vê só a tela de aguardando liberação.";
-  return "Vê somente: <b>"+stored.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>."+
-    (stored.includes("quotes")&&!p.can_access_quotes
+      :"Vê <b>todas as abas</b> (ainda sem restrição gravada). Desmarque o que não for dela e clique em Salvar.")+hiddenNote;
+  const visible=stored.filter(k=>!isHiddenModule(k));
+  if(!visible.length)return "<b>Nenhuma aba liberada</b> — a pessoa vê só a tela de aguardando liberação."+hiddenNote;
+  return "Vê somente: <b>"+visible.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>."+hiddenNote+
+    (!isHiddenModule("quotes")&&stored.includes("quotes")&&!p.can_access_quotes
       ?" Orçamentos está marcado, mas sem autorização de preços ela continua sem ver valores.":"");
 }
 function accessModuleChipsHtml(p){
   const selected=selectedModulesForAdminForm(p);
   const isAdm=p.role==="Administrador";
-  return MODULES.map(([k,label])=>`<label class="module-chip">
+  return VISIBLE_MODULES.map(([k,label])=>`<label class="module-chip">
     <input type="checkbox" name="acc-module-${p.id}" value="${k}"
       ${selected.includes(k)?"checked":""} ${isAdm?"disabled":""}
       onchange="accessModulesChanged('${p.id}')"> ${esc(label)}</label>`).join("");
 }
 function accessReadModules(profileId){
-  return MODULE_KEYS.filter(k=>{
+  const visible=VISIBLE_MODULE_KEYS.filter(k=>{
     const el=document.querySelector(`input[name="acc-module-${profileId}"][value="${k}"]`);
     return el&&el.checked;
   });
+  // v1.7.3: preserva as marcações dos módulos ocultos já gravadas
+  // (elas não têm chip na tela). Aprovado antigo sem restrição
+  // gravada (null = todas) mantém os ocultos marcados para quando
+  // reativarem; pendente novo não ganha marcação escondida.
+  const target=(D.profiles||[]).find(p=>p.id===profileId);
+  const stored=target?normalizeAllowedModules(target.allowed_modules):null;
+  const preserved=stored===null
+    ?(target&&target.access_status!=="Pendente"?HIDDEN_MODULES.slice():[])
+    :stored.filter(k=>isHiddenModule(k));
+  return MODULE_KEYS.filter(k=>visible.includes(k)||preserved.includes(k));
 }
 function accessModulesChanged(profileId){
   const el=$("acc-modules-summary-"+profileId);if(!el)return;
@@ -5077,7 +5126,7 @@ function accessModulesChanged(profileId){
   if(roleEl&&roleEl.value==="Administrador"){
     el.innerHTML="Vê <b>todas as abas</b> (Administrador).";return;
   }
-  const mods=accessReadModules(profileId);
+  const mods=accessReadModules(profileId).filter(k=>!isHiddenModule(k));
   el.innerHTML=mods.length
     ?"Vai ver somente: <b>"+mods.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>. Clique em Salvar para valer."
     :"<b>Nenhuma aba marcada</b> — ao salvar, a pessoa vê só a tela de aguardando liberação.";
@@ -5120,7 +5169,7 @@ function renderAdmin(){
   if(modulesSchemaMissing)h+=`<div class="alert"><b>Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
   const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
   h+=`<div class="panel"><h2>Acesso e funções — quem entra e o que cada um vê</h2>
-  <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Estoque sugerido) e só acessa depois da sua aprovação. <b>Preços e orçamentos</b> continuam só para o Administrador e quem ele autorizar, mesmo com a aba Orçamentos marcada.</p>
+  <p class="muted">Para cada pessoa, marque <b>as abas que ela pode usar</b> — só essas aparecem no menu dela. A aba total é só de quem você autorizar. Novo usuário entra <b>Pendente</b> (com Estoque sugerido) e só acessa depois da sua aprovação. <b>Compras, Orçamentos e Relatórios estão ocultos por enquanto</b> (menu simplificado) — as marcações dessas abas continuam guardadas e voltam quando elas forem reativadas. <b>Preços</b> continuam só para o Administrador e quem ele autorizar.</p>
   ${pending?`<div class="alert"><b>⏳ ${pending} pessoa(s) aguardando aprovação.</b> Marque as abas de cada uma e clique em Aprovar.</div>`:""}
   ${D.profiles.map(p=>{
     const isSelf=p.id===currentUser.id;
@@ -5164,7 +5213,7 @@ function renderAdmin(){
   }).join("")}</div>`;
   h+=renderAppFunctions();
   h+=`<details class="access-details"><summary>Backup e restauração (só Administrador)</summary>
-  <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos, PCP, orçamentos e auditoria. Como contém preços, o backup é <b>só do Administrador</b>. Guarde o arquivo em local seguro.</p>
+  <p class="muted">Backup em JSON com materiais, colaboradores, EPIs, movimentações, ferramentas, empréstimos, PCP e auditoria. Como contém preços, o backup é <b>só do Administrador</b>. Guarde o arquivo em local seguro. Enquanto Orçamentos estiver oculto, os dados de orçamentos não são carregados e não entram neste backup (continuam guardados no banco).</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="exportBackup()">Baixar backup JSON</button>
     <label class="btn sec" style="margin:0">Restaurar backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>
@@ -5274,7 +5323,8 @@ async function accessApplyPerson(profileId,changes,actionLabel){
   toast("Acesso atualizado"+(target.name?": "+target.name:"")+
     (changes.access_status==="Bloqueado"?" bloqueado."
       :changes.role==="Administrador"?" vê todas as abas."
-      :mods?(mods.length?" vê somente "+mods.map(k=>MODULE_LABEL[k]).join(", ")+"."
+      :mods?(mods.filter(k=>!isHiddenModule(k)).length
+        ?" vê somente "+mods.filter(k=>!isHiddenModule(k)).map(k=>MODULE_LABEL[k]).join(", ")+"."
         :" ficou sem nenhuma aba liberada.") :"."));
 }
 async function accessSavePerson(profileId){
@@ -5284,7 +5334,8 @@ async function accessSavePerson(profileId){
   const guard=accessGuardSoleAdmin(target,changes);
   if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
   const noModules=changes.access_status==="Aprovado"&&changes.role!=="Administrador"
-    &&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length;
+    &&Array.isArray(changes.allowed_modules)
+    &&!changes.allowed_modules.filter(k=>!isHiddenModule(k)).length;
   const risky=changes.access_status==="Bloqueado"||noModules
     ||(target.role==="Administrador"&&changes.role!=="Administrador");
   if(risky){
@@ -5314,7 +5365,8 @@ async function accessQuickStatus(profileId,status){
   const changes=accessCollectChanges(profileId,"Aprovado");
   const guard=accessGuardSoleAdmin(target,changes);
   if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
-  if(changes.role!=="Administrador"&&Array.isArray(changes.allowed_modules)&&!changes.allowed_modules.length){
+  if(changes.role!=="Administrador"&&Array.isArray(changes.allowed_modules)
+    &&!changes.allowed_modules.filter(k=>!isHiddenModule(k)).length){
     accessConfirmModal("Aprovar sem nenhuma aba?",
       (target.name||"Esta pessoa")+" vai ser aprovada, mas sem nenhuma aba marcada: ela só verá a tela de aguardando liberação. Continuar?",
       ()=>accessApplyPerson(profileId,changes,
@@ -5385,7 +5437,7 @@ let separationDetailId=null,sepImport=null,quoteImportMeta=null;
 const PURCHASE_STATUS=["Pendente","Cotando","Aprovado","Comprado","Recebido","Cancelado"];
 const PURCHASE_ITEM_STATUS=["Pendente","Cotado","Aprovado","Comprado","Recebido","Cancelado"];
 const SEPARATION_STATUS=["Pendente","Separando","Separado","Entregue","Cancelado"];
-const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:"Compras (comercial)",estoque:"Estoque"};
+const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:isHiddenModule("compras")?"Compra (relatório no Estoque)":"Compras (comercial)",estoque:"Estoque"};
 const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
 function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
 function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
@@ -5659,7 +5711,7 @@ function purchaseRequestForm(id){
 }
 function renderPurchaseDetail(id){
   const r=(D.purchase_requests||[]).find(x=>x.id===id);
-  if(!r){purchaseDetailId=null;return renderPurchases()}
+  if(!r){purchaseDetailId=null;return isHiddenModule("compras")?renderEstoque():renderPurchases()}
   document.body.classList.add("compact-print");
   const items=purchaseItemsOf(id);
   const showPrices=canSeePrices();
@@ -5683,7 +5735,7 @@ function renderPurchaseDetail(id){
         ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description).replace(/'/g,"\'")}')">Excluir</button>`:""}`:""}</td></tr>`}).join("")
   ).join("");
   let h=`<div class="panel"><div class="toolbar">
-    <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar às compras</button>
+    <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar${isHiddenModule("compras")?" ao Estoque":" às compras"}</button>
     ${canWrite()?`<button class="btn sec" onclick="purchaseRequestForm('${r.id}')">Editar ordem de compra</button>
     <button class="btn" onclick="purchaseItemForm('${r.id}',null)">+ Item de compra</button>`:""}
     <button class="btn sec" onclick="printPurchaseReport('${r.id}')">Imprimir relatório de compra</button>
@@ -5804,7 +5856,7 @@ function printPurchaseReport(requestId){
   ${signatureLinesHtml("Solicitado / responsável pela obra","Aprovado / compras",true)}
   <p class="muted" style="margin-top:8px;font-size:10px">Ordem de compra ${esc(ocCodeOf(r))} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   purchaseDetailId=null;
-  $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,"compras",true);
+  $("view").innerHTML=printPanelHtml("Relatório de compra "+ocCodeOf(r)+" — centro de custo "+(r.cost_center||"-"),body,isHiddenModule("compras")?"estoque":"compras",true);
 }
 
 /* Planilha do relatório de compra para enviar ao setor de compras:
@@ -5859,7 +5911,7 @@ function renderSeparationsSection(){
   const list=D.material_separations||[];
   return `<div class="panel"><h2>Lista de separação de obra</h2>
   <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a <b>planilha de obra</b> (o sistema lê só as abas <b>LISTA FERRAMENTAS</b> e <b>UNIFORMES</b>, calcula os uniformes por tamanho e ignora as outras abas) ou a lista de separação em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta com a rua e o <b>saldo para compra</b>, e o que não tiver gera o <b>relatório de compra</b> da obra para o compras ir atrás. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
-  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'compras','separation')"></label>
+  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${isHiddenModule('compras')?'estoque':'compras'}','separation')"></label>
   <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
   ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
   ${list.map(s=>{const items=separationItemsOf(s.id);
@@ -6282,7 +6334,7 @@ async function saveSeparation(){
       {centro_custo:hd.cost_center,cliente:hd.client,itens:items.length,faltantes:missing.length,ordem_compra:ocCode||null,
        ignorados:sepImport.stats?(num(sepImport.stats.ignoredZero)+num(sepImport.stats.ignoredBlank)):0});
     sepImport=null;uniMarkActiveDone();
-    closeModal();view=resolveAllowedView("compras")||"estoque";separationDetailId=sepId;
+    closeModal();view=isHiddenModule("compras")?"estoque":(resolveAllowedView("compras")||"estoque");estoqueSection="itens";separationDetailId=sepId;purchaseDetailId=null;
     await loadAll();toast("Separação salva."+purchaseMsg);
   }catch(e){
     sepImport.saving=false;
@@ -6304,7 +6356,7 @@ function separationItemRua(i){
 }
 function renderSeparationDetail(id){
   const s=(D.material_separations||[]).find(x=>x.id===id);
-  if(!s){separationDetailId=null;return renderPurchases()}
+  if(!s){separationDetailId=null;return isHiddenModule("compras")?renderEstoque():renderPurchases()}
   const items=separationItemsOf(id);
   const oc=(D.purchase_requests||[]).find(r=>r.source_reference==="SEP-"+id&&r.status!=="Cancelado");
   const missing=items.filter(i=>num(i.quantity_missing)>0);
@@ -6415,7 +6467,7 @@ function printSeparation(id){
   ${signatureLinesHtml("Separado por (almoxarife)","Recebido por (obra / service)",true)}
   <p class="muted" style="margin-top:8px;font-size:10px">Lista de separação — centro de custo ${esc(s.cost_center||"-")} — WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   separationDetailId=null;
-  $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,"compras",true);
+  $("view").innerHTML=printPanelHtml("Lista de separação de material — centro de custo "+(s.cost_center||"-"),body,isHiddenModule("compras")?"estoque":"compras",true);
 }
 
 /* ---------- orçamentos: jogar PDF, Word, planilha ou foto ---------- */
@@ -6566,7 +6618,7 @@ function printMovementsReport(type){
     <td>${esc(m.reason||(m.invoice_number?"NF "+m.invoice_number:"-"))}</td></tr>`}).join("")}</table>
   ${rows.length?"":'<p class="muted">Nada encontrado com esses filtros.</p>'}
   ${signatureLinesHtml("Recebido por (colaborador)","Entregue por (almoxarife)")}`;
-  $("view").innerHTML=printPanelHtml(title,body,"reports");
+  $("view").innerHTML=printPanelHtml(title,body,isHiddenModule("reports")?"movements":"reports");
 }
 function printMovementReceipt(movementId,employeeId){
   const m=(D.movements||[]).find(x=>x.id===movementId);if(!m)return;
@@ -8196,7 +8248,7 @@ function uniOpenResult(id){
   }
   if(entry.payload.kind==="separation"&&!canAccessModule("compras")&&!canAccessModule("estoque")){
     entry.status="erro";
-    entry.message="Lista de separação é de Compras/Estoque, abas que você não tem liberadas. Fale com o Administrador se precisar.";
+    entry.message="Lista de separação é do Estoque, aba que você não tem liberada. Fale com o Administrador se precisar.";
     renderUniQueue();return;
   }
   entry.status="conferindo";
