@@ -1072,9 +1072,15 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.9";
+const APP_VERSION="1.8.10";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.10",date:"14/12/2026",title:"PCP: leitura da LF corrigida no último item",items:[
+    "Corrigida a leitura da LF no PCP (e no importador do Painel e na Expedição, que usam o mesmo leitor): o último item não vira mais o rodapé da LF. Na LF CENIBRA 1813.13.0525 SUB 023, o item 04 sai certo — PORTA DE INSPEÇÃO RETANGULAR 650X850, desenho 024.108.850 com a especificação, 6 CJ, peso 546,36, aquisição F e embalagem CX/AB — em vez de “546,36 F CX/AB PESO TOTAL (Kg) 1.189,54 ENTREGA:”.",
+    "A causa era a montagem das linhas do PDF: descrição/desenho ficam um fio acima do código/quantidade/peso e o sistema separava o item em duas linhas. Agora as linhas do PDF são agrupadas por proximidade e, se a leitura quebrar mesmo assim (foto/OCR), descrição e desenho das linhas vizinhas são juntados ao item — juntos ou separados — sem nunca usar o rodapé “PESO TOTAL ... ENTREGA:” como descrição.",
+    "Peso, aquisição (F/C/I/E) e embalagem agora são lidos mesmo com os separadores de coluna da extração (“546,36 | F | CX/AB”): item F volta a cair em Fabricação (PCP) com o motivo “Aquisição F (fabricação)”, sem o aviso de “sem código de aquisição”. C/I continua comercial (relatório de compra) e E continua conferindo o estoque/Partes e peças.",
+    "Se alguma descrição continuar ilegível, o item fica na conferência com a descrição em branco para completar na mão, preservando quantidade, peso, aquisição e embalagem — nada de texto do rodapé no nome da peça. Conferência editável e Excluir item seguem como estavam."
+  ]},
   {version:"1.8.9",date:"14/12/2026",title:"Expedição: romaneio igual ao modelo manual, lendo só o necessário da LF",items:[
     "Romaneio conferido contra o modelo manual CEN-WGX-000-LE-401022 (LF 1813.13.0525, SUB 023): abas \u201c1 DE N\u201d maiúsculas, uma por volume, PESO TOTAL em cada aba sem linhas extras de total geral, bloco final vazio igual ao manual e cabeçalho padrão da L.T.D. (título, projeto e equipamento) já preenchido e editável.",
     "Da LF o sistema lê só o que entra no romaneio: Nossa REF./centro de custo, SUB, revisão, cliente e, por item, quantidade, unidade, descrição, desenho com a especificação (ex.: BV SIMPLES), peso total do item (vira peso unitário) e embalagem/armazenagem — CX/AB da LF sai T.E. CX e A.M. A.C, como no manual. Equipamento/detalhe da LF não poluem mais o cabeçalho.",
@@ -5063,7 +5069,33 @@ function parseLFText(rawText,fileName){
   const items=[];
   const unitRe="(CJ|PC|PÇ|UN|KG|JG|PAR|LT|M2|M²|M)";
   const itemRe=new RegExp("^\\s*(\\d+(?:\\.\\d+)?)\\.?\\s+([\\d.]+(?:,\\d+)?)\\s*"+unitRe+"(?=\\s|$)\\s+(.+)$","i");
-  const parseItemTail=rest=>{
+  // Rodapé da LF nunca é descrição/especificação, mesmo colado na
+  // linha do último item ("... CX/AB PESO TOTAL (Kg) 1.189,54 ENTREGA:").
+  const lfCutFooter=s=>String(s||"")
+    .split(/\bPESO\s+(?:TOTAL|FABRICADO)\b/i)[0]
+    .split(/\bTOTAL\s+GERAL\b/i)[0].trim();
+  const lfWeightRe=/([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/;
+  const lfCleanDesc=s=>{
+    let d=lfCutFooter(s).replace(/\|/g," ");
+    // Sequência peso + aquisição + embalagem vazada para a descrição
+    // (linha quebrada) sai; o que sobra é o nome da peça.
+    // Medida no nome ("CHAPA 1,50") fica: só sai peso com aquisição/
+    // embalagem junto ou peso abrindo a descrição (linha quebrada).
+    d=d.replace(/(^|\s)[\d]{1,3}(?:\.\d{3})*,\d{2}\s+(?:[FCIE]\s+)?[A-Z]{2}\/[A-Z]{2}\b/gi," ")
+      .replace(/^\s*[\d]{1,3}(?:\.\d{3})*,\d{2}\b\s*(?:[FCIE]\b\s*)?/i," ");
+    d=d.replace(/^\s*(?:[A-Z]{2}\/[A-Z]{2}\b\s*)+/i," ")
+      .replace(/\s+/g," ").replace(/^[\s\-–—:;]+|[\s\-–—:;]+$/g,"").trim();
+    return d;
+  };
+  const lfDescJunk=d=>{
+    const s=String(d||"").trim();
+    return !s||s.length<3||!/[A-Za-zÀ-ÿ]{3}/.test(s)
+      ||/^\d{1,3}(?:\.\d{3})*,\d{2}\b/.test(s)
+      ||/^[A-Z]{2}\/[A-Z]{2}\b/i.test(s)
+      ||/\bPESO\s+TOTAL\b/i.test(s)||/^ENTREGA\b/i.test(s);
+  };
+  const parseItemTail=rawRest=>{
+    const rest=lfCutFooter(rawRest);
     const drawM=rest.match(/(\d{3}\.\d{3}\.\d{3}(?:\s*-?\s*VAR\.?\s*\d+)?)/i);
     let description=rest,drawing="",afterDraw="";
     if(drawM){
@@ -5071,64 +5103,145 @@ function parseLFText(rawText,fileName){
       description=rest.slice(0,drawM.index).trim();
       afterDraw=rest.slice(drawM.index+drawM[0].length);
     }
-    let weight=null;
-    const wM=afterDraw.match(/([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/);
-    if(wM)weight=parseBRNumber(wM[1]);
-    else{
-      const w2=description.match(/\s([\d]{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*$/);
-      if(w2){weight=parseBRNumber(w2[1]);description=description.slice(0,w2.index).trim();}
+    // Peso/aquisição/embalagem valem com ou sem desenho na linha e com
+    // os separadores de coluna da extração ("249,60 | F | CX/AB"):
+    // sem isso a aquisição F sumia e o item caía em "sem código".
+    const tailSrc=drawM?afterDraw:rest;
+    const tail=lfNorm(tailSrc).replace(/\|/g," ");
+    const wM=tailSrc.match(lfWeightRe);
+    let weight=wM?parseBRNumber(wM[1]):null;
+    if(weight!=null&&!drawM){
+      // Sem desenho, número com vírgula no meio do nome pode ser medida
+      // da peça (chapa 1,50): só é peso se vier com aquisição/embalagem
+      // depois ou fechando a linha.
+      const afterW=lfNorm(tailSrc.slice(wM.index+wM[0].length)).replace(/\|/g," ").trim();
+      if(afterW&&!/^(?:[FCIE]\s+)?[A-Z]{2}\s*\/\s*[A-Z]{2}\b/.test(afterW)
+        &&!/^[FCIE]$/.test(afterW))weight=null;
     }
-    const tail=lfNorm(afterDraw);
-    const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
-    const acqM=tail.match(/\b(F|C|I|E)\s+(?=[A-Z]{2}\/[A-Z]{2}\b)/)||tail.match(/\d,\d{2}\s+(F|C|I|E)(?:\s|$)/);
+    const packM=tail.match(/\b([A-Z]{2}\s*\/\s*[A-Z]{2})\b/);
+    const packaging=packM?packM[1].replace(/\s+/g,""):"";
+    const acqM=tail.match(/\b(F|C|I|E)\s+(?=[A-Z]{2}\s*\/\s*[A-Z]{2}\b)/)
+      ||tail.match(/\d,\d{2}\s+(F|C|I|E)(?:\s|$)/
+      )||tail.match(/(?:^|\s)(F|C|I|E)\s*$/);
+    const acquisition=acqM?acqM[1]:"";
+    if(!drawM){
+      // Sem desenho, a descrição é o que sobra depois de tirar peso,
+      // aquisição e embalagem; se não sobrar nome, fica em branco
+      // para a junção com a linha vizinha (nunca vira o peso/rodapé).
+      description=lfCleanDesc(description);
+      if(lfDescJunk(description))description="";
+    }else{
+      description=lfCleanDesc(description);
+      if(lfDescJunk(description))description="";
+    }
     // Especificação depois do desenho ("- (BV SIMPLES)") entra no
-    // romaneio junto do desenho, sem parênteses/hífen; peso, aquisição
-    // e embalagem/armazenagem não fazem parte dela.
-    let spec=afterDraw;
-    if(wM)spec=spec.replace(wM[0]," ");
-    if(packM)spec=spec.replace(new RegExp(packM[1].replace("/","\\/"),"i")," ");
-    spec=spec.replace(/[()]/g," ").replace(/\s-\s/g," ").replace(/^\s*-\s*/," ")
-      .replace(/\s+/g," ").trim();
-    if(acqM)spec=spec.replace(new RegExp("\\s+"+acqM[1]+"\\s*$"),"").trim();
-    if(!/[A-Za-zÀ-ÿ]{2}/.test(spec))spec="";
-    return {description:description.replace(/\|/g," ").replace(/\s+/g," ").trim(),drawing,spec,weight,
-      acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:""};
+    // romaneio junto do desenho, sem parênteses/hífen; ela termina
+    // onde começam peso/aquisição/embalagem.
+    let spec="";
+    if(drawM){
+      let specEnd=afterDraw.length;
+      if(wM)specEnd=Math.min(specEnd,wM.index);
+      const packAt=afterDraw.search(/\b[A-Z]{2}\s*\/\s*[A-Z]{2}\b/i);
+      if(packAt>=0)specEnd=Math.min(specEnd,packAt);
+      spec=afterDraw.slice(0,specEnd).replace(/\|/g," ")
+        .replace(/[()]/g," ").replace(/\s-\s/g," ").replace(/^\s*-\s*/," ")
+        .replace(/\s+/g," ").trim();
+      if(!/[A-Za-zÀ-ÿ]{2}/.test(spec))spec="";
+    }
+    return {description,drawing,spec,weight,acquisition,packaging};
   };
+  // Linha órfã vizinha que pode ser a descrição/desenho do item
+  // quebrado: nunca cabeçalho, legenda nem rodapé da LF.
+  const lfOrphanLine=s=>{
+    if(!s||itemRe.test(s)||lfIsLegend(s)||lfIsLabelOnly(s))return false;
+    const n=lfNorm(s);
+    if(/^(PESO\s+(TOTAL|FABRICADO)|TOTAL\s+GERAL|ENTREGA|TRATAMENTO|OBSERVA|MODIFICA|ITEM\b|QUANT|DENOMINA|DESCRI|PREPARA|MONTAGEM\s+COMPLETA|IDENTIFICAR|INCLUIR\s+NO\s+FORNECIMENTO|LISTA\s+DE\s+FORNECIMENTO|OBJETO|EQUIPAMENTO|DETALHE|CLIENTE|FABRICANTE|FORNECEDOR)/.test(n))return false;
+    if(/\b(FOT|CIF|EX\s+WORKS|DATA\s*\/\s*VISTO|SUPERFICIAL|JATEAMENTO|PINTURA)\b/.test(n))return false;
+    return /\d{3}\.\d{3}\.\d{3}/.test(s)||/[A-Za-zÀ-ÿ]{3}/.test(s);
+  };
+  const usedOrphans=new Set();
   for(let idx=0;idx<lines.length;idx++){
     const line=lines[idx];
     if(lfIsLegend(line))continue;
     const m=line.match(itemRe);
     if(!m)continue;
-    let rest=m[4].trim();
+    let rest=lfCutFooter(m[4].trim());
     if(/^(ITEM|QUANT|DENOMINA|DESCRI)/i.test(stripAccents(rest))||lfIsLegend(rest))continue;
-    // Rodapé da LF colado na linha do último item não é descrição.
-    rest=rest.split(/\bPESO\s+TOTAL\b/i)[0].trim();
     let tail=parseItemTail(rest);
-    // Linha quebrada na leitura (PDF/foto): código/qtd/unidade e peso
-    // numa linha, descrição/desenho na linha vizinha. Sem desenho e
-    // com descrição começando por peso/embalagem, junta a vizinha.
-    const descIsJunk=!tail.drawing&&(/^\d{1,3}(?:\.\d{3})*,\d{2}\b/.test(tail.description)
-      ||/^[A-Z]{2}\/[A-Z]{2}\b/.test(tail.description)||tail.description.length<4);
-    if(descIsJunk){
-      for(const cand of [lines[idx-1],lines[idx+1],lines[idx-2]]){
-        if(!cand||itemRe.test(cand)||lfIsLegend(cand))continue;
-        if(!/\d{3}\.\d{3}\.\d{3}/.test(cand))continue;
+    // Linha quebrada na leitura (PDF/foto): código/qtd/unidade, peso,
+    // aquisição e embalagem numa linha; descrição e desenho na(s)
+    // linha(s) vizinha(s) — juntos ou separados (descrição numa linha,
+    // desenho na outra). Junta o bloco órfão antes/depois; rodapé
+    // "PESO TOTAL ... ENTREGA:" nunca entra como descrição.
+    if(lfDescJunk(tail.description)){
+      const block=(from,step)=>{
+        const idxs=[];
+        for(let k=from;k>=0&&k<lines.length&&idxs.length<3;k+=step){
+          if(usedOrphans.has(k)||!lfOrphanLine(lines[k]))break;
+          idxs.push(k);
+        }
+        return step<0?idxs.reverse():idxs;
+      };
+      const before=block(idx-1,-1),after=block(idx+1,1);
+      // Testa blocos de 1 a 3 linhas e fica com a melhor junção
+      // (desenho + especificação + descrição enxuta), para não puxar
+      // equipamento/detalhe junto quando a descrição está logo acima.
+      const tries=[];
+      for(let n=1;n<=before.length;n++)
+        tries.push({idxs:before.slice(before.length-n),requireDrawing:false});
+      for(let n=1;n<=after.length;n++)
+        tries.push({idxs:after.slice(0,n),requireDrawing:false});
+      for(const k of [idx-1,idx+1,idx-2,idx+2,idx-3,idx+3])
+        if(k>=0&&k<lines.length&&!usedOrphans.has(k)&&lfOrphanLine(lines[k]))
+          tries.push({idxs:[k],requireDrawing:Math.abs(k-idx)>1});
+      let best=null;
+      for(const {idxs,requireDrawing} of tries){
+        const cand=idxs.map(k=>lines[k]).join(" ");
         const merged=parseItemTail(cand+" "+rest);
-        if(merged.drawing&&merged.description.length>=4){tail=merged;break}
+        if(lfDescJunk(merged.description))continue;
+        if(!merged.drawing&&(tail.drawing||requireDrawing))continue;
+        const words=merged.description.split(/\s+/).filter(Boolean).length;
+        const score=(merged.drawing?4:0)+(merged.spec?1:0)
+          +(merged.acquisition?1:0)+(merged.packaging?1:0)
+          -idxs.length*0.1-Math.max(0,words-8)*0.3;
+        if(!best||score>best.score)best={score,idxs,merged};
+      }
+      if(best){
+        const merged=best.merged;
+        // Peso/aquisição/embalagem da linha do item prevalecem.
+        if(tail.weight!=null)merged.weight=tail.weight;
+        if(tail.acquisition)merged.acquisition=tail.acquisition;
+        if(tail.packaging)merged.packaging=tail.packaging;
+        tail=merged;
+        best.idxs.forEach(k=>usedOrphans.add(k));
       }
     }
-    // Item quebrado em duas linhas: junta a continuação com desenho/peso.
+    // Continuação do item na linha seguinte (desenho ou peso que
+    // quebrou para baixo), sem nunca juntar rodapé/cabeçalho.
     while((!tail.drawing||tail.weight==null)&&idx+1<lines.length){
       const next=lines[idx+1];
-      if(itemRe.test(next)||lfIsLegend(next)||/^(ITEM|QUANT|OBSERVA)/i.test(stripAccents(next)))break;
-      if(!/\d{3}\.\d{3}\.\d{3}/.test(next)&&!/\d+,\d{2}/.test(next))break;
-      rest+=" "+next;idx++;tail=parseItemTail(rest);
+      if(usedOrphans.has(idx+1)||!lfOrphanLine(next))break;
+      const hasDrawing=/\d{3}\.\d{3}\.\d{3}/.test(next);
+      const hasWeightTail=/\d+,\d{2}\s*(?:\|\s*)?(?:[FCIE]\s*(?:\|\s*)?)?[A-Z]{2}\s*\/\s*[A-Z]{2}\b/i.test(next);
+      if(!hasDrawing&&!hasWeightTail)break;
+      rest+=" "+lfCutFooter(next);idx++;usedOrphans.add(idx);
+      const joined=parseItemTail(rest);
+      if(tail.weight!=null&&joined.weight==null)joined.weight=tail.weight;
+      if(tail.acquisition&&!joined.acquisition)joined.acquisition=tail.acquisition;
+      if(tail.packaging&&!joined.packaging)joined.packaging=tail.packaging;
+      if(lfDescJunk(joined.description)&&!lfDescJunk(tail.description))
+        joined.description=tail.description;
+      tail=joined;
     }
-    if(!lfValidTextValue(tail.description,1))continue;
+    // Descrição que continua ilegível fica em branco para conferir na
+    // tela (item preservado com qtd/peso/aquisição), nunca o rodapé.
+    const descOk=!lfDescJunk(tail.description)&&lfValidTextValue(tail.description,1);
     const item={item_code:m[1],quantity:parseBRNumber(m[2]),unit:m[3].toUpperCase(),
-      description:tail.description,drawing_number:tail.drawing,drawing_spec:tail.spec||"",weight:tail.weight,
-      acquisition:tail.acquisition,packaging:tail.packaging,supplier:"",status:"Pendente",notes:""};
-    if(!items.some(i=>i.item_code===item.item_code&&i.description===item.description))items.push(item);
+      description:descOk?tail.description:"",drawing_number:tail.drawing,drawing_spec:tail.spec||"",weight:tail.weight,
+      acquisition:tail.acquisition,packaging:tail.packaging,supplier:"",status:"Pendente",
+      notes:descOk?"":"Confira a descrição deste item na LF (leitura quebrada)."};
+    if(!items.some(i=>i.item_code===item.item_code&&i.description===item.description
+      &&i.drawing_number===item.drawing_number&&i.quantity===item.quantity))items.push(item);
   }
   if(!order.drawing_number&&items.length)order.drawing_number=items[0].drawing_number||"";
   if(order.total_weight==null&&items.length&&items[0].weight!=null)order.total_weight=items[0].weight;
@@ -5143,22 +5256,31 @@ async function extractPdfText(file){
   for(let p=1;p<=pdf.numPages;p++){
     const page=await pdf.getPage(p);
     const tc=await page.getTextContent();
-    const rows={};
-    for(const it of tc.items){
-      if(!it.str||!it.str.trim())continue;
-      const y=Math.round(it.transform[5]/2)*2;
-      (rows[y]=rows[y]||[]).push({x:it.transform[4],w:it.width||0,s:it.str});
+    // Agrupa por proximidade de Y, não por grade fixa: na LF real a
+    // descrição/desenho ficam 0,24pt acima do código/qtd/peso e o
+    // arredondamento antigo separava o último item em duas linhas
+    // (descrição numa, "546,36 F CX/AB" na outra). Tolerância de 3pt
+    // junta a mesma linha sem misturar linhas vizinhas da tabela.
+    const cellsAll=tc.items
+      .filter(it=>it.str&&it.str.trim())
+      .map(it=>({x:it.transform[4],y:it.transform[5],w:it.width||0,s:it.str}))
+      .sort((a,b)=>b.y-a.y||a.x-b.x);
+    const rows=[];
+    for(const cell of cellsAll){
+      const row=rows.length?rows[rows.length-1]:null;
+      if(row&&Math.abs(cell.y-row.y)<=3)row.cells.push(cell);
+      else rows.push({y:cell.y,cells:[cell]});
     }
-    Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{
+    rows.forEach(row=>{
       // Colunas distantes na mesma linha viram segmentos separados por "|",
       // para cliente/equipamento/detalhe não virem mesclados na leitura.
-      const cells=rows[y].sort((a,b)=>a.x-b.x);
+      const cells=row.cells.sort((a,b)=>a.x-b.x);
       let line="",prevEnd=null;
       for(const cell of cells){
         if(prevEnd!=null&&cell.x-prevEnd>18)line+=" | ";
         else if(line)line+=" ";
         line+=cell.s;
-        prevEnd=cell.x+(cell.w||cell.s.length*5);
+        prevEnd=Math.max(prevEnd||0,cell.x+(cell.w||cell.s.length*5));
       }
       out.push(line.replace(/\s+/g," ").trim());
     });
@@ -10007,6 +10129,8 @@ function uniHeaderInfo(rows){
       if(["descricao","denominacao","peca","nome da peca","material"].includes(n))return "description";
       if(["quantidade","qtd","quant"].includes(n))return "quantity";
       if(["unidade","un","und"].includes(n))return "unit";
+      if(["aquisicao","aquisicao f c i e"].includes(n))return "acquisition";
+      if(["embalagem","embal armaz","embalagem armazenagem"].includes(n))return "packaging";
       return null;
     });
     const info={index:i,rows:clean,mat,emp,lf,
@@ -10079,11 +10203,15 @@ function uniLfItemsFromRows(rows){
     const raw={};
     row.forEach((cell,idx)=>{const f=h.lf[idx];if(f&&raw[f]==null)raw[f]=cell});
     const description=String(raw.description??"").trim();
-    if(!description||/^exemplo\b/i.test(description))continue;
+    // Rodapé da LF em planilha também não vira item.
+    if(!description||/^exemplo\b/i.test(description)
+      ||/^(peso\s+(total|fabricado)|total\s+geral|entrega)\b/i.test(stripAccents(description)))continue;
     out.push({item_code:String(raw.item_code??"").trim(),quantity:importNumber(raw.quantity),
       unit:String(raw.unit??"PÇ").trim()||"PÇ",description,
       drawing_number:String(raw.drawing_number??"").trim(),weight:importNumber(raw.weight),
-      acquisition:"",packaging:"",supplier:"",status:"Pendente",notes:""});
+      acquisition:String(raw.acquisition??"").trim().toUpperCase(),
+      packaging:String(raw.packaging??"").trim().toUpperCase(),
+      supplier:"",status:"Pendente",notes:""});
   }
   return out;
 }
