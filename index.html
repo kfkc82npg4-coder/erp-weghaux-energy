@@ -401,11 +401,12 @@ table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
 @page epi-ficha{size:A4 portrait;margin:12mm}
 .epi-sheet{background:#fff;border:1px solid #cfdae6;border-radius:10px;padding:26px 28px;max-width:820px;margin:0 auto;color:#17212b}
 .epi-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid var(--navy)}
-.epi-sheet-head .brand-logo{width:210px;height:60px}
+.epi-sheet-head .brand-logo{width:220px;height:62px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .epi-sheet-meta{text-align:right;color:#46617e;font-size:12.5px;line-height:1.55}
 .epi-sheet-meta b{color:var(--navy);font-size:13.5px;letter-spacing:.4px}
-.epi-sheet h2{text-align:center;font-size:21px;margin:18px 0 4px;color:var(--navy);letter-spacing:.3px}
-.epi-sheet-sub{text-align:center;color:#46617e;font-size:13px;margin:0 0 16px}
+.epi-sheet h2{text-align:center;font-size:20px;margin:14px 0 2px;color:var(--navy);letter-spacing:.3px}
+.epi-sheet-sub{text-align:center;color:#46617e;font-size:12.5px;margin:0 0 12px}
+.epi-print-hint{color:#5b7186;font-size:12.5px;align-self:center}
 .epi-sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:16px 0 7px;padding-bottom:4px;border-bottom:1px solid #d7dee6}
 .epi-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:14px;line-height:1.5}
 .epi-fields .wide{grid-column:1/-1}
@@ -415,7 +416,7 @@ table.epi-items th{background:#eef3f9;color:var(--navy);text-align:left;padding:
 table.epi-items td{padding:8px 9px;border:1px solid #d7dee6;vertical-align:top}
 table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowrap}
 .epi-term{font-size:13.5px;line-height:1.65;text-align:justify;margin:6px 0 0}
-.epi-sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:58px}
+.epi-sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
 .epi-sig-line{border-top:1.5px solid #33475e;padding-top:7px;font-size:13.5px;line-height:1.5}
 .epi-sig-line b{color:var(--navy)}
 .epi-sheet-foot{margin-top:26px;padding-top:9px;border-top:1px solid #cfdae6;color:#7d93ab;font-size:10.5px;text-align:center}
@@ -425,9 +426,11 @@ table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowr
   body.epi-ficha-print .print-head,body.epi-ficha-print .print-foot{display:none!important}
   body.epi-ficha-print .panel{border:0;padding:0}
   .epi-sheet{border:0;border-radius:0;padding:0;max-width:none}
-  .epi-sheet-head .brand-logo{width:190px;height:54px}
+  .epi-sheet-head .brand-logo{width:200px;height:56px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .epi-print-hint{display:none!important}
+  table.epi-items th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .epi-sheet h2{font-size:20px;margin-top:14px}
-  .epi-sigs{margin-top:52px}
+  .epi-sigs{margin-top:44px}
   .epi-sheet{break-inside:avoid}
 }
 
@@ -1013,7 +1016,7 @@ body::before{
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.6</button>
   </div>
 </section>
 
@@ -1027,7 +1030,7 @@ body::before{
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.6</button>
   </div>
 </section>
 
@@ -1039,12 +1042,12 @@ body::before{
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.6</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.5</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.6</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
@@ -1055,7 +1058,7 @@ body::before{
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.5</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.6</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -1069,9 +1072,14 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.5";
+const APP_VERSION="1.8.6";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.6",date:"14/12/2026",title:"Ficha de EPI mais simples, com logo e sem data repetida na assinatura",items:[
+    "A ficha de entrega de EPI impressa ficou mais simples e objetiva: logo da WEGHAUX no topo da folha, cabeçalho enxuto com registro e data/hora da entrega uma vez só, e sem a data para preencher embaixo das assinaturas — a data e o horário já vão lançados na ficha.",
+    "Termo de recebimento (NR-6) resumido, mantendo o essencial: recebimento gratuito, uso correto, conservação, comunicar dano ou extravio e devolução. Observações só aparecem quando há texto.",
+    "Na tela da ficha, uma dica curta mostra como tirar a data e o endereço que o navegador coloca nas bordas da folha, desmarcando Cabeçalhos e rodapés na impressão."
+  ]},
   {version:"1.8.5",date:"14/12/2026",title:"Celular: listas em cards limpos, sem texto quebrando na vertical",items:[
     "No celular, todas as listas do sistema viraram cards limpos: Painel, Almoxarifado, Entradas e saídas, Colaboradores, PCP, Expedição e Acesso e funções. Acabou o texto quebrando letra por letra na vertical (como a cidade Santa Bárbara d'Oeste/SP na lista de parceiros) e a tela estourando para o lado.",
     "Cada linha mostra o nome do campo e o valor lado a lado, com os botões de ação grandes e fáceis de tocar. E-mail, CNPJ e código longos quebram só quando não cabem mesmo. Tabela de edição e relatório de impressão continuam com rolagem própria, sem arrastar a tela inteira.",
@@ -3935,10 +3943,10 @@ function epiSheetHtml(d,emp,mat,generatedAt,items){
   return `<div class="epi-sheet${rows.length>12?" compact":""}">
   <div class="epi-sheet-head">
     <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-    <div class="epi-sheet-meta"><b>WEGHAUX ENERGY</b><br>Almoxarifado · Segurança do trabalho<br>Registro nº <b>${esc(epiDeliveryCode(d))}</b><br>Entrega em ${esc(fmtDT(d.delivered_at))}</div>
+    <div class="epi-sheet-meta">Almoxarifado · Segurança do trabalho<br>Registro nº <b>${esc(epiDeliveryCode(d))}</b><br>Entrega em <b>${esc(fmtDT(d.delivered_at))}</b></div>
   </div>
   <h2>Ficha de Entrega de EPI</h2>
-  <p class="epi-sheet-sub">Equipamento de Proteção Individual — via para assinatura e arquivo</p>
+  <p class="epi-sheet-sub">Via para assinatura e arquivo</p>
   <h3>Colaborador</h3>
   <div class="epi-fields">
     ${field("Nome",empDisplayName(emp),true)}
@@ -3957,16 +3965,15 @@ function epiSheetHtml(d,emp,mat,generatedAt,items){
     <td>${esc(m.size||"-")}</td>
     <td class="num"><b>${esc(num(del.quantity).toLocaleString("pt-BR"))}</b> ${esc(m.unit||"un")}</td>
   </tr>`}).join("")}</tbody></table>
-  <div class="epi-fields" style="margin-top:10px">
+  ${(resp||String(d.notes||"").trim())?`<div class="epi-fields" style="margin-top:10px">
     ${field("Responsável pela entrega",resp)}
-    ${field("Data/hora da entrega",fmtDT(d.delivered_at))}
     ${field("Observações",String(d.notes||"").trim(),true)}
-  </div>
+  </div>`:""}
   <h3>Termo de recebimento (NR-6)</h3>
-  <p class="epi-term">Declaro que recebi gratuitamente o(s) Equipamento(s) de Proteção Individual (EPI) descrito(s) acima, em perfeitas condições de uso, e que fui orientado(a) quanto ao seu uso correto. Comprometo-me a utilizá-lo(s) durante toda a jornada de trabalho nas atividades para as quais se destina(m), a conservá-lo(s) e guardá-lo(s) adequadamente, a comunicar imediatamente ao responsável qualquer dano, defeito ou extravio, e a devolvê-lo(s) ao término do contrato de trabalho ou quando for(em) substituído(s), conforme a Norma Regulamentadora nº 6 (NR-6).</p>
+  <p class="epi-term">Declaro que recebi gratuitamente o(s) EPI(s) acima, em perfeitas condições de uso, com orientação sobre o uso correto. Comprometo-me a usá-lo(s) durante a jornada nas atividades a que se destina(m), conservá-lo(s) e guardá-lo(s) adequadamente, comunicar de imediato qualquer dano, defeito ou extravio e devolvê-lo(s) ao fim do contrato ou na substituição, conforme a NR-6.</p>
   <div class="epi-sigs">
-    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(empDisplayName(emp)||"Nome: ______________________________")}<br>Data: ____/____/________</div>
-    <div class="epi-sig-line"><b>Assinatura do responsável pela entrega</b><br>${esc(resp||"Nome: ______________________________")}<br>Data: ____/____/________</div>
+    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(empDisplayName(emp)||"Nome: ______________________________")}</div>
+    <div class="epi-sig-line"><b>Assinatura do responsável pela entrega</b><br>${esc(resp||"Nome: ______________________________")}</div>
   </div>
   <div class="epi-sheet-foot">WEGHAUX ENERGY ERP · v${APP_VERSION} · ficha gerada em ${esc(genTxt)}</div>
   </div>`;
@@ -3981,7 +3988,7 @@ function printEpiSheet(deliveryId){
   document.body.classList.add("epi-ficha-print");
   $("view").innerHTML=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="go('${view}')">← Voltar</button>
-    <button class="btn" onclick="window.print()">Imprimir ficha (PDF)</button></div>
+    <button class="btn" onclick="window.print()">Imprimir ficha (PDF)</button><span class="epi-print-hint">Para tirar a data e o endereço que o navegador põe nas bordas, desmarque “Cabeçalhos e rodapés” na tela de impressão.</span></div>
     ${epiSheetHtml(d,empById(d.employee_id),matById(d.material_id),null,items)}</div>`;
   window.scrollTo(0,0);
 }
