@@ -726,6 +726,251 @@ table.employees-table tr.emp-inactive td{opacity:.55}
 .access-presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:700px){.timeline-ev{grid-template-columns:86px 16px 1fr}.timeline-ev:before{left:93px}}
 @media print{.exp-labels{grid-template-columns:1fr 1fr}.attention-item{break-inside:avoid}}
+
+/* ---------- celular: regra geral das listas (v1.8.5) ----------
+   Causa do texto "em pé": as tabelas de parceiros/colaboradores usam
+   table-layout:fixed + <colgroup> percentual do PC (ex.: Cidade = 8%).
+   No celular a linha virava card, mas a largura percentual da coluna
+   continuava valendo (~15px) e, com overflow-wrap:anywhere, a cidade
+   quebrava letra por letra. Correção na regra geral, para todas as
+   abas: no celular nenhuma lista herda largura de coluna do PC; cada
+   linha vira card com grade rótulo/valor de larguras sensatas, texto
+   quebra por palavra e só palavra longa sem espaço (e-mail, CNPJ,
+   código) pode quebrar no meio. Tabela de edição/impressão (inputs,
+   compacta, ficha) não vira card: ganha rolagem horizontal contida
+   na própria tabela, sem estourar a tela nem arrastar o painel. */
+.mc-value{display:contents}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+@media(max-width:1024px){
+  /* parceiros/colaboradores já viram card aqui: anula o colgroup do PC */
+  table.partners-table,table.employees-table{table-layout:auto}
+  table.partners-table colgroup,table.employees-table colgroup{display:none}
+  table.partners-table td,table.employees-table td{
+    display:grid;grid-template-columns:minmax(96px,36%) minmax(0,1fr);
+    gap:12px;align-items:start;width:auto;min-width:0;
+    word-break:normal;overflow-wrap:break-word;hyphens:none}
+  table.partners-table td::before,table.employees-table td::before{min-width:0;overflow-wrap:break-word}
+  table.partners-table td.partner-main,table.employees-table td.emp-main{display:block}
+  .partner-city,.emp-sector,.emp-role,.emp-name,.partner-name{overflow-wrap:break-word;word-break:normal}
+  .partner-cnpj{white-space:normal;overflow-wrap:anywhere}
+  .partner-phone a{white-space:normal;overflow-wrap:break-word}
+}
+@media(max-width:860px){
+  html,body{max-width:100%;overflow-x:clip}
+  main,.panel,.modal-body{min-width:0;max-width:100%}
+  .panel{overflow-x:clip}
+  .grid2>*,.grid3>*,.cards>*,.toolbar>*,.attention-item>*{min-width:0}
+  img,pre{max-width:100%}
+  .chip-group{max-width:100%}
+  .chip{white-space:normal;text-align:center}
+  .exp-labels{grid-template-columns:minmax(min(280px,100%),1fr)}
+  .timeline-ev{grid-template-columns:74px 16px minmax(0,1fr)}
+  .timeline-ev:before{left:81px}
+  .attention-item{align-items:flex-start}
+  /* toda tabela de lista vira card limpo */
+  .panel table.mobile-cards,table.mobile-cards{
+    min-width:0!important;width:100%;table-layout:auto;font-size:13.5px}
+  table.mobile-cards colgroup{display:none}
+  table.mobile-cards thead,table.mobile-cards tr.mc-head{display:none}
+  table.mobile-cards tbody,table.mobile-cards tr{display:block;width:100%}
+  table.mobile-cards tbody tr{
+    border:1px solid var(--line);border-radius:12px;padding:9px 12px;
+    margin-bottom:10px;background:rgba(255,255,255,.97)}
+  table.mobile-cards tbody tr:nth-child(even) td{background:transparent}
+  table.mobile-cards td{
+    display:grid;grid-template-columns:minmax(96px,36%) minmax(0,1fr);
+    gap:12px;align-items:start;width:auto;min-width:0;
+    border-bottom:1px dashed #e4ebf2;padding:7px 0;text-align:right;
+    overflow:visible;word-break:normal;overflow-wrap:break-word;hyphens:none}
+  table.mobile-cards td:last-child{border-bottom:0}
+  table.mobile-cards td::before{
+    content:attr(data-label);font-size:11px;font-weight:750;
+    letter-spacing:.6px;text-transform:uppercase;color:#7d93ab;
+    text-align:left;min-width:0;overflow-wrap:break-word;padding-top:2px}
+  table.mobile-cards td.mc-main{display:block;text-align:left;padding-top:2px}
+  table.mobile-cards td.mc-main::before{display:none}
+  table.mobile-cards td.mc-wide{display:block;text-align:left}
+  table.mobile-cards td.mc-wide::before{display:block;margin-bottom:4px}
+  table.mobile-cards .mc-value{
+    display:block;min-width:0;max-width:100%;text-align:right;
+    word-break:normal;overflow-wrap:break-word;hyphens:none}
+  table.mobile-cards td.mc-main .mc-value,
+  table.mobile-cards td.mc-wide .mc-value{text-align:left}
+  table.mobile-cards .mc-value>*{min-width:0;max-width:100%}
+  table.mobile-cards a{overflow-wrap:anywhere}
+  table.mobile-cards .badge{white-space:normal;text-align:center}
+  table.mobile-cards td[data-label="Ações"] .mc-value,
+  table.mobile-cards td.sap-actions .mc-value{
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+  table.mobile-cards .partner-actions,table.mobile-cards .emp-actions{
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  table.mobile-cards .btn.small{min-height:44px;padding:8px 12px}
+  table.mobile-cards td[data-label="Ações"] .btn{flex:1 1 auto}
+  .sap-item{min-width:0}
+  .sap-code{white-space:normal;overflow-wrap:anywhere}
+  .partner-email{white-space:normal;overflow-wrap:anywhere;text-align:right}
+  .partner-address{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  .emp-name{white-space:normal;overflow:visible;text-overflow:clip}
+  /* edição/impressão: rolagem só da tabela, com respiro no fim */
+  .table-scroll{margin:0 -4px;padding:0 4px 6px;scrollbar-width:thin}
+  .table-scroll table{min-width:620px}
+  .table-scroll table.compact{min-width:640px}
+}
+@media(max-width:420px){
+  table.mobile-cards td{grid-template-columns:minmax(86px,34%) minmax(0,1fr);gap:10px}
+  .cards{grid-template-columns:1fr 1fr}
+  .card{padding:12px;min-width:0}
+  .card .lbl{overflow-wrap:break-word}
+}
+@media print{
+  .table-scroll{overflow:visible;margin:0;padding:0}
+  .table-scroll table{min-width:0}
+  table.mobile-cards thead{display:table-header-group}
+  table.mobile-cards tr.mc-head{display:table-row}
+  table.mobile-cards tbody{display:table-row-group}
+  table.mobile-cards tr{display:table-row;border:0;padding:0;margin:0}
+  table.mobile-cards td{display:table-cell;border-bottom:1px solid #e4ebf2;padding:5px 7px;text-align:left}
+  table.mobile-cards td::before{display:none}
+  table.mobile-cards .mc-value{display:contents}
+}
+
+/* ---------- celular: apresentação geral (v1.8.5) ----------
+   Passe de apresentação só no celular: respiro consistente, texto
+   legível sem zoom, toque confortável, menu com fundo para fechar
+   tocando fora, modal/formulário cabendo na tela com Salvar/Cancelar
+   sempre alcançáveis e busca/filtros empilhando limpos. Acima de
+   860px nada muda: o PC aprovado continua igual. */
+#menuBackdrop{display:none}
+@media(max-width:860px){
+  body{font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+  main{padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+  header.top{
+    flex-wrap:nowrap;gap:10px;top:8px;padding:11px 12px;
+    margin-bottom:14px;border-radius:16px}
+  header.top>div:first-child{min-width:0;flex:1 1 auto}
+  header.top h1{font-size:20px;line-height:1.2;overflow-wrap:break-word}
+  header.top .btn{flex:0 0 auto;min-height:48px;padding:10px 13px}
+  #menuBtn{flex:0 0 auto;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:12px}
+  aside{
+    width:min(300px,88vw);z-index:30;
+    padding:calc(16px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+  aside .brand-logo{height:64px}
+  nav{gap:6px;margin-top:18px}
+  nav button{min-height:50px;padding:12px 14px;font-size:15px;border-radius:11px}
+  aside .btn{min-height:48px}
+  #userInfo{overflow-wrap:anywhere;line-height:1.5}
+  #menuBackdrop{
+    display:block;position:fixed;inset:0;z-index:25;border:0;padding:0;
+    background:rgba(6,22,42,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.menu-open #menuBackdrop{opacity:1;pointer-events:auto}
+  body.menu-open{overflow:hidden}
+  .panel{padding:16px 14px;margin-bottom:14px;border-radius:16px}
+  h2{font-size:17px;line-height:1.3;margin-bottom:10px}
+  .muted{font-size:14px;line-height:1.55;overflow-wrap:break-word}
+  .alert{padding:13px 14px;line-height:1.5;overflow-wrap:break-word}
+  .alert .btn{margin-top:8px}
+  .cards{gap:10px;margin-bottom:14px}
+  .card{padding:14px;border-radius:14px}
+  .card .num{font-size:26px}
+  .card .lbl{font-size:11.5px;line-height:1.35}
+  .btn{min-height:48px;padding:11px 15px;border-radius:11px;touch-action:manipulation}
+  .btn.small{min-height:44px;padding:9px 13px;font-size:13.5px}
+  .toolbar{gap:8px;margin-bottom:12px}
+  .toolbar input,.toolbar select{flex:1 1 100%;min-width:0;min-height:50px}
+  .toolbar .btn{flex:1 1 calc(50% - 4px);min-height:48px;justify-content:center}
+  .chip{min-height:44px;padding:10px 15px;font-size:14px}
+  .seg button,.estoque-section-btn{min-height:48px}
+  .estoque-sections{display:flex;width:100%;border-radius:14px}
+  .estoque-section-btn{flex:1 1 0;padding:10px 8px}
+  .sap-topbar{gap:8px}
+  .sap-topbar .btn{flex:1 1 calc(50% - 4px);min-height:48px;justify-content:center}
+  .sap-search{min-height:54px}
+  .sap-search-wrap{flex:1 1 100%}
+  .sap-count{white-space:normal}
+  .sap-filters{gap:8px}
+  .sap-rua{flex:1 1 100%;min-height:50px}
+  .sap-strip{padding:11px 12px;line-height:1.55}
+  .sap-strip-btn{min-height:44px;padding:8px 6px}
+  .sap-pager{gap:8px}
+  .sap-pager .btn{flex:1 1 auto}
+  .uni-head .btn,.uni-pick{width:100%;justify-content:center;min-height:50px}
+  .uni-drop{padding:18px 14px}
+  .uni-result{align-items:flex-start}
+  .uni-result .btn{flex:1 1 auto}
+  .field{margin-bottom:14px}
+  label{font-size:13.5px;margin-bottom:6px}
+  input,select,textarea{min-height:50px;font-size:16px;padding:11px 12px;border-radius:11px}
+  textarea{min-height:96px}
+  input[type="checkbox"],input[type="radio"]{
+    width:22px;height:22px;min-height:0;flex:0 0 auto;accent-color:var(--blue)}
+  .grid2,.grid3{grid-template-columns:1fr;gap:0}
+  .import-fields{grid-template-columns:1fr 1fr;gap:10px}
+  .lf-item-card,.import-card,.access-user,.exp-check{padding:14px;border-radius:14px}
+  .access-grid{grid-template-columns:1fr;gap:10px}
+  .module-chip{min-height:48px;padding:10px 13px}
+  .access-presets .btn,.access-quick .btn,.access-actions .btn{flex:1 1 calc(50% - 4px)}
+  .access-details{padding:0 14px}
+  .access-details>summary{min-height:52px;display:flex;align-items:center}
+  .pcp-quick .btn{min-height:52px;flex:1 1 calc(50% - 4px)}
+  .attention-item{padding:13px 14px;min-height:56px}
+  .day-summary{padding:14px;line-height:1.6;overflow-wrap:break-word}
+  #modalWrap{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .modal{width:100%;max-width:100%;max-height:calc(100dvh - 16px);border-radius:18px}
+  .modal-head{padding:10px 12px;gap:8px}
+  .modal-head h2{font-size:16.5px;overflow-wrap:break-word}
+  .modal-back,.modal-x{min-width:48px;min-height:48px}
+  .modal-body{padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+  .modal-actions{
+    bottom:calc(-18px - env(safe-area-inset-bottom));gap:8px;
+    padding:12px 0 calc(6px + env(safe-area-inset-bottom))}
+  .modal-actions .btn{flex:1 1 0;min-height:52px}
+  .confirm-box{padding:20px 16px;border-radius:18px}
+  .confirm-box .btn{flex:1 1 0;min-height:52px}
+  #auth,#accessGate{padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+  .authbox{padding:24px 18px 20px;border-radius:20px}
+  .authbox .brand-logo{height:76px}
+  #loginBox .btn,#configBox .btn{min-height:52px}
+  .install-invite .row .btn{flex:1 1 auto;min-height:48px}
+  #toast{bottom:calc(16px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);line-height:1.45}
+  .sap-menu{max-width:calc(100vw - 16px)}
+  .sap-menu-item{min-height:48px}
+}
+@media(max-width:420px){
+  main{padding-left:10px;padding-right:10px}
+  header.top .btn{padding:10px 11px}
+  .panel{padding:15px 12px}
+  .toolbar .btn{flex-basis:calc(50% - 4px)}
+  .import-fields{grid-template-columns:1fr}
+  .import-fields .wide{grid-column:auto}
+  .lf-item-fields{grid-template-columns:1fr 1fr}
+}
+
+/* Foto câmera/galeria (v1.8.5) */
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.photo-actions .btn{flex:1 1 140px}
+.photo-hint{font-size:12.5px;margin:8px 0 0}
+.photo-preview{object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.exp-check-photo-img{max-width:220px;width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0}
+@media(max-width:860px){.photo-actions .btn{min-height:52px}}
+/* Marca d'água WEGHAUX (v1.8.5): logo autêntica já embutida, grande
+   e bem suave, inteira dentro da tela (sem cortar nas bordas),
+   centrada um pouco abaixo do meio e atrás de tudo. No celular ela
+   cabia cortada (150vw); agora cabe inteira. Cards/painéis um pouco
+   mais opacos para a marca não competir com a leitura. Não imprime. */
+body::before{
+  inset:auto;left:56%;top:54%;transform:translate(-50%,-50%);
+  width:min(820px,88vw);aspect-ratio:440/129;height:auto;
+  background:var(--logo) no-repeat center center;background-size:contain;
+  opacity:.04;filter:saturate(.85);
+}
+.card,.panel{background:rgba(255,255,255,.96)}
+@media(max-width:860px){
+  body::before{left:50%;top:52%;width:min(430px,92vw);opacity:.035}
+  .card,.panel{background:rgba(255,255,255,.97)}
+  table.mobile-cards tbody tr{background:rgba(255,255,255,.98)}
+}
+@media print{body::before{display:none!important}}
+@media print{#menuBackdrop{display:none!important}}
 </style>
 </head>
 <body>
@@ -768,7 +1013,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       </div>
     </div>
     <button type="button" id="installBtnLogin" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
   </div>
 </section>
 
@@ -782,34 +1027,35 @@ table.employees-table tr.emp-inactive td{opacity:.55}
       <button class="btn sec" onclick="doLogout()">Sair</button>
     </div>
     <button type="button" id="installBtnGate" class="install-link" onclick="openInstallHelp()">Instalar app (Android e iPhone)</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
   </div>
 </section>
 
 <div id="app">
+  <button type="button" id="menuBackdrop" aria-label="Fechar menu" onclick="closeSidebar()"></button>
   <aside id="sidebar">
     <div class="brand"><div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div><small>ERP Industrial</small></div>
     <nav id="nav"></nav>
     <div style="margin-top:22px;font-size:13px;color:#bcd3ea" id="userInfo"></div>
     <button type="button" id="installBtnApp" class="btn sec small" onclick="openInstallHelp()">Instalar app</button>
     <button class="btn sec small" style="margin-top:10px" onclick="doLogout()">Sair</button>
-    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.4</button>
+    <button type="button" class="app-version" data-version-label onclick="openVersionNews()" title="Ver novidades da versão">WEGHAUX ENERGY ERP · v1.8.5</button>
   </aside>
   <main>
     <div class="print-head">
       <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.4</span><br><span id="printDate"></span></div>
+      <div class="ph-meta"><b>ERP INDUSTRIAL</b><br>Almoxarifado · PCP · Produção<br><span data-version-label>WEGHAUX ENERGY ERP · v1.8.5</span><br><span id="printDate"></span></div>
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
-        <button id="menuBtn" class="btn sec" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <button id="menuBtn" class="btn sec" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSidebar()">☰</button>
         <div><h1 id="pageTitle">Painel</h1><div class="muted" id="pageContext">WEGHAUX ENERGY · Máquinas, Equipamentos e Soluções Industriais</div></div>
       </div>
       <button class="btn sec" onclick="refreshData()">↻ Atualizar</button>
     </header>
     <div id="offlineBanner" class="offline-banner" role="status"></div>
     <div id="view"></div>
-    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.4</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
+    <div class="print-foot"><span data-version-label>WEGHAUX ENERGY ERP · v1.8.5</span> — documento gerado pelo sistema em <span id="printDateFoot"></span></div>
   </main>
 </div>
 
@@ -823,9 +1069,17 @@ table.employees-table tr.emp-inactive td{opacity:.55}
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.4";
-const APP_BUILD_DATE="13/12/2026";
+const APP_VERSION="1.8.5";
+const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.5",date:"14/12/2026",title:"Celular: listas em cards limpos, sem texto quebrando na vertical",items:[
+    "No celular, todas as listas do sistema viraram cards limpos: Painel, Almoxarifado, Entradas e saídas, Colaboradores, PCP, Expedição e Acesso e funções. Acabou o texto quebrando letra por letra na vertical (como a cidade Santa Bárbara d'Oeste/SP na lista de parceiros) e a tela estourando para o lado.",
+    "Cada linha mostra o nome do campo e o valor lado a lado, com os botões de ação grandes e fáceis de tocar. E-mail, CNPJ e código longos quebram só quando não cabem mesmo. Tabela de edição e relatório de impressão continuam com rolagem própria, sem arrastar a tela inteira.",
+    "A apresentação no celular melhorou como um todo: espaçamentos consistentes, títulos e textos legíveis sem zoom, botões e filtros com área de toque confortável, menu lateral que fecha tocando fora, formulários e janelas cabendo na tela com Salvar e Cancelar sempre alcançáveis e busca e filtros empilhando limpos, sem nada cortado nas bordas.",
+    "A marca d’água da WEGHAUX no fundo ficou mais bonita e profissional: logo grande, bem suave e inteira dentro da tela no celular e no computador, sem cortar nas bordas nem atrapalhar a leitura dos cards e tabelas — e ela não sai na impressão.",
+    "Foto pela câmera do celular: no cadastro do item e no checklist do volume da Expedição tem botão Tirar foto (abre a câmera e pede permissão) e Escolher da galeria, com prévia, trocar e remover. A foto é reduzida e comprimida antes de salvar para não pesar no banco.",
+    "No computador as listas continuam horizontais, do jeito aprovado."
+  ]},
   {version:"1.8.4",date:"13/12/2026",title:"Ideias aprovadas: atenção do dia, compra sugerida, ficha, etiquetas e PCP",items:[
     "Painel com Precisa de atenção hoje: empréstimo vencido, item sem estoque ou abaixo do mínimo, CA vencendo, usuário aguardando aprovação, LF perto do prazo, retorno de parceiro vencido e separação pendente numa fila única, da mais urgente para a menos urgente — clicando, vai direto para a tela certa. Botão Resumo do dia monta o texto pronto do dia (entradas, saídas, entregas de EPI, empréstimos vencidos, itens abaixo do mínimo e romaneios) para copiar ou enviar pelo WhatsApp, sem preços.",
     "Almoxarifado com Compra sugerida pelo ponto de pedido: item abaixo do estoque mínimo entra na lista com a quantidade faltante para voltar ao mínimo, para enviar pelo WhatsApp, e-mail ou copiar — sem preços no texto compartilhado.",
@@ -1160,6 +1414,16 @@ function sanitizeOfflineRow(row){
     if(["signature","photo_url","unit_value","unit_price","budgeted_amount","rate"].includes(k))continue;
     const v=row[k];
     if(typeof v==="string"&&v.length>200&&v.startsWith("data:"))continue;
+    if(k==="items"&&Array.isArray(v)){
+      // Foto do volume não vai ao retrato offline (peso); o resto do
+      // checklist continua consultável sem internet.
+      out[k]=v.map(i=>{
+        if(!i||!i.conferencia||!i.conferencia.foto)return i;
+        const conf={...i.conferencia};delete conf.foto;
+        return {...i,conferencia:conf};
+      });
+      continue;
+    }
     out[k]=v;
   }
   return out;
@@ -1685,7 +1949,7 @@ function go(v){
   if(!allowed){view="dashboard";$("sidebar").classList.remove("open");render();return}
   if(allowed!==v&&!isHiddenModule(v))
     toast("Você não tem acesso a essa aba. Fale com o Administrador se precisar dela.");
-  view=allowed;if(view==="estoque"&&estoqueSection==="itens")estoqueAutoFocus=true;$("sidebar").classList.remove("open");render();
+  view=allowed;if(view==="estoque"&&estoqueSection==="itens")estoqueAutoFocus=true;$("sidebar").classList.remove("open");syncSidebar();render();
 }
 function renderWaitingModules(){
   $("pageTitle").textContent="Aguardando liberação";
@@ -2261,14 +2525,24 @@ function expChecklistHtml(rom,ro){
   const groups=expVolumeGroups(rom.items);
   const dis=ro?"disabled":"";
   return `<h3>Checklist de conferência dos volumes</h3>
-  <p class="muted">Confira antes de fechar: desenho e quantidade dentro da caixa, caixa fechada e foto registrada. O checklist salva junto do romaneio ao clicar em Salvar romaneio. A foto em si fica no celular/arquivo da expedição — anote onde ela ficou.</p>
+  <p class="muted">Confira antes de fechar: desenho e quantidade dentro da caixa, caixa fechada e foto do volume. A foto pode ser tirada aqui mesmo pela câmera do celular (reduzida automaticamente) e salva junto do romaneio ao clicar em Salvar romaneio.</p>
   ${groups.map((g,idx)=>{
     const c=expChecklistOf(rom,g.volume);
     return `<div class="exp-check" data-exp-check-volume="${g.volume}">
     <b>Volume ${idx+1} de ${groups.length}</b> <span class="muted">(${g.items.length} item(ns) · bruto ${expFmtKg(g.bruto)} kg)</span>
     <label><input type="checkbox" class="exp-check-desenho" ${c.desenho_quantidade?"checked":""} ${dis}> Desenho e quantidade conferidos item a item</label>
     <label><input type="checkbox" class="exp-check-caixa" ${c.caixa_fechada?"checked":""} ${dis}> Caixa/engradado fechado e identificado</label>
-    <div class="field"><label>Foto do volume fechado — onde ficou</label>
+    <div class="field"><label>Foto do volume fechado</label>
+      ${c.foto?`<img class="exp-check-photo-img" src="${c.foto}" alt="Foto do volume fechado">`:""}
+      ${ro?"":`<div class="photo-actions">
+        <button type="button" class="btn sec" onclick="this.closest('.exp-check').querySelector('.exp-photo-camera').click()">Tirar foto</button>
+        <button type="button" class="btn sec" onclick="this.closest('.exp-check').querySelector('.exp-photo-gallery').click()">Escolher da galeria</button>
+        ${c.foto?`<button type="button" class="btn sec" onclick="expCheckPhotoRemove(${g.volume})">Remover foto</button>`:""}
+      </div>
+      <input type="file" class="exp-photo-camera" accept="image/*" capture="environment" hidden onchange="expCheckPhoto(this,${g.volume})">
+      <input type="file" class="exp-photo-gallery" accept="image/*" hidden onchange="expCheckPhoto(this,${g.volume})">
+      <p class="muted photo-hint">No celular, Tirar foto abre a câmera e pede permissão. Se negar, use a galeria.</p>`}
+      <label style="margin-top:8px">Onde ficou a foto original (opcional)</label>
       <input class="exp-check-foto" type="text" value="${esc(c.foto_obs||"")}" ${dis} placeholder="Ex.: foto no celular do almoxarife, 13/12 16h" oninput="expDirty=true"></div>
     ${c.conferido_por?`<span class="muted">Conferido por ${esc(responsibleDisplayName(c.conferido_por))}${c.conferido_em?" em "+fmtDT(c.conferido_em):""}</span>`:""}
     </div>`;
@@ -2457,26 +2731,81 @@ function options(list,selected,placeholder){
 function formData(form){const o={};new FormData(form).forEach((v,k)=>{if(typeof v==="string")o[k]=v.trim()});return o}
 function cleanNums(o,fields){fields.forEach(f=>{o[f]=o[f]===""||o[f]==null?null:Number(o[f])});return o}
 function cleanDates(o,fields){fields.forEach(f=>{if(!o[f])o[f]=null});return o}
-async function compressPhoto(file){
+/* Foto pela câmera ou galeria (v1.8.5): no celular, "Tirar foto" abre
+   a câmera traseira (capture=environment) e o aparelho pede a
+   permissão; se a pessoa negar, a galeria continua funcionando.
+   A imagem é reduzida e comprimida antes de salvar (máx. ~800px,
+   JPEG) e tem teto de tamanho para não estourar o banco. */
+async function compressPhoto(file,maxSide,maxChars){
   if(!file||!file.size)return null;
-  const img=await createImageBitmap(file);
-  const scale=Math.min(1,800/Math.max(img.width,img.height));
-  const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  return c.toDataURL("image/jpeg",0.72);
+  const side=maxSide||800,limit=maxChars||450000;
+  let img;
+  try{img=await createImageBitmap(file)}
+  catch(e){
+    img=await new Promise((res,rej)=>{
+      const i=new Image();i.onload=()=>res(i);
+      i.onerror=rej;i.src=URL.createObjectURL(file);
+    });
+  }
+  const w0=img.width||img.naturalWidth,h0=img.height||img.naturalHeight;
+  let scale=Math.min(1,side/Math.max(w0,h0)),out=null;
+  for(const q of [0.72,0.6,0.48,0.38]){
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(w0*scale));
+    c.height=Math.max(1,Math.round(h0*scale));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    out=c.toDataURL("image/jpeg",q);
+    if(out.length<=limit)break;
+    scale*=0.8;
+  }
+  if(out&&out.length>limit){
+    toast("A foto ficou grande demais mesmo comprimida e não foi anexada. Tire outra foto ou escolha uma menor da galeria.");
+    return null;
+  }
+  return out;
 }
 function photoField(current){
-  return `<div class="field"><label>Foto do item (opcional)</label>
-    ${current?`<img class="thumb" style="width:90px;height:90px;margin-bottom:8px" src="${current}">`:""}
-    <input type="file" name="photo_file" accept="image/*">
-    ${current?'<label style="font-weight:400;margin-top:6px"><input type="checkbox" name="remove_photo" style="width:auto"> Remover foto atual</label>':""}
+  return `<div class="field photo-field"><label>Foto do item (opcional)</label>
+    <img class="thumb photo-preview" style="width:110px;height:110px;margin-bottom:8px;${current?"":"display:none"}" ${current?`src="${current}"`:""} alt="Prévia da foto do item">
+    <div class="photo-actions">
+      <button type="button" class="btn sec" onclick="this.closest('.photo-field').querySelector('.photo-camera').click()">Tirar foto</button>
+      <button type="button" class="btn sec" onclick="this.closest('.photo-field').querySelector('.photo-gallery').click()">Escolher da galeria</button>
+      <button type="button" class="btn sec photo-remove" style="${current?"":"display:none"}" onclick="photoFieldRemove(this)">Remover foto</button>
+    </div>
+    <input type="file" class="photo-camera" name="photo_camera" accept="image/*" capture="environment" hidden onchange="photoFieldPreview(this)">
+    <input type="file" class="photo-gallery" name="photo_file" accept="image/*" hidden onchange="photoFieldPreview(this)">
+    <input type="checkbox" name="remove_photo" hidden>
+    <p class="muted photo-hint">No celular, Tirar foto abre a câmera e pede permissão de acesso. Se negar, é só usar Escolher da galeria. A foto é reduzida automaticamente antes de salvar.</p>
   </div>`;
 }
+function photoFieldPreview(input){
+  const box=input.closest(".photo-field");if(!box)return;
+  const file=input.files&&input.files[0];if(!file)return;
+  // Só uma origem vale: limpa a outra para não salvar a foto errada.
+  box.querySelectorAll('input[type="file"]').forEach(i=>{if(i!==input)i.value=""});
+  const rm=box.querySelector('input[name="remove_photo"]');if(rm)rm.checked=false;
+  const img=box.querySelector(".photo-preview");
+  if(img){img.src=URL.createObjectURL(file);img.style.display="block"}
+  const btn=box.querySelector(".photo-remove");if(btn)btn.style.display="";
+}
+function photoFieldRemove(btn){
+  const box=btn.closest(".photo-field");if(!box)return;
+  box.querySelectorAll('input[type="file"]').forEach(i=>i.value="");
+  const rm=box.querySelector('input[name="remove_photo"]');if(rm)rm.checked=true;
+  const img=box.querySelector(".photo-preview");
+  if(img){img.removeAttribute("src");img.style.display="none"}
+  btn.style.display="none";
+}
 async function applyPhoto(form,obj,current){
-  const file=form.querySelector('input[name="photo_file"]').files[0];
-  delete obj.photo_file;delete obj.remove_photo;
+  const cam=form.querySelector('input[name="photo_camera"]');
+  const gal=form.querySelector('input[name="photo_file"]');
+  const file=(cam&&cam.files[0])||(gal&&gal.files[0]);
+  delete obj.photo_file;delete obj.photo_camera;delete obj.remove_photo;
   if(form.querySelector('input[name="remove_photo"]')?.checked)obj.photo_url=null;
-  else if(file&&file.size)obj.photo_url=await compressPhoto(file);
+  else if(file&&file.size){
+    const data=await compressPhoto(file);
+    obj.photo_url=data||current||null;
+  }
   else obj.photo_url=current||null;
   return obj;
 }
@@ -8643,7 +8972,8 @@ function expCollect(){
       caixa_fechada:!!(caixa&&caixa.checked),
       foto_obs:foto?foto.value.trim():""
     };
-    if(conf.desenho_quantidade||conf.caixa_fechada||conf.foto_obs){
+    if(prev.foto)conf.foto=prev.foto;
+    if(conf.desenho_quantidade||conf.caixa_fechada||conf.foto_obs||conf.foto){
       conf.conferido_por=prev.conferido_por||(profile?profile.name||"":"");
       conf.conferido_em=prev.conferido_em||new Date().toISOString();
       first.conferencia=conf;
@@ -8665,6 +8995,25 @@ function expRecalc(){
   if($("expPesoLiquido"))$("expPesoLiquido").textContent=expFmtKg(totals.liquido);
   if($("expPesoBruto"))$("expPesoBruto").textContent=expFmtKg(totals.bruto);
   if($("expVolumeSummary"))$("expVolumeSummary").innerHTML=expVolumeSummaryHtml(items);
+}
+async function expCheckPhoto(input,volume){
+  const file=input.files&&input.files[0];if(!file)return;
+  const data=await compressPhoto(file,640,260000);
+  if(!data)return;
+  const rom=expCollect();if(!rom)return;
+  const first=rom.items.find(i=>Math.max(1,Math.floor(num(i.volume))||1)===volume);
+  if(!first)return;
+  first.conferencia={...(first.conferencia||{}),foto:data,
+    conferido_por:(first.conferencia&&first.conferencia.conferido_por)||(profile?profile.name||"":""),
+    conferido_em:(first.conferencia&&first.conferencia.conferido_em)||new Date().toISOString()};
+  expEdit=rom;expDirty=true;render();
+  toast("Foto do volume anexada. Clique em Salvar romaneio para guardar.");
+}
+function expCheckPhotoRemove(volume){
+  const rom=expCollect();if(!rom)return;
+  const first=rom.items.find(i=>Math.max(1,Math.floor(num(i.volume))||1)===volume);
+  if(first&&first.conferencia)delete first.conferencia.foto;
+  expEdit=rom;expDirty=true;render();
 }
 function expNew(){
   if(!canWrite()){toast(readOnlyMsg());return}
@@ -9943,6 +10292,88 @@ window.addEventListener("appinstalled",()=>{
 });
 setupInstallHelp();
 
+/* ---------- celular: regra geral das listas (v1.8.5) ----------
+   Toda tabela de lista ganha data-label a partir do cabeçalho e vira
+   card no celular (CSS .mobile-cards). Tabela de edição (com input),
+   compacta de relatório e ficha de EPI não viram card: ganham
+   rolagem horizontal contida (.table-scroll). Vale para todas as
+   abas e também para conteúdo trocado depois (busca/filtro/modal),
+   via MutationObserver — sem remendo tela a tela. */
+function enhanceResponsiveTables(root){
+  const scope=root&&root.querySelectorAll?root:document;
+  scope.querySelectorAll("table").forEach(table=>{
+    if(table.dataset.responsiveReady)return;
+    table.dataset.responsiveReady="1";
+    const wrapScroll=()=>{
+      const parent=table.parentElement;
+      if(parent&&!parent.classList.contains("table-scroll")&&
+         !parent.classList.contains("partners-wrap")&&
+         !parent.classList.contains("employees-wrap")&&
+         !parent.classList.contains("sap-table-wrap")&&
+         getComputedStyle(parent).overflowX!=="auto"){
+        const wrap=document.createElement("div");
+        wrap.className="table-scroll";
+        parent.insertBefore(wrap,table);wrap.appendChild(table);
+      }
+    };
+    if(table.classList.contains("compact")||table.classList.contains("epi-items")||
+       table.closest(".epi-sheet")||table.querySelector("tbody input,tbody select,tbody textarea")){
+      wrapScroll();return;
+    }
+    const headCells=table.querySelectorAll("thead th").length
+      ?table.querySelectorAll("thead th")
+      :table.querySelectorAll("tr:first-child > th");
+    const labels=[...headCells].map(th=>th.textContent.trim().replace(/\s+/g," ")||"Ações");
+    if(!table.querySelector("thead")&&headCells.length)
+      headCells[0].closest("tr").classList.add("mc-head");
+    if(labels.length<2){wrapScroll();return}
+    table.classList.add("mobile-cards");
+    table.querySelectorAll("tbody tr, tr").forEach(tr=>{
+      const cells=[...tr.children].filter(el=>el.tagName==="TD");
+      if(!cells.length)return;
+      cells.forEach((td,i)=>{
+        if(!td.dataset.label)td.dataset.label=labels[i]||"Ações";
+        if(td.colSpan>1){td.classList.add("mc-wide");return}
+        if(td.classList.contains("partner-main")||td.classList.contains("emp-main")||
+           td.dataset.label==="Item")td.classList.add("mc-main");
+        if(!td.querySelector(":scope > .mc-value")){
+          const value=document.createElement("span");
+          value.className="mc-value";
+          while(td.firstChild)value.appendChild(td.firstChild);
+          td.appendChild(value);
+        }
+      });
+    });
+  });
+}
+function setupResponsiveTables(){
+  enhanceResponsiveTables(document);
+  const observer=new MutationObserver(()=>enhanceResponsiveTables(document));
+  ["view","modalBox"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)observer.observe(el,{childList:true,subtree:true});
+  });
+}
+
+/* Menu lateral no celular: abre pelo botão, fecha tocando fora
+   (fundo escuro), ao escolher uma aba ou com Escape. */
+function syncSidebar(){
+  const open=document.getElementById("sidebar").classList.contains("open");
+  document.body.classList.toggle("menu-open",open);
+  const btn=document.getElementById("menuBtn");
+  if(btn){btn.setAttribute("aria-expanded",open?"true":"false");
+    btn.setAttribute("aria-label",open?"Fechar menu":"Abrir menu")}
+}
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("open");syncSidebar();
+}
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");syncSidebar();
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeSidebar();
+});
+setupResponsiveTables();
 init();
 </script>
 <script>
