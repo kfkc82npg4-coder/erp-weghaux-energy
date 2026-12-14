@@ -342,6 +342,10 @@ canvas#sig{border-radius:12px}
   body{background:#fff!important;font-size:12.5px}
   body::before{display:none!important}
   aside,header.top,.toolbar,.btn,#menuBtn,#toast,#modalWrap{display:none!important}
+  body.print-modal main,body.print-modal aside,body.print-modal header.top{display:none!important}
+  body.print-modal #modalWrap{display:block!important;position:static!important;background:#fff!important;padding:0!important}
+  body.print-modal #modalBox{box-shadow:none!important;max-width:none!important;max-height:none!important;overflow:visible!important}
+  body.print-modal .modal-head,body.print-modal .modal-actions{display:none!important}
   main{margin:0;padding:0;max-width:none}
   .print-head{
     display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -1091,9 +1095,23 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.0";
+const APP_VERSION="1.9.1";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.1",date:"14/12/2026",title:"Correções do teste de ponta a ponta (QA)",items:[
+    "Preço do item protegido de verdade: saiu da tabela do almoxarifado para tabela separada que só o Administrador e quem ele autorizar leem — Almoxarife sem autorização não vê preço na tela nem por trás dela. Para ativar, rode o arquivo qa-v191-schema.sql uma vez no Supabase e publique esta versão logo em seguida; quem estiver com a tela antiga aberta deve atualizar antes de salvar item.",
+    "Confirmações no modal do próprio sistema: excluir movimentação/separação/produto/rascunho, liberar ou obsoletar revisão, inativar processo e cancelar importação da LF agora abrem a confirmação do app, que responde em qualquer navegador e celular.",
+    "Casamento da separação de obra mais seguro: palavra inteira e tamanho exato — Pá não casa mais com Paquímetros e GG não casa com G. Quando o casamento for aproximado, a conferência mostra conferir casamento.",
+    "Sem duplicar no clique duplo: salvar LF, romaneio, explosão da Engenharia, movimentação, EPI, empréstimo, separação e recebimento trava enquanto salva; erro ao atualizar saldo não vira sucesso; tentar de novo não duplica lote importado nem estorna duas vezes.",
+    "Separação parcial completa só o restante, baixando do item exato e conferindo a unidade; explosão da Engenharia separa a quantidade que há em estoque, não a bruta. Foto e conferência do volume da Expedição não se perdem ao salvar.",
+    "LF: item cuja descrição começa com ITEM/QUANT/DESCRI não é mais descartado; peso total, data e cliente não são inventados quando faltam (ficam em branco para conferir); especificação do desenho e revisão da LF seguem para o PCP e para o romaneio. Embalagem S/E não vira mais T.E. S / A.M. E.",
+    "Engenharia: liberar revisão com vigência futura não obsoleta a revisão atual antes da data, e falha no meio da liberação não deixa o produto sem revisão liberada.",
+    "Painel e Almoxarifado contam igual (mesma fonte), listas atualizam depois de salvar, compra sugerida inclui item exatamente no estoque mínimo, tara repetida no mesmo volume não soma duas vezes, peso com vírgula não some, Pos. da conferência do romaneio vem sequencial e peso sem lixo decimal. Fila de importação respeita a aba e descartar limpa de verdade. Se alguma lista bater no limite de 2000 registros, o sistema avisa na tela.",
+    "Acesso mais seguro: rebaixar Administrador desmarca abas e preços (marcação consciente de novo), promover Administrador/autorizar preços/aprovar pede confirmação resumindo o que está sendo concedido, e pendente mostra o e-mail. Sessão expirada ou Atualizar com erro não zera as tabelas nem sobrescreve o retrato offline bom.",
+    "Alerta de sem estoque leva ao filtro Sem estoque (não Abaixo do mínimo) e o resumo do dia não soma unidades incompatíveis nem mostra zeros de aba não liberada. Entrega de EPI exige assinatura, bloqueia CA vencido, avisa CA sem validade e o seletor mostra tamanho/CA/validade. Imprimir Ficha completa/Troca/Histórico imprime a ficha, não a lista atrás.",
+    "Etapas do PCP identificam item, descrição e desenho da LF, ordenadas por item e depois processo. Dividir item do romaneio reparte a quantidade (6 vira 3+3 editável, soma conferida), romaneio não salva/baixa com item em branco ou quantidade/peso negativo sem aviso, e limpar a data não recoloca hoje em silêncio.",
+    "Engenharia: Serviço/Obsoleto não cria Estrutura/Roteiro, explosão recalcula com quantidade/saldo atuais e marca já gerado para não duplicar, ligar produto ao estoque confere categoria/unidade. Validações de LF/romaneio/separação (campos essenciais, quantidade/peso, entrega antes da LF avisa). Botão Voltar do Android fecha modal/detalhe em vez de sair do app, e oscilação de internet não apaga formulário em edição."
+  ]},
   {version:"1.9.0",date:"14/12/2026",title:"Engenharia: produtos, estrutura e roteiro",items:[
     "Nova aba Engenharia, entre Almoxarifado e Colaboradores, com Produtos, Estrutura e Roteiro no padrão sóbrio do sistema. A aba só aparece para o Administrador e para quem ele marcar em Acesso e funções; perfis prontos não incluem Engenharia automaticamente.",
     "Produtos: cadastro base com código igual ao número do desenho, tipo (produto acabado, subconjunto, componente, matéria-prima, item comprado ou serviço), revisão, material/especificação, unidade, peso, embalagem e status. O produto pode ser ligado ao item de estoque ou criar o item em Partes e peças (rua Contêiner), sem duplicar cadastro; o saldo continua só no Almoxarifado.",
@@ -1342,10 +1360,42 @@ renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
 let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[],engineering_products:[],engineering_bom_versions:[],engineering_bom_items:[],engineering_processes:[],engineering_routing_versions:[],engineering_routing_operations:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[],engineering_products:[],engineering_bom_versions:[],engineering_bom_items:[],engineering_processes:[],engineering_routing_versions:[],engineering_routing_operations:[],material_prices:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Partes e peças","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* v1.9.1 QA: foto/assinatura só data:image ou https válido (anti-XSS armazenado). */
+function safeImgSrc(v){
+  const u=String(v||"").trim();
+  if(/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(u))return u;
+  if(/^https:\/\/[^\s"'<>]+$/.test(u))return u;
+  return "";
+}
+/* v1.9.1 QA: trava síncrona anti duplo clique nos salvamentos. */
+const savingLocks=new Set();
+function beginSave(key,btn){
+  if(savingLocks.has(key))return null;
+  savingLocks.add(key);
+  let old=null;
+  if(btn){old=btn.textContent;btn.disabled=true;btn.textContent="Salvando…"}
+  return ()=>{savingLocks.delete(key);if(btn&&document.contains(btn)){btn.disabled=false;if(old!=null)btn.textContent=old}};
+}
+let materialPricesSchemaMissing=false;
+const MATERIAL_COLUMNS="id,code,description,category,unit,quantity,min_stock,location,supplier,brand,notes,photo_url,ca,manufacturer,size,ca_validity,product_validity,created_at,updated_at";
+async function saveMaterialPrice(materialId,value){
+  if(!materialId||!canSeePrices())return true;
+  const v=(value===""||value==null||isNaN(Number(value)))?null:Number(value);
+  if(materialPricesSchemaMissing){
+    const {error}=await sb.from("materials").update({unit_value:v}).eq("id",materialId);
+    if(error){toast("Item salvo, mas o preço não gravou: "+error.message);return false}
+    return true;
+  }
+  const res=v==null
+    ?await sb.from("material_prices").delete().eq("material_id",materialId)
+    :await sb.from("material_prices").upsert({material_id:materialId,unit_value:v,updated_by:currentUser?currentUser.id:null},{onConflict:"material_id"});
+  if(res.error){toast("Item salvo, mas o preço não gravou: "+res.error.message);return false}
+  return true;
+}
 const num=v=>Number(v||0);
 const money=v=>num(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const fmtDT=v=>v?new Date(v).toLocaleString("pt-BR"):"-";
@@ -1445,7 +1495,7 @@ function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
 const OFFLINE_SNAPSHOT_KEY="weghaux_offline_snapshot_v1";
 const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations"];
 const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items","expedicao_romaneios"];
-const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","audit_log","app_functions","profiles"];
+const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","material_prices","audit_log","app_functions","profiles"];
 function readOnlyMsg(){
   return offlineMode
     ?"Sem internet: consulta offline, alterações desativadas até reconectar."
@@ -1550,9 +1600,19 @@ function saveOfflineSnapshotTo(storage,snapshot){
   try{storage.removeItem(OFFLINE_SNAPSHOT_KEY)}catch(e){}
   return null;
 }
+function offlineSnapshotRowCount(snap){
+  if(!snap||!snap.data)return 0;
+  return Object.values(snap.data).reduce((sum,rows)=>
+    sum+(Array.isArray(rows)?rows.length:0),0);
+}
 function saveOfflineSnapshot(){
   if(offlineMode||!currentUser||!profile)return null;
   if(profile.access_status&&profile.access_status!=="Aprovado")return null;
+  // Carga vazia/quebrada nunca sobrescreve retrato bom guardado.
+  const newRows=OFFLINE_TABLES.reduce((sum,t)=>
+    sum+(Array.isArray(D[t])?D[t].length:0),0);
+  if(newRows===0&&offlineSnapshotRowCount(readOfflineSnapshot(currentUser.id))>0)
+    return null;
   try{
     const snap=buildOfflineSnapshot(D,profile,currentUser);
     const level=saveOfflineSnapshotTo(localStorage,snap);
@@ -1623,6 +1683,10 @@ async function attemptReconnect(){
       return;
     }
     offlineMode=false;offlineSnapshotAt=null;updateOfflineBanner();
+    if(formEditingNow()){
+      toast("Conexão restabelecida — formulário mantido. Salve ou feche e toque em Atualizar para recarregar.");
+      return;
+    }
     await enterApp(session.user);
     if(!offlineMode)toast("Conexão restabelecida — dados atualizados.");
   }catch(e){
@@ -1647,8 +1711,10 @@ function setupConnectivityListeners(){
     if(profile&&currentUser&&document.getElementById("app")&&document.getElementById("app").style.display!=="none"){
       offlineMode=true;
       offlineSnapshotAt=lastSyncAt||offlineSnapshotAt||new Date().toISOString();
-      buildNav();updateOfflineBanner();render();
-      toast("Sem internet — consulta offline.");
+      buildNav();updateOfflineBanner();
+      // Oscilacao de rede nao apaga formulario em edicao.
+      if(formEditingNow())toast("Sem internet — o que você está editando foi mantido na tela. Salve quando a conexão voltar.");
+      else{render();toast("Sem internet — consulta offline.")}
     }
   });
   window.addEventListener("online",()=>{
@@ -1758,11 +1824,13 @@ function dashboardSectionsForProfile(p){
     movements:canAccessModule("estoque",p),
     employees:canAccessModule("employees",p),
     pcp:canAccessModule("pcp",p),
+    expedicao:canAccessModule("expedicao",p),
     compras:canAccessModule("compras",p)
   };
 }
 const TABLE_MODULES={
   materials:["estoque","compras","reports","pcp"],
+  material_prices:["estoque"],
   tools:["estoque","compras","reports","pcp"],
   employees:["employees","estoque","reports"],
   epi_deliveries:["estoque","employees","reports"],
@@ -1979,42 +2047,66 @@ async function loadAll(){
   pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;expSchemaMissing=false;engSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
-  const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets"];
+  const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets","material_prices"];
   const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations",...priceTables];
-  let loadNetworkError=false,loadSuccessCount=0;
+  const truncatedTables=[];materialPricesSchemaMissing=false;
+  let loadNetworkError=false,loadSuccessCount=0,loadErrorCount=0,loadAuthError=false;
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
     // (sem erro feio, sem dado de preço no aparelho).
     if(priceTables.includes(t)&&!canSeePrices()){D[t]=[];continue}
     // Dado de módulo que a pessoa não tem nem é carregado no aparelho.
     if(!tableAllowedForProfile(t)){D[t]=[];continue}
-    const {data,error}=await sb.from(t).select("*").order("created_at",{ascending:false}).limit(2000);
-    if(error){console.warn(t,error);
+    const {data,error}=await sb.from(t).select(t==="materials"?MATERIAL_COLUMNS:"*").order("created_at",{ascending:false}).limit(2000);
+    if(error){console.warn(t,error);loadErrorCount++;
       if(isNetworkError(error))loadNetworkError=true;
+      if(/jwt|session|auth|401|token/i.test(String(error.message||"")+" "+(error.code||"")))
+        loadAuthError=true;
       if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else if(t.startsWith("purchase_")||t==="material_separations"||t==="separation_items")comprasSchemaMissing=true;
       else if(t==="expedicao_romaneios")expSchemaMissing=true;
+      else if(t==="material_prices")materialPricesSchemaMissing=true;
       else if(t.startsWith("engineering_"))engSchemaMissing=true;
       else if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
       else if(t==="app_functions")accessSchemaMissing=true;
       else toast("Erro ao carregar "+t+": "+error.message);
-      D[t]=[]}
-    else{D[t]=data||[];loadSuccessCount++}
+      // Erro de carga nao zera a tabela: mantem o que ja estava na
+      // tela (sessao expirada/Atualizar com erro nao apaga dados).
+      if(!Array.isArray(D[t]))D[t]=[]}
+    else{D[t]=data||[];loadSuccessCount++;if(D[t].length>=2000)truncatedTables.push(t)}
   }
+  // Preço do material: tabela protegida material_prices (v1.9.1). Sem o
+  // SQL novo, autorizado lê a coluna legada; não autorizado nunca recebe.
+  if(canSeePrices()&&D.materials.length){
+    if(!materialPricesSchemaMissing&&(D.material_prices||[]).length){
+      const pm=new Map(D.material_prices.map(r=>[r.material_id,r.unit_value]));
+      D.materials.forEach(m=>{m.unit_value=pm.has(m.id)?pm.get(m.id):null});
+    }else if(materialPricesSchemaMissing){
+      const {data:legacy}=await sb.from("materials").select("id,unit_value").limit(2000);
+      const pm=new Map((legacy||[]).map(r=>[r.id,r.unit_value]));
+      D.materials.forEach(m=>{m.unit_value=pm.has(m.id)?pm.get(m.id):null});
+    }
+  }
+  if(truncatedTables.length)toast("Atenção: "+truncatedTables.join(", ")+" atingiu o limite de 2000 registros na tela; registros antigos podem não aparecer. Avise o Administrador.");
   // perfil pode ter mudado de nível/acesso/autorização
   const mine=D.profiles.find(p=>p.id===currentUser.id);
   if(mine){profile=mine;modulesSchemaMissing=!("allowed_modules" in mine);$("userInfo").innerHTML=esc(formatPersonName(profile.name)||currentUser.email)+"<br><b>"+esc(profile.role)+"</b>"}
   if(profile&&profile.access_status&&profile.access_status!=="Aprovado"){showAccessGate();return}
   costCenterSchemaMissing=D.production_orders.length>0&&!D.production_orders.some(o=>Object.prototype.hasOwnProperty.call(o,"cost_center"));
-  if(loadNetworkError&&loadSuccessCount===0){
+  if(loadSuccessCount===0&&loadErrorCount>0){
     const snapOff=readOfflineSnapshot(currentUser&&currentUser.id);
-    if(snapOff){enterOfflineMode(snapOff);return}
+    if(snapOff){enterOfflineMode(snapOff);
+      toast(loadAuthError
+        ?"Sessão expirada ou sem permissão: mostrando a consulta offline guardada, sem apagar nada."
+        :"Não foi possível atualizar: mostrando os dados guardados, sem apagar nada.");
+      return}
+    if(loadAuthError)toast("Sessão expirada: entre de novo. Os dados que estavam na tela foram mantidos.");
   }
   buildNav();
   render();
-  // Retrato para a consulta offline: só com carga online íntegra.
-  if(!loadNetworkError)saveOfflineSnapshot();
+  // Retrato offline: so com carga online integra, sem nenhum erro.
+  if(!loadNetworkError&&loadErrorCount===0)saveOfflineSnapshot();
 }
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:formatPersonName(profile.name)||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
@@ -2135,14 +2227,12 @@ function renderDashboard(){
   // Painel só mostra card/alerta de módulo liberado para a pessoa:
   // quem só tem Almoxarifado e Compras não vê PCP, Orçamentos etc.
   const sec=dashboardSectionsForProfile(profile);
-  const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m)), partes=mats.filter(m=>isPartMaterial(m));
-  const low=mats.filter(m=>num(m.quantity)>0&&num(m.quantity)<=num(m.min_stock));
-  const out=mats.filter(m=>num(m.quantity)<=0);
+  const mats=D.materials, epis=mats.filter(m=>isEpiMaterial(m));
+  const stats=estoqueStatsFrom(D.materials,D.tools);
   const caAlerts=epis.filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
-  const totalQty=mats.reduce((s,m)=>s+num(m.quantity),0);
   const cards=[];
-  if(sec.estoque)cards.push([mats.length,"Itens cadastrados"],[totalQty,"Quantidade total em estoque"],
-    [low.length,"Itens com estoque baixo"],[out.length,"Itens sem estoque"],[epis.length,"EPIs cadastrados"],[partes.length,"Partes e peças cadastradas"]);
+  if(sec.estoque)cards.push([stats.total,"Itens cadastrados"],[stats.totalQty,"Quantidade total em estoque"],
+    [stats.abaixo,"Itens com estoque baixo"],[stats.sem,"Itens sem estoque"],[stats.epis,"EPIs cadastrados"],[stats.partes,"Partes e peças cadastradas"]);
   if(sec.estoque||sec.employees)cards.push([D.epi_deliveries.length,"Entregas de EPI"]);
   let h=uniPanelHtml("dashboard");
   if(cards.length)h+='<div class="cards">'+cards.map(c=>`<div class="card"><div class="num">${c[0]}</div><div class="lbl">${c[1]}</div></div>`).join("")+"</div>";
@@ -2231,14 +2321,14 @@ function attentionItems(data,opts){
     if(soon.length)items.push({urgency:70,kind:"loans",
       title:soon.length+" empréstimo(s) vencendo hoje/amanhã",
       detail:"Devolução prevista para hoje ou amanhã."});
-    const out=mats.filter(m=>num(m.quantity)<=0&&num(m.min_stock)>0);
-    const low=mats.filter(m=>num(m.quantity)>0&&num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock));
-    if(out.length)items.push({urgency:88,kind:"lowstock",
-      title:out.length+" item(ns) sem estoque (com estoque mínimo)",
-      detail:out.slice(0,4).map(m=>(m.code?m.code+" ":"")+m.description).join(" · ")+(out.length>4?" · e mais "+(out.length-4):"")});
+    const stats=estoqueStatsFrom(mats,data.tools||[]);
+    const out=stats.semItems,low=stats.abaixoItems;
+    if(out.length)items.push({urgency:88,kind:"outstock",
+      title:out.length+" item(ns) sem estoque",
+      detail:out.slice(0,4).map(it=>(it.record.code?it.record.code+" ":"")+it.record.description).join(" · ")+(out.length>4?" · e mais "+(out.length-4):"")});
     if(low.length)items.push({urgency:60,kind:"lowstock",
       title:low.length+" item(ns) abaixo do estoque mínimo",
-      detail:low.slice(0,4).map(m=>(m.code?m.code+" ":"")+m.description+" ("+num(m.quantity)+"/"+num(m.min_stock)+")").join(" · ")+(low.length>4?" · e mais "+(low.length-4):"")});
+      detail:low.slice(0,4).map(it=>(it.record.code?it.record.code+" ":"")+it.record.description+" ("+it.saldo+"/"+it.minimo+")").join(" · ")+(low.length>4?" · e mais "+(low.length-4):"")});
     const ca=mats.filter(m=>isEpiMaterial(m)).map(m=>({m,d:v184DaysDiff(today,v184DateKey(m.ca_validity))}))
       .filter(x=>x.d!==null&&x.d<=30).sort((a,b)=>a.d-b.d);
     const caOut=ca.filter(x=>x.d<0),caSoon=ca.filter(x=>x.d>=0);
@@ -2282,34 +2372,52 @@ function attentionItems(data,opts){
   }
   return items.sort((a,b)=>b.urgency-a.urgency||a.title.localeCompare(b.title,"pt-BR"));
 }
-function daySummaryText(data,todayStr){
+function daySummaryText(data,todayStr,sections){
   data=data||{};
+  const sec=sections||{estoque:true,movements:true,employees:true,expedicao:true};
   const today=/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr||""))?todayStr:loanTodayStr();
-  const movs=(data.movements||[]).filter(m=>v184DateKey(m.created_at)===today);
-  const entradas=movs.filter(m=>m.type==="entrada"),saidas=movs.filter(m=>m.type==="saida");
-  const sumQty=list=>list.reduce((s,m)=>s+num(m.quantity),0);
-  const epis=(data.epi_deliveries||[]).filter(d=>v184DateKey(d.delivered_at||d.created_at)===today);
-  const overdue=loanAlerts(data.tool_loans||[],today).filter(x=>x.info.state==="vencido").length;
-  const low=(data.materials||[]).filter(m=>num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock)).length;
-  const romaneios=(data.expedicao_romaneios||[]).filter(r=>
-    v184DateKey(r.dispatch_date)===today||v184DateKey(r.created_at)===today).length;
-  const lines=[
-    "Resumo do dia — WEGHAUX ENERGY ("+v184FmtDateKey(today)+")",
-    "Entradas: "+entradas.length+" lançamento(s), "+qtyFmt(sumQty(entradas))+" unidade(s)",
-    "Saídas: "+saidas.length+" lançamento(s), "+qtyFmt(sumQty(saidas))+" unidade(s)",
-    "Entregas de EPI: "+epis.length,
-    "Empréstimos de ferramenta vencidos: "+overdue,
-    "Itens sem estoque ou abaixo do mínimo: "+low,
-    "Romaneios de expedição do dia: "+romaneios
-  ];
+  const lines=["Resumo do dia — WEGHAUX ENERGY ("+v184FmtDateKey(today)+")"];
+  // Quantidades agrupadas por unidade: nao soma kg com un/CJ.
+  const qtyByUnit=list=>{
+    const byUnit={};
+    list.forEach(m=>{
+      const mat=(data.materials||[]).find(x=>x.id===m.material_id);
+      const unit=(mat&&mat.unit)||"un";
+      byUnit[unit]=(byUnit[unit]||0)+num(m.quantity);
+    });
+    const parts=Object.entries(byUnit).map(([u,q])=>qtyFmt(q)+" "+u);
+    return parts.length?" ("+parts.join(", ")+")":"";
+  };
+  if(sec.movements){
+    const movs=(data.movements||[]).filter(m=>v184DateKey(m.created_at)===today);
+    const entradas=movs.filter(m=>m.type==="entrada"),saidas=movs.filter(m=>m.type==="saida");
+    lines.push("Entradas: "+entradas.length+" lançamento(s)"+qtyByUnit(entradas));
+    lines.push("Saídas: "+saidas.length+" lançamento(s)"+qtyByUnit(saidas));
+  }
+  if(sec.estoque||sec.employees){
+    const epis=(data.epi_deliveries||[]).filter(d=>v184DateKey(d.delivered_at||d.created_at)===today);
+    lines.push("Entregas de EPI: "+epis.length);
+  }
+  if(sec.estoque){
+    const overdue=loanAlerts(data.tool_loans||[],today).filter(x=>x.info.state==="vencido").length;
+    const _stats=estoqueStatsFrom(data.materials||[],data.tools||[]);
+    lines.push("Empréstimos de ferramenta vencidos: "+overdue);
+    lines.push("Itens sem estoque ou abaixo do mínimo: "+(_stats.sem+_stats.abaixo));
+  }
+  if(sec.expedicao){
+    const romaneios=(data.expedicao_romaneios||[]).filter(r=>
+      v184DateKey(r.dispatch_date)===today||v184DateKey(r.created_at)===today).length;
+    lines.push("Romaneios de expedição do dia: "+romaneios);
+  }
+  if(lines.length===1)lines.push("Sem abas operacionais liberadas para resumir.");
   return lines.join("\n");
 }
 function suggestedPurchaseItems(materials){
   return (materials||[])
-    .filter(m=>num(m.min_stock)>0&&num(m.quantity)<num(m.min_stock))
+    .filter(m=>num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock))
     .map(m=>({id:m.id,code:m.code||"",description:m.description||"Item",
       unit:m.unit||"un",quantity:num(m.quantity),min_stock:num(m.min_stock),
-      quantity_to_buy:Math.round((num(m.min_stock)-num(m.quantity))*1000)/1000,
+      quantity_to_buy:Math.round((num(m.quantity)<num(m.min_stock)?num(m.min_stock)-num(m.quantity):num(m.min_stock))*1000)/1000,
       location:m.location||"",supplier:m.supplier||"",category:m.category||""}))
     .sort((a,b)=>(a.quantity<=0?0:1)-(b.quantity<=0?0:1)
       ||String(a.description).localeCompare(String(b.description),"pt-BR",{numeric:true}));
@@ -2462,6 +2570,7 @@ function pcpTimelineData(order,steps,services,partners,todayStr){
 /* V184-PURE-END */
 function attentionGo(kind){
   if(kind==="loans")return goToolLoans();
+  if(kind==="outstock"){estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="sem";return go("estoque")}
   if(kind==="lowstock"){estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="abaixo";return go("estoque")}
   if(kind==="ca"){estoqueSection="itens";estoqueFilter="epis";estoqueSituacao="todas";return go("estoque")}
   if(kind==="pending")return go("admin");
@@ -2497,13 +2606,13 @@ async function copyText184(text,okMsg){
   }catch(e){toast("Não foi possível copiar automaticamente. Selecione o texto e copie na mão.")}
 }
 function daySummaryModal(){
-  const text=daySummaryText(D);
+  const text=daySummaryText(D,null,dashboardSectionsForProfile(profile));
   openModal(`<h2>Resumo do dia</h2>
   <p class="muted">Texto pronto, sem preços, para colar no WhatsApp ou e-mail.</p>
   <div class="day-summary">${esc(text)}</div>
   <div class="modal-actions">
-    <button class="btn" onclick="copyText184(daySummaryText(D),'Resumo do dia copiado.')">Copiar</button>
-    <button class="btn sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(daySummaryText(D)),'_blank','noopener')">Enviar pelo WhatsApp</button>
+    <button class="btn" onclick="copyText184(daySummaryText(D,null,dashboardSectionsForProfile(profile)),'Resumo do dia copiado.')">Copiar</button>
+    <button class="btn sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(daySummaryText(D,null,dashboardSectionsForProfile(profile))),'_blank','noopener')">Enviar pelo WhatsApp</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
 }
@@ -2560,7 +2669,7 @@ function employeeSheet(id){
     <td>${esc(matById(m.material_id)?.description||"-")}</td><td>${num(m.quantity)}</td><td>${esc(m.reason||"-")}</td></tr>`).join("")}</table>`
     :'<p class="muted">Nenhuma retirada registrada.</p>'}
   <div class="modal-actions">
-    <button class="btn sec" onclick="window.print()">Imprimir / PDF</button>
+    <button class="btn sec" onclick="printModal()">Imprimir / PDF</button>
     <button class="btn sec" onclick="employeeEpiHistory('${e.id}')">Histórico EPI com assinatura</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
@@ -2576,7 +2685,7 @@ function epiExchangeModal(){
     </table></div>`
     :'<p class="muted">Nenhuma troca de EPI pendente pelo CA.</p>'}
   <div class="modal-actions">
-    <button class="btn sec" onclick="window.print()">Imprimir / PDF</button>
+    <button class="btn sec" onclick="printModal()">Imprimir / PDF</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
 }
@@ -2622,7 +2731,7 @@ function expChecklistHtml(rom,ro){
     <label><input type="checkbox" class="exp-check-desenho" ${c.desenho_quantidade?"checked":""} ${dis}> Desenho e quantidade conferidos item a item</label>
     <label><input type="checkbox" class="exp-check-caixa" ${c.caixa_fechada?"checked":""} ${dis}> Caixa/engradado fechado e identificado</label>
     <div class="field"><label>Foto do volume fechado</label>
-      ${c.foto?`<img class="exp-check-photo-img" src="${c.foto}" alt="Foto do volume fechado">`:""}
+      ${c.foto?`<img class="exp-check-photo-img" src="${esc(safeImgSrc(c.foto))}" alt="Foto do volume fechado">`:""}
       ${ro?"":`<div class="photo-actions">
         <button type="button" class="btn sec" onclick="this.closest('.exp-check').querySelector('.exp-photo-camera').click()">Tirar foto</button>
         <button type="button" class="btn sec" onclick="this.closest('.exp-check').querySelector('.exp-photo-gallery').click()">Escolher da galeria</button>
@@ -2708,7 +2817,28 @@ async function pcpQuickStep(stepId,status){
   const patch={status};
   if(respEl&&respEl.value.trim())patch.responsible=responsibleDisplayName(respEl.value);
   if(notesEl)patch.notes=notesEl.value.trim()||null;
-  if(qtyEl&&qtyEl.value!=="")patch.quantity_done=Number(qtyEl.value||0);
+  if(qtyEl&&qtyEl.value!==""){
+    const q=Number(String(qtyEl.value).replace(",","."));
+    const itemQty=num((D.production_items.find(i=>i.id===step.item_id)||{}).quantity);
+    if(!isFinite(q)||q<0||(itemQty>0&&q>itemQty)){toast("Quantidade feita inválida (0 até "+(itemQty||"a quantidade do item")+").");return}
+    patch.quantity_done=q;
+  }
+  // Parceiro/execução/datas da tela valem também no Começou/Terminou.
+  const execEl=$("step-exec-"+stepId);
+  if(execEl&&!partnersSchemaMissing){
+    const execution=execEl.value;
+    const partnerId=execution==="Terceirizado"?($("step-partner-"+stepId).value||null):null;
+    if(execution==="Terceirizado"&&!partnerId){toast("Selecione o parceiro terceirizado.");return}
+    patch.execution_type=execution;patch.partner_id=partnerId;
+    const sentEl=$("step-sent-"+stepId),expEl=$("step-expected-"+stepId),retEl=$("step-returned-"+stepId);
+    patch.sent_at=execution==="Terceirizado"?(sentEl&&sentEl.value||step.sent_at||null):null;
+    patch.expected_return=execution==="Terceirizado"?(expEl&&expEl.value||step.expected_return||null):null;
+    patch.returned_at=execution==="Terceirizado"?(retEl&&retEl.value||step.returned_at||null):null;
+    if(patch.returned_at&&!patch.sent_at){toast("Informe a data de envio antes do retorno.");return}
+    if(patch.sent_at&&patch.returned_at&&patch.returned_at<patch.sent_at){toast("Retorno não pode ser antes do envio.");return}
+    if(status==="Em andamento"&&execution==="Terceirizado"&&!patch.sent_at)patch.sent_at=today();
+    if(status==="Concluída"&&execution==="Terceirizado"&&!patch.returned_at)patch.returned_at=today();
+  }
   if(status==="Em andamento"&&!step.started_at)patch.started_at=new Date().toISOString();
   if(status==="Concluída"){
     if(!step.started_at)patch.started_at=new Date().toISOString();
@@ -2744,7 +2874,41 @@ function modalIsDirty(){
   if(modalSnapshot===null)return false;
   return modalFormState()!==modalSnapshot;
 }
+let historyTrapArmed=false,historyBackReady=false;
+function armHistoryTrap(){
+  setupHistoryBack();
+  if(historyTrapArmed)return;
+  try{history.pushState({weghauxTrap:true},"",location.href);
+    historyTrapArmed=true}catch(e){}
+}
+function setupHistoryBack(){
+  if(historyBackReady)return;historyBackReady=true;
+  window.addEventListener("popstate",()=>{
+    historyTrapArmed=false;
+    const cw=$("confirmWrap");
+    if(cw&&cw.style.display==="flex"){hideDiscardConfirm();armHistoryTrap();return}
+    if($("modalWrap")&&$("modalWrap").style.display==="flex"){
+      requestCloseModal();
+      if($("modalWrap").style.display==="flex")armHistoryTrap();
+      return;
+    }
+    if(typeof expEdit!=="undefined"&&expEdit){expClose();return}
+    if(typeof pcpOrderId!=="undefined"&&pcpOrderId){pcpOrderId=null;render();return}
+    if(typeof separationDetailId!=="undefined"&&separationDetailId){
+      separationDetailId=null;render();return}
+    if(typeof purchaseDetailId!=="undefined"&&purchaseDetailId){
+      purchaseDetailId=null;render();return}
+    history.back();
+  });
+}
+function formEditingNow(){
+  return ($("modalWrap")&&$("modalWrap").style.display==="flex")
+    ||(typeof expEdit!=="undefined"&&expEdit&&expDirty)
+    ||(typeof pcpImport!=="undefined"&&!!pcpImport)
+    ||(typeof sepImport!=="undefined"&&!!sepImport);
+}
 function openModal(html){
+  armHistoryTrap();
   const tmp=document.createElement("div");tmp.innerHTML=html;
   const h2=tmp.querySelector("h2");
   const title=h2?h2.textContent.trim():"Detalhes";
@@ -2774,6 +2938,14 @@ function openModal(html){
   const body=$("modalBox").querySelector(".modal-body");
   if(body)body.scrollTop=0;
 }
+function printModal(){
+  document.body.classList.add("print-modal");
+  const done=()=>{document.body.classList.remove("print-modal");
+    window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  window.print();
+  setTimeout(done,1000);
+}
 function closeModal(){
   hideDiscardConfirm();
   $("modalWrap").style.display="none";$("modalBox").innerHTML="";$("modalBox").style.maxWidth="";
@@ -2797,7 +2969,70 @@ function showDiscardConfirm(){
     </div></div>`;
   w.style.display="flex";
 }
-function hideDiscardConfirm(){const w=$("confirmWrap");if(w){w.style.display="none";w.innerHTML=""}}
+let appConfirmResolve=null;
+function hideDiscardConfirm(){
+  const w=$("confirmWrap");if(w){w.style.display="none";w.innerHTML=""}
+  if(appConfirmResolve){const r=appConfirmResolve;appConfirmResolve=null;r(false)}
+  if(typeof appPromptResolve!=="undefined"&&appPromptResolve){const r2=appPromptResolve;appPromptResolve=null;r2(null)}
+}
+function appConfirmAnswer(ok){
+  const r=appConfirmResolve;appConfirmResolve=null;
+  const w=$("confirmWrap");if(w){w.style.display="none";w.innerHTML=""}
+  if(r)r(!!ok);
+}
+/* Confirmacao no modal do proprio app (v1.9.1): o confirm nativo
+   nao respondia em teste automatizado e varia por navegador/celular.
+   Mesmo padrao visual do descarte; botoes testaveis por id. */
+function appConfirm(message,opts){
+  opts=opts||{};
+  return new Promise(resolve=>{
+    if(appConfirmResolve)appConfirmResolve(false);
+    appConfirmResolve=resolve;
+    let w=$("confirmWrap");
+    if(!w){w=document.createElement("div");w.id="confirmWrap";document.body.appendChild(w)}
+    const danger=/excluir|obsoletar|descartar|voltar sem salvar|restaurar/i.test(String(message||""));
+    w.innerHTML=`<div class="confirm-box" role="alertdialog" aria-label="Confirmação">
+      <h2>${esc(opts.title||"Confirmar")}</h2>
+      <p class="muted" style="white-space:pre-line">${esc(message||"")}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="appConfirmNo" onclick="appConfirmAnswer(false)">${esc(opts.cancelLabel||"Cancelar")}</button>
+        <button type="button" class="btn ${danger?"danger":""}" id="appConfirmYes" onclick="appConfirmAnswer(true)">${esc(opts.confirmLabel||"Confirmar")}</button>
+      </div></div>`;
+    w.style.display="flex";
+    const yes=$("appConfirmYes");if(yes)yes.focus();
+  });
+}
+function appAlert(message){
+  return appConfirm(message,{title:"Atenção",confirmLabel:"Entendi",cancelLabel:"Fechar"});
+}
+let appPromptResolve=null;
+function appPromptAnswer(ok){
+  const input=$("appPromptInput");
+  const value=ok?(input?input.value:""):null;
+  const r=appPromptResolve;appPromptResolve=null;
+  const w=$("confirmWrap");if(w){w.style.display="none";w.innerHTML=""}
+  if(r)r(value);
+}
+/* Prompt no modal do app (v1.9.1), no lugar do prompt() nativo. */
+function appPrompt(message,defaultValue){
+  return new Promise(resolve=>{
+    if(appPromptResolve)appPromptResolve(null);
+    appPromptResolve=resolve;
+    let w=$("confirmWrap");
+    if(!w){w=document.createElement("div");w.id="confirmWrap";document.body.appendChild(w)}
+    w.innerHTML=`<div class="confirm-box" role="alertdialog" aria-label="Informar valor">
+      <h2>Informar</h2>
+      <p class="muted" style="white-space:pre-line">${esc(message||"")}</p>
+      <div class="field"><input id="appPromptInput" type="text" value="${esc(defaultValue??"")}"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();appPromptAnswer(true)}"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn sec" id="appPromptNo" onclick="appPromptAnswer(false)">Cancelar</button>
+        <button type="button" class="btn" id="appPromptYes" onclick="appPromptAnswer(true)">Confirmar</button>
+      </div></div>`;
+    w.style.display="flex";
+    const input=$("appPromptInput");if(input){input.focus();input.select()}
+  });
+}
 $("modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")requestCloseModal()});
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape")return;
@@ -2809,7 +3044,8 @@ document.addEventListener("keydown",e=>{
 function field(label,name,type="text",value="",extra=""){
   if(type==="select")return `<div class="field"><label>${label}</label><select name="${name}" ${extra}>${value}</select></div>`;
   if(type==="textarea")return `<div class="field"><label>${label}</label><textarea name="${name}" rows="2" ${extra}>${esc(value)}</textarea></div>`;
-  return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></div>`;
+  const dateAttrs=type==="date"?` lang="pt-BR" title="Data no formato dia/mês/ano${value?" — "+fmtD(value):""}"`:"";
+  return `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}"${dateAttrs} ${extra}></div>`;
 }
 function options(list,selected,placeholder){
   return (placeholder?`<option value="">${placeholder}</option>`:"")+list.map(o=>{
@@ -2855,7 +3091,7 @@ async function compressPhoto(file,maxSide,maxChars){
 }
 function photoField(current){
   return `<div class="field photo-field"><label>Foto do item (opcional)</label>
-    <img class="thumb photo-preview" style="width:110px;height:110px;margin-bottom:8px;${current?"":"display:none"}" ${current?`src="${current}"`:""} alt="Prévia da foto do item">
+    <img class="thumb photo-preview" style="width:110px;height:110px;margin-bottom:8px;${safeImgSrc(current)?"":"display:none"}" ${safeImgSrc(current)?`src="${esc(safeImgSrc(current))}"`:""} alt="Prévia da foto do item">
     <div class="photo-actions">
       <button type="button" class="btn sec" onclick="this.closest('.photo-field').querySelector('.photo-camera').click()">Tirar foto</button>
       <button type="button" class="btn sec" onclick="this.closest('.photo-field').querySelector('.photo-gallery').click()">Escolher da galeria</button>
@@ -2916,11 +3152,12 @@ async function saveRow(table,obj,id,actionLabel){
   }
   if(res.error){toast("Erro: "+res.error.message);return null}
   await audit(id?"editar":"criar",table,res.data.id,{resumo:actionLabel||obj.description||obj.full_name||obj.code||""});
-  closeModal();await loadAll();toast("Salvo com sucesso.");return res.data;
+  closeModal();await loadAll();render();toast("Salvo com sucesso.");return res.data;
 }
 async function deleteRow(table,id,label){
+  if(label&&typeof label==="object"&&label.dataset)label=label.dataset.label||"registro";
   if(!isAdmin()){toast("Somente Administrador pode excluir.");return}
-  if(!confirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
+  if(!await appConfirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
   const {error}=await sb.from(table).delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir",table,id,{resumo:label});await loadAll();toast("Excluído.");
@@ -2945,6 +3182,22 @@ function estoqueSituacaoOf(it){
   if(num(it.saldo)<=0)return "sem";
   if(it.minimo!=null&&num(it.minimo)>0&&num(it.saldo)<=num(it.minimo))return "abaixo";
   return "em";
+}
+/* Fonte unica dos numeros do almoxarifado (v1.9.1): Painel,
+   Almoxarifado, atencao e resumo do dia contam igual. */
+function estoqueStatsFrom(materials,tools){
+  const items=[];
+  (materials||[]).forEach(m=>items.push({record:m,saldo:num(m.quantity),
+    minimo:num(m.min_stock),typeKey:isEpiMaterial(m)?"epis":isPartMaterial(m)?"partes":"materiais"}));
+  (tools||[]).forEach(t=>items.push({record:t,saldo:num(t.quantity_available),
+    minimo:null,typeKey:"ferramentas"}));
+  const semItems=items.filter(it=>it.saldo<=0);
+  const abaixoItems=items.filter(it=>it.saldo>0&&it.minimo!=null&&it.minimo>0&&it.saldo<=it.minimo);
+  return {items,total:items.length,
+    totalQty:items.reduce((sum,it)=>sum+it.saldo,0),
+    sem:semItems.length,semItems,abaixo:abaixoItems.length,abaixoItems,
+    epis:items.filter(it=>it.typeKey==="epis").length,
+    partes:items.filter(it=>it.typeKey==="partes").length};
 }
 function estoqueAllItems(){
   const items=[];
@@ -3132,7 +3385,7 @@ function toolsRuaSchemaMissing(){return D.tools.length>0&&!("location" in D.tool
 async function adjustStockRua(kind,id){
   if(!canWrite()){toast(readOnlyMsg());return}
   const item=kind==="tool"?toolById(id):matById(id);if(!item)return;
-  const v=prompt("Rua de \""+item.description+"\" no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2). Deixe vazio para limpar:",ruaOf(item));
+  const v=await appPrompt("Rua de \""+item.description+"\" no almoxarifado (ex.: Rua 01, Rua A, Rua 03 - Prateleira 2). Deixe vazio para limpar:",ruaOf(item));
   if(v===null)return;
   const rua=String(v).trim();
   const table=kind==="tool"?"tools":"materials";
@@ -3194,7 +3447,7 @@ function estoqueRowHtml(it,showPrices){
   }
   return `<tr>
     <td data-label="Código" class="sap-code">${esc(it.code||"-")}</td>
-    <td data-label="Item"><div class="sap-item">${m.photo_url?`<img class="thumb sap-thumb" src="${m.photo_url}" alt="">`:""}<div><b>${esc(it.description)}</b>${sub?`<div class="sap-sub">${sub}</div>`:""}</div></div></td>
+    <td data-label="Item"><div class="sap-item">${m.photo_url?`<img class="thumb sap-thumb" src="${esc(safeImgSrc(m.photo_url))}" alt="">`:""}<div><b>${esc(it.description)}</b>${sub?`<div class="sap-sub">${sub}</div>`:""}</div></div></td>
     <td data-label="Tipo"><span class="badge tipo-${epi?"epi":tool?"ferramenta":parte?"parte":"material"}">${it.typeLabel}</span></td>
     <td data-label="Rua">${ruaBadge(m)}</td>
     <td data-label="Saldo" class="sap-num">${estoqueSaldoHtml(it)}</td>
@@ -3264,14 +3517,14 @@ function renderEstoque(){
   }
   const items=estoqueAllItems();
   const epis=items.filter(it=>it.typeKey==="epis");
-  const totalQty=items.reduce((s,it)=>s+it.saldo,0);
-  const sem=items.filter(it=>estoqueSituacaoOf(it)==="sem").length;
-  const abaixo=items.filter(it=>estoqueSituacaoOf(it)==="abaixo").length;
+  const _stats=estoqueStatsFrom(D.materials,D.tools);
+  const totalQty=_stats.totalQty,sem=_stats.sem,abaixo=_stats.abaixo;
   const caAlerts=epis.map(it=>it.raw).filter(m=>{const d=daysUntil(m.ca_validity);return d!==null&&d<=30});
   const loaned=D.tool_loans.filter(l=>l.status==="Emprestada").length;
   const loanOverdue=loanAlerts(D.tool_loans).filter(x=>x.info.state==="vencido").length;
-  const queue=canWrite()&&uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
+  const _visibleQueue=uniQueueForContext("estoque");
+  const queue=canWrite()&&_visibleQueue.length?`<div class="uni-results">${_visibleQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="uniQueueContext='estoque';renderUniQueue()">Ver fila de importação (${_visibleQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   let h=estoqueSectionTabsHtml()+`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
     <div class="sap-topbar">
       ${writeBtn("+ Novo item","newStockItemForm()")}
@@ -3319,7 +3572,7 @@ async function adjustStockQuantity(kind,id){
   if(!canWrite()){toast(readOnlyMsg());return}
   if(kind==="tool"){
     const t=toolById(id);if(!t)return;
-    const v=prompt("Quantidade total de \""+t.description+"\" (emprestado agora: "+Math.max(0,num(t.quantity_total)-num(t.quantity_available))+"):",num(t.quantity_total));
+    const v=await appPrompt("Quantidade total de \""+t.description+"\" (emprestado agora: "+Math.max(0,num(t.quantity_total)-num(t.quantity_available))+"):",num(t.quantity_total));
     if(v===null)return;const total=Number(String(v).replace(",","."));
     if(isNaN(total)||total<0){toast("Quantidade inválida.");return}
     const loaned=Math.max(0,num(t.quantity_total)-num(t.quantity_available));
@@ -3329,7 +3582,7 @@ async function adjustStockQuantity(kind,id){
     await audit("ajustar_quantidade","tools",id,{item:t.description,quantidade_total:total,disponivel:available});
   }else{
     const m=matById(id);if(!m)return;
-    const v=prompt("Quantidade em estoque de \""+m.description+"\" ("+(m.unit||"un")+"). Deixe o número contado na mão:",num(m.quantity));
+    const v=await appPrompt("Quantidade em estoque de \""+m.description+"\" ("+(m.unit||"un")+"). Deixe o número contado na mão:",num(m.quantity));
     if(v===null)return;const qty=Number(String(v).replace(",","."));
     if(isNaN(qty)||qty<0){toast("Quantidade inválida.");return}
     const {error}=await sb.from("materials").update({quantity:qty}).eq("id",id);
@@ -3341,7 +3594,7 @@ async function adjustStockQuantity(kind,id){
 function materialDetail(id){
   const m=matById(id);if(!m)return;
   openModal(`<h2>${esc(m.description)}</h2>
-  ${m.photo_url?`<img src="${m.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
+  ${m.photo_url?`<img src="${esc(safeImgSrc(m.photo_url))}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
   <table>
   <tr><th>Código</th><td>${esc(m.code||"-")}</td><th>Categoria</th><td>${esc(m.category)}</td></tr>
   <tr><th>Estoque</th><td>${num(m.quantity)} ${esc(m.unit||"")} (mínimo ${num(m.min_stock)})</td><th>Rua</th><td>${ruaBadge(m)}</td></tr>
@@ -3369,7 +3622,7 @@ function materialForm(id,mode){
   ${field("Marca","brand","text",m.brand||"")}
   ${canSeePrices()?field("Valor unitário (R$)","unit_value","number",m.unit_value??"",'step="0.01" min="0"'):""}
   </div>
-  ${isParte?'<p class="muted">Item de Partes e peças de LF: localização já vem Contêiner (edite para Contêiner 1, prateleira etc. se quiser detalhar). Anote desenho, centro de custo e equipamento nas observações. Movimenta por entrada e saída normal; não entra em entrega de EPI nem em empréstimo de ferramenta.</p>':`<h2 style="margin-top:8px">Dados de EPI (se aplicável)</h2><div class="grid2">
+  ${isParte?'<p class="muted">Item de Partes e peças de LF: localização já vem Contêiner (edite para Contêiner 1, prateleira etc. se quiser detalhar). Anote desenho, centro de custo e equipamento nas observações. Movimenta por entrada e saída normal; não entra em entrega de EPI nem em empréstimo de ferramenta.</p>':`<h2 style="margin-top:8px">Dados de EPI (preencher quando o item for EPI)</h2><div class="grid2">
   ${field("CA (Certificado de Aprovação)","ca","text",m.ca||"")}
   ${field("Fabricante","manufacturer","text",m.manufacturer||"")}
   ${field("Tamanho","size","text",m.size||"")}
@@ -3389,7 +3642,7 @@ function materialForm(id,mode){
       if(!o.code){toast("Informe o código do item de Partes e peças — de preferência o número do desenho.");return}
       const dup=!id?D.materials.find(x=>estoqueNorm(x.code)===estoqueNorm(o.code)):null;
       if(dup){
-        if(!confirm("Já existe item com o código/desenho "+o.code+": "+dup.description+" (saldo "+num(dup.quantity)+").\n\nOK = somar a quantidade neste item existente (sem duplicar). Cancelar = voltar e revisar."))return;
+        if(!await appConfirm("Já existe item com o código/desenho "+o.code+": "+dup.description+" (saldo "+num(dup.quantity)+").\n\nOK = somar a quantidade neste item existente (sem duplicar). Cancelar = voltar e revisar."))return;
         const qty=num(dup.quantity)+num(o.quantity);
         const {error}=await sb.from("materials").update({quantity:qty,...(o.location&&o.location!=="Contêiner"?{location:o.location}:!dup.location?{location:"Contêiner"}:{})}).eq("id",dup.id);
         if(error){toast("Erro: "+error.message);return}
@@ -3398,9 +3651,12 @@ function materialForm(id,mode){
         return;
       }
     }
-    o=cleanNums(o,["quantity","min_stock","unit_value"]);if(!canSeePrices())o.unit_value=m.unit_value??null;o=cleanDates(o,["ca_validity","product_validity"]);
+    o=cleanNums(o,["quantity","min_stock","unit_value"]);
+    const priceValue=canSeePrices()?o.unit_value:undefined;delete o.unit_value;
+    o=cleanDates(o,["ca_validity","product_validity"]);
     o=await applyPhoto(e.target,o,m.photo_url);
-    await saveRow("materials",o,id,o.description);
+    const saved=await saveRow("materials",o,id,o.description);
+    if(saved&&priceValue!==undefined){await saveMaterialPrice(saved.id,priceValue);await loadAll()}
   };
 }
 /* ---------- importar materiais: planilha e nota fiscal ---------- */
@@ -3762,7 +4018,7 @@ function collectMaterialImport(){
         code:g("imp-code"),description:g("imp-description"),category:g("imp-category"),
         unit:g("imp-unit"),quantity:g("imp-quantity"),min_stock:g("imp-min_stock"),
         location:g("imp-location"),supplier:g("imp-supplier"),brand:g("imp-brand"),
-        unit_value:canSeePrices()?g("imp-unit_value"):prev.unit_value,
+        unit_value:canSeePrices()?g("imp-unit_value"):null,
         notes:g("imp-notes"),drawing_number:prev.drawing_number||"",ca:g("imp-ca"),size:g("imp-size"),family:prev.family||"",control_type:prev.control_type||"",patrimony:prev.patrimony||"",model:prev.model||"",status_item:prev.status_item||"",original_description:prev.original_description||"",acquisition_date:prev.acquisition_date||"",_warning:prev._warning||""
       },matImport.onlyEpi)};
     }).sort((a,b)=>a.idx-b.idx).map(x=>x.item);
@@ -3770,7 +4026,13 @@ function collectMaterialImport(){
   }
 }
 function importTypeChange(){collectMaterialImport();if(matImport){matImport.plan=null;matImport.toolsSaved=false;renderMaterialImportReview()}}
-function importRemoveRow(i){collectMaterialImport();matImport.items.splice(i,1);matImport.plan=null;matImport.materialsSaved=false;matImport.movementsSaved=false;matImport.toolsSaved=false;renderMaterialImportReview()}
+function importRemoveRow(i){
+  if(matImport&&(matImport.materialsSaved||matImport.movementsSaved||matImport.toolsSaved
+    ||(matImport.plan&&matImport.plan.some(e=>e._saved)))){
+    toast("Importação já gravou parte dos itens: não remova linhas agora, para não duplicar no retry.");return;
+  }
+  collectMaterialImport();matImport.items.splice(i,1);matImport.plan=null;renderMaterialImportReview();
+}
 function renderMaterialImportReview(){
   if(!matImport)return;
   const m=matImport,showPrices=canSeePrices();
@@ -3840,11 +4102,9 @@ function materialImportPayload(item,existing,mode,showPrices){
   if(existing&&mode==="skip")return {action:"skip",payload:null};
   if(existing&&mode==="replace"){
     if(item.location==="Contêiner"&&existing.location)base.location=existing.location;
-    base.unit_value=(showPrices&&item.unit_value!=null)?item.unit_value:(existing.unit_value??null);
-    return {action:"replace",payload:base};
+    return {action:"replace",payload:base,price:(showPrices&&item.unit_value!=null)?item.unit_value:undefined};
   }
-  base.unit_value=showPrices?(item.unit_value??null):null;
-  return {action:"insert",payload:base};
+  return {action:"insert",payload:base,price:showPrices?(item.unit_value??null):undefined};
 }
 function buildMaterialImportPlan(items,existingList,mode,showPrices){
   const byCode=new Map();
@@ -3868,13 +4128,13 @@ function buildMaterialImportPlan(items,existingList,mode,showPrices){
       }
       // replace dentro do arquivo: última linha manda nos dados
       const repl=materialImportPayload(item,prev.existing||null,prev.existing?"replace":"insert",showPrices);
-      prev.item=item;prev.action=repl.action;prev.payload=repl.payload;
+      prev.item=item;prev.action=repl.action;prev.payload=repl.payload;prev.price=repl.price;
       plan.push({idx,item,action:"folded",payload:null,existing:prev.existing||null});
       return;
     }
     const existing=code?byCode.get(code)||null:null;
     const r=materialImportPayload(item,existing,mode,showPrices);
-    const entry={idx,item,action:r.action,payload:r.payload,existing,materialId:existing?existing.id:null};
+    const entry={idx,item,action:r.action,payload:r.payload,price:r.price,existing,materialId:existing?existing.id:null};
     plan.push(entry);
     if(code&&r.action!=="skip")plannedByCode.set(code,entry);
   });
@@ -3904,29 +4164,44 @@ async function saveMaterialImport(){
     if(!matImport.plan)matImport.plan=buildMaterialImportPlan(matImport.items.filter(i=>i._type!=="ferramenta"),D.materials,matImport.duplicateMode,canSeePrices());
     const plan=matImport.plan;
     if(!matImport.materialsSaved){
-      const inserts=plan.filter(e=>e.action==="insert");
+      const inserts=plan.filter(e=>e.action==="insert"&&!e._saved);
       for(let i=0;i<inserts.length;i+=100){
         const chunk=inserts.slice(i,i+100);
-        const {data,error}=await sb.from("materials").insert(chunk.map(e=>e.payload)).select();
+        const {data,error}=await sb.from("materials").insert(chunk.map(e=>e.payload)).select("id");
         if(error)throw new Error(error.message);
-        chunk.forEach((e,j)=>{e.materialId=data&&data[j]?data[j].id:null});
+        chunk.forEach((e,j)=>{e.materialId=data&&data[j]?data[j].id:null;e._saved=true});
       }
-      for(const e of plan.filter(x=>x.action==="sum"||x.action==="replace")){
+      for(const e of plan.filter(x=>(x.action==="sum"||x.action==="replace")&&!x._saved)){
         const {error}=await sb.from("materials").update(e.payload).eq("id",e.existing.id);
         if(error)throw new Error(error.message);
-        e.materialId=e.existing.id;
+        e.materialId=e.existing.id;e._saved=true;
       }
       matImport.materialsSaved=true;
     }
+    if(canSeePrices()&&!matImport.pricesSaved){
+      for(const e of plan.filter(x=>x.price!==undefined&&x.materialId&&!x._priceSaved)){
+        await saveMaterialPrice(e.materialId,e.price);
+        e._priceSaved=true;
+      }
+      matImport.pricesSaved=true;
+    }
     if(matImport.kind==="invoice"&&matImport.stockEntry&&!matImport.movementsSaved){
-      const movs=plan.filter(e=>["insert","sum","replace"].includes(e.action)&&e.materialId&&num(e.item.quantity)>0)
-        .map(e=>({material_id:e.materialId,type:"entrada",quantity:num(e.item.quantity),
-          supplier:e.item.supplier||matImport.meta.supplier||null,
-          invoice_number:matImport.meta.invoiceNumber||null,
-          reason:"Importação de nota fiscal",responsible:formatPersonName(profile.name)||currentUser.email}));
-      if(movs.length){
-        const {error}=await sb.from("movements").insert(movs);
-        if(error)throw new Error("entrada de estoque: "+error.message);
+      // Histórico fecha com o saldo: substituir lança só a diferença
+      // (entrada se subiu, saída de ajuste se desceu), nunca a qtd cheia.
+      for(const e of plan.filter(x=>["insert","sum","replace"].includes(x.action)&&x.materialId&&!x._movementSaved)){
+        const delta=e.action==="replace"
+          ?num(e.item.quantity)-num(e.existing?e.existing.quantity:0)
+          :num(e.item.quantity);
+        if(delta!==0){
+          const {error}=await sb.from("movements").insert({
+            material_id:e.materialId,type:delta>0?"entrada":"saida",quantity:Math.abs(delta),
+            supplier:e.item.supplier||matImport.meta.supplier||null,
+            invoice_number:matImport.meta.invoiceNumber||null,
+            reason:e.action==="replace"?"Ajuste de substituição na importação de nota fiscal":"Importação de nota fiscal",
+            responsible:formatPersonName(profile.name)||currentUser.email});
+          if(error)throw new Error("entrada de estoque: "+error.message);
+        }
+        e._movementSaved=true;
       }
       matImport.movementsSaved=true;
     }
@@ -3937,6 +4212,7 @@ async function saveMaterialImport(){
       const byToolCode=new Map(D.tools.map(t=>[String(t.code||"").trim().toLowerCase(),t]));
       const seenTool=new Set();
       for(const item of toolItems){
+        if(item._toolSaved)continue;
         const code=String(item.code||"").trim().toLowerCase();
         if(code&&seenTool.has(code)&&matImport.duplicateMode!=="sum")continue;
         seenTool.add(code);
@@ -3953,13 +4229,16 @@ async function saveMaterialImport(){
             const {error}=await toolWriteWithRua({quantity_total:total,quantity_available:available,...(item.location?{location:item.location}:{})},existing.id);
             if(error)throw new Error(error.message);
           }else{
-            const {error}=await toolWriteWithRua({description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,location:item.location||null,notes:notes||null},existing.id);
+            const loaned=Math.max(0,num(existing.quantity_total)-num(existing.quantity_available));
+            const {error}=await toolWriteWithRua({description:item.description,quantity_total:num(item.quantity),quantity_available:Math.max(0,num(item.quantity)-loaned),condition,status:toolStatus,location:item.location||null,notes:notes||null},existing.id);
             if(error)throw new Error(error.message);
           }
         }else{
           const {error}=await toolWriteWithRua({code:item.code||null,description:item.description,quantity_total:num(item.quantity),quantity_available:num(item.quantity),condition,status:toolStatus,location:item.location||null,notes:notes||null},null);
           if(error)throw new Error(error.message);
         }
+        item._toolSaved=true;
+        if(code&&!byToolCode.has(code))byToolCode.set(code,{code:item.code,quantity_total:num(item.quantity),quantity_available:num(item.quantity)});
       }
       matImport.toolsSaved=true;
     }
@@ -4092,7 +4371,7 @@ function renderEpiDeliveries(){
   <td>${fmtDT(d.delivered_at)}</td><td><b>${esc(empDisplayName(e)||"-")}</b><br><span class="muted">Matrícula ${esc(e?.registration||"-")}</span></td>
   <td>${esc(d.sector||e?.sector||"-")}<br>${esc(d.role_title||e?.role_title||"")}</td>
   <td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
-  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${esc(safeImgSrc(d.signature))}">`:"—"}</td>
   <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`}).join("")}
   </table>${list.length?"":'<p class="muted">Nenhuma entrega registrada.</p>'}</div>`;
 }
@@ -4104,7 +4383,15 @@ let sigCtx=null,sigDrawing=false;
    responsável/observações/assinatura — é isso que permite agrupar
    a ficha. Regra de saldo é a de sempre: quantidade maior que o
    estoque não registra (item destacado para ajustar/remover). */
-let epiFormItems=[],epiFormDeliveredAt=null;
+let epiFormItems=[],epiFormDeliveredAt=null,sigInk=false;
+function epiCaState(m){
+  if(!m||!m.ca_validity)return{state:"sem",label:"CA sem validade cadastrada"};
+  const d=daysUntil(m.ca_validity);
+  if(d===null)return{state:"sem",label:"CA sem validade cadastrada"};
+  if(d<0)return{state:"vencido",label:"CA vencido em "+fmtD(m.ca_validity)};
+  if(d<=30)return{state:"vencendo",label:"CA vence em "+fmtD(m.ca_validity)};
+  return{state:"ok",label:"CA válido até "+fmtD(m.ca_validity)};
+}
 function epiAddToList(list,materialId,quantity){
   if(!materialId)return{added:false,duplicate:false};
   if(list.some(i=>i.material_id===materialId))return{added:false,duplicate:true};
@@ -4128,11 +4415,13 @@ function epiRenderFormItems(){
     box.innerHTML=epiFormItems.map((item,idx)=>{
       const mat=matById(item.material_id)||{};
       const over=epiFormOverStock(item);
-      const meta=[mat.code,mat.ca?"CA "+mat.ca:"",mat.size?"tam. "+mat.size:""].filter(Boolean).join(" · ");
+      const caSt=epiCaState(mat);
+      const meta=[mat.code,mat.ca?"CA "+mat.ca:"",mat.size?"tam. "+mat.size:"",caSt.label].filter(Boolean).join(" · ");
       return `<div class="epi-form-item${over?" over":""}${item.deliveryId?" saved":""}">
       <div class="epi-form-item-main"><b>${esc(mat.description||"-")}</b>
       <span class="muted">${esc(meta)}${meta?" · ":""}estoque ${esc(num(mat.quantity).toLocaleString("pt-BR"))} ${esc(mat.unit||"un")}</span>
       ${over?'<br><span class="epi-stock-warn">Quantidade maior que o estoque — ajuste ou remova para registrar.</span>':""}
+      ${caSt.state==="vencido"?'<br><span class="epi-stock-warn">CA vencido — entrega bloqueada.</span>':caSt.state==="sem"?'<br><span class="epi-stock-warn">Sem validade de CA cadastrada — confira antes de entregar.</span>':""}
       ${item.deliveryId?'<br><span style="color:var(--ok);font-weight:750;font-size:13px">✓ Registrado</span>':""}
       ${item.error?'<br><span class="epi-stock-warn">Erro: '+esc(item.error)+'</span>':""}</div>
       <label style="margin:0">Qtd<br><input type="number" step="any" min="0.01" value="${esc(item.quantity)}" ${item.deliveryId?"disabled":""} onchange="epiFormSetQty(${idx},this.value)"></label>
@@ -4190,7 +4479,7 @@ function epiDeliveryForm(preselectMaterialId){
   </div>
   <div class="field"><label>Itens da entrega</label>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
-    <div style="flex:1 1 240px"><select id="epiAddSelect">${options(epis.map(m=>[m.id,m.description+" (estoque "+num(m.quantity)+")"]),"")}</select></div>
+    <div style="flex:1 1 240px"><select id="epiAddSelect">${options(epis.map(m=>[m.id,m.description+(m.size?" · tam. "+m.size:"")+(m.ca?" · CA "+m.ca:" · sem CA")+" · "+epiCaState(m).label+" (estoque "+num(m.quantity)+")"]),"")}</select></div>
     <div><label style="margin:0">Qtd<br><input id="epiAddQty" type="number" step="any" min="0.01" value="1" style="width:92px"></label></div>
     <button type="button" class="btn sec" onclick="epiFormAddSelected()">＋ Adicionar item</button>
     <button type="button" class="btn" onclick="epiFormAddAll()">＋ 1 de cada EPI (todos)</button>
@@ -4206,7 +4495,9 @@ function epiDeliveryForm(preselectMaterialId){
   <div style="display:flex;gap:10px"><button class="btn" id="epiSubmitBtn">Registrar entrega</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   initSig();epiRenderFormItems();
   $("f").onsubmit=async e=>{
-    e.preventDefault();const o=formData(e.target);
+    e.preventDefault();
+    if(savingLocks.has("epiDelivery"))return;
+    const o=formData(e.target);
     const emp=empById(o.employee_id);
     if(!emp){toast("Selecione o colaborador.");return}
     if(!epiFormItems.length){toast("Adicione ao menos um EPI à entrega.");return}
@@ -4217,6 +4508,21 @@ function epiDeliveryForm(preselectMaterialId){
       toast(over.length+" item(ns) com quantidade maior que o estoque disponível. Ajuste ou remova (destaque vermelho) para registrar.");
       epiRenderFormItems();return;
     }
+    const pendingItems=epiFormItems.filter(i=>!i.deliveryId);
+    if(pendingItems.length&&!sigInk){
+      toast("Assinatura em branco: peça para o colaborador assinar antes de registrar a entrega.");
+      return;
+    }
+    const caVencido=pendingItems.filter(i=>epiCaState(matById(i.material_id)).state==="vencido");
+    if(caVencido.length){
+      toast("Entrega bloqueada: CA vencido em "+caVencido.map(i=>(matById(i.material_id)||{}).description||"EPI").join(", ")+". Não entregue EPI com CA vencido.");
+      epiRenderFormItems();return;
+    }
+    const caSem=pendingItems.filter(i=>epiCaState(matById(i.material_id)).state==="sem");
+    if(caSem.length&&!await appConfirm("Sem validade de CA cadastrada em: "
+      +caSem.map(i=>(matById(i.material_id)||{}).description||"EPI").join(", ")
+      +".\n\nConfira o CA no produto. Registrar mesmo assim?"))return;
+    savingLocks.add("epiDelivery");
     const btn=$("epiSubmitBtn");if(btn){btn.disabled=true;btn.textContent="Registrando..."}
     const sig=$("sig").toDataURL("image/png");
     if(!epiFormDeliveredAt)epiFormDeliveredAt=new Date().toISOString();
@@ -4257,6 +4563,7 @@ function epiDeliveryForm(preselectMaterialId){
       const firstId=epiFormItems[0].deliveryId,count=epiFormItems.length;
       closeModal();await loadAll();
       toast(count>1?"Entrega registrada: "+count+" itens, estoque atualizado.":"Entrega registrada e estoque atualizado.");
+      savingLocks.delete("epiDelivery");
       epiSheetOffer(firstId,count);
       return;
     }
@@ -4269,19 +4576,21 @@ function epiDeliveryForm(preselectMaterialId){
       ${savedNames.length?"<b>Gravado(s):</b> "+esc(savedNames.join("; "))+".<br>":""}
       <b>Não gravado(s):</b> ${esc(failedNames.join("; "))}.<br>
       Corrija e toque em <b>Tentar registrar os restantes</b> — o que já gravou não duplica.</div>`;
+    savingLocks.delete("epiDelivery");
     if(btn){btn.disabled=false;btn.textContent="Tentar registrar os restantes"}
     toast("Falha parcial: "+savedNames.length+" gravado(s), "+failedNames.length+" não. Veja o aviso na tela.");
   };
 }
 function initSig(){
   const c=$("sig");sigCtx=c.getContext("2d");sigCtx.lineWidth=2.4;sigCtx.lineCap="round";
+  sigInk=false;
   const pos=e=>{const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[(p.clientX-r.left)*c.width/r.width,(p.clientY-r.top)*c.height/r.height]};
   const start=e=>{sigDrawing=true;const[x,y]=pos(e);sigCtx.beginPath();sigCtx.moveTo(x,y);e.preventDefault()};
-  const move=e=>{if(!sigDrawing)return;const[x,y]=pos(e);sigCtx.lineTo(x,y);sigCtx.stroke();e.preventDefault()};
+  const move=e=>{if(!sigDrawing)return;sigInk=true;const[x,y]=pos(e);sigCtx.lineTo(x,y);sigCtx.stroke();e.preventDefault()};
   c.addEventListener("mousedown",start);c.addEventListener("mousemove",move);window.addEventListener("mouseup",()=>sigDrawing=false);
   c.addEventListener("touchstart",start,{passive:false});c.addEventListener("touchmove",move,{passive:false});c.addEventListener("touchend",()=>sigDrawing=false);
 }
-function clearSig(){const c=$("sig");sigCtx.clearRect(0,0,c.width,c.height)}
+function clearSig(){const c=$("sig");sigCtx.clearRect(0,0,c.width,c.height);sigInk=false}
 
 /* ---------- movimentações ---------- */
 function movementsPanelHtml(){
@@ -4370,7 +4679,8 @@ function movementEpiDeliveryMatch(m,deliveries){
 /* MOVDEL-PURE-END */
 function movementLinksOf(m){
   const purchaseItem=(D.purchase_items||[]).find(i=>i.stock_entry_movement_id===m.id)||null;
-  const separationItem=(D.separation_items||[]).find(i=>i.movement_id===m.id)||null;
+  const separationItem=(D.separation_items||[]).find(i=>i.movement_id===m.id
+    ||(Array.isArray(i.delivery_sources)&&i.delivery_sources.some(x=>x.movement_id===m.id)))||null;
   const epiDelivery=movementEpiDeliveryMatch(m,D.epi_deliveries);
   return {purchaseItem,separationItem,epiDelivery};
 }
@@ -4387,24 +4697,40 @@ async function deleteMovement(id){
     if(!data){toast("Este lançamento já foi excluído. Atualizando a lista.");await loadAll();return}
     fresh=data;
     if(fresh.material_id){
-      const r=await sb.from("materials").select("*").eq("id",fresh.material_id).maybeSingle();
+      const r=await sb.from("materials").select(MATERIAL_COLUMNS).eq("id",fresh.material_id).maybeSingle();
       if(r.error)throw new Error(r.error.message);
       mat=r.data||null;
     }
   }catch(e){toast("Não foi possível conferir o lançamento no banco: "+e.message);return}
+  if(fresh.reversal_claimed_at){
+    await appAlert("Este lançamento já tem um estorno iniciado em "+fmtDT(fresh.reversal_claimed_at)+" e não concluído. Confira o saldo do item manualmente antes de qualquer nova tentativa — para não estornar duas vezes.");
+    return;
+  }
   const links=movementLinksOf(fresh);
   const plan=movementDeletePlan(fresh,mat,links);
-  if(plan.blocked){alert(plan.blockReason);return}
-  if(!confirm(movementDeleteConfirmText(fresh,mat,plan,fmtDT(fresh.created_at))))return;
+  if(plan.blocked){await appAlert(plan.blockReason);return}
+  if(!await appConfirm(movementDeleteConfirmText(fresh,mat,plan,fmtDT(fresh.created_at))))return;
   // 1) Estorna o saldo primeiro, com trava otimista (só grava se o
   // saldo ainda for o conferido). Se apagar o lançamento falhar, o
   // saldo é compensado de volta — nunca estorna duas vezes.
   let saldoEstornado=false;
+  // Marcador persistente ANTES do estorno (v1.9.1): queda no meio não
+  // permite retry estornar de novo. Sem a coluna, segue o fluxo antigo.
+  const claim=await sb.from("movements").update({reversal_claimed_at:new Date().toISOString()})
+    .eq("id",id).is("reversal_claimed_at",null).select("id");
+  if(claim.error&&!/reversal_claimed_at|schema cache|column/i.test(claim.error.message||"")){
+    toast("Erro ao marcar o estorno: "+claim.error.message+" — nada foi excluído.");return;
+  }
+  if(!claim.error&&!(claim.data&&claim.data.length)){
+    toast("Outro estorno deste lançamento já foi iniciado. Atualize e confira o saldo.");await loadAll().catch(()=>{});return;
+  }
+  const clearClaim=async()=>{try{await sb.from("movements").update({reversal_claimed_at:null}).eq("id",id)}catch(e){}};
   if(mat){
     const {data,error}=await sb.from("materials").update({quantity:plan.newQty})
       .eq("id",mat.id).eq("quantity",plan.current).select("id");
-    if(error){toast("Erro ao estornar o saldo: "+error.message+" — nada foi excluído.");return}
+    if(error){await clearClaim();toast("Erro ao estornar o saldo: "+error.message+" — nada foi excluído.");return}
     if(!data||!data.length){
+      await clearClaim();
       toast("O saldo mudou enquanto você confirmava. Toque em Atualizar e tente de novo — nada foi excluído.");
       await loadAll();return;
     }
@@ -4421,6 +4747,7 @@ async function deleteMovement(id){
   const del=await sb.from("movements").delete().eq("id",id).select("id");
   if(del.error||!del.data||!del.data.length){
     const ok=await compensarSaldo();
+    if(ok)await clearClaim();
     toast(del.error
       ?"Erro ao excluir o lançamento: "+del.error.message+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Almoxarifado.")
       :"Não foi possível excluir: seu usuário não tem permissão de exclusão no banco (rode o excluir-movimentacao-schema.sql uma vez no Supabase) ou o lançamento já foi apagado."+(ok?" O saldo foi mantido como estava.":" ATENÇÃO: o saldo já tinha sido estornado para "+plan.newQty+" e não voltou — ajuste a quantidade do item no Almoxarifado."));
@@ -4445,8 +4772,14 @@ async function deleteMovement(id){
   }
   if(links.separationItem){
     const i=links.separationItem;
-    const r=await sb.from("separation_items")
-      .update({status:"Parcial",movement_id:null}).eq("id",i.id).select("id");
+    const srcs=(Array.isArray(i.delivery_sources)?i.delivery_sources:[]).filter(x=>x.movement_id!==id);
+    const deliveredLeft=Math.max(0,num(i.delivered_quantity)-num(fresh.quantity));
+    let r=await sb.from("separation_items")
+      .update({status:"Parcial",movement_id:(srcs.find(x=>x.movement_id)||{}).movement_id||null,
+        delivered_quantity:deliveredLeft,delivery_sources:srcs,
+        quantity_missing:Math.max(0,num(i.quantity_requested)-deliveredLeft)}).eq("id",i.id).select("id");
+    if(r.error&&/delivered_quantity|delivery_sources|schema cache|column/i.test(r.error.message||""))
+      r=await sb.from("separation_items").update({status:"Parcial",movement_id:null}).eq("id",i.id).select("id");
     if(r.error||!r.data||!r.data.length)pendencias.push("o item da separação não voltou para separação parcial");
     else{
       const sep=(D.material_separations||[]).find(x=>x.id===i.separation_id);
@@ -4491,7 +4824,10 @@ function movementForm(type,preselectMaterialId){
   ${!isIn&&isAdmin()?'<label style="font-weight:400"><input type="checkbox" name="admin_authorization" style="width:auto"> Autorização administrativa para sair acima do saldo (fica registrada)</label>':""}
   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn">Registrar</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async e=>{
-    e.preventDefault();const o=formData(e.target);const qty=Number(o.quantity);const mat=matById(o.material_id);
+    e.preventDefault();
+    const release=beginSave("movementForm",e.target.querySelector("button.btn"));if(!release)return;
+    try{
+    const o=formData(e.target);const qty=Number(o.quantity);const mat=matById(o.material_id);
     const adminAuth=!!e.target.querySelector('input[name="admin_authorization"]')?.checked;
     if(!isIn&&qty>num(mat.quantity)&&!adminAuth){toast("Saída bloqueada: quantidade maior que o saldo disponível ("+num(mat.quantity)+").");return}
     const row={material_id:o.material_id,type,quantity:qty,responsible:responsibleDisplayName(o.responsible)||null,
@@ -4501,9 +4837,15 @@ function movementForm(type,preselectMaterialId){
     const {data,error}=await sb.from("movements").insert(row).select().single();
     if(error){toast("Erro: "+error.message);return}
     const newQty=isIn?num(mat.quantity)+qty:num(mat.quantity)-qty;
-    await sb.from("materials").update({quantity:newQty}).eq("id",mat.id);
+    const up=await sb.from("materials").update({quantity:newQty}).eq("id",mat.id).select("id");
+    if(up.error||!(up.data&&up.data.length)){
+      await sb.from("movements").delete().eq("id",data.id);
+      toast("Erro ao atualizar o saldo: "+((up.error&&up.error.message)||"nenhum registro atualizado")+". Lançamento desfeito.");
+      return;
+    }
     await audit(type,"movements",data.id,{produto:mat.description,quantidade:qty,saldo_apos:newQty,autorizacao_admin:adminAuth});
     closeModal();await loadAll();toast("Movimentação registrada. Novo saldo: "+newQty);
+    }finally{release()}
   };
 }
 
@@ -4521,7 +4863,7 @@ function toolDetail(id){
   const t=toolById(id);if(!t)return;
   const loans=D.tool_loans.filter(l=>l.tool_id===id);
   openModal(`<h2>${esc(t.description)}</h2>
-  ${t.photo_url?`<img src="${t.photo_url}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
+  ${t.photo_url?`<img src="${esc(safeImgSrc(t.photo_url))}" style="max-width:100%;max-height:320px;border-radius:12px;margin-bottom:12px">`:""}
   <p>Código ${esc(t.code||"-")} · Disponível ${num(t.quantity_available)}/${num(t.quantity_total)} · ${esc(t.condition||"")} · ${esc(t.status||"")} · Rua: ${ruaBadge(t)}</p>
   <p>${esc(t.notes||"")}</p><h2>Histórico</h2>
   ${loans.length?loans.map(l=>`<p>${fmtDT(l.checkout_at)} — ${esc(empDisplayName(empById(l.employee_id))||"-")} · ${esc(l.status)}${l.returned_at?" · devolvida "+fmtDT(l.returned_at):""}</p>`).join(""):'<p class="muted">Sem empréstimos.</p>'}
@@ -4553,21 +4895,41 @@ function loanForm(preselectToolId){
   ${field("Estado na retirada","condition","select",options(["Boa","Regular","Danificada"],"Boa"))}
   </div><div style="display:flex;gap:10px"><button class="btn">Registrar empréstimo</button><button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("f").onsubmit=async e=>{
-    e.preventDefault();const o=cleanDates(formData(e.target),["expected_return"]);const t=toolById(o.tool_id);
+    e.preventDefault();
+    const release=beginSave("loanForm",e.target.querySelector("button.btn"));if(!release)return;
+    try{
+    const o=cleanDates(formData(e.target),["expected_return"]);const t=toolById(o.tool_id);
     if(num(t.quantity_available)<1){toast("Ferramenta sem quantidade disponível.");return}
     const {data,error}=await sb.from("tool_loans").insert({...o,status:"Emprestada",checkout_at:new Date().toISOString()}).select().single();
     if(error){toast("Erro: "+error.message);return}
-    await sb.from("tools").update({quantity_available:num(t.quantity_available)-1,status:num(t.quantity_available)-1<=0?"Emprestada":t.status}).eq("id",t.id);
+    const up=await sb.from("tools").update({quantity_available:num(t.quantity_available)-1,status:num(t.quantity_available)-1<=0?"Emprestada":t.status}).eq("id",t.id).select("id");
+    if(up.error||!(up.data&&up.data.length)){
+      await sb.from("tool_loans").delete().eq("id",data.id);
+      toast("Erro ao baixar o disponível: "+((up.error&&up.error.message)||"nenhum registro atualizado")+". Empréstimo desfeito.");
+      return;
+    }
     await audit("emprestimo_ferramenta","tool_loans",data.id,{ferramenta:t.description,colaborador:empDisplayName(empById(o.employee_id))});
     closeModal();await loadAll();toast("Empréstimo registrado.");
+    }finally{release()}
   };
 }
+
 async function returnLoan(id){
+  const release=beginSave("returnLoan:"+id,typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await returnLoanInner(id)}finally{release()}
+}
+async function returnLoanInner(id){
   const l=D.tool_loans.find(x=>x.id===id);const t=toolById(l.tool_id);
-  const cond=prompt("Estado na devolução: Boa, Regular ou Danificada","Boa");if(cond===null)return;
-  const {error}=await sb.from("tool_loans").update({status:"Devolvida",returned_at:new Date().toISOString(),condition:cond}).eq("id",id);
+  const cond=await appPrompt("Estado na devolução: Boa, Regular ou Danificada","Boa");if(cond===null)return;
+  const {data:ret,error}=await sb.from("tool_loans").update({status:"Devolvida",returned_at:new Date().toISOString(),condition:cond}).eq("id",id).eq("status","Emprestada").select("id");
   if(error){toast("Erro: "+error.message);return}
-  if(t)await sb.from("tools").update({quantity_available:num(t.quantity_available)+1,condition:cond,status:cond==="Danificada"?"Danificada":"Disponível"}).eq("id",t.id);
+  if(!(ret&&ret.length)){toast("Este empréstimo já foi devolvido.");await loadAll();return}
+  if(t){
+    const avail=Math.min(num(t.quantity_total),num(t.quantity_available)+1);
+    const up=await sb.from("tools").update({quantity_available:avail,condition:cond,status:cond==="Danificada"?"Danificada":"Disponível"}).eq("id",t.id).select("id");
+    if(up.error||!(up.data&&up.data.length)){toast("Devolução registrada, mas o disponível não atualizou: "+((up.error&&up.error.message)||"nenhum registro")+". Ajuste a ferramenta manualmente.");await loadAll();return}
+  }
   await audit("devolucao_ferramenta","tool_loans",id,{ferramenta:t?.description,estado:cond});
   await loadAll();toast("Devolução registrada.");
 }
@@ -4590,7 +4952,7 @@ function renderEmployees(){
       <button class="btn sec small" onclick="employeeSheet('${e.id}')">Ficha</button>
       <button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
       ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
-      ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('employees','${e.id}','${esc(empDisplayName(e))}')">Excluir</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" data-label="${esc(empDisplayName(e))}" onclick="deleteRow('employees','${e.id}',this)">Excluir</button>`:""}
     </div></td></tr>`;
   }).join("");
   $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
@@ -4624,10 +4986,10 @@ function employeeEpiHistory(id){
   openModal(`<h2>EPIs de ${esc(empDisplayName(e))}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
   ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
   ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
-  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${d.signature}">`:"—"}</td>
+  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${esc(safeImgSrc(d.signature))}">`:"—"}</td>
   <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`).join("")}</table>`
   :'<p class="muted">Nenhuma entrega de EPI para este colaborador.</p>'}
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="printModal()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
 
 /* ---------- PCP / Produção + importador de LF ---------- */
@@ -4680,11 +5042,13 @@ function classifyPartnerType(text){
 function costCenterOf(o){return (o&&(o.cost_center||o.reference))||""}
 async function insertProductionOrder(payload){
   let result=await sb.from("production_orders").insert(payload).select().single();
-  if(result.error&&payload.cost_center!==undefined&&/cost_center|schema cache|column/i.test(result.error.message||"")){
-    // Schema novo ainda não rodado: salva pela referência e avisa na tela do PCP.
-    costCenterSchemaMissing=true;
-    const fallback={...payload};delete fallback.cost_center;
-    result=await sb.from("production_orders").insert(fallback).select().single();
+  for(let tries=0;result.error&&tries<3;tries++){
+    const m=String(result.error.message||"").match(/'([a-z_]+)' column|column "([a-z_]+)"/i);
+    const col=m&&(m[1]||m[2]);
+    if(!col||!(col in payload))break;
+    if(col==="cost_center")costCenterSchemaMissing=true;
+    const fallback={...payload};delete fallback[col];payload=fallback;
+    result=await sb.from("production_orders").insert(payload).select().single();
   }
   return result;
 }
@@ -4702,6 +5066,8 @@ function parseBRNumber(v){
 function parseBRDate(v){
   const m=String(v||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if(!m)return null;
+  const d=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
+  if(d.getFullYear()!==Number(m[3])||d.getMonth()!==Number(m[2])-1||d.getDate()!==Number(m[1]))return null;
   return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
 }
 function lfNorm(s){return stripAccents(s).toUpperCase()}
@@ -4744,7 +5110,8 @@ function lfValidTextValue(s,minWords,kind){
   const raw=String(s||"").trim();
   const v=lfCleanValue(s),n=lfNorm(v);
   if(v.length<3||lfIsLegend(v)||lfIsLabelOnly(v))return false;
-  if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|ITEM|QUANT|UNIDADE|DENOMINACAO|DESCRICAO|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|NOME|APROV|RAMAL|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  if(/^(DATA|CLIENTE|OBJETO|EQUIPAMENTO|DETALHE|DESENHO|REFERENCIA|REF|SUB|PESO|UNIDADE|OBSERVACAO|OBSERVACOES|AQUISICAO|EMBALAGEM|FABRICANTE|FORNECEDOR|DEPTO|DEPARTAMENTO|NOME|APROV|RAMAL|POSICAO|REVISAO|FOLHA|LISTA DE)\b/.test(n))return false;
+  if(/^(ITEM|QUANT|DENOMINACAO|DESCRICAO)\b/.test(n)&&lfIsLabelOnly(v))return false;
   if(kind){
     // Cliente/equipamento/detalhe: nada de WEGHAUX, armazém, previsão,
     // fabricante/fornecedor nem rótulo da LF dentro do valor.
@@ -5085,15 +5452,11 @@ function lfExtractDates(lines,flat){
       break;
     }
   });
-  const unique=[...new Set(allDates)].sort();
-  if(!orderDate&&unique.length)orderDate=unique[0];
-  if(!deliveryDate&&unique.length>1)deliveryDate=unique[unique.length-1];
-  if(orderDate&&deliveryDate&&orderDate===deliveryDate&&unique.length>1){
-    orderDate=unique[0];deliveryDate=unique[unique.length-1];
-  }
-  // Trava de segurança: entrega nunca é antes da data da LF.
+  // Sem rótulo claro, data fica em branco para conferência (v1.9.1):
+  // não inventa emissão/entrega a partir de qualquer data do documento.
   if(orderDate&&deliveryDate&&deliveryDate<orderDate){
-    const tmp=orderDate;orderDate=deliveryDate;deliveryDate=tmp;
+    // Rótulos trocados na leitura: mantém como lido para conferência,
+    // sem trocar silenciosamente.
   }
   return {orderDate,deliveryDate};
 }
@@ -5175,9 +5538,9 @@ function parseLFText(rawText,fileName){
       if(afterW&&!/^(?:[FCIE]\s+)?[A-Z]{2}\s*\/\s*[A-Z]{2}\b/.test(afterW)
         &&!/^[FCIE]$/.test(afterW))weight=null;
     }
-    const packM=tail.match(/\b([A-Z]{2}\s*\/\s*[A-Z]{2})\b/);
+    const packM=tail.match(/\b(S\s*\/\s*E|[A-Z]{2}\s*\/\s*[A-Z]{2})\b/);
     const packaging=packM?packM[1].replace(/\s+/g,""):"";
-    const acqM=tail.match(/\b(F|C|I|E)\s+(?=[A-Z]{2}\s*\/\s*[A-Z]{2}\b)/)
+    const acqM=tail.match(/\b(F|C|I|E)\s+(?=(?:S\s*\/\s*E|[A-Z]{2}\s*\/\s*[A-Z]{2})\b)/)
       ||tail.match(/\d,\d{2}\s+(F|C|I|E)(?:\s|$)/
       )||tail.match(/(?:^|\s)(F|C|I|E)\s*$/);
     const acquisition=acqM?acqM[1]:"";
@@ -5212,7 +5575,8 @@ function parseLFText(rawText,fileName){
   const lfOrphanLine=s=>{
     if(!s||itemRe.test(s)||lfIsLegend(s)||lfIsLabelOnly(s))return false;
     const n=lfNorm(s);
-    if(/^(PESO\s+(TOTAL|FABRICADO)|TOTAL\s+GERAL|ENTREGA|TRATAMENTO|OBSERVA|MODIFICA|ITEM\b|QUANT|DENOMINA|DESCRI|PREPARA|MONTAGEM\s+COMPLETA|IDENTIFICAR|INCLUIR\s+NO\s+FORNECIMENTO|LISTA\s+DE\s+FORNECIMENTO|OBJETO|EQUIPAMENTO|DETALHE|CLIENTE|FABRICANTE|FORNECEDOR)/.test(n))return false;
+    if(/^(PESO\s+(TOTAL|FABRICADO)|TOTAL\s+GERAL|ENTREGA|TRATAMENTO|OBSERVA|MODIFICA|PREPARA|MONTAGEM\s+COMPLETA|IDENTIFICAR|INCLUIR\s+NO\s+FORNECIMENTO|LISTA\s+DE\s+FORNECIMENTO|OBJETO|EQUIPAMENTO|DETALHE|CLIENTE|FABRICANTE|FORNECEDOR)/.test(n))return false;
+    if(lfIsLabelOnly(s))return false;
     if(/\b(FOT|CIF|EX\s+WORKS|DATA\s*\/\s*VISTO|SUPERFICIAL|JATEAMENTO|PINTURA)\b/.test(n))return false;
     return /\d{3}\.\d{3}\.\d{3}/.test(s)||/[A-Za-zÀ-ÿ]{3}/.test(s);
   };
@@ -5223,7 +5587,7 @@ function parseLFText(rawText,fileName){
     const m=line.match(itemRe);
     if(!m)continue;
     let rest=lfCutFooter(m[4].trim());
-    if(/^(ITEM|QUANT|DENOMINA|DESCRI)/i.test(stripAccents(rest))||lfIsLegend(rest))continue;
+    if(lfIsLabelOnly(rest)||lfIsLegend(rest))continue;
     let tail=parseItemTail(rest);
     // Linha quebrada na leitura (PDF/foto): código/qtd/unidade, peso,
     // aquisição e embalagem numa linha; descrição e desenho na(s)
@@ -5301,7 +5665,7 @@ function parseLFText(rawText,fileName){
       &&i.drawing_number===item.drawing_number&&i.quantity===item.quantity))items.push(item);
   }
   if(!order.drawing_number&&items.length)order.drawing_number=items[0].drawing_number||"";
-  if(order.total_weight==null&&items.length&&items[0].weight!=null)order.total_weight=items[0].weight;
+  // Peso total só quando a LF declara; sem declaração fica em branco.
   return {order,items,rawText:text};
 }
 async function extractPdfText(file){
@@ -5369,7 +5733,7 @@ function collectLF(){
   if(!pcpImport)return;
   const v=id=>{const el=$(id);return el?el.value.trim():""};
   Object.assign(pcpImport.order,{reference:v("lf_reference"),cost_center:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
-    equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),
+    equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),revision:v("lf_revision"),
     order_date:v("lf_order_date")||null,delivery_date:v("lf_delivery_date")||null,
     total_weight:parseBRNumber(v("lf_total_weight")),notes:v("lf_notes")});
   const rows=document.querySelectorAll(".lf-item-row");
@@ -5381,7 +5745,8 @@ function collectLF(){
       const qty=parseBRNumber(g("lf-i-qty"));
       return {item_code:g("lf-i-code"),quantity:qty,unit:g("lf-i-unit"),
         description:g("lf-i-desc")||(product?product.description:""),
-        drawing_number:g("lf-i-draw")||(product?product.code:""),
+        drawing_number:(g("lf-i-draw").match(/\d{3}\.\d{3}\.\d{3}/)||[])[0]||g("lf-i-draw").split(/\s+/)[0]||(product?product.code:""),
+        drawing_spec:g("lf-i-draw").replace(/^\s*\d{3}\.\d{3}\.\d{3}\s*-?\s*/,"").replace(/[()]/g," ").replace(/\s+/g," ").trim(),
         weight:parseBRNumber(g("lf-i-weight"))
           ??(product&&product.weight_kg!=null&&qty?Math.round(product.weight_kg*qty*1000)/1000:null),
         acquisition:g("lf-i-acq"),packaging:g("lf-i-pack")||(product?product.packaging||"":""),
@@ -5506,12 +5871,35 @@ async function lfCancelConfirm(){
   }
 }
 function lfCancel(){lfCancelAsk()}
+
 async function lfSave(){
+  const release=beginSave("lfSave",typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await lfSaveInner()}finally{release()}
+}
+async function lfSaveInner(){
   if(!canWrite()){toast(readOnlyMsg());return}
+  if(pcpImport&&pcpImport.saving)return;
   collectLF();
   const o=pcpImport.order;
   const items=pcpImport.items.filter(i=>i.description);
   if(!items.length){toast("Informe pelo menos um item com descrição.");return}
+  const badQty=items.filter(i=>!(num(i.quantity)>0));
+  if(badQty.length){toast("Quantidade inválida (zero/negativa/em branco) em: "
+    +badQty.map(i=>i.description).join(", ")+". Corrija para salvar.");return}
+  const badWeight=items.filter(i=>i.weight!=null&&num(i.weight)<0);
+  if(badWeight.length||(o.total_weight!=null&&num(o.total_weight)<0)){
+    toast("Peso negativo não é aceito. Corrija o peso do item/total.");return;
+  }
+  const lfWarns=[];
+  if(!o.client)lfWarns.push("cliente em branco");
+  if(!(o.cost_center||o.reference))lfWarns.push("centro de custo em branco");
+  if(!o.sub_number)lfWarns.push("SUB em branco");
+  if(!o.equipment)lfWarns.push("equipamento em branco");
+  if(o.order_date&&o.delivery_date&&o.delivery_date<o.order_date)
+    lfWarns.push("entrega ("+fmtD(o.delivery_date)+") antes da data da LF ("+fmtD(o.order_date)+")");
+  if(lfWarns.length&&!await appConfirm("Confira a LF:\n\n- "
+    +lfWarns.join("\n- ")+"\n\nSalvar mesmo assim?"))return;
   // Classificação: F=fabricação -> PCP; C/I=comercial -> Compras;
   // E=estoque -> confere saldo e o faltante vai para Compras.
   const classified=items.map(i=>({...i,_cls:classifyLFItem(i),_dest:lfItemDestination(i)}));
@@ -5519,12 +5907,16 @@ async function lfSave(){
   const buyItems=classified.filter(i=>i._dest==="compras");
   const stockItems=classified.filter(i=>i._dest==="estoque");
   const stockMissing=stockItems.filter(i=>num(i._cls.stock.missing)>0);
+  if(!pcpImport.savedOrderId&&o.cost_center&&o.sub_number){
+    const dup=(D.production_orders||[]).find(x=>String(x.cost_center||x.reference||"")===String(o.cost_center)&&String(x.sub_number||"")===String(o.sub_number));
+    if(dup&&!await appConfirm("Já existe LF/ordem com centro de custo "+o.cost_center+" SUB "+o.sub_number+". Salvar outra mesmo assim?"))return;
+  }
   pcpImport.saving=true;
   try{
     let orderId=pcpImport.savedOrderId||null;
     if(fabItems.length&&!orderId){
       const payload={reference:o.reference||null,cost_center:o.cost_center||o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
-        equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,
+        equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,revision:o.revision||null,
         order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
         source_file_name:o.source_file_name||null,status:"Planejada",notes:o.notes||null,created_by:currentUser.id};
       const {data,error}=await insertProductionOrder(payload);
@@ -5546,8 +5938,12 @@ async function lfSave(){
         }
         return row;
       });
-      const {data:savedItems,error}=await sb.from("production_items")
-        .insert(rows).select();
+      let insItems=await sb.from("production_items").insert(rows).select();
+      if(insItems.error&&/drawing_spec|schema cache|column/i.test(insItems.error.message||"")){
+        const stripped=rows.map(r=>{const x={...r};delete x.drawing_spec;return x});
+        insItems=await sb.from("production_items").insert(stripped).select();
+      }
+      const {data:savedItems,error}=insItems;
       if(error)throw new Error("itens: "+error.message);
       pcpImport.savedItems=savedItems||[];
       D.production_items.push(...(savedItems||[]));
@@ -5555,15 +5951,28 @@ async function lfSave(){
     }
     if(fabItems.length&&!pcpImport.stepsSaved){
       let routingStepCount=0;
+      const itemsWithoutSteps=[];
       if(!engSchemaMissing){
         const orderRow=D.production_orders.find(o=>o.id===orderId)||{id:orderId};
-        for(const item of pcpImport.savedItems||[])
-          routingStepCount+=await engInsertRoutingSteps(orderRow,item,true);
-      }
-      if(!routingStepCount){
-        const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
-        const {error}=await sb.from("production_steps").insert(steps);
-        if(error)throw new Error("etapas: "+error.message);
+        for(const item of pcpImport.savedItems||[]){
+          const n=await engInsertRoutingSteps(orderRow,item,true);
+          routingStepCount+=n;
+          if(!n)itemsWithoutSteps.push(item);
+        }
+      }else itemsWithoutSteps.push(...(pcpImport.savedItems||[]));
+      if(itemsWithoutSteps.length){
+        // LF mista: item sem roteiro liberado ganha os processos padrão
+        // dele, mesmo que outros itens tenham roteiro.
+        const steps=[];
+        itemsWithoutSteps.forEach(item=>{
+          PCP_STEPS.forEach((s,idx)=>steps.push({order_id:orderId,item_id:item.id||null,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
+        });
+        let insSteps=await sb.from("production_steps").insert(steps);
+        if(insSteps.error&&/item_id|schema cache|column/i.test(insSteps.error.message||"")&&!routingStepCount){
+          const steps2=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
+          insSteps=await sb.from("production_steps").insert(steps2);
+        }
+        if(insSteps.error)throw new Error("etapas: "+insSteps.error.message);
       }
       pcpImport.stepsSaved=true;
     }
@@ -5923,7 +6332,7 @@ function pcpListHtml(list){
     <td>${pcpOrderBadge(o)}</td>
     <td style="min-width:110px"><div class="progress"><div style="width:${pct}%"></div></div><span class="muted">${pct}%</span></td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="pcpOrderId='${o.id}';render()">Abrir</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('production_orders','${o.id}','ordem centro de custo ${esc(costCenterOf(o)||"")} SUB ${esc(o.sub_number||"")}')">Excluir</button>`:""}</td></tr>`;
+    ${isAdmin()?`<button class="btn danger small" data-label="ordem centro de custo ${esc(costCenterOf(o)||"")} SUB ${esc(o.sub_number||"")}" onclick="deleteRow('production_orders','${o.id}',this)">Excluir</button>`:""}</td></tr>`;
   }).join("")}</table>`;
 }
 function lfQtyLabel(i){
@@ -5961,7 +6370,7 @@ function lfItemCardHtml(i,idx){
       <div class="field"><label>Item</label><input class="lf-i-code" value="${esc(i.item_code||"")}" oninput="lfItemHeadSync(this)"></div>
       <div class="field"><label>Quantidade</label><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" oninput="lfItemHeadSync(this)" inputmode="decimal"></div>
       <div class="field"><label>Unidade</label><input class="lf-i-unit" value="${esc(i.unit||"")}" oninput="lfItemHeadSync(this)"></div>
-      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc(i.drawing_number||"")}"></div>
+      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc([i.drawing_number,i.drawing_spec].filter(Boolean).join(" "))}"></div>
       <div class="field"><label>Peso (kg)</label><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" inputmode="decimal"></div>
       <div class="field"><label>Aquisição</label><input class="lf-i-acq" value="${esc(i.acquisition||"")}" title="F=fabricação, C=compra, I=importação, E=estoque"></div>
       <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
@@ -5995,10 +6404,11 @@ function renderLFConference(){
     ${f("Objeto / Equipamento","lf_equipment","text",o.equipment)}
     ${f("Detalhe","lf_detail","text",o.detail)}
     ${f("Desenho nº","lf_drawing_number","text",o.drawing_number)}
+    ${f("Revisão da LF","lf_revision","text",o.revision||"")}
     ${f("Data da LF","lf_order_date","date",o.order_date||"")}
     ${f("Data de entrega","lf_delivery_date","date",o.delivery_date||"")}
   </div>
-  <input type="hidden" id="lf_total_weight" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}">
+  <div class="grid3"><div class="field"><label>Peso total da LF (kg) — confira</label><input id="lf_total_weight" inputmode="decimal" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}"></div></div>
   <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
   const groups=[["pcp","Itens de fabricação (PCP)"],["compras",isHiddenModule("compras")?"Itens comerciais (relatório de compra)":"Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
   for(const [dest,label] of groups){
@@ -6266,8 +6676,14 @@ function renderPCPDetail(orderId){
   if(!o){pcpOrderId=null;return renderPCP()}
   const items=D.production_items.filter(i=>i.order_id===orderId);
   const allSteps=D.production_steps.filter(s=>s.order_id===orderId);
+  const itemOrder=new Map(items.map((i,idx)=>[i.id,idx]));
+  const itemOfStep=st=>items.find(i=>i.id===st.item_id)||null;
   const steps=allSteps.filter(s=>PCP_STEPS.includes(s.step_name)||s.routing_operation_id)
-    .slice().sort((a,b)=>(num(a.sequence)||99)-(num(b.sequence)||99)
+    .slice().sort((a,b)=>
+      ((itemOrder.has(a.item_id)?itemOrder.get(a.item_id):-1)
+       -(itemOrder.has(b.item_id)?itemOrder.get(b.item_id):-1))
+      ||(num(a.sequence)||PCP_STEPS.indexOf(a.step_name)+1||99)
+        -(num(b.sequence)||PCP_STEPS.indexOf(b.step_name)+1||99)
       ||String(a.created_at||"").localeCompare(String(b.created_at||"")));
   const legacySteps=allSteps.filter(s=>!PCP_STEPS.includes(s.step_name)&&!s.routing_operation_id);
   const pct=pcpProgress(orderId);
@@ -6318,7 +6734,7 @@ function renderPCPDetail(orderId){
   <p class="muted">Processos padrão Usinagem, Corte e Dobra e Pintura e Jateamento, ou etapas do roteiro de Engenharia do produto ligado — interno ou terceirizado com parceiro.</p>
   ${steps.length?steps.map(s=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <b>${s.sequence||""}. ${esc(s.step_name)}</b>
+      <b>${s.sequence||""}. ${esc(s.step_name)}</b>${itemOfStep(s)?`<span class="muted">Item ${esc(itemOfStep(s).item_code||"")} · ${esc(itemOfStep(s).description||"")}${itemOfStep(s).drawing_number?" · desenho "+esc(itemOfStep(s).drawing_number):""}</span>`:""}
       <span class="badge ${s.status==="Concluída"?"ok":s.status==="Bloqueada"?"out":s.status==="Em andamento"?"low":""}">${esc(s.status)}</span>
     </div>
     <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(responsibleDisplayName(s.responsible)):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
@@ -6366,8 +6782,13 @@ async function pcpSaveStep(stepId){
   if(!canWrite())return;
   const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
   const status=$("step-status-"+stepId).value;
+  const qtyDone=Number(String($("step-qty-"+stepId).value||"0").replace(",","."));
+  const itemQty=num((D.production_items.find(i=>i.id===step.item_id)||{}).quantity);
+  if(!isFinite(qtyDone)||qtyDone<0||(itemQty>0&&qtyDone>itemQty)){
+    toast("Quantidade feita inválida (0 até "+(itemQty||"a quantidade do item")+").");return;
+  }
   const patch={status,responsible:responsibleDisplayName($("step-resp-"+stepId).value)||null,
-    quantity_done:Number($("step-qty-"+stepId).value||0),
+    quantity_done:qtyDone,
     notes:$("step-notes-"+stepId).value.trim()||null};
   if(!partnersSchemaMissing){
     const execEl=$("step-exec-"+stepId);
@@ -6381,8 +6802,14 @@ async function pcpSaveStep(stepId){
     patch.sent_at=execution==="Terceirizado"?($("step-sent-"+stepId).value||null):null;
     patch.expected_return=execution==="Terceirizado"?($("step-expected-"+stepId).value||null):null;
     patch.returned_at=execution==="Terceirizado"?($("step-returned-"+stepId).value||null):null;
+    if(patch.returned_at&&!patch.sent_at){
+      toast("Informe a data de envio antes do retorno.");return;
+    }
     if(patch.sent_at&&patch.returned_at&&patch.returned_at<patch.sent_at){
       toast("Data de retorno não pode ser antes da data de envio.");return;
+    }
+    if(patch.sent_at&&patch.expected_return&&patch.expected_return<patch.sent_at){
+      toast("Previsão de retorno não pode ser antes do envio.");return;
     }
   }
   if(status==="Em andamento"&&!step.started_at)patch.started_at=new Date().toISOString();
@@ -6788,6 +7215,15 @@ async function engProductSave(id,form){
     }else if(o.material_link){
       const other=engProducts().find(x=>x.material_id===o.material_link&&x.id!==id);
       if(other)throw new Error("esse item de estoque já está ligado ao produto "+other.code);
+      const mat=(D.materials||[]).find(m=>m.id===o.material_link);
+      if(mat){
+        const warns=[];
+        if(!isPartMaterial(mat))warns.push("categoria do item é "+(mat.category||"sem categoria")+" (não é Partes e peças)");
+        if(engNormCode(mat.unit||"un")!==engNormCode(o.unit||"un"))
+          warns.push("unidade do estoque é "+(mat.unit||"un")+" e a do produto é "+(o.unit||"un"));
+        if(warns.length&&!await appConfirm("Confira a ligação com o estoque:\n\n- "
+          +warns.join("\n- ")+"\n\nLigar mesmo assim?"))return;
+      }
       materialId=o.material_link;
     }
     const obj={code,description,product_type:o.product_type,revision:o.revision||null,
@@ -6824,7 +7260,7 @@ async function engProductDelete(id){
     toast("Produto usado em "+uses.join(", ")+": não exclui. Mude o status para Obsoleto.");
     return;
   }
-  if(!confirm("Excluir o produto "+p.code+" — "+p.description+"? A exclusão fica na auditoria. O item de estoque ligado, se houver, não é apagado."))return;
+  if(!await appConfirm("Excluir o produto "+p.code+" — "+p.description+"? A exclusão fica na auditoria. O item de estoque ligado, se houver, não é apagado."))return;
   const {error}=await sb.from("engineering_products").delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_engenharia_produto","engineering_products",id,
@@ -6875,6 +7311,12 @@ function engNextRevision(versions){
 function engVersionForm(kind,productId,versionId){
   if(!canWriteEng()){toast(readOnlyMsg());return}
   const product=engProductById(productId);if(!product)return;
+  if(!versionId&&(product.product_type==="Serviço"||product.status==="Obsoleto")){
+    toast(product.product_type==="Serviço"
+      ?"Serviço não tem Estrutura/Roteiro próprio: ele entra como serviço consumido na operação do roteiro."
+      :"Produto obsoleto não cria revisão nova de Estrutura/Roteiro.");
+    return;
+  }
   const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
   const v=versionId?versions.find(x=>x.id===versionId):null;
   if(versionId&&(!v||v.status!=="Rascunho")){
@@ -6902,6 +7344,10 @@ function engVersionForm(kind,productId,versionId){
 }
 async function engVersionSave(kind,productId,versionId,form){
   if(!canWriteEng()){toast(readOnlyMsg());return}
+  const _prod=engProductById(productId);
+  if(!versionId&&_prod&&(_prod.product_type==="Serviço"||_prod.status==="Obsoleto")){
+    toast("Serviço/Obsoleto não cria Estrutura/Roteiro.");return;
+  }
   const o=formData(form);
   const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
   const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
@@ -7017,27 +7463,35 @@ async function engVersionRelease(kind,versionId){
       return;
     }
   }
-  if(!confirm("Liberar a revisão "+v.revision+" de "
+  if(!await appConfirm("Liberar a revisão "+v.revision+" de "
       +(kind==="bom"?"estrutura":"roteiro")+" do produto "
       +(product?product.code:"")+"? Depois de liberada, ela não é editada; alteração cria nova revisão."))return;
   try{
-    for(const other of others){
-      if(engValidityOverlaps(v,other)){
-        const patch={status:"Obsoleta"};
-        if(engDateKey(v.valid_from)){
-          const dayBefore=engAddDays(v.valid_from,-1);
-          patch.valid_to=engDateKey(other.valid_from)
-            &&dayBefore<engDateKey(other.valid_from)
-            ?other.valid_from:dayBefore;
-        }
-        const up=await sb.from(table).update(patch).eq("id",other.id);
-        if(up.error)throw new Error("obsoletar revisão anterior: "+up.error.message);
-      }
-    }
+    // Libera a nova ANTES de obsoletar as anteriores: falha no meio
+    // nunca deixa o produto sem revisão liberada. Vigência futura não
+    // obsoleta a atual agora — ela vale até a data da nova.
     const {error}=await sb.from(table).update({
       status:"Liberada",released_by:currentUser.id,
       released_at:new Date().toISOString()}).eq("id",versionId);
     if(error)throw new Error(error.message);
+    const future=engDateKey(v.valid_from)&&engDateKey(v.valid_from)>today();
+    const pend=[];
+    if(!future){
+      for(const other of others){
+        if(engValidityOverlaps(v,other)){
+          const patch={status:"Obsoleta"};
+          if(engDateKey(v.valid_from)){
+            const dayBefore=engAddDays(v.valid_from,-1);
+            patch.valid_to=engDateKey(other.valid_from)
+              &&dayBefore<engDateKey(other.valid_from)
+              ?other.valid_from:dayBefore;
+          }
+          const up=await sb.from(table).update(patch).eq("id",other.id);
+          if(up.error)pend.push("revisão "+other.revision+" não obsoletada ("+up.error.message+")");
+        }
+      }
+    }
+    if(pend.length)toast("Revisão liberada, mas ficou pendência: "+pend.join("; ")+". Obsolete manualmente.");
     await audit("liberar_engenharia_revisao",table,versionId,
       {produto:product?product.code:"",tipo:kind==="bom"?"estrutura":"roteiro",
        revisao:v.revision});
@@ -7050,7 +7504,7 @@ async function engVersionObsolete(kind,versionId){
   const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
   const v=versions.find(x=>x.id===versionId);
   if(!v||v.status==="Obsoleta")return;
-  if(!confirm("Obsoletar a revisão "+v.revision+"? Ela deixa de valer para explosão, LF nova e geração de etapas."))return;
+  if(!await appConfirm("Obsoletar a revisão "+v.revision+"? Ela deixa de valer para explosão, LF nova e geração de etapas."))return;
   const patch={status:"Obsoleta"};
   if(v.status==="Liberada"&&!v.valid_to)patch.valid_to=today();
   const {error}=await sb.from(table).update(patch).eq("id",versionId);
@@ -7066,7 +7520,7 @@ async function engVersionDelete(kind,versionId){
   const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
   const v=versions.find(x=>x.id===versionId);
   if(!v||v.status!=="Rascunho"){toast("Só rascunho é excluído.");return}
-  if(!confirm("Excluir o rascunho "+v.revision+" e seus "
+  if(!await appConfirm("Excluir o rascunho "+v.revision+" e seus "
       +(kind==="bom"?"itens":"operações")+"?"))return;
   const {error}=await sb.from(table).delete().eq("id",versionId);
   if(error){toast("Erro: "+error.message);return}
@@ -7097,7 +7551,7 @@ function engEstruturaHtml(){
     <select onchange="engBomProductId=this.value;engBomVersionId='';engExplosion=null;render()">
       ${engProductOptions(engBomProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
     </select>
-    ${product&&canWriteEng()?`<button class="btn" onclick="engVersionForm('bom','${product.id}',null)">+ Nova revisão</button>`:""}
+    ${product&&canWriteEng()&&product.product_type!=="Serviço"&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('bom','${product.id}',null)">+ Nova revisão</button>`:""}
     ${product?`<button class="btn sec" onclick="engWhereUsedModal('${product.id}')">Onde é usado</button>`:""}
   </div>`;
   if(!product){
@@ -7242,7 +7696,7 @@ async function engBomItemDelete(itemId){
     toast("Só item de revisão em rascunho é excluído.");return;
   }
   const component=engProductById(item.component_product_id)||{};
-  if(!confirm("Excluir "+(component.code||"o item")+" da estrutura em rascunho?"))return;
+  if(!await appConfirm("Excluir "+(component.code||"o item")+" da estrutura em rascunho?"))return;
   const {error}=await sb.from("engineering_bom_items").delete().eq("id",itemId);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_engenharia_estrutura","engineering_bom_items",itemId,
@@ -7290,7 +7744,8 @@ function engExplosionHtml(product,version){
       <label style="font-weight:400"><input type="checkbox" id="engExpBuy" checked style="width:auto"> Gerar compra sugerida dos faltantes</label>
       <label style="font-weight:400"><input type="checkbox" id="engExpLF" checked style="width:auto"> Gerar itens de LF no PCP</label>
     </div>
-    <button class="btn" onclick="engExplosionGenerateAsk()">Conferir e gerar selecionados</button>
+    ${engExplosion&&engExplosion.generated?`<p><span class="badge low">já gerado em ${esc(fmtDT(engExplosion.generated.at))}</span> <span class="muted">${esc(engExplosion.generated.done.join(" · "))}</span></p>`:""}
+    <button class="btn" onclick="engExplosionGenerateAsk()">${engExplosion&&engExplosion.generated?"Gerar de novo (pode duplicar)":"Conferir e gerar selecionados"}</button>
     <p class="muted">Separação nasce pendente, compra nasce como relatório sugerido e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
   }
   return h;
@@ -7306,6 +7761,19 @@ function engExplosionCalc(productId,versionId){
 }
 function engExplosionGenerateAsk(){
   if(!canWriteEng()||!engExplosion)return;
+  // Recalcula com quantidade/saldo atuais: saldo que mudou depois
+  // do Calcular nao gera separacao/compra com numero velho.
+  const qtyNow=parseBRNumber($("engExpQty")?$("engExpQty").value:"");
+  if(qtyNow!=null&&qtyNow>0){
+    const fresh=engExplode(engExplosion.product_id,qtyNow,{
+      products:engProducts(),bomVersions:D.engineering_bom_versions,
+      bomItems:D.engineering_bom_items,materials:D.materials},
+      engExplosion.version_id);
+    const changed=qtyNow!==engExplosion.qty
+      ||JSON.stringify(fresh.rows)!==JSON.stringify(engExplosion.rows);
+    engExplosion={...engExplosion,qty:qtyNow,rows:fresh.rows};
+    if(changed)toast("Explosão recalculada com a quantidade/saldo atuais antes de gerar.");
+  }
   const version=(D.engineering_bom_versions||[])
     .find(v=>v.id===engExplosion.version_id);
   if(!version||version.status!=="Liberada"){
@@ -7329,7 +7797,7 @@ function engExplosionGenerateAsk(){
   const product=engProductById(engExplosion.product_id);
   const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
     ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
-  engExplosionPending={meta};
+  engExplosionPending={meta,sepDone:false,purchaseDone:false,lfDone:false,purchaseRef:"ENG-"+(product?product.code:"")+"-"+Date.now().toString(36).toUpperCase()};
   openModal(`<h2>Conferir geração da explosão</h2>
   <p>Produto <b>${esc(product?product.code:"")}</b> · quantidade a fabricar <b>${engQty(engExplosion.qty)}</b>
   · revisão ${esc(version.revision)}${meta.cost_center?" · centro de custo <b>"+esc(meta.cost_center)+"</b>":""}.</p>
@@ -7338,15 +7806,23 @@ function engExplosionGenerateAsk(){
     ${meta.purchase?`<li><b>Compra sugerida</b> com ${buyRows.length} faltante(s), sem preços.</li>`:""}
     ${meta.lf?`<li><b>LF no PCP</b> com o produto e ${lfRows.length} item(ns) de fabricação, com etapas do roteiro liberado quando houver.</li>`:""}
   </ul>
+  ${engExplosion.generated?`<div class="alert"><b>Esta explosão já foi gerada</b> em ${esc(fmtDT(engExplosion.generated.at))} (${esc(engExplosion.generated.done.join(" · "))}). Gerar de novo pode duplicar separação/compra/LF.</div>`:""}
   <p class="muted">Confira a tabela da explosão antes de confirmar. Nenhuma reserva ou baixa de estoque é feita agora.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="engExplosionGenerateConfirm()">Confirmar e gerar</button>
     <button class="btn sec" onclick="closeModal()">Voltar e conferir</button>
   </div>`);
 }
+
 async function engExplosionGenerateConfirm(){
+  const release=beginSave("engExplosion",typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await engExplosionGenerateConfirmInner()}finally{release()}
+}
+async function engExplosionGenerateConfirmInner(){
   if(!canWriteEng()||!engExplosion||!engExplosionPending)return;
   const {meta}=engExplosionPending;
+  const pending=engExplosionPending;
   const product=engProductById(engExplosion.product_id);
   const version=(D.engineering_bom_versions||[])
     .find(v=>v.id===engExplosion.version_id);
@@ -7356,7 +7832,7 @@ async function engExplosionGenerateConfirm(){
   const rows=engExplosion.rows;
   const done=[];
   try{
-    if(meta.separation){
+    if(meta.separation&&!pending.sepDone){
       const sepRows=rows.filter(r=>r.stock_used>0||!r.has_bom);
       if(sepRows.length){
         const {data:sep,error}=await sb.from("material_separations").insert({
@@ -7373,20 +7849,22 @@ async function engExplosionGenerateConfirm(){
         const itemRows=sepRows.map(r=>({
           separation_id:sep.id,material_id:r.material_id,
           item_code:r.code,description:r.description,
-          quantity_requested:r.gross,quantity_available:r.stock,
+          quantity_requested:r.has_bom?r.stock_used:r.gross,
+          quantity_available:Math.min(r.stock,r.has_bom?r.stock_used:r.gross),
           quantity_missing:r.has_bom?0:r.missing,unit:r.unit,
           status:r.has_bom||r.missing<=0?"Disponível"
             :(r.stock>0?"Parcial":"Em falta"),
           notes:"Engenharia · nível "+r.level+" · desenho "+r.code}));
         const ins=await sb.from("separation_items").insert(itemRows);
         if(ins.error)throw new Error("itens da separação: "+ins.error.message);
+        pending.sepDone=true;
         done.push("separação com "+sepRows.length+" item(ns)");
       }
     }
-    if(meta.purchase){
+    if(meta.purchase&&!pending.purchaseDone){
       const buyRows=rows.filter(r=>r.missing>0&&r.acquisition!=="F");
       if(buyRows.length){
-        const ref="ENG-"+product.code+"-"+Date.now().toString(36).toUpperCase();
+        const ref=pending.purchaseRef||("ENG-"+product.code+"-"+Date.now().toString(36).toUpperCase());
         const res=await ensurePurchaseRequest({
           cost_center:meta.cost_center,client:meta.client,
           equipment:product.description,detail:"Explosão da estrutura revisão "+version.revision,
@@ -7397,11 +7875,12 @@ async function engExplosionGenerateConfirm(){
             acquisition:r.acquisition==="I"?"Importação":"Compra",
             notes:"Engenharia · faltante da explosão de "+product.code
               +" revisão "+version.revision})));
+        pending.purchaseDone=true;
         done.push("compra sugerida "+ocCodeOf(res.request)
           +" com "+buyRows.length+" faltante(s)");
       }
     }
-    if(meta.lf){
+    if(meta.lf&&!pending.lfDone){
       const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
         ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
       const payload={reference:meta.cost_center||null,
@@ -7446,7 +7925,8 @@ async function engExplosionGenerateConfirm(){
         if(stepIns.error)throw new Error("etapas do PCP: "+stepIns.error.message);
         stepCount=steps.length;
       }
-      done.push("LF no PCP com "+itemRows.length+" item(ns) e "
+      pending.lfDone=true;
+        done.push("LF no PCP com "+itemRows.length+" item(ns) e "
         +stepCount+" etapa(s)");
     }
     await audit("explodir_engenharia_estrutura","engineering_bom_versions",
@@ -7454,6 +7934,7 @@ async function engExplosionGenerateConfirm(){
         quantidade:engExplosion.qty,centro_custo:meta.cost_center||null,
         gerado:done});
     engExplosionPending=null;
+    if(done.length)engExplosion.generated={at:new Date().toISOString(),done:done.slice()};
     closeModal();await loadAll();
     toast(done.length?"Gerado: "+done.join(" · ")+"."
       :"Nada para gerar com os itens marcados.");
@@ -7483,7 +7964,7 @@ function engRoteiroHtml(){
     <select onchange="engRoutingProductId=this.value;engRoutingVersionId='';render()">
       ${engProductOptions(engRoutingProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
     </select>
-    ${product&&canWriteEng()?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
+    ${product&&canWriteEng()&&product.product_type!=="Serviço"&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
   </div>`;
   if(!product){
     h+='<p class="muted">Cadastre um produto na área Produtos para montar o roteiro.</p></div>';
@@ -7572,6 +8053,7 @@ function engProcessForm(id){
 async function engProcessToggle(id){
   if(!canWriteEng()){toast(readOnlyMsg());return}
   const p=engProcessById(id);if(!p)return;
+  if(p.active!==false&&!await appConfirm("Inativar o processo "+p.name+"? Ele deixa de aparecer para novas operações do roteiro; operações já criadas não mudam."))return;
   const {error}=await sb.from("engineering_processes")
     .update({active:p.active===false}).eq("id",id);
   if(error){toast("Erro: "+error.message);return}
@@ -7585,7 +8067,7 @@ async function engProcessDelete(id){
   if((D.engineering_routing_operations||[]).some(o=>o.process_id===id)){
     toast("Processo usado em roteiro: inative em vez de excluir.");return;
   }
-  if(!confirm("Excluir o processo "+p.name+"?"))return;
+  if(!await appConfirm("Excluir o processo "+p.name+"?"))return;
   const {error}=await sb.from("engineering_processes").delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_engenharia_processo","engineering_processes",id,
@@ -7698,7 +8180,7 @@ async function engRoutingOpDelete(opId){
   if(!op||!version||version.status!=="Rascunho"){
     toast("Só operação de revisão em rascunho é excluída.");return;
   }
-  if(!confirm("Excluir a operação "+op.sequence+" — "+op.description+"?"))return;
+  if(!await appConfirm("Excluir a operação "+op.sequence+" — "+op.description+"?"))return;
   const {error}=await sb.from("engineering_routing_operations")
     .delete().eq("id",opId);
   if(error){toast("Erro: "+error.message);return}
@@ -7856,7 +8338,7 @@ function quoteListHtml(list){
     <td style="white-space:nowrap"><button class="btn sec small" onclick="quoteOpen('${x.id}')">Abrir</button>
     ${x.production_order_id?(canAccessModule("pcp")?`<button class="btn sec small" onclick="pcpOrderId='${x.production_order_id}';go('pcp')">Ver no PCP</button>`:'<span class="muted">Ordem criada no PCP</span>')
       :`<button class="btn small" onclick="quoteConvertAsk('${x.id}')">Converter p/ PCP</button>`}
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('quotes','${x.id}','orçamento ${esc(x.code||"")}')">Excluir</button>`:""}</td></tr>`;
+    ${isAdmin()?`<button class="btn danger small" data-label="orçamento ${esc(x.code||"")}" onclick="deleteRow('quotes','${x.id}',this)">Excluir</button>`:""}</td></tr>`;
   }).join("")}</table>`;
 }
 function renderServiceRates(){
@@ -7871,7 +8353,7 @@ function renderServiceRates(){
     <td><input id="svc-notes-${s.id}" value="${esc(s.notes||"")}" style="min-width:130px"></td>
     <td><input type="checkbox" id="svc-active-${s.id}" ${s.active?"checked":""} style="width:auto"></td>
     <td style="white-space:nowrap"><button class="btn small" onclick="serviceRateSave('${s.id}')">Salvar</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('service_rates','${s.id}','serviço ${esc(s.name)}')">Excluir</button>`:""}</td></tr>`).join("")}
+    ${isAdmin()?`<button class="btn danger small" data-label="serviço ${esc(s.name)}" onclick="deleteRow('service_rates','${s.id}',this)">Excluir</button>`:""}</td></tr>`).join("")}
   <tr>
     <td><input id="svc-new-name" placeholder="Novo serviço" style="min-width:150px"></td>
     <td><select id="svc-new-unit">${options(SERVICE_UNITS,"hora")}</select></td>
@@ -8359,12 +8841,45 @@ function accessSetModules(profileId,all){
 function accessRolePicked(profileId){
   const roleEl=$("acc-role-"+profileId);if(!roleEl)return;
   const isAdm=roleEl.value==="Administrador";
+  const target=(D.profiles||[]).find(x=>x.id===profileId);
+  const demoting=target&&target.role==="Administrador"&&!isAdm;
   document.querySelectorAll(`input[name="acc-module-${profileId}"]`).forEach(el=>{
-    el.disabled=isAdm;if(isAdm)el.checked=true;
+    el.disabled=isAdm;
+    if(isAdm)el.checked=true;
+    // Rebaixar Administrador: desmarca tudo. As abas que a pessoa
+    // vai usar precisam ser marcadas conscientemente de novo —
+    // nao herda todas as abas nem precos do cargo anterior.
+    else if(demoting)el.checked=false;
   });
   const quotesEl=$("acc-quotes-"+profileId);
-  if(quotesEl){quotesEl.disabled=isAdm;if(isAdm)quotesEl.checked=true}
+  if(quotesEl){
+    quotesEl.disabled=isAdm;
+    if(isAdm)quotesEl.checked=true;
+    else if(demoting)quotesEl.checked=false;
+  }
+  if(demoting)toast("Saindo de Administrador: abas e preços foram desmarcados. Marque conscientemente o que a pessoa pode usar e clique em Salvar.");
   accessModulesChanged(profileId);
+}
+function accessGrantSummary(target,changes){
+  const mods=Array.isArray(changes.allowed_modules)
+    ?changes.allowed_modules.filter(k=>!isHiddenModule(k)):[];
+  const lines=[
+    "Pessoa: "+(target.name||target.email||"sem nome"),
+    "Acesso: "+(changes.access_status||target.access_status||"Aprovado"),
+    "Nível: "+changes.role,
+    changes.role==="Administrador"
+      ?"Abas: TODAS (Administrador), incluindo Acesso e funções"
+      :"Abas: "+(mods.length?mods.map(k=>MODULE_LABEL[k]).join(", "):"nenhuma"),
+    "Preços/orçamentos: "+((changes.role==="Administrador"||changes.can_access_quotes)
+      ?"SIM — pode ver preços":"não")
+  ];
+  return lines.join("\n");
+}
+function accessNeedsGrantConfirm(target,changes){
+  return (target.role!=="Administrador"&&changes.role==="Administrador")
+    ||(!target.can_access_quotes&&target.role!=="Administrador"
+       &&changes.can_access_quotes)
+    ||(target.access_status!=="Aprovado"&&changes.access_status==="Aprovado");
 }
 function accessCollectChanges(profileId,statusOverride){
   const target=D.profiles.find(p=>p.id===profileId);if(!target)return null;
@@ -8399,7 +8914,7 @@ function renderAdmin(){
     return `<div class="access-user">
     <div class="access-user-head">
       <div><h3>${esc(formatPersonName(p.name)||"-")}${isSelf?' <span class="badge ok">você</span>':""}</h3>
-      <span class="muted">${esc(p.job_function||"Sem função definida")} · ${esc(p.role||"Consulta")} · cadastro ${fmtDT(p.created_at)}</span></div>
+      <span class="muted">${esc(p.job_function||"Sem função definida")} · ${esc(p.role||"Consulta")} · cadastro ${fmtDT(p.created_at)}${(p.email||String(p.name||"").includes("@"))?"<br>E-mail: <b>"+esc(p.email||p.name)+"</b>":""}</span></div>
       ${accessBadge(p.access_status)}
     </div>
     <div class="access-grid">
@@ -8465,7 +8980,7 @@ function renderAppFunctions(){
     <td><label style="font-weight:400"><input type="checkbox" id="fn-quotes-${fn.id}" ${fn.can_access_quotes?"checked":""} style="width:auto"> Pode ver preços</label></td>
     <td><input type="checkbox" id="fn-active-${fn.id}" ${fn.active!==false?"checked":""} style="width:auto"></td>
     <td style="white-space:nowrap"><button class="btn small" onclick="appFunctionSave('${fn.id}')">Salvar</button>
-    <button class="btn danger small" onclick="deleteRow('app_functions','${fn.id}','função ${esc(fn.name)}')">Excluir</button></td></tr>`;
+    <button class="btn danger small" data-label="função ${esc(fn.name)}" onclick="deleteRow('app_functions','${fn.id}',this)">Excluir</button></td></tr>`;
   return `<details class="access-details"><summary>Definições de função</summary>
   <p class="muted">Crie funções como PCP, Produção, Qualidade etc. Ao atribuir uma função a uma pessoa, o nível base e a autorização de orçamentos da função são aplicados como <b>sugestão editável</b> antes de salvar.</p>
   <table><tr><th>Função</th><th>Descrição</th><th>Nível base</th><th>Orçamentos</th><th>Ativa</th><th></th></tr>
@@ -8567,6 +9082,9 @@ async function accessSavePerson(profileId){
   const noModules=changes.access_status==="Aprovado"&&changes.role!=="Administrador"
     &&Array.isArray(changes.allowed_modules)
     &&!changes.allowed_modules.filter(k=>!isHiddenModule(k)).length;
+  if(accessNeedsGrantConfirm(target,changes)
+    &&!await appConfirm("Confira o que está sendo concedido:\n\n"
+      +accessGrantSummary(target,changes)+"\n\nConfirmar?"))return;
   const risky=changes.access_status==="Bloqueado"||noModules
     ||(target.role==="Administrador"&&changes.role!=="Administrador");
   if(risky){
@@ -8596,6 +9114,9 @@ async function accessQuickStatus(profileId,status){
   const changes=accessCollectChanges(profileId,"Aprovado");
   const guard=accessGuardSoleAdmin(target,changes);
   if(guard){openModal(`<h2>Proteção do Administrador</h2><p>${esc(guard)}</p><button class="btn" onclick="closeModal()">Entendi</button>`);return}
+  if(accessNeedsGrantConfirm(target,changes)
+    &&!await appConfirm("Confira o que está sendo concedido:\n\n"
+      +accessGrantSummary(target,changes)+"\n\nConfirmar?"))return;
   if(changes.role!=="Administrador"&&Array.isArray(changes.allowed_modules)
     &&!changes.allowed_modules.filter(k=>!isHiddenModule(k)).length){
     accessConfirmModal("Aprovar sem nenhuma aba?",
@@ -8619,7 +9140,7 @@ async function changeRole(id,role){
 function exportBackup(){
   if(!isAdmin()){toast("Backup contém preços: somente o Administrador pode baixar.");return}
   const data={empresa:"WEGHAUX ENERGY",exportado_em:new Date().toISOString(),
-    materials:D.materials,employees:D.employees,epi_deliveries:D.epi_deliveries,
+    materials:D.materials.map(m=>{const r={...m};delete r.unit_value;return r}),material_prices:D.material_prices||[],employees:D.employees,epi_deliveries:D.epi_deliveries,
     movements:D.movements,tools:D.tools,tool_loans:D.tool_loans,audit_log:D.audit_log,
     production_orders:D.production_orders,production_items:D.production_items,production_steps:D.production_steps,
     outsourcing_partners:D.outsourcing_partners,production_services:D.production_services,
@@ -8631,10 +9152,16 @@ function exportBackup(){
 async function importBackup(input){
   if(!isAdmin()){toast("Somente o Administrador pode restaurar backup.");return}
   const file=input.files[0];if(!file)return;
-  if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
+  if(!await appConfirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions","purchase_requests","purchase_items","purchase_item_budgets","material_separations","separation_items","engineering_products","engineering_processes","engineering_bom_versions","engineering_routing_versions","engineering_bom_items","engineering_routing_operations","expedicao_romaneios"]){
+    // Backup antigo: preço dentro de materials vai para material_prices.
+    if(Array.isArray(data.materials)){
+      const legacyPrices=data.materials.filter(r=>r&&r.id&&r.unit_value!=null).map(r=>({material_id:r.id,unit_value:r.unit_value}));
+      if(legacyPrices.length&&!(Array.isArray(data.material_prices)&&data.material_prices.length))data.material_prices=legacyPrices;
+      data.materials=data.materials.map(r=>{const x={...r};delete x.unit_value;return x});
+    }
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions","purchase_requests","purchase_items","purchase_item_budgets","material_separations","separation_items","engineering_products","engineering_processes","engineering_bom_versions","engineering_routing_versions","engineering_bom_items","engineering_routing_operations","expedicao_romaneios","material_prices"]){
       if(Array.isArray(data[t])&&data[t].length){
         let {error}=await sb.from(t).upsert(data[t]);
         if(error&&t==="production_orders"&&/cost_center|schema cache|column/i.test(error.message||"")){
@@ -8671,30 +9198,49 @@ const SEPARATION_STATUS=["Pendente","Separando","Separado","Entregue","Cancelado
 const LF_DEST_LABEL={pcp:"Fabricação (PCP)",compras:isHiddenModule("compras")?"Compra (relatório no Almoxarifado)":"Compras (comercial)",estoque:"Almoxarifado"};
 const COMMERCIAL_KEYWORDS=["PARAFUSO","PORCA","ARRUELA","ROLAMENTO","MOTOR","VALVULA","FLANGE COMERCIAL","TINTA","ELETRODO","DISCO DE CORTE","DISCO ABRASIVO","CABO ELETRICO","FIO ELETRICO","DISJUNTOR","CONTATOR","RELE","SENSOR","MANGUEIRA","CORREIA","MANCAL","RETENTOR","VEDACAO","JUNTA","GRAXA","OLEO","SOLVENTE","LIXA","BROCA","MACHO DE ROSCA","CONEXAO","TUBO COMERCIAL","PERFIL COMERCIAL","CHAPA COMERCIAL","ISOLADOR","BUCHA","PINHAO","CORRENTE","ENGRENAGEM COMERCIAL","FUSIVEL","LAMPADA","BOTOEIRA","FONTE","INVERSOR","CLP","IHM"];
 function normKey(s){return stripAccents(String(s||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim()}
-function descTokens(s){return normKey(s).split(" ").filter(w=>w.length>2&&!["DE","DA","DO","PARA","COM","SEM","TIPO"].includes(w))}
+const MATCH_SIZE_TOKENS=["PP","P","M","G","GG","XG","XXG","XGG","EG","EGG"];
+function descTokens(s){
+  return normKey(s).split(" ").filter(w=>w
+    &&!["DE","DA","DO","DAS","DOS","PARA","COM","SEM","TIPO","UN","UND"].includes(w)
+    &&(w.length>=2||MATCH_SIZE_TOKENS.includes(w)||/^\d+$/.test(w)));
+}
+function matchSizeTokens(tokens){
+  return tokens.filter(w=>MATCH_SIZE_TOKENS.includes(w)||/^\d{2}$/.test(w));
+}
+/* Casamento separacao x estoque (v1.9.1): palavra inteira, tamanho
+   exato (G nao casa GG), sem prefixo curto ("Pa" nao casa
+   "Paquimetros"). Aproximado volta marcado para conferir na tela. */
 function findMaterialsForItem(code,description,materials){
-  // Um almoxarifado só: soma todas as linhas que casam com o item.
   const list=materials||D.materials||[];
   const c=normKey(code);
   if(c){
     const exact=list.filter(m=>normKey(m.code)===c);
-    if(exact.length)return{materials:exact,match:"codigo"};
+    if(exact.length)return{materials:exact,match:"codigo",approximate:false};
   }
-  const target=normKey(description);if(!target)return{materials:[],match:""};
+  const target=normKey(description);if(!target)return{materials:[],match:"",approximate:false};
   const tt=descTokens(description);
+  if(!tt.length)return{materials:[],match:"",approximate:false};
+  const tSizes=matchSizeTokens(tt);
   const scored=list.map(m=>{
-    const md=normKey(m.description);if(!md)return{m,score:0};
-    if(md===target)return{m,score:1};
-    const mt=descTokens(m.description);
+    const descSize=String(m.description||"")+(m.size?" "+m.size:"");
+    const md=normKey(descSize),mdOnly=normKey(m.description);
+    if(!md)return{m,score:0};
+    if(md===target||mdOnly===target)return{m,score:1};
+    const mt=descTokens(descSize);
+    const mSizes=matchSizeTokens(mt);
+    if(tSizes.length&&mSizes.length&&!tSizes.some(x=>mSizes.includes(x)))
+      return{m,score:0};
     const inter=tt.filter(w=>mt.includes(w)).length;
-    const score=tt.length&&mt.length?inter/Math.max(tt.length,mt.length):0;
-    const containment=md.includes(target)||target.includes(md)?0.85:0;
-    return{m,score:Math.max(score,containment)};
-  }).filter(x=>x.score>=0.75);
-  if(!scored.length)return{materials:[],match:""};
+    const subset=inter===tt.length||mt.every(w=>tt.includes(w));
+    if(subset)return{m,score:0.9};
+    const score=inter/Math.max(tt.length,mt.length);
+    return{m,score:inter>=2&&score>=0.8?score:0};
+  }).filter(x=>x.score>=0.8);
+  if(!scored.length)return{materials:[],match:"",approximate:false};
   const best=Math.max(...scored.map(x=>x.score));
   const mats=scored.filter(x=>x.score>=best-0.001).map(x=>x.m);
-  return{materials:mats,match:"descricao"};
+  const approximate=best<1;
+  return{materials:mats,match:approximate?"aproximado":"descricao",approximate};
 }
 function findMaterialForItem(code,description,materials){
   const found=findMaterialsForItem(code,description,materials);
@@ -8720,20 +9266,21 @@ function stockCheckItem(item,materials){
   const code=item.drawing_number||item.item_code||item.code,desc=item.description;
   const matList=materials||D.materials||[];
   const toolList=D.tools||[];
-  const fromMaterials=()=>findMaterialsForItem(code,desc,matList).materials
-    .map(m=>({kind:"material",record:m,quantity:num(m.quantity)}));
-  const fromTools=()=>findMaterialsForItem(code,desc,toolList).materials
-    .map(t=>({kind:"tool",record:t,quantity:num(t.quantity_available)}));
-  let stockItems=[];
-  if(type==="FER"){stockItems=fromTools();if(!stockItems.length)stockItems=fromMaterials()}
-  else if(type){stockItems=fromMaterials();if(!stockItems.length)stockItems=fromTools()}
+  const fromMaterials=()=>{const f=findMaterialsForItem(code,desc,matList);
+    return{items:f.materials.map(m=>({kind:"material",record:m,quantity:num(m.quantity)})),
+      match:f.match,approximate:!!f.approximate}};
+  const fromTools=()=>{const f=findMaterialsForItem(code,desc,toolList);
+    return{items:f.materials.map(t=>({kind:"tool",record:t,quantity:num(t.quantity_available)})),
+      match:f.match,approximate:!!f.approximate}};
+  let found={items:[],match:"",approximate:false};
+  if(type==="FER"){found=fromTools();if(!found.items.length)found=fromMaterials()}
+  else if(type){found=fromMaterials();if(!found.items.length)found=fromTools()}
   else{
-    // Sem tipo: confere nos dois, mas usa um lado só (o de maior saldo)
-    // para o mesmo item cadastrado nos dois lugares não contar dobrado.
     const matsFound=fromMaterials(),toolsFound=fromTools();
     const sumQty=list=>list.reduce((sum,x)=>sum+num(x.quantity),0);
-    stockItems=sumQty(toolsFound)>sumQty(matsFound)?toolsFound:matsFound;
+    found=sumQty(toolsFound.items)>sumQty(matsFound.items)?toolsFound:matsFound;
   }
+  const stockItems=found.items;
   const inStock=stockItems.reduce((sum,s)=>sum+num(s.quantity),0);
   const qty=num(item.quantity!=null?item.quantity:item.quantity_requested);
   const missing=Math.max(0,qty-inStock);
@@ -8742,7 +9289,7 @@ function stockCheckItem(item,materials){
   const first=stockItems[0]?stockItems[0].record:null;
   const withRua=stockItems.map(s=>s.record).find(r=>ruaOf(r));
   return {material:mats[0]||null,materials:mats,tool:tools[0]||null,tools,stockItems,
-    match:stockItems.length?"descricao":"",inStock,missing,
+    match:stockItems.length?found.match:"",approximate:!!found.approximate,inStock,missing,
     rua:withRua?ruaOf(withRua):"",
     stockLabel:first?((stockItems[0].kind==="tool"?"Ferramenta":isPartMaterial(first)?"Partes e peças":"Material")+" · "+(first.code||"-")+" "+first.description):"",
     status:!stockItems.length||inStock<=0?"Em falta":missing>0?"Parcial":"Disponível"};
@@ -8916,7 +9463,7 @@ function purchaseListHtml(list){
     <td style="white-space:nowrap"><button class="btn sec small" onclick="purchaseDetailId='${r.id}';render()">Abrir</button>
     <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Imprimir OC</button>
     <button class="btn sec small" onclick="downloadPurchaseReportCsv('${r.id}')">Baixar planilha</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_requests','${r.id}','ordem de compra ${esc(ocCodeOf(r))}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
+    ${isAdmin()?`<button class="btn danger small" data-label="ordem de compra ${esc(ocCodeOf(r))}" onclick="deleteRow('purchase_requests','${r.id}',this)">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
 }
 function purchaseRequestForm(id){
   if(!canWrite()){toast(readOnlyMsg());return}
@@ -8963,7 +9510,7 @@ function renderPurchaseDetail(id){
       <td>${purchaseBadge(i.status)}</td>
       <td class="no-print" style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="purchaseItemForm('${r.id}','${i.id}')">Editar</button>
         ${i.status!=="Recebido"?`<button class="btn small" title="Recebido — lançar entrada no estoque" onclick="purchaseReceiveItem('${i.id}')">✔ Recebido</button>`:'<span class="badge ok">Entrada lançada</span>'}
-        ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('purchase_items','${i.id}','item ${esc(i.description).replace(/'/g,"\'")}')">Excluir</button>`:""}`:""}</td></tr>`}).join("")
+        ${isAdmin()?`<button class="btn danger small" data-label="item ${esc(i.description).replace(/'/g,"\'")}" onclick="deleteRow('purchase_items','${i.id}',this)">Excluir</button>`:""}`:""}</td></tr>`}).join("")
   ).join("");
   let h=`<div class="panel"><div class="toolbar">
     <button class="btn sec" onclick="purchaseDetailId=null;render()">← Voltar${isHiddenModule("compras")?" ao Almoxarifado":" às compras"}</button>
@@ -9029,10 +9576,18 @@ function purchaseItemForm(requestId,itemId){
     closeModal();await loadAll();toast("Item de compra salvo.");
   };
 }
+
 async function purchaseReceiveItem(itemId){
+  const release=beginSave("purchaseReceive:itemId:"+itemId,typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await purchaseReceiveItemInner(itemId)}finally{release()}
+}
+async function purchaseReceiveItemInner(itemId){
   if(!canWrite()){toast(readOnlyMsg());return}
   const i=(D.purchase_items||[]).find(x=>x.id===itemId);if(!i)return;
   if(i.stock_entry_movement_id||i.status==="Recebido"){toast("Este item já foi recebido e a entrada já foi lançada.");return}
+  const fresh=await sb.from("purchase_items").select("id,status,stock_entry_movement_id").eq("id",itemId).maybeSingle();
+  if(fresh.data&&(fresh.data.stock_entry_movement_id||fresh.data.status==="Recebido")){toast("Este item já foi recebido e a entrada já foi lançada.");await loadAll();return}
   const qty=num(i.quantity_to_buy)||num(i.quantity_needed);
   if(qty<=0){toast("Quantidade a comprar está zerada.");return}
   try{
@@ -9060,7 +9615,8 @@ async function purchaseReceiveItem(itemId){
       invoice_number:null,responsible:formatPersonName(profile.name)||currentUser.email,
       reason:"Recebimento da compra "+ocCodeOf(req)+" — centro de custo "+((req&&req.cost_center)||"-")}).select().single();
     if(error)throw new Error("entrada: "+error.message);
-    await sb.from("materials").update({quantity:num(mat.quantity)+qty}).eq("id",mat.id);
+    const upSal=await sb.from("materials").update({quantity:num(mat.quantity)+qty}).eq("id",mat.id).select("id");
+    if(upSal.error||!(upSal.data&&upSal.data.length))throw new Error("atualizar saldo: "+((upSal.error&&upSal.error.message)||"nenhum registro atualizado")+" (entrada lançada; confira antes de tentar de novo)");
     const up=await sb.from("purchase_items").update({status:"Recebido",stock_entry_movement_id:mov.id}).eq("id",i.id);
     if(up.error)throw new Error("atualizar item: "+up.error.message);
     if(req&&purchaseItemsOf(req.id).every(x=>x.id===i.id||["Recebido","Cancelado"].includes(x.status)))
@@ -9569,7 +10125,7 @@ function renderSeparationReview(){
     <div style="margin-top:7px">${itemStockBadge(check.status)}
     ${type?`<span class="badge">${esc(sepTypeLabel(type))}</span>`:""}
     ${isDup(i)?'<span class="badge low">duplicado na planilha — confira</span>':""}
-    <span class="muted"> solicitado: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · saldo para compra: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.stockLabel?" · "+esc(check.stockLabel)+" · Rua: <b>"+esc(check.rua||"Sem rua")+"</b>":" · não encontrado no estoque"}</span></div>
+    <span class="muted"> solicitado: <b>${num(i.quantity_requested).toLocaleString("pt-BR")} ${esc(i.unit||"")}</b> · em estoque: <b>${num(check.inStock).toLocaleString("pt-BR")}</b> · saldo para compra: <b>${num(check.missing).toLocaleString("pt-BR")}</b>${num(check.missing)>0?" (vai para o relatório de compra)":""}${check.approximate?" · <b>conferir casamento</b> (aproximado)":""}${check.stockLabel?" · "+esc(check.stockLabel)+" · Rua: <b>"+esc(check.rua||"Sem rua")+"</b>":" · não encontrado no estoque"}</span></div>
     ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
     <div class="import-fields">
       <div class="field wide"><label>Nome / descrição do material</label><input class="sep-i-desc" value="${esc(i.description||"")}"></div>
@@ -9627,6 +10183,12 @@ async function saveSeparation(){
     ...stockCheckItem({item_code:i.item_code,description:i.description,quantity:i.quantity_requested,
       item_type:sepItemType(i),notes:i.notes})}));
   if(!items.length){toast("Informe pelo menos um item.");return}
+  const badSepQty=items.filter(i=>!(num(i.quantity_requested)>0));
+  if(badSepQty.length){toast("Quantidade inválida (zero/negativa/em branco) em: "
+    +badSepQty.map(i=>i.description).join(", ")+". Corrija para confirmar.");return}
+  const hdCheck=sepImport.header||{};
+  if(!hdCheck.cost_center&&!hdCheck.client&&!hdCheck.service_name
+    &&!await appConfirm("Separação sem centro de custo, cliente nem local da obra.\n\nConfirmar mesmo assim?"))return;
   sepImport.saving=true;
   try{
     const hd=sepImport.header;
@@ -9865,7 +10427,7 @@ async function separationDeleteFreshData(id){
     .not("movement_id","is",null),"vínculos de outras separações")||[];
   const otherLinkedIds=new Set(otherLinked
     .filter(x=>x.separation_id!==id&&x.movement_id).map(x=>x.movement_id));
-  const materials=await q(sb.from("materials").select("*"),"materiais")||[];
+  const materials=await q(sb.from("materials").select(MATERIAL_COLUMNS),"materiais")||[];
   const tools=await q(sb.from("tools").select("*"),"ferramentas")||[];
   return {sep,items,purchases,purchaseItems,
     movements:[...movementsById.values()],otherLinkedIds,materials,tools};
@@ -9977,8 +10539,8 @@ async function deleteSeparation(id){
   catch(e){toast("Não foi possível conferir a separação no banco: "+e.message);return}
   if(!data){toast("Esta separação já foi excluída. Atualizando a lista.");separationDetailId=null;await loadAll();return}
   const plan=separationDeleteEnrich(data);
-  if(plan.blockers.length){alert("Não dá para excluir esta separação com segurança:\n\n- "+plan.blockers.join("\n- "));return}
-  if(!confirm(separationDeleteConfirmText(plan)))return;
+  if(plan.blockers.length){await appAlert("Não dá para excluir esta separação com segurança:\n\n- "+plan.blockers.join("\n- "));return}
+  if(!await appConfirm(separationDeleteConfirmText(plan)))return;
   const sep=data.sep,originalStatus=sep.status;
   const pendencias=[];let claimed=false,deleted=false;
   const deletedPurchaseCodes=[],keptPurchaseCodes=plan.purchase.keepRequests.map(r=>ocCodeOf(r));
@@ -10021,6 +10583,23 @@ async function deleteSeparation(id){
       .eq("id",id).eq("status","Cancelado").select("id");
     return !r.error&&r.data&&r.data.length>0;
   };
+  // Marcador persistente nos itens ANTES do estorno (v1.9.1): retry
+  // após queda não estorna de novo; item já marcado bloqueia.
+  const markedItems=plan.items.filter(x=>x._deliveredQty>0);
+  if(markedItems.some(x=>x.reversal_claimed_at)){
+    await finish("Exclusão interrompida: esta separação já tem estorno iniciado e não concluído. Confira os saldos no Almoxarifado manualmente antes de tentar de novo — para não estornar duas vezes.");
+    return;
+  }
+  for(const i of markedItems){
+    const mk=await sb.from("separation_items").update({reversal_claimed_at:new Date().toISOString()})
+      .eq("id",i.id).is("reversal_claimed_at",null).select("id");
+    if(mk.error&&!/reversal_claimed_at|schema cache|column/i.test(mk.error.message||"")){
+      pendencias.push("marcador de estorno do item "+(i.description||""));
+    }
+  }
+  const clearMarks=async()=>{
+    for(const i of markedItems){try{await sb.from("separation_items").update({reversal_claimed_at:null}).eq("id",i.id)}catch(e){}}
+  };
   // 1) Estorna os saldos com trava otimista. Falhou no meio:
   // compensa o que já voltou e destrava a separação.
   const applied=[];
@@ -10044,6 +10623,7 @@ async function deleteSeparation(id){
     const r=await sb.from(table).update(patch).eq("id",op.id).eq(field,op.current).select("id");
     if(r.error||!r.data||!r.data.length){
       const compensated=await compensate();
+      if(compensated)await clearMarks();
       const restored=compensated?await restoreClaim():false;
       pendencias.push("estorno de "+op.description+" não foi concluído");
       await finish("Exclusão interrompida: não foi possível estornar "+op.description
@@ -10061,6 +10641,7 @@ async function deleteSeparation(id){
     const r=await sb.from("movements").delete().eq("id",movementId).select("id");
     if(r.error||!r.data||!r.data.length){
       const compensated=await compensate();
+      if(compensated&&movementsDeleted===0)await clearMarks();
       const restored=compensated&&movementsDeleted===0?await restoreClaim():false;
       pendencias.push("uma saída da separação não foi apagada");
       await finish("Exclusão interrompida: não foi possível apagar uma saída da separação"
@@ -10076,7 +10657,7 @@ async function deleteSeparation(id){
   // restante — não estorna outra vez.
   for(const i of plan.items.filter(x=>x._deliveredQty>0)){
     let r=await sb.from("separation_items")
-      .update({status:"Parcial",movement_id:null,delivered_quantity:0,delivery_sources:[]})
+      .update({status:"Parcial",movement_id:null,delivered_quantity:0,delivery_sources:[],reversal_claimed_at:null})
       .eq("id",i.id).select("id");
     if(r.error&&/delivered_quantity|delivery_sources|schema cache|column/i.test(r.error.message||""))
       r=await sb.from("separation_items")
@@ -10114,24 +10695,48 @@ async function deleteSeparation(id){
       +(deletedPurchaseCodes.length?"; compra "+deletedPurchaseCodes.join(", ")+" apagada junto":"")
       +(keptPurchaseCodes.length?"; compra recebida "+keptPurchaseCodes.join(", ")+" mantida":"")+".");
 }
+
 async function deliverSeparation(id){
+  const release=beginSave("deliverSep:"+id,typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await deliverSeparationInner(id)}finally{release()}
+}
+async function deliverSeparationInner(id){
   if(!canWrite()){toast(readOnlyMsg());return}
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
   if(s.status==="Cancelado"){toast("Esta separação está cancelada/em exclusão e não pode ser entregue.");return}
   // Item já Separado/Entregue não baixa de novo (ferramenta não gera
   // movimentação, então o status é a trava contra baixa dupla).
-  const items=separationItemsOf(id).filter(i=>!["Separado","Entregue"].includes(i.status));
+  const items=separationItemsOf(id).filter(i=>{
+    if(i.status==="Entregue")return false;
+    const already=num(i.delivered_quantity);
+    if(i.status==="Separado"&&!(already>0))return false; // legado sem qtd: não arrisca baixar de novo
+    return num(i.quantity_requested)-already>0;
+  });
   if(!items.length){toast("Nenhum item pendente para separar/entregar.");return}
   try{
     let deliveredItems=0;
     for(const i of items){
       // Baixa do estoque único do almoxarifado, até completar o pedido:
       // material/EPI gera saída; ferramenta baixa o disponível (o total fica).
-      const check=stockCheckItem({item_code:i.item_code,description:i.description,
-        quantity:i.quantity_requested,item_type:sepItemType(i),notes:i.notes});
-      let sources=check.stockItems.filter(x=>num(x.quantity)>0);
-      if(!sources.length&&i.material_id){const m=matById(i.material_id);if(m&&num(m.quantity)>0)sources=[{kind:"material",record:m,quantity:num(m.quantity)}]}
-      let remaining=num(i.quantity_requested),delivered=0,firstMovementId=null;
+      const alreadyDelivered=num(i.delivered_quantity);
+      const toDeliver=Math.max(0,num(i.quantity_requested)-alreadyDelivered);
+      const unitNorm=u=>String(u||"").trim().toLowerCase();
+      let sources=[];
+      if(i.material_id){
+        const m=matById(i.material_id);
+        if(m&&i.unit&&m.unit&&unitNorm(i.unit)!==unitNorm(m.unit)){
+          toast("Unidade diferente no item "+i.description+" ("+i.unit+" × "+m.unit+"): baixa não feita neste item. Confira o cadastro.");
+          continue;
+        }
+        if(m&&num(m.quantity)>0)sources=[{kind:"material",record:m,quantity:num(m.quantity)}];
+      }else{
+        const check=stockCheckItem({item_code:i.item_code,description:i.description,
+          quantity:toDeliver,item_type:sepItemType(i),notes:i.notes});
+        sources=check.stockItems.filter(x=>num(x.quantity)>0
+          &&(!i.unit||!x.record.unit||unitNorm(i.unit)===unitNorm(x.record.unit)));
+      }
+      let remaining=toDeliver,delivered=0,firstMovementId=null;
       const deliverySources=[];
       for(const src of sources){
         if(remaining<=0)break;
@@ -10153,7 +10758,8 @@ async function deliverSeparation(id){
             reason:"Separação para obra/service — centro de custo "+(s.cost_center||"-")}).select().single();
           if(error)throw new Error("saída "+i.description+": "+error.message);
           if(!firstMovementId)firstMovementId=mov.id;
-          await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
+          const upSal=await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id).select("id");
+          if(upSal.error||!(upSal.data&&upSal.data.length))throw new Error("baixar saldo de "+i.description+": "+((upSal.error&&upSal.error.message)||"nenhum registro atualizado")+" (saída lançada; confira antes de tentar de novo)");
           mat.quantity=num(mat.quantity)-qty;
           deliverySources.push({kind:"material",id:mat.id,quantity:qty,movement_id:mov.id});
         }
@@ -10161,7 +10767,8 @@ async function deliverSeparation(id){
       }
       if(delivered>0){
         deliveredItems++;
-        const full=delivered>=num(i.quantity_requested);
+        const cumulative=alreadyDelivered+delivered;
+        const full=cumulative>=num(i.quantity_requested);
         const upd={status:full?"Entregue":"Separado"};
         if(firstMovementId)upd.movement_id=firstMovementId;
         // Guarda de onde saiu cada quantidade (material/ferramenta e
@@ -10169,18 +10776,23 @@ async function deliverSeparation(id){
         // sem inferir. Sem as colunas novas no banco (SQL da v1.8.8
         // ainda não rodado), grava só o básico, como antes.
         let res=await sb.from("separation_items")
-          .update({...upd,delivered_quantity:delivered,delivery_sources:deliverySources})
+          .update({...upd,delivered_quantity:cumulative,
+            delivery_sources:[...(Array.isArray(i.delivery_sources)?i.delivery_sources:[]),...deliverySources],
+            quantity_available:cumulative,
+            quantity_missing:Math.max(0,num(i.quantity_requested)-cumulative)})
           .eq("id",i.id);
         if(res.error&&/delivered_quantity|delivery_sources|schema cache|column/i.test(res.error.message||""))
           res=await sb.from("separation_items").update(upd).eq("id",i.id);
         if(res.error)throw new Error("atualizar item da separação: "+res.error.message);
-        i.status=upd.status;i.delivered_quantity=delivered;i.delivery_sources=deliverySources;
+        i.status=upd.status;i.delivered_quantity=cumulative;
+        i.delivery_sources=[...(Array.isArray(i.delivery_sources)?i.delivery_sources:[]),...deliverySources];
       }
     }
     if(!deliveredItems){toast("Nenhum item disponível em estoque para separar/entregar.");return}
     const previous=separationItemsOf(id);
     const done=previous.length&&previous.every(i=>i.status==="Entregue");
-    await sb.from("material_separations").update({status:done?"Entregue":"Separado"}).eq("id",id);
+    const upHead=await sb.from("material_separations").update({status:done?"Entregue":"Separado"}).eq("id",id).select("id");
+    if(upHead.error||!(upHead.data&&upHead.data.length))throw new Error("atualizar situação da separação: "+((upHead.error&&upHead.error.message)||"nenhum registro atualizado"));
     await audit("entregar_separacao","material_separations",id,{centro_custo:s.cost_center,itens_baixados:deliveredItems});
     await loadAll();toast(done?"Separação entregue e estoque baixado.":"Itens disponíveis separados e estoque baixado. O faltante continua no relatório de compra.");
   }catch(e){toast("Erro ao entregar: "+e.message)}
@@ -10459,7 +11071,9 @@ function expShortDescription(desc){
 function expQtyText(v){
   const n=expParseNumber(v);
   if(n==null)return "";
-  return Number.isInteger(n)?String(n):String(n).replace(".",",");
+  const r=Math.round(n*1000)/1000;
+  return Number.isInteger(r)?String(r)
+    :r.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:3});
 }
 function expBlankItem(sub,volume){
   return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
@@ -10474,6 +11088,10 @@ function expBlankRomaneio(){
 }
 function expSplitPackaging(pack){
   // Embalagem da LF vem como "CX/AB" (embalagem/armazenagem) ou só "CX".
+  // "S/E" (desembalado) é token único, não T.E.=S/A.M.=E.
+  const rawPack=String(pack||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(rawPack==="S/E")return {te:"S/E",am:""};
+  if(rawPack==="A")return {te:"A",am:""};
   const parts=String(pack||"").toUpperCase().split("/").map(s=>s.trim()).filter(Boolean);
   let te="",am="";
   // AB (abrigado) da LF sai A.C (área coberta) no romaneio, como no manual.
@@ -10543,6 +11161,7 @@ function expRomaneioFromOrder(order,items){
   rom.client=order.client||"";
   if(/^CENIBRA$/i.test(String(rom.client).trim()))rom.client="CENIBRA S/A";
   rom.document_code=expDefaultDocumentCode(rom.client);
+  if(order.revision!=null&&order.revision!=="")rom.revision=String(order.revision);
   // Ordem da LF, sem embaralhar: a carga geral vem do banco do mais
   // novo para o mais velho, então reordena pela numeração do item
   // da LF (01, 02, 03...) e, sem numeração, pela ordem de cadastro.
@@ -10568,11 +11187,13 @@ function expNormalizeItem(i,idx){
   const volParsed=expParseNumber(i&&i.volume);
   const volRaw=volParsed==null?0:Math.floor(volParsed);
   out.volume=volRaw>=1?volRaw:(idx||0)+1;
-  out.quant=expParseNumber(out.quant);
-  out.peso_unit=expParseNumber(out.peso_unit);
-  out.tara=expParseNumber(out.tara);
+  const round3=v=>v==null?null:Math.round(v*1000)/1000;
+  out.quant=round3(expParseNumber(out.quant));
+  out.peso_unit=round3(expParseNumber(out.peso_unit));
+  out.tara=round3(expParseNumber(out.tara));
   ["sub","unid","pos","item","descricao","desenho","te","am","volumes","dimensoes","nf"]
     .forEach(k=>{out[k]=String(out[k]??"").trim()});
+  if(!out.pos)out.pos=String((idx||0)+1);
   out.peso_conferir=!!out.peso_conferir;
   return out;
 }
@@ -10582,9 +11203,20 @@ function expNormalizeRomaneio(rom){
   ["document_code","title","cost_center","sub_number","revision","purchase_order",
    "client","project","equipment","notes","source"]
     .forEach(k=>{out[k]=String(out[k]??"").trim()});
-  out.dispatch_date=out.dispatch_date?String(out.dispatch_date).slice(0,10):today();
+  // Data limpa na tela fica limpa (nao recoloca hoje em silencio);
+  // romaneio novo ja nasce com hoje pelo expBlankRomaneio.
+  out.dispatch_date=out.dispatch_date?String(out.dispatch_date).slice(0,10):"";
   out.items=(Array.isArray(out.items)&&out.items.length?out.items:[expBlankItem(out.sub_number)])
     .map((i,idx)=>expNormalizeItem(i,idx));
+  // Tara é do volume: só a primeira preenchida conta (não soma a
+  // mesma caixa repetida em várias linhas do mesmo volume).
+  const taraSeen=new Set();
+  out.items.forEach(i=>{
+    if(i.tara!=null){
+      if(taraSeen.has(i.volume))i.tara=null;
+      else taraSeen.add(i.volume);
+    }
+  });
   return out;
 }
 function expItemPliq(i){
@@ -11025,15 +11657,15 @@ function renderExpedicaoEditor(){
     return `<tr class="exp-item-row">
       <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center"></td>
       <td>${inp("exp-i-sub",i.sub)}</td>
-      <td>${inp("exp-i-unid",i.unid)}</td>
+      <td><input class="exp-i-unid" type="text" value="${esc(i.unid)}" placeholder="—" title="UNID. fica em branco no modelo manual; a unidade (CJ) sai na coluna Item" ${dis} oninput="expDirty=true;expRecalc()"></td>
       <td>${inp("exp-i-pos",i.pos)}</td>
       <td>${inp("exp-i-item",i.item)}</td>
       <td><input class="exp-i-quant" type="text" inputmode="decimal" value="${esc(expQtyText(i.quant))}" ${dis} oninput="expDirty=true;expRecalc()" style="text-align:center"></td>
-      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
-      <td>${inp("exp-i-desenho",i.desenho)}</td>
-      <td>${inp("exp-i-peso",i.peso_unit,"number","any")}${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
+      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" title="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
+      <td><input class="exp-i-desenho" type="text" value="${esc(i.desenho)}" title="${esc(i.desenho)}" ${dis} oninput="expDirty=true;expRecalc()"></td>
+      <td><input class="exp-i-peso" type="text" inputmode="decimal" value="${esc(expQtyText(i.peso_unit))}" ${dis} oninput="expDirty=true;expRecalc()">${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
       <td class="exp-i-pliq" style="white-space:nowrap">${pliq==null?"-":expFmtKg(pliq)}</td>
-      <td>${inp("exp-i-tara",i.tara,"number","any")}</td>
+      <td><input class="exp-i-tara" type="text" inputmode="decimal" value="${esc(expQtyText(i.tara))}" ${dis} oninput="expDirty=true;expRecalc()"></td>
       <td>${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
       <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
       <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
@@ -11060,7 +11692,7 @@ function renderExpedicaoEditor(){
   <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. O código do documento já vem no padrão do modelo e continua editável; pedido de compra, tara, dimensões e NF são manuais.</p>
   <div class="exp-table-wrap"><table class="exp-items">
     <colgroup><col style="width:72px"><col style="width:72px"><col style="width:72px"><col style="width:64px"><col style="width:72px"><col style="width:84px"><col style="width:300px"><col style="width:260px"><col style="width:150px"><col style="width:110px"><col style="width:100px"><col style="width:150px"><col style="width:190px"><col style="width:170px"><col style="width:110px"><col style="width:184px"></colgroup>
-    <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
+    <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item (unid.)</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
     <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
     <th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
     ${itemRows}
@@ -11087,18 +11719,27 @@ function renderExpedicaoEditor(){
 }
 function expCollect(){
   if(!expEdit)return null;
+  // Preserva conferência (foto etc.) por volume antes de reconstruir
+  // os itens dos inputs — sem isso salvar apagava a foto do volume.
+  const prevConfByVolume={};
+  (expEdit.items||[]).forEach(i=>{
+    const vol=Math.max(1,Math.floor(num(i.volume))||1);
+    if(i.conferencia&&!prevConfByVolume[vol])prevConfByVolume[vol]=i.conferencia;
+  });
   const v=id=>{const el=$(id);return el?el.value.trim():""};
   const rom={...expEdit,
     title:v("exp_title"),cost_center:v("exp_cost_center"),sub_number:v("exp_sub_number"),
     document_code:v("exp_document_code"),purchase_order:v("exp_purchase_order"),
     revision:v("exp_revision"),client:v("exp_client"),
-    dispatch_date:v("exp_dispatch_date")||today(),project:v("exp_project"),
+    dispatch_date:v("exp_dispatch_date"),project:v("exp_project"),
     equipment:v("exp_equipment"),notes:v("exp_notes")};
   const rows=document.querySelectorAll(".exp-item-row");
   if(rows.length){
-    rom.items=[...rows].map(r=>{
+    rom.items=[...rows].map((r,idx)=>{
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
-      return {sub:g("exp-i-sub"),unid:g("exp-i-unid"),pos:g("exp-i-pos"),item:g("exp-i-item"),
+      const prev=(expEdit.items||[])[idx]||{};
+      return {_splitGroup:prev._splitGroup||null,_splitOriginal:prev._splitOriginal??null,
+        sub:g("exp-i-sub"),unid:g("exp-i-unid"),pos:g("exp-i-pos"),item:g("exp-i-item"),
         quant:parseBRNumber(g("exp-i-quant")),descricao:g("exp-i-descricao"),desenho:g("exp-i-desenho"),
         peso_unit:parseBRNumber(g("exp-i-peso")),tara:parseBRNumber(g("exp-i-tara")),
         te:g("exp-i-te"),am:g("exp-i-am"),volume:parseBRNumber(g("exp-i-volume")),
@@ -11107,6 +11748,10 @@ function expCollect(){
     });
   }
   expEdit=expNormalizeRomaneio(rom);
+  expEdit.items.forEach(i=>{
+    const vol=Math.max(1,Math.floor(num(i.volume))||1);
+    if(prevConfByVolume[vol]&&!i.conferencia)i.conferencia=prevConfByVolume[vol];
+  });
   // Checklist do volume (v1.8.4): viaja no JSON de itens do romaneio,
   // no primeiro item de cada volume, sem schema novo.
   document.querySelectorAll("[data-exp-check-volume]").forEach(box=>{
@@ -11184,8 +11829,8 @@ function expOpen(id){
   if(!expEdit.document_code)expEdit.document_code=expDefaultDocumentCode(expEdit.client);
   expDirty=false;render();
 }
-function expClose(){
-  if(expDirty&&canWrite()&&!confirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."))return;
+async function expClose(){
+  if(expDirty&&canWrite()&&!await appConfirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."))return;
   expEdit=null;expDirty=false;render();
 }
 function expAddItem(){
@@ -11195,16 +11840,72 @@ function expAddItem(){
   expEdit=rom;expDirty=true;render();
 }
 function expSplitItem(idx){
-  // Repartir um item em volumes (ex.: 6 peças em 3 + 3, como no
-  // romaneio manual): duplica a linha logo abaixo, no próximo
-  // volume, sem tara/dimensões/NF — ajuste as quantidades.
+  // Repartir repartindo a quantidade: 6 vira 3 + 3 editavel.
   const rom=expCollect();if(!rom||!rom.items[idx])return;
-  const copy={...rom.items[idx],volume:Math.max(0,...rom.items.map(i=>i.volume||0))+1,
+  const orig=rom.items[idx];
+  const q=expParseNumber(orig.quant);
+  if(q==null||q<=0){toast("Informe a quantidade do item antes de dividir.");return}
+  const first=Number.isInteger(q)?Math.ceil(q/2):Math.round(q/2*1000)/1000;
+  const second=Math.round((q-first)*1000)/1000;
+  const group=orig._splitGroup||("split-"+Date.now().toString(36)+"-"+idx);
+  const originalTotal=orig._splitOriginal!=null?orig._splitOriginal:q;
+  orig.quant=first;orig._splitGroup=group;orig._splitOriginal=originalTotal;
+  const copy={...orig,quant:second,
+    volume:Math.max(0,...rom.items.map(i=>i.volume||0))+1,
     tara:null,dimensoes:"",nf:"",pos:""};
   delete copy.conferencia;
   rom.items.splice(idx+1,0,copy);
   expEdit=expNormalizeRomaneio(rom);expDirty=true;render();
-  toast("Item dividido: ajuste as quantidades dos dois volumes.");
+  toast("Item dividido: "+expQtyText(first)+" + "+expQtyText(second)
+    +" = "+expQtyText(q)+". Ajuste se precisar; a soma é conferida ao salvar/baixar.");
+}
+function expValidateRomaneio(rom){
+  const errors=[],warnings=[];
+  const items=(rom&&rom.items)||[];
+  if(!items.length)errors.push("Romaneio sem itens.");
+  let blank=0;
+  items.forEach((i,idx)=>{
+    const label="Item "+(idx+1)+(i.descricao?" ("+i.descricao+")":"");
+    if(!String(i.descricao||"").trim()&&!String(i.desenho||"").trim()
+      &&expParseNumber(i.quant)==null)blank++;
+    const q=expParseNumber(i.quant),peso=expParseNumber(i.peso_unit),
+      tara=expParseNumber(i.tara);
+    if(q!=null&&q<0)errors.push(label+": quantidade negativa.");
+    if(peso!=null&&peso<0)errors.push(label+": peso unitário negativo.");
+    if(tara!=null&&tara<0)errors.push(label+": tara negativa.");
+    if(String(i.descricao||"").trim()&&(q==null||q===0))
+      warnings.push(label+": sem quantidade.");
+    if(String(i.descricao||"").trim()&&peso==null)
+      warnings.push(label+": sem peso unitário.");
+  });
+  if(blank)warnings.push(blank+" linha(s) de item em branco.");
+  const groups={};
+  items.forEach(i=>{
+    if(i._splitGroup&&i._splitOriginal!=null){
+      groups[i._splitGroup]=groups[i._splitGroup]
+        ||{sum:0,original:num(i._splitOriginal),desc:i.descricao||"item dividido"};
+      groups[i._splitGroup].sum+=num(i.quant);
+    }
+  });
+  Object.values(groups).forEach(g=>{
+    if(Math.abs(g.sum-g.original)>0.001)
+      warnings.push("Divisão de "+g.desc+": soma "+expQtyText(g.sum)
+        +" diferente do original "+expQtyText(g.original)+".");
+  });
+  if(!rom.dispatch_date)warnings.push("Data do despacho em branco.");
+  if(!String(rom.client||"").trim())warnings.push("Cliente em branco.");
+  if(!String(rom.cost_center||"").trim())warnings.push("Centro de custo / Nossa REF. em branco.");
+  return{errors,warnings};
+}
+async function expConfirmValidate(rom,actionLabel){
+  const v=expValidateRomaneio(rom);
+  if(v.errors.length){
+    await appAlert("Corrija antes de "+actionLabel+":\n\n- "+v.errors.join("\n- "));
+    return false;
+  }
+  if(v.warnings.length&&!await appConfirm("Confira antes de "+actionLabel+":\n\n- "
+    +v.warnings.join("\n- ")+"\n\nContinuar mesmo assim?"))return false;
+  return true;
 }
 function expVolumesSequential(){
   const rom=expCollect();if(!rom)return;
@@ -11267,13 +11968,24 @@ async function expImportLF(input){
     toast("Erro ao ler a LF: "+e.message);
   }
 }
+
 async function expSave(downloadAfter){
+  const release=beginSave("expSave",typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release)return;
+  try{return await expSaveInner(downloadAfter)}finally{release()}
+}
+async function expSaveInner(downloadAfter){
   if(!canWrite()){toast(readOnlyMsg());return}
   const rom=expCollect();if(!rom)return;
+  if(!await expConfirmValidate(rom,"salvar o romaneio"))return;
   if(expSchemaMissing){
     toast("Tabela da Expedição ainda não criada: rode o expedicao-schema.sql. O Excel pode ser baixado sem salvar.");
     if(downloadAfter)await expDownloadRomaneio(rom);
     return;
+  }
+  if(rom.document_code){
+    const dup=(D.expedicao_romaneios||[]).find(r=>r.id!==rom.id&&String(r.document_code||"").trim().toLowerCase()===String(rom.document_code).trim().toLowerCase());
+    if(dup){toast("Já existe romaneio com o código "+rom.document_code+". Altere o código antes de salvar.");return}
   }
   const payload=expRomaneioToRow(rom);
   if(!rom.id)payload.created_by=currentUser?currentUser.id:null;
@@ -11293,7 +12005,8 @@ async function expSave(downloadAfter){
 }
 async function expDownloadCurrent(){
   const rom=expCollect()||expEdit;
-  if(rom)await expDownloadRomaneio(rom);
+  if(rom&&await expConfirmValidate(rom,"baixar o Excel"))
+    await expDownloadRomaneio(rom);
 }
 async function expDownloadSaved(id){
   const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
@@ -11304,7 +12017,7 @@ async function expDelete(id){
   if(!isAdmin()){toast("Somente Administrador pode excluir.");return}
   const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
   const label=row?expRomaneioLabel(expRomaneioFromRow(row)):"este romaneio";
-  if(!confirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
+  if(!await appConfirm("Excluir "+label+"? A exclusão fica registrada na auditoria."))return;
   const {error}=await sb.from("expedicao_romaneios").delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir","expedicao_romaneios",id,{resumo:label});
@@ -11367,6 +12080,16 @@ function uniShowRawText(id){
 function uniEscId(id){return String(id).replace(/[^a-zA-Z0-9_-]/g,"")}
 function uniContextLabel(ctx){return {dashboard:"Painel",estoque:"Almoxarifado",materials:"Almoxarifado",epis:"Almoxarifado",pcp:"PCP",employees:"Colaboradores",compras:"Compras",quotes:"Orçamentos"}[ctx]||"Painel"}
 function uniContextOnlyEpi(ctx){return ctx==="epis"||(ctx==="estoque"&&estoqueFilter==="epis")}
+function uniQueueForContext(context){
+  if(!context||context==="dashboard")return uniQueue;
+  const destByContext={estoque:["estoque","invoice","materials","epis","separation"],
+    materials:["estoque","invoice","materials","epis"],epis:["estoque","epis"],
+    pcp:["lf"],employees:["employees"],compras:["separation"],quotes:["quote"]};
+  const dests=destByContext[context]||[];
+  return uniQueue.filter(e=>e.context===context
+    ||(context==="estoque"&&["estoque","materials","epis"].includes(e.context))
+    ||dests.includes(e.destination));
+}
 function uniPanelHtml(context,compact){
   if(offlineMode)return "";
   if(!canWrite())return compact?"":`<div class="panel uni-panel"><h2>Importar arquivo</h2><p class="muted">Seu nível é Consulta (somente leitura), por isso a importação fica desativada.</p></div>`;
@@ -11378,8 +12101,9 @@ function uniPanelHtml(context,compact){
     ?"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: o sistema reconhece sozinho e abre a conferência certa para as suas abas liberadas ("+
       dashboardDests.map(d=>esc(UNI_DEST_LABEL[d])).join(", ")+"). Arquivo de aba que você não tem não é importado por aqui."
     :"";
-  const results=uniQueue.length?`<div class="uni-results">${uniQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="renderUniQueue()">Ver fila de importação (${uniQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
+  const visibleQueue=uniQueueForContext(context);
+  const results=visibleQueue.length?`<div class="uni-results">${visibleQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="uniQueueContext='${context}';renderUniQueue()">Ver fila de importação (${visibleQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   return `<div class="panel uni-panel">
     <div class="uni-head"><div><h2>Importar arquivo</h2>
     <p class="muted" style="margin:0">${{estoque:"Jogue <b>PDF, Word, Excel, CSV, XML, TXT ou foto</b> aqui: arquivo nesta aba <b>entra no almoxarifado</b> — material e EPI misturados são separados automaticamente item a item. <b>Planilha de obra</b> (LISTA FERRAMENTAS + UNIFORMES) é reconhecida sozinha: confere o estoque e o faltante gera relatório de compra.",
@@ -11453,10 +12177,10 @@ function uniDeleteEntry(id,confirmed){
       "Excluir da fila",`hideDiscardConfirm();uniDeleteEntry('${entry.id}',true)`);
     return;
   }
-  const wasActive=id===uniActiveId;
-  entry._deleted=true;entry.file=null;
+  const wasActive=id===uniActiveId||entry.status==="conferindo";
+  entry._deleted=true;entry.file=null;entry.payload=null;
   uniQueue=uniQueue.filter(e=>e.id!==id);
-  if(wasActive)uniActiveId=null;
+  if(id===uniActiveId)uniActiveId=null;
   uniRefreshAfterQueueChange(wasActive,entry);
   toast("Arquivo excluído da fila. Nada que já foi salvo foi apagado.");
 }
@@ -11500,15 +12224,16 @@ function uniResultRowHtml(e,compact){
 }
 function renderUniQueue(){
   uniModalOpen=true;
-  const done=uniQueue.filter(e=>["pronto","escolha","erro","concluido","cancelado","conferindo"].includes(e.status)).length;
-  const pct=uniQueue.length?Math.round(done/uniQueue.length*100):0;
+  const visibleQueue=uniQueueForContext(uniQueueContext);
+  const done=visibleQueue.filter(e=>["pronto","escolha","erro","concluido","cancelado","conferindo"].includes(e.status)).length;
+  const pct=visibleQueue.length?Math.round(done/visibleQueue.length*100):0;
   openModal(`<h2>Importação automática de arquivos</h2>
   <p class="muted">O sistema lê e reconhece cada arquivo sozinho. <b>Salvar é só depois da conferência editável</b>, para documento errado não entrar direto no banco.</p>
   <div class="progress"><div style="width:${pct}%"></div></div>
-  <p class="muted">${done} de ${uniQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}<br>
+  <p class="muted">${done} de ${visibleQueue.length} arquivo(s) processado(s)${uniProcessing?" · lendo em fila, um por um...":""}<br>
   <b>Excluir</b> só tira o arquivo da fila — <b>não apaga nada que já foi salvo</b> no sistema.</p>
-  ${uniQueue.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${uniClearButtonsHtml()}</div>`:""}
-  <div class="uni-results">${uniQueue.length?uniQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila ainda.</p>'}</div>
+  ${visibleQueue.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${uniClearButtonsHtml()}</div>`:""}
+  <div class="uni-results">${visibleQueue.length?visibleQueue.map(e=>uniResultRowHtml(e,false)).join(""):'<p class="muted">Nenhum arquivo na fila desta aba.</p>'}</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <label class="btn sec" style="margin:0">Importar mais arquivo(s)<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${uniQueueContext}')"></label>
     <button class="btn sec" onclick="uniModalOpen=false;requestCloseModal()">Fechar</button>
