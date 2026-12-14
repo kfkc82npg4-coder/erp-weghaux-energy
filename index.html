@@ -1072,9 +1072,15 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.8";
+const APP_VERSION="1.8.9";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.9",date:"14/12/2026",title:"Expedição: romaneio igual ao modelo manual, lendo só o necessário da LF",items:[
+    "Romaneio conferido contra o modelo manual CEN-WGX-000-LE-401022 (LF 1813.13.0525, SUB 023): abas \u201c1 DE N\u201d maiúsculas, uma por volume, PESO TOTAL em cada aba sem linhas extras de total geral, bloco final vazio igual ao manual e cabeçalho padrão da L.T.D. (título, projeto e equipamento) já preenchido e editável.",
+    "Da LF o sistema lê só o que entra no romaneio: Nossa REF./centro de custo, SUB, revisão, cliente e, por item, quantidade, unidade, descrição, desenho com a especificação (ex.: BV SIMPLES), peso total do item (vira peso unitário) e embalagem/armazenagem — CX/AB da LF sai T.E. CX e A.M. A.C, como no manual. Equipamento/detalhe da LF não poluem mais o cabeçalho.",
+    "POS. sai sequencial na ordem das linhas (1, 2, 3...) e a unidade (CJ) sai na coluna ITEM, com UNID. em branco, igual ao romaneio manual. Botão Dividir item na conferência duplica a linha para repartir a quantidade em volumes, como o item de 6 peças repartido em 3 + 3.",
+    "Continuam manuais, sem inventar: código do documento, pedido de compra, tara e dimensões de cada volume, número da NF e a repartição dos itens em volumes. Pesos seguem calculando com fórmula viva e valor gravado."
+  ]},
   {version:"1.8.8",date:"14/12/2026",title:"Almoxarifado: excluir separação de teste/errada com estorno",items:[
     "Separação de obra agora pode ser excluída de verdade: botão Excluir separação na lista e dentro da separação (Administrador e Almoxarife, nunca na consulta offline), com confirmação mostrando centro de custo, cliente, situação, quantidade de itens e o que vai acontecer antes de apagar.",
     "Separação pendente, que ainda não baixou nada, apaga sem mexer em saldo — junto com os itens dela e com o relatório/ordem de compra gerado só dela, se ainda não tiver recebimento.",
@@ -4972,7 +4978,7 @@ function lfExtractClient(lines,equipment,detail){
   return ranked.length?ranked[0].value:"";
 }
 function lfExtractSub(text,fileName){
-  const re=/\bSUB\s*(?:N\s*[Oº°.]?|NUMERO|NRO\.?)?\s*[:\-.]?\s*(\d{1,4})\b/i;
+  const re=/(?<![A-Z])SUB[\s_-]*(?:N\s*[Oº°.]?|NUMERO|NRO\.?)?[\s_:\-.]?\s*(\d{1,4})(?!\d)/i;
   for(const source of [text,fileName||""]){
     const m=lfNorm(source).match(re);
     if(m)return m[1];
@@ -5033,11 +5039,13 @@ function parseLFText(rawText,fileName){
   const lines=text.split("\n").map(l=>l.replace(/\s+/g," ").trim()).filter(Boolean);
   const flat=lines.join("\n");
   const flatNorm=lfNorm(flat);
-  const order={reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",
+  const order={reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",revision:"",
     order_date:null,delivery_date:null,total_weight:null,source_file_name:fileName||"",notes:""};
   const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/)||String(fileName||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
   if(ref){order.reference=ref[1];order.cost_center=ref[1]}
   order.sub_number=lfExtractSub(flat,fileName);
+  const revM=String(fileName||"").match(/[-_ ]R(\d{2})(?=[-_. ]|$)/i)||flatNorm.match(/REV(?:ISAO)?\.?\s*(?:DESTE\s*FL\.?)?\s*[:\-]?\s*(\d{1,2})\b/);
+  if(revM)order.revision=String(parseInt(revM[1],10));
   const equipDetail=lfPickEquipmentDetail(
     lfValuesAfterLabel(lines,["OBJETO\\s*\\/\\s*EQUIPAMENTO","OBJETO","EQUIPAMENTO"],2,"equipment"),
     lfValuesAfterLabel(lines,["DETALHE"],2,"detail"));
@@ -5072,8 +5080,18 @@ function parseLFText(rawText,fileName){
     }
     const tail=lfNorm(afterDraw);
     const packM=tail.match(/\b([A-Z]{2}\/[A-Z]{2})\b/);
-    const acqM=tail.match(/(?:^|\s)(F|C|I|E)(?:\s|$)/);
-    return {description:description.replace(/\|/g," ").replace(/\s+/g," ").trim(),drawing,weight,
+    const acqM=tail.match(/\b(F|C|I|E)\s+(?=[A-Z]{2}\/[A-Z]{2}\b)/)||tail.match(/\d,\d{2}\s+(F|C|I|E)(?:\s|$)/);
+    // Especificação depois do desenho ("- (BV SIMPLES)") entra no
+    // romaneio junto do desenho, sem parênteses/hífen; peso, aquisição
+    // e embalagem/armazenagem não fazem parte dela.
+    let spec=afterDraw;
+    if(wM)spec=spec.replace(wM[0]," ");
+    if(packM)spec=spec.replace(new RegExp(packM[1].replace("/","\\/"),"i")," ");
+    spec=spec.replace(/[()]/g," ").replace(/\s-\s/g," ").replace(/^\s*-\s*/," ")
+      .replace(/\s+/g," ").trim();
+    if(acqM)spec=spec.replace(new RegExp("\\s+"+acqM[1]+"\\s*$"),"").trim();
+    if(!/[A-Za-zÀ-ÿ]{2}/.test(spec))spec="";
+    return {description:description.replace(/\|/g," ").replace(/\s+/g," ").trim(),drawing,spec,weight,
       acquisition:acqM?acqM[1]:"",packaging:packM?packM[1]:""};
   };
   for(let idx=0;idx<lines.length;idx++){
@@ -5083,7 +5101,22 @@ function parseLFText(rawText,fileName){
     if(!m)continue;
     let rest=m[4].trim();
     if(/^(ITEM|QUANT|DENOMINA|DESCRI)/i.test(stripAccents(rest))||lfIsLegend(rest))continue;
+    // Rodapé da LF colado na linha do último item não é descrição.
+    rest=rest.split(/\bPESO\s+TOTAL\b/i)[0].trim();
     let tail=parseItemTail(rest);
+    // Linha quebrada na leitura (PDF/foto): código/qtd/unidade e peso
+    // numa linha, descrição/desenho na linha vizinha. Sem desenho e
+    // com descrição começando por peso/embalagem, junta a vizinha.
+    const descIsJunk=!tail.drawing&&(/^\d{1,3}(?:\.\d{3})*,\d{2}\b/.test(tail.description)
+      ||/^[A-Z]{2}\/[A-Z]{2}\b/.test(tail.description)||tail.description.length<4);
+    if(descIsJunk){
+      for(const cand of [lines[idx-1],lines[idx+1],lines[idx-2]]){
+        if(!cand||itemRe.test(cand)||lfIsLegend(cand))continue;
+        if(!/\d{3}\.\d{3}\.\d{3}/.test(cand))continue;
+        const merged=parseItemTail(cand+" "+rest);
+        if(merged.drawing&&merged.description.length>=4){tail=merged;break}
+      }
+    }
     // Item quebrado em duas linhas: junta a continuação com desenho/peso.
     while((!tail.drawing||tail.weight==null)&&idx+1<lines.length){
       const next=lines[idx+1];
@@ -5093,7 +5126,7 @@ function parseLFText(rawText,fileName){
     }
     if(!lfValidTextValue(tail.description,1))continue;
     const item={item_code:m[1],quantity:parseBRNumber(m[2]),unit:m[3].toUpperCase(),
-      description:tail.description,drawing_number:tail.drawing,weight:tail.weight,
+      description:tail.description,drawing_number:tail.drawing,drawing_spec:tail.spec||"",weight:tail.weight,
       acquisition:tail.acquisition,packaging:tail.packaging,supplier:"",status:"Pendente",notes:""};
     if(!items.some(i=>i.item_code===item.item_code&&i.description===item.description))items.push(item);
   }
@@ -8779,7 +8812,7 @@ async function movementReceiptConfirm(movementId){
    com os dados locais; criar/editar/excluir só online. */
 let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false;
 const EXP_TE_OPTIONS=[["PL","PL - Palet"],["CX","CX - Caixa"],["EV","EV - Envelope"],["S/E","S/E - Desembalado"],["EM","EM - Estrutura metálica"],["A","A - Amarrado"],["EN","EN - Engradado"]];
-const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"],["AB","AB - Abrigado (LF)"]];
+const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"]];
 function expParseNumber(v){
   // Número da LF/conferência pode vir como texto brasileiro
   // ("62,40", "1.234,56") ou com ponto final ("4."): vira número
@@ -8797,15 +8830,18 @@ function expBlankItem(sub,volume){
     peso_unit:null,tara:null,te:"",am:"",volume:volume||1,volumes:"",dimensoes:"",nf:"",peso_conferir:false};
 }
 function expBlankRomaneio(){
-  return {id:null,document_code:"",title:"",cost_center:"",sub_number:"",revision:"0",
-    purchase_order:"",client:"",dispatch_date:today(),project:"",equipment:"",notes:"",
+  // Cabeçalho padrão da L.T.D. (igual nos modelos CEN/BRK e no
+  // romaneio manual): já vem preenchido e continua editável.
+  return {id:null,document_code:"",title:"PEÇAS DE REP. PARA PRECIP. ELETROSTÁTICO",cost_center:"",sub_number:"",revision:"0",
+    purchase_order:"",client:"",dispatch_date:today(),project:"FORNECIMENTO DE PEÇAS SOBRESSALENTES",equipment:"PARTES E PEÇAS",notes:"",
     source:"Manual",production_order_id:null,items:[expBlankItem("")]};
 }
 function expSplitPackaging(pack){
   // Embalagem da LF vem como "CX/AB" (embalagem/armazenagem) ou só "CX".
   const parts=String(pack||"").toUpperCase().split("/").map(s=>s.trim()).filter(Boolean);
   let te="",am="";
-  const amMap={AC:"A.C","A.C":"A.C",ADL:"A.D.L","A.D.L":"A.D.L",AD:"A.D","A.D":"A.D",AB:"AB"};
+  // AB (abrigado) da LF sai A.C (área coberta) no romaneio, como no manual.
+  const amMap={AC:"A.C","A.C":"A.C",ADL:"A.D.L","A.D.L":"A.D.L",AD:"A.D","A.D":"A.D",AB:"A.C"};
   for(const p of parts){
     if(EXP_TE_OPTIONS.some(o=>o[0]===p)&&!te)te=p;
     else if(amMap[p]&&!am)am=amMap[p];
@@ -8826,8 +8862,11 @@ function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
     conferir=true;
   }
   const pack=expSplitPackaging(i.packaging);
-  return {sub:sub||"",unid:(i.unit||"CJ").toUpperCase(),pos:"",item:String(i.item_code||""),
-    quant,descricao:i.description||"",desenho:i.drawing_number||"",
+  // Como no romaneio manual: POS. é sequencial da linha (gerado na
+  // planilha) e a unidade sai na coluna ITEM, com UNID. em branco.
+  const desenho=[i.drawing_number,i.drawing_spec].filter(Boolean).join(" ").trim();
+  return {sub:sub||"",unid:"",pos:"",item:(i.unit||"CJ").toUpperCase(),
+    quant,descricao:i.description||"",desenho,
     peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volume:volume||1,volumes:"",dimensoes:"",nf:"",
     peso_conferir:conferir};
 }
@@ -8838,10 +8877,10 @@ function expRomaneioFromLF(parsed,fileName){
   rom.source="LF";
   rom.cost_center=o.cost_center||o.reference||"";
   rom.sub_number=o.sub_number||"";
-  rom.client=o.client||"";
-  rom.equipment=[o.equipment,o.detail].filter(Boolean).join(" — ");
-  rom.title=o.detail||"";
-  rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
+  rom.client=String(o.client||"").replace(/\s+VER\s+ABAIXO\s*$/i,"").trim();
+  if(o.revision!=null&&o.revision!=="")rom.revision=String(o.revision);
+  // Só o necessário da LF: título/projeto/equipamento são o padrão
+  // da L.T.D. e observações saem em branco, igual ao manual.
   rom.items=items.length
     ?items.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,items.length===1?o.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
@@ -8855,9 +8894,6 @@ function expRomaneioFromOrder(order,items){
   rom.cost_center=costCenterOf(order);
   rom.sub_number=order.sub_number||"";
   rom.client=order.client||"";
-  rom.equipment=[order.equipment,order.detail].filter(Boolean).join(" — ");
-  rom.title=order.detail||"";
-  rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
   // Ordem da LF, sem embaralhar: a carga geral vem do banco do mais
   // novo para o mais velho, então reordena pela numeração do item
   // da LF (01, 02, 03...) e, sem numeração, pela ordem de cadastro.
@@ -8982,10 +9018,11 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
   const groups=expVolumeGroups(rom.items);
   if(!groups.length)groups.push({volume:1,items:[expBlankItem(rom.sub_number)],tara:null,te:"",am:"",dimensoes:""});
   const sheetCount=groups.length;
+  let posSeq=0;
   groups.forEach((group,sheetIdx)=>{
     const chunk=group.items;
     const isLast=sheetIdx===sheetCount-1;
-    const ws=wb.addWorksheet((sheetIdx+1)+" de "+sheetCount);
+    const ws=wb.addWorksheet((sheetIdx+1)+" DE "+sheetCount);
     // Visual fiel ao modelo da empresa (CEN/BRK): sem grade, larguras
     // EXATAS das colunas do arquivo deles (C/D/E estreitas, H/I/J
     // largas, K/L/M iguais, O/P iguais) e altura padrão 12.75.
@@ -9002,10 +9039,11 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     // para crescer a altura da linha em vez de truncar (descrição e
     // equipamento longos). Fator calibrado no render do modelo.
     const estLines=(text,widthUnits,size,bold)=>{
-      const chars=Math.max(4,widthUnits*(11/(size||11))*0.78);
+      const chars=Math.max(4,widthUnits*(11/(size||11))*0.95);
       return Math.max(1,Math.ceil(String(text||"").length/chars));
     };
-    const yellow={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF00"}};
+    const yellow={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF99"}};
+    const yellowNF={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFFF66"}};
     function setCell(ref,value,opts){
       const c=ws.getCell(ref);
       c.value=value===""?null:value;
@@ -9037,7 +9075,13 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const heights={1:9,2:19.5,3:19.5,4:19.5,5:18,6:9,7:9,8:18,9:18,10:18,11:14.25,12:14.25,13:14.25,14:14.25,15:22.5,16:25.5};
     Object.entries(heights).forEach(([r,h])=>{ws.getRow(+r).height=h});
     // Topo: logo | título | bloco vazio.
-    box("B2:G4","",{});
+    // Logo: mescla só D3:G3, como no manual; bordas no bloco B2:G4.
+    box("D3:G3","",{});
+    for(let r=2;r<=4;r++)for(const col of "BCDEFG"){
+      const c=ws.getCell(col+r);
+      c.border={...(col==="B"?{left:thin}:{}),...(r===2?{top:thin}:{}),
+        ...(r===4?{bottom:thin}:{}),...(col==="G"?{right:thin}:{})};
+    }
     box("H2:M4","L.T.D. - LISTA TÉCNICA DE DESPACHO",{size:16,bold:true,align:"center"});
     // Bloco de endereço da empresa (caixa de texto N2:R4 do modelo).
     const endereco=box("N2:R4",
@@ -9063,12 +9107,12 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       if(lines>1)ws.getRow(row).height=Math.max(ws.getRow(row).height||18,lines*16.5);
     };
     headLine("B5:I5","TÍTULO :"+rom.title,70.6);
-    box("J5:N5","Nossa REF.: "+rom.cost_center,{size:13,bold:true,wrap:true});
+    box("J5:N5","Nossa REF.:"+rom.cost_center,{size:13,bold:true,wrap:true});
     box("O5:R5","REVISÃO "+(rom.revision||"0"),{size:10,bold:true,align:"center"});
     box("B6:I7",rom.document_code,{size:13,bold:true,wrap:true});
     box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,wrap:true,fill:yellow});
     box("O6:R7","",{});
-    headLine("B8:N8","CLIENTE:"+rom.client,117.4);
+    headLine("B8:N8","CLIENTE: "+rom.client,117.4);
     setCell("O8","DATA:",{size:12,bold:true});
     setCell("P8","",{size:12,bold:true,align:"center"});
     const dispatch=rom.dispatch_date?new Date(rom.dispatch_date+"T12:00:00"):null;
@@ -9076,26 +9120,34 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     setCell("Q8",dispatch,{size:12,bold:true,fmt:"[$-416]dd/mm/yyyy"});
     setCell("R8","",{size:12,bold:true,align:"center"});
     headLine("B9:M9","PROJETO: "+rom.project,111.6);
-    box("N9:R9","",{});
+    "NOPQR".split("").forEach(col=>{ws.getCell(col+"9").border=
+      {top:thin,bottom:thin,...(col==="R"?{right:thin}:{})}});
     headLine("B10:N10","EQUIPAMENTO:"+rom.equipment,117.4);
-    box("O10:R10","",{});
+    "OPQR".split("").forEach(col=>{ws.getCell(col+"10").border=
+      {top:thin,bottom:thin,...(col==="R"?{right:thin}:{})}});
     // Legendas A.M. / T.E. + pesos DESTA aba (fórmulas vivas).
-    const firstItemRow=17,lastItemRow=16+chunk.length;
+    const firstItemRow=17,lastItemRow=16+chunk.length,spacerFormulaRow=lastItemRow+1;
     const legendAM=["A.M. - ÁREA DE ARMAZENAGEM.","A.C. - ÁREA COBERTA.","A.D.L - ÁREA DESCOBERTA COM LONA.","A.D. - ÁREA DESCOBERTA."];
     const legendTE=[["T.E. - TIPO DE EMBALAGEM.","PL - PALET"],["CX - CAIXA.","EV - ENVELOPE"],
       ["S/E - DESEMBALADO.","EM - ESTRUTURA METÁLICA"],["A - AMARRADO.","EN - ENGRADADO"]];
     legendAM.forEach((txt,idx)=>{
       const r=11+idx;
       box("B"+r+":G"+r,txt,{size:9,border:false,wrap:true});
-      box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false,wrap:true});
-      box("K"+r+":M"+r,legendTE[idx][1],{size:9,border:false});
+      if(r===12){
+        // Igual ao manual: CX em I12 e EV mesclado em J12:K12.
+        setCell("I12",legendTE[idx][0],{size:9,border:false,wrap:true});
+        box("J12:K12",legendTE[idx][1],{size:9,border:false});
+      }else{
+        box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false,wrap:true});
+        setCell("K"+r,legendTE[idx][1],{size:9,border:false});
+      }
     });
     setCell("O11","PESO LIQUIDO=",{size:11,bold:true,border:false});
     setCell("P11","",{size:11,bold:true,border:false});
-    setCell("Q11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")",result:group.liquido},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("Q11",{formula:"SUM(L"+firstItemRow+":L"+spacerFormulaRow+")",result:group.liquido},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
     setCell("O13","PESO BRUTO= ",{size:11,bold:true,border:false});
     setCell("P13","",{size:11,bold:true,border:false});
-    setCell("Q13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")",result:group.bruto},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("Q13",{formula:"SUM(L"+firstItemRow+":M"+spacerFormulaRow+")",result:group.bruto},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
     // Bordas do bloco de legendas/pesos como no modelo: esquerda em
     // B e I, direita em N e R, base na linha 14 (sem grade interna).
     for(let r=11;r<=14;r++){
@@ -9112,7 +9164,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     head("E15:E16","ITEM",9,90);head("F15:F16","Quant.",10,90);
     head("G15:H16","DESCRIÇÃO",12);head("I15:J16","Desenho",12);
     head("K15:M15","PESO (KG)",10);
-    head("K16:K16","P. UNIT.",10);head("L16:L16","P.LIQ",10);head("M16:M16","TARA",10);
+    head("K16:K16","P. UNIT.",10);head("L16:L16","P.LIQ",10);head("M16:M16","TARA ",10);
     head("N15:N16","T.E.",10);head("O15:O16","A.M.",10);head("P15:P16","Qtde de Volumes",10);
     head("Q15:Q15","Dim. Volume",10);head("Q16:Q16","Comp x Larg x Alt.(cm)",10);
     head("R15:R16","Nº NF",10);
@@ -9126,7 +9178,8 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const subNum=/^\d+$/.test(i.sub)?Number(i.sub):i.sub;
       setCell("B"+r,subNum,{size:11,bold:true,align:"center",fmt:typeof subNum==="number"?"000":"General"});
       setCell("C"+r,i.unid,{size:11,align:"center"});
-      setCell("D"+r,i.pos,{size:10,bold:true,align:"center"});
+      posSeq++;
+      setCell("D"+r,i.pos||String(posSeq),{size:11,align:"center",fmt:"@"});
       setCell("E"+r,i.item,{size:11,align:"center",fmt:"@"});
       setCell("F"+r,i.quant,{size:11,align:"center",fmt:"0.##"});
       box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:true});
@@ -9138,28 +9191,28 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       setCell("M"+r,idx===0?group.tara:null,{size:11,align:"center",fmt:'_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'});
       setCell("N"+r,idx===0?group.te:"",{size:11,align:"center"});
       setCell("O"+r,idx===0?group.am:"",{size:11,align:"center"});
-      setCell("P"+r,idx===0?(sheetIdx+1)+" de "+sheetCount:"",{size:11,bold:true,align:"center"});
+      setCell("P"+r,idx===0?(sheetIdx+1)+" DE "+sheetCount:"",{size:11,bold:true,align:"center"});
       setCell("Q"+r,idx===0?group.dimensoes:"",{size:11,align:"center",wrap:true});
       // Nº NF amarelo só na primeira linha do volume, como no modelo.
       setCell("R"+r,i.nf,{size:idx===0?12:11,bold:idx===0,align:"center",
-        ...(idx===0?{fill:yellow}:{})});
+        ...(idx===0?{fill:yellowNF}:{})});
     });
     // Linha vazia (como a linha 18 do exemplo) + PESO TOTAL.
     const spacerRow=lastItemRow+1,totalRow=18+chunk.length;
     ws.getRow(spacerRow).height=16.5;
     // Linha vazia riscada na diagonal, igual à linha 18 do modelo.
+    ws.mergeCells("G"+spacerRow+":H"+spacerRow);
+    ws.mergeCells("I"+spacerRow+":J"+spacerRow);
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
       const c=ws.getCell(col+spacerRow);
       c.border={left:thin,right:thin,top:thin,bottom:medium,
         ...(col!=="B"?{diagonal:{style:"thin",up:true}}:{})};
     });
     ws.getRow(totalRow).height=20.1;
-    // Volume único: "PESO TOTAL" como no exemplo "1 de 1". Vários
-    // volumes: cada aba fecha o PESO TOTAL (ESTE VOLUME) e a última
-    // traz logo abaixo o total geral líquido/bruto de todos os
-    // volumes, somando o cabeçalho (Q11/Q13) de cada aba por fórmula.
-    const totalLabel=sheetCount>1?"PESO TOTAL (ESTE VOLUME)":"PESO TOTAL";
-    const totalFormula="SUM(L"+firstItemRow+":M"+lastItemRow+")";
+    // Igual ao manual: toda aba fecha só com "PESO TOTAL" (bruto do
+    // volume), sem linhas extras de total geral na última aba.
+    const totalLabel="PESO TOTAL";
+    const totalFormula="SUM(L"+firstItemRow+":M"+spacerFormulaRow+")";
     box("B"+totalRow+":J"+totalRow,totalLabel,{size:12,bold:true,align:"right"});
     box("K"+totalRow+":M"+totalRow,{formula:totalFormula,result:group.bruto},
       {size:12,bold:true,align:"center",fmt:"#,##0.00"});
@@ -9168,26 +9221,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const c=ws.getCell(col+totalRow);
       c.border={left:thin,right:thin,top:medium,bottom:thin};
     });
-    let afterTotalRow=totalRow+1;
-    if(sheetCount>1&&isLast){
-      const geralTotals=expRomaneioTotals(rom.items);
-      const geral=[["PESO TOTAL GERAL — LÍQUIDO (TODOS OS VOLUMES)","Q11",geralTotals.liquido],
-                   ["PESO TOTAL GERAL — BRUTO (TODOS OS VOLUMES)","Q13",geralTotals.bruto]];
-      geral.forEach(([label,cell,result],gi)=>{
-        const r=totalRow+1+gi;
-        ws.getRow(r).height=20.1;
-        box("B"+r+":J"+r,label,{size:12,bold:true,align:"right"});
-        const parts=groups.map((g,idx)=>"'"+(idx+1)+" de "+sheetCount+"'!"+cell);
-        box("K"+r+":M"+r,{formula:"SUM("+parts.join(",")+")",result},
-          {size:12,bold:true,align:"center",fmt:"#,##0.00"});
-        box("N"+r+":R"+r,"kg",{size:11,bold:true});
-        "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
-          const c=ws.getCell(col+r);
-          c.border={left:thin,right:thin,top:thin,bottom:thin};
-        });
-      });
-      afterTotalRow=totalRow+1+geral.length;
-    }
+    const afterTotalRow=totalRow+1;
     // Observações/assinaturas (bloco mesclado, como B21:R26 do exemplo).
     const obsStart=afterTotalRow+1,obsEnd=obsStart+5;
     ws.getRow(afterTotalRow).height=13.5;
@@ -9198,9 +9232,11 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     // resto sem borda interna — mesclar o bloco inteiro embaralha
     // as bordas no ExcelJS.
     const cols="BCDEFGHIJKLMNOPQR";
+    // Mescla só a primeira linha: mesclar o bloco inteiro faz o Excel/
+    // LibreOffice perderem as bordas externas da caixa.
     ws.mergeCells("B"+obsStart+":R"+obsStart);
     const obsLines=estLines(rom.notes,160,11,false);
-    ws.getRow(obsStart).height=Math.max(13.15,obsLines*13.5);
+    ws.getRow(obsStart).height=Math.max(13.15,obsLines*13.15);
     for(let r=obsStart;r<=obsEnd;r++)for(const col of cols){
       ws.getCell(col+r).border={
         ...(col==="B"?{left:r===obsStart?thin:medium}:{}),
@@ -9212,7 +9248,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     obsCell.value=rom.notes||null;
     obsCell.font=font(11,false);
     obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
-    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1};
+    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true};
     ws.pageMargins={left:0.2362204724409449,right:0.2362204724409449,
       top:0.7480314960629921,bottom:0.7480314960629921,
       header:0.31496062992125984,footer:0.31496062992125984};
@@ -9346,7 +9382,7 @@ function renderExpedicaoEditor(){
       <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
       <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
       <td>${inp("exp-i-nf",i.nf)}</td>
-      <td>${ro?"":`<button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
+      <td>${ro?"":`<button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button> <button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
     </tr>`;
   }).join("");
   $("view").innerHTML=`<div class="panel">
@@ -9365,7 +9401,7 @@ function renderExpedicaoEditor(){
     ${expField("Projeto","exp_project",rom.project,"text",ro)}
   </div>
   <div class="field"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
-  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel.</p>
+  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. Código do documento, pedido de compra, tara, dimensões e NF são manuais.</p>
   <div style="overflow-x:auto"><table>
     <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
     <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
@@ -9490,6 +9526,18 @@ function expAddItem(){
   const nextVol=Math.max(0,...rom.items.map(i=>i.volume||0))+1;
   rom.items.push(expBlankItem(rom.sub_number,nextVol));
   expEdit=rom;expDirty=true;render();
+}
+function expSplitItem(idx){
+  // Repartir um item em volumes (ex.: 6 peças em 3 + 3, como no
+  // romaneio manual): duplica a linha logo abaixo, no próximo
+  // volume, sem tara/dimensões/NF — ajuste as quantidades.
+  const rom=expCollect();if(!rom||!rom.items[idx])return;
+  const copy={...rom.items[idx],volume:Math.max(0,...rom.items.map(i=>i.volume||0))+1,
+    tara:null,dimensoes:"",nf:"",pos:""};
+  delete copy.conferencia;
+  rom.items.splice(idx+1,0,copy);
+  expEdit=expNormalizeRomaneio(rom);expDirty=true;render();
+  toast("Item dividido: ajuste as quantidades dos dois volumes.");
 }
 function expVolumesSequential(){
   const rom=expCollect();if(!rom)return;
