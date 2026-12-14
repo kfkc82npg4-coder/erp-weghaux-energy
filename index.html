@@ -989,6 +989,10 @@ body::before{
 }
 @media print{body::before{display:none!important}}
 @media print{#menuBackdrop{display:none!important}}
+
+/* ---------- Engenharia (v1.9.0) ---------- */
+.eng-tree{margin:4px 0}
+@media(max-width:700px){.eng-tree ul{margin-left:6px!important}}
 </style>
 </head>
 <body>
@@ -1087,9 +1091,17 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.11";
+const APP_VERSION="1.9.0";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.0",date:"14/12/2026",title:"Engenharia: produtos, estrutura e roteiro",items:[
+    "Nova aba Engenharia, entre Almoxarifado e Colaboradores, com Produtos, Estrutura e Roteiro no padrão sóbrio do sistema. A aba só aparece para o Administrador e para quem ele marcar em Acesso e funções; perfis prontos não incluem Engenharia automaticamente.",
+    "Produtos: cadastro base com código igual ao número do desenho, tipo (produto acabado, subconjunto, componente, matéria-prima, item comprado ou serviço), revisão, material/especificação, unidade, peso, embalagem e status. O produto pode ser ligado ao item de estoque ou criar o item em Partes e peças (rua Contêiner), sem duplicar cadastro; o saldo continua só no Almoxarifado.",
+    "Estrutura: do que o produto é feito, com revisão e vigência, itens somente do cadastro de Produtos, quantidade por unidade, perda, árvore multinível e consulta de onde o item é usado. Revisão liberada não é editada; alteração cria nova revisão. A explosão mostra necessidade com perda, saldo e faltante e, com conferência e confirmação, gera lista de separação, compra sugerida dos faltantes e/ou itens de LF no PCP — sem reservar nem baixar saldo.",
+    "Roteiro: como o produto é feito, com operações em sequência, processo do catálogo (Usinagem, Corte e Dobra, Pintura e Jateamento e novos processos cadastráveis), centro de trabalho ou parceiro terceirizado, serviço cadastrado, tempos de preparação e por peça, lead time e instruções. O roteiro liberado gera as etapas do PCP com Começou/Terminou e previsão de retorno do parceiro, sem duplicar etapa já gerada.",
+    "Integrações: na conferência da LF, desenho conhecido sugere e liga o produto de Engenharia (LF antiga sem produto continua igual); a Expedição herda desenho, peso e embalagem do produto quando faltar; alterações de Engenharia ficam na auditoria, sem preços; produtos, estrutura e roteiro liberados entram na consulta offline de quem tem a aba.",
+    "Para ativar no banco, rode o arquivo engenharia-schema.sql uma vez no Supabase, por último. Sem ele, a aba Engenharia avisa na tela e o resto do sistema continua funcionando."
+  ]},
   {version:"1.8.11",date:"14/12/2026",title:"Expedição: romaneio no padrão do modelo, código editável e conferência limpa",items:[
     "O código do documento voltou ao romaneio, no padrão do modelo manual (ex.: CEN-WGX-000-LE-401022), já preenchido abaixo do título e editável na conferência. A sequência acompanha os romaneios salvos e o prefixo acompanha o cliente conhecido; título, pedido de compra, tara, dimensões e NF continuam editáveis/manuais.",
     "Quantidade inteira sai limpa, sem vírgula sobrando: 4 na conferência e 4 no Excel, igual ao manual. Quantidade fracionária real continua possível.",
@@ -1330,7 +1342,7 @@ renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
 let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[],engineering_products:[],engineering_bom_versions:[],engineering_bom_items:[],engineering_processes:[],engineering_routing_versions:[],engineering_routing_operations:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Partes e peças","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1431,7 +1443,7 @@ function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
    Lançar movimentação offline (fila de escrita) NÃO existe nesta
    versão: é só consulta. */
 const OFFLINE_SNAPSHOT_KEY="weghaux_offline_snapshot_v1";
-const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios"];
+const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations"];
 const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items","expedicao_romaneios"];
 const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","audit_log","app_functions","profiles"];
 function readOnlyMsg(){
@@ -1486,7 +1498,23 @@ function buildOfflineSnapshot(data,prof,user,savedAt,tables){
   const snapData={};
   for(const t of useTables){
     if(OFFLINE_EXCLUDED_TABLES.includes(t))continue;
-    snapData[t]=Array.isArray(data&&data[t])?data[t].map(sanitizeOfflineRow):[];
+    let rows=Array.isArray(data&&data[t])?data[t]:[];
+    // Engenharia offline: só o liberado (produto, estrutura e
+    // roteiro), para consulta de quem tem a aba. Rascunho não vai
+    // ao aparelho.
+    if(t==="engineering_products")rows=rows.filter(r=>r.status==="Liberado");
+    else if(t==="engineering_bom_versions"||t==="engineering_routing_versions")
+      rows=rows.filter(r=>r.status==="Liberada");
+    else if(t==="engineering_bom_items"){
+      const ok=new Set((data.engineering_bom_versions||[])
+        .filter(v=>v.status==="Liberada").map(v=>v.id));
+      rows=rows.filter(r=>ok.has(r.bom_version_id));
+    }else if(t==="engineering_routing_operations"){
+      const ok=new Set((data.engineering_routing_versions||[])
+        .filter(v=>v.status==="Liberada").map(v=>v.id));
+      rows=rows.filter(r=>ok.has(r.routing_version_id));
+    }else if(t==="engineering_processes")rows=rows.filter(r=>r.active!==false);
+    snapData[t]=rows.map(sanitizeOfflineRow);
   }
   return {
     v:1,
@@ -1647,7 +1675,7 @@ function setupConnectivityListeners(){
    "estoque" na leitura (normalizeAllowedModules), sem migração. */
 const MODULES=[
   ["dashboard","Painel"],["estoque","Almoxarifado"],
-  ["employees","Colaboradores"],
+  ["engenharia","Engenharia"],["employees","Colaboradores"],
   ["pcp","PCP / Produção"],["compras","Compras"],["expedicao","Expedição"],
   ["quotes","Orçamentos"],["reports","Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
@@ -1687,7 +1715,7 @@ function allowedModulesForProfile(p){
   if(prof.role==="Administrador")
     return VISIBLE_MODULE_KEYS.filter(k=>k!=="quotes"||!offlineMode);
   const stored=normalizeAllowedModules(prof.allowed_modules);
-  const modules=(stored===null?MODULE_KEYS.slice():stored)
+  const modules=engModulesForStored(stored,MODULE_KEYS)
     .filter(k=>!isHiddenModule(k));
   // Aba Orçamentos marcada sem autorização de preços não libera valores.
   // Offline, Orçamentos some para todo mundo: preço nunca vai ao aparelho.
@@ -1702,7 +1730,8 @@ function selectedModulesForAdminForm(p){
   if(p.role==="Administrador")return VISIBLE_MODULE_KEYS.slice();
   const stored=normalizeAllowedModules(p.allowed_modules);
   if(stored!==null)return stored.filter(k=>!isHiddenModule(k));
-  return p.access_status==="Pendente"?["estoque"]:VISIBLE_MODULE_KEYS.slice();
+  return p.access_status==="Pendente"?["estoque"]
+    :VISIBLE_MODULE_KEYS.filter(k=>k!=="engenharia");
 }
 function canAccessModule(key,p){
   if(isHiddenModule(key))return false; // v1.7.3: oculto p/ todos
@@ -1739,20 +1768,26 @@ const TABLE_MODULES={
   epi_deliveries:["estoque","employees","reports"],
   movements:["estoque","reports","compras"],
   tool_loans:["estoque"],
-  production_orders:["pcp","quotes","expedicao"],
-  production_items:["pcp","expedicao"],
-  production_steps:["pcp"],
-  outsourcing_partners:["pcp"],
+  production_orders:["pcp","quotes","expedicao","engenharia"],
+  production_items:["pcp","expedicao","engenharia"],
+  production_steps:["pcp","engenharia"],
+  outsourcing_partners:["pcp","engenharia"],
   production_services:["pcp"],
   production_service_budgets:["pcp"],
-  purchase_requests:["compras","estoque","pcp"],
-  purchase_items:["compras","estoque","pcp"],
+  purchase_requests:["compras","estoque","pcp","engenharia"],
+  purchase_items:["compras","estoque","pcp","engenharia"],
   purchase_item_budgets:["compras","estoque"],
-  material_separations:["compras","estoque"],
-  separation_items:["compras","estoque"],
+  material_separations:["compras","estoque","engenharia"],
+  separation_items:["compras","estoque","engenharia"],
   service_rates:["quotes"],quotes:["quotes"],
   quote_items:["quotes"],quote_cost_lines:["quotes"],
-  expedicao_romaneios:["expedicao"]
+  expedicao_romaneios:["expedicao"],
+  engineering_products:["engenharia","estoque","pcp","expedicao"],
+  engineering_bom_versions:["engenharia","pcp","estoque"],
+  engineering_bom_items:["engenharia","pcp","estoque"],
+  engineering_processes:["engenharia","pcp"],
+  engineering_routing_versions:["engenharia","pcp"],
+  engineering_routing_operations:["engenharia","pcp"]
 };
 function tableAllowedForProfile(table,p){
   const prof=p===undefined?profile:p;
@@ -1941,11 +1976,11 @@ async function loadAll(){
     }
     buildNav();render();return;
   }
-  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;expSchemaMissing=false;
+  pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;expSchemaMissing=false;engSchemaMissing=false;
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
   const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets"];
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios",...priceTables];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations",...priceTables];
   let loadNetworkError=false,loadSuccessCount=0;
   for(const t of tables){
     // Preços/orçamentos: quem não tem acesso nem tenta carregar
@@ -1959,6 +1994,7 @@ async function loadAll(){
       if(t==="outsourcing_partners"||t==="production_services"||t==="production_service_budgets")partnersSchemaMissing=true;
       else if(t.startsWith("purchase_")||t==="material_separations"||t==="separation_items")comprasSchemaMissing=true;
       else if(t==="expedicao_romaneios")expSchemaMissing=true;
+      else if(t.startsWith("engineering_"))engSchemaMissing=true;
       else if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
       else if(t==="app_functions")accessSchemaMissing=true;
@@ -2030,12 +2066,12 @@ function render(){
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
-  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura e roteiro de fabricação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
-  ({dashboard:renderDashboard,estoque:renderEstoque,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,expedicao:renderExpedicao,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,estoque:renderEstoque,engenharia:renderEngenharia,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,expedicao:renderExpedicao,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -2382,8 +2418,8 @@ function pcpTimelineData(order,steps,services,partners,todayStr){
   const events=[];
   const add=(date,title,detail,state)=>{if(date)events.push({date:v184DateKey(date),title,detail:detail||"",state:state||""})};
   if(order)add(order.order_date,"LF lançada","Centro de custo "+(order.cost_center||order.reference||"-")+" · SUB "+(order.sub_number||"-"),"done");
-  const stepList=(steps||[]).filter(s=>PCP_STEPS.includes(s.step_name))
-    .sort((a,b)=>(num(a.sequence)||PCP_STEPS.indexOf(a.step_name))-(num(b.sequence)||PCP_STEPS.indexOf(b.step_name)));
+  const stepList=(steps||[]).filter(s=>PCP_STEPS.includes(s.step_name)||s.routing_operation_id)
+    .sort((a,b)=>(num(a.sequence)||PCP_STEPS.indexOf(a.step_name)+1)-(num(b.sequence)||PCP_STEPS.indexOf(b.step_name)+1));
   stepList.forEach(s=>{
     const partner=s.execution_type==="Terceirizado"?(partnerMap[s.partner_id]||{}).name:"";
     add(s.started_at,s.step_name+" — começou",(s.responsible?responsibleDisplayName(s.responsible):"")+(partner?" · no parceiro "+partner:""),s.status==="Concluída"?"done":"");
@@ -5340,9 +5376,17 @@ function collectLF(){
   if(rows.length){
     pcpImport.items=[...rows].map(r=>{
       const g=cls=>{const el=r.querySelector("."+cls);return el?el.value.trim():""};
-      return {item_code:g("lf-i-code"),quantity:parseBRNumber(g("lf-i-qty")),unit:g("lf-i-unit"),
-        description:g("lf-i-desc"),drawing_number:g("lf-i-draw"),weight:parseBRNumber(g("lf-i-weight")),
-        acquisition:g("lf-i-acq"),packaging:g("lf-i-pack"),supplier:g("lf-i-supplier"),status:"Pendente",notes:"",_dest:g("lf-i-dest")||undefined};
+      const productId=g("lf-i-product")||null;
+      const product=productId?engProductById(productId):null;
+      const qty=parseBRNumber(g("lf-i-qty"));
+      return {item_code:g("lf-i-code"),quantity:qty,unit:g("lf-i-unit"),
+        description:g("lf-i-desc")||(product?product.description:""),
+        drawing_number:g("lf-i-draw")||(product?product.code:""),
+        weight:parseBRNumber(g("lf-i-weight"))
+          ??(product&&product.weight_kg!=null&&qty?Math.round(product.weight_kg*qty*1000)/1000:null),
+        acquisition:g("lf-i-acq"),packaging:g("lf-i-pack")||(product?product.packaging||"":""),
+        supplier:g("lf-i-supplier"),status:"Pendente",notes:"",
+        product_id:productId,_dest:g("lf-i-dest")||undefined};
     });
   }
 }
@@ -5380,7 +5424,7 @@ function lfConferenceSnapshot(imp){
       txt(o.detail),txt(o.drawing_number),txt(o.order_date),txt(o.delivery_date),n(o.total_weight),txt(o.notes)],
     items:(imp.items||[]).map(i=>[txt(i.item_code),n(i.quantity),txt(i.unit),txt(i.description),
       txt(i.drawing_number),n(i.weight),txt(i.acquisition),txt(i.packaging),txt(i.supplier),
-      i._dest||lfItemDestination(i)])
+      txt(i.product_id),i._dest||lfItemDestination(i)])
   });
 }
 function lfHasSavedRecords(imp){
@@ -5488,15 +5532,39 @@ async function lfSave(){
       orderId=data.id;pcpImport.savedOrderId=orderId;
     }
     if(fabItems.length&&!pcpImport.itemsSaved){
-      const rows=fabItems.map(i=>{const {_cls,_dest,...rest}=i;return {...rest,order_id:orderId}});
-      const {error}=await sb.from("production_items").insert(rows);
+      const rows=fabItems.map(i=>{
+        const {_cls,_dest,...rest}=i;
+        const row={...rest,order_id:orderId};
+        if(engSchemaMissing){
+          delete row.product_id;
+        }else{
+          row.product_id=i.product_id||null;
+          row.bom_version_id=i.product_id
+            ?(engReleasedVersion(D.engineering_bom_versions,i.product_id)||{}).id||null:null;
+          row.routing_version_id=i.product_id
+            ?(engReleasedVersion(D.engineering_routing_versions,i.product_id)||{}).id||null:null;
+        }
+        return row;
+      });
+      const {data:savedItems,error}=await sb.from("production_items")
+        .insert(rows).select();
       if(error)throw new Error("itens: "+error.message);
+      pcpImport.savedItems=savedItems||[];
+      D.production_items.push(...(savedItems||[]));
       pcpImport.itemsSaved=true;
     }
     if(fabItems.length&&!pcpImport.stepsSaved){
-      const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
-      const {error}=await sb.from("production_steps").insert(steps);
-      if(error)throw new Error("etapas: "+error.message);
+      let routingStepCount=0;
+      if(!engSchemaMissing){
+        const orderRow=D.production_orders.find(o=>o.id===orderId)||{id:orderId};
+        for(const item of pcpImport.savedItems||[])
+          routingStepCount+=await engInsertRoutingSteps(orderRow,item,true);
+      }
+      if(!routingStepCount){
+        const steps=PCP_STEPS.map((s,idx)=>({order_id:orderId,step_name:s,sequence:idx+1,status:"Pendente",quantity_done:0}));
+        const {error}=await sb.from("production_steps").insert(steps);
+        if(error)throw new Error("etapas: "+error.message);
+      }
       pcpImport.stepsSaved=true;
     }
     let purchaseAdded=0;
@@ -5550,7 +5618,8 @@ async function lfSave(){
 }
 
 function pcpProgress(orderId){
-  const steps=D.production_steps.filter(s=>s.order_id===orderId&&PCP_STEPS.includes(s.step_name));
+  const steps=D.production_steps.filter(s=>s.order_id===orderId
+    &&(PCP_STEPS.includes(s.step_name)||s.routing_operation_id));
   if(!steps.length)return 0;
   return Math.round(steps.filter(s=>s.status==="Concluída").length/steps.length*100);
 }
@@ -5875,12 +5944,17 @@ function lfItemHeadSync(el){
 }
 function lfItemCardHtml(i,idx){
   const cls=classifyLFItem(i),dest=i._dest||cls.dest;
+  const drawingCode=String(i.drawing_number||"").trim().split(/\s+/)[0];
+  const suggestedProduct=!engSchemaMissing
+    ?(i.product_id?engProductById(i.product_id):engProductByCode(drawingCode)):null;
+  const selectedProductId=suggestedProduct?suggestedProduct.id:"";
   return `<div class="lf-item-card lf-item-row">
     <div class="lf-item-head">
       <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
       <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
     </div>
     <div style="margin-top:7px"><span class="badge ${dest==="pcp"?"ok":dest==="compras"?"low":""}">${esc(LF_DEST_LABEL[dest])}</span>
+    ${suggestedProduct?`<span class="badge">Engenharia: ${esc(suggestedProduct.code)} · ${esc(suggestedProduct.status)}</span>`:""}
     <span class="muted"> ${esc(cls.reason)}${dest!=="pcp"?" · em estoque: "+num(cls.stock.inStock).toLocaleString("pt-BR")+(num(cls.stock.missing)>0?" · faltam "+num(cls.stock.missing).toLocaleString("pt-BR"):""):""}</span></div>
     <div class="lf-item-fields">
       <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
@@ -5897,6 +5971,9 @@ function lfItemCardHtml(i,idx){
         <option value="estoque" ${dest==="estoque"?"selected":""}>Almoxarifado</option>
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
+      ${!engSchemaMissing?`<div class="field wide"><label>Produto de Engenharia (opcional)</label>
+        <select class="lf-i-product">${engProductOptions(selectedProductId,
+          p=>p.status!=="Obsoleto","Sem produto ligado — LF como antes")}</select></div>`:""}
     </div>
     <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">Excluir item</button></div>
   </div>`;
@@ -6189,8 +6266,10 @@ function renderPCPDetail(orderId){
   if(!o){pcpOrderId=null;return renderPCP()}
   const items=D.production_items.filter(i=>i.order_id===orderId);
   const allSteps=D.production_steps.filter(s=>s.order_id===orderId);
-  const steps=PCP_STEPS.map(name=>allSteps.find(s=>s.step_name===name)).filter(Boolean);
-  const legacySteps=allSteps.filter(s=>!PCP_STEPS.includes(s.step_name));
+  const steps=allSteps.filter(s=>PCP_STEPS.includes(s.step_name)||s.routing_operation_id)
+    .slice().sort((a,b)=>(num(a.sequence)||99)-(num(b.sequence)||99)
+      ||String(a.created_at||"").localeCompare(String(b.created_at||"")));
+  const legacySteps=allSteps.filter(s=>!PCP_STEPS.includes(s.step_name)&&!s.routing_operation_id);
   const pct=pcpProgress(orderId);
   const d=daysUntil(o.delivery_date);
   const late=d!==null&&d<0&&!["Concluída","Expedida","Cancelada"].includes(o.status);
@@ -6226,14 +6305,17 @@ function renderPCPDetail(orderId){
       <span>Embalagem: <b>${esc(i.packaging||"-")}</b></span>
       <span>Fornecedor: <b>${esc(formatCompanyName(i.supplier)||"-")}</b></span>
       ${i.notes?`<span>Obs.: ${esc(i.notes)}</span>`:""}
+      ${i.product_id&&engProductById(i.product_id)?`<span>Engenharia: <b>${esc(engProductById(i.product_id).code)}</b></span>`:""}
     </div>
+    ${canWrite()&&i.product_id&&!engSchemaMissing?`<div style="margin-top:10px">
+      <button class="btn sec small" onclick="engGenerateStepsForItem('${o.id}','${i.id}')">Gerar etapas do roteiro</button></div>`:""}
   </div>`).join("")}</div>`
   :'<p class="muted">Nenhum item nesta ordem.</p>'}
   </div>
   ${pcpTimelineHtml(o)}
   ${renderOrderServices(o,items)}
   <div class="panel"><h2>Processos de produção — apontamento</h2>
-  <p class="muted">Somente Usinagem, Corte e Dobra e Pintura e Jateamento — interno ou terceirizado com parceiro.</p>
+  <p class="muted">Processos padrão Usinagem, Corte e Dobra e Pintura e Jateamento, ou etapas do roteiro de Engenharia do produto ligado — interno ou terceirizado com parceiro.</p>
   ${steps.length?steps.map(s=>`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <b>${s.sequence||""}. ${esc(s.step_name)}</b>
@@ -6312,6 +6394,1385 @@ async function pcpSaveStep(stepId){
     parceiro:patch.partner_id?(partnerById(patch.partner_id)||{}).name||"":"",
     envio:patch.sent_at||null,previsao_retorno:patch.expected_return||null,retorno:patch.returned_at||null});
   await loadAll();toast("Apontamento salvo.");
+}
+
+
+/* ---------- Engenharia: produtos, estrutura e roteiro (v1.9.0) ----------
+   Cadastro mestre do desenho. Saldo/rua continuam só no
+   Almoxarifado (materials), ligados por material_id. Estrutura
+   explode necessidade com conferência, sem reservar nem baixar
+   saldo. Roteiro liberado gera as etapas do PCP. Sem preços em
+   nenhuma tabela/tela deste módulo. */
+let engSchemaMissing=false;
+let engSection="produtos";
+let engSearch="",engTypeFilter="",engStatusFilter="";
+let engBomProductId="",engBomVersionId="";
+let engRoutingProductId="",engRoutingVersionId="";
+let engExplosion=null,engExplosionPending=null;
+const ENG_PRODUCT_TYPES=["Produto acabado","Subconjunto","Componente","Matéria-prima","Item comprado","Serviço"];
+const ENG_PRODUCT_STATUS=["Em desenvolvimento","Liberado","Obsoleto"];
+const ENG_VERSION_STATUS=["Rascunho","Liberada","Obsoleta"];
+
+/* ENG-PURE-START — regras puras da Engenharia, testadas em Node. */
+function engNormCode(v){
+  return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toUpperCase().replace(/\s+/g," ").trim();
+}
+function engModulesForStored(stored,moduleKeys){
+  // Aprovado antigo sem restrição (null) mantém as abas antigas,
+  // mas Engenharia exige marcação explícita do Administrador.
+  if(stored===null||stored===undefined)
+    return (moduleKeys||[]).filter(k=>k!=="engenharia");
+  return (moduleKeys||[]).filter(k=>stored.includes(k));
+}
+function engDateKey(v){
+  const s=String(v||"").slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:"";
+}
+function engAddDays(dateStr,days){
+  const key=engDateKey(dateStr);
+  if(!key)return "";
+  const d=new Date(key+"T12:00:00Z");
+  d.setUTCDate(d.getUTCDate()+Math.round(Number(days)||0));
+  return d.toISOString().slice(0,10);
+}
+function engValidityOverlaps(a,b){
+  const aFrom=engDateKey(a&&a.valid_from)||"0000-01-01";
+  const aTo=engDateKey(a&&a.valid_to)||"9999-12-31";
+  const bFrom=engDateKey(b&&b.valid_from)||"0000-01-01";
+  const bTo=engDateKey(b&&b.valid_to)||"9999-12-31";
+  return aFrom<=bTo&&bFrom<=aTo;
+}
+function engReleasedVersion(versions,productId,todayStr){
+  const today=engDateKey(todayStr)||new Date().toISOString().slice(0,10);
+  const list=(versions||[]).filter(v=>v.product_id===productId
+    &&v.status==="Liberada"
+    &&(!engDateKey(v.valid_from)||engDateKey(v.valid_from)<=today)
+    &&(!engDateKey(v.valid_to)||engDateKey(v.valid_to)>=today));
+  list.sort((a,b)=>String(b.valid_from||"").localeCompare(String(a.valid_from||""))
+    ||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  return list[0]||null;
+}
+function engBomEdges(versions,items){
+  const versionById={};
+  (versions||[]).forEach(v=>{versionById[v.id]=v});
+  const edges={};
+  (items||[]).forEach(i=>{
+    const v=versionById[i.bom_version_id];
+    if(!v||v.status==="Obsoleta")return;
+    if(!edges[v.product_id])edges[v.product_id]=[];
+    edges[v.product_id].push(i.component_product_id);
+  });
+  return edges;
+}
+function engWouldCycle(parentId,componentId,versions,items){
+  if(!parentId||!componentId)return false;
+  if(parentId===componentId)return true;
+  const edges=engBomEdges(versions,items);
+  const seen=new Set(),stack=[componentId];
+  while(stack.length){
+    const cur=stack.pop();
+    if(cur===parentId)return true;
+    if(seen.has(cur))continue;
+    seen.add(cur);
+    (edges[cur]||[]).forEach(n=>stack.push(n));
+  }
+  return false;
+}
+function engWhereUsed(productId,versions,items,products){
+  const versionById={},productById={};
+  (versions||[]).forEach(v=>{versionById[v.id]=v});
+  (products||[]).forEach(p=>{productById[p.id]=p});
+  return (items||[])
+    .filter(i=>i.component_product_id===productId)
+    .map(i=>{
+      const v=versionById[i.bom_version_id]||{};
+      const parent=productById[v.product_id]||{};
+      return {parent_id:v.product_id||null,
+        parent_code:parent.code||"",parent_description:parent.description||"",
+        revision:v.revision||"",status:v.status||"",
+        position:i.position,quantity_per:Number(i.quantity_per)||0,
+        unit:i.unit||"",loss_pct:Number(i.loss_pct)||0};
+    })
+    .sort((a,b)=>String(a.parent_code).localeCompare(String(b.parent_code),"pt-BR")
+      ||String(a.revision).localeCompare(String(b.revision),"pt-BR"));
+}
+function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
+  const products=(data&&data.products)||[];
+  const versions=(data&&data.bomVersions)||[];
+  const items=(data&&data.bomItems)||[];
+  const materials=(data&&data.materials)||[];
+  const productById={},materialById={};
+  products.forEach(p=>{productById[p.id]=p});
+  materials.forEach(m=>{materialById[m.id]=m});
+  const qtyRoot=Number(rootQty)||0;
+  const rootVersion=rootVersionId
+    ?versions.find(v=>v.id===rootVersionId&&v.product_id===rootProductId)
+    :engReleasedVersion(versions,rootProductId,todayStr);
+  const rows=[],rowByKey={},stockPool={};
+  const stockOf=product=>{
+    if(!product||!product.material_id)return 0;
+    if(!(product.id in stockPool)){
+      const m=materialById[product.material_id];
+      stockPool[product.id]=m?Math.max(0,Number(m.quantity)||0):0;
+    }
+    return stockPool[product.id];
+  };
+  const round6=n=>Math.round(n*1000000)/1000000;
+  function walk(parentId,parentQty,level,path,forcedVersion){
+    const version=forcedVersion||engReleasedVersion(versions,parentId,todayStr);
+    if(!version)return;
+    const list=items.filter(i=>i.bom_version_id===version.id)
+      .slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0));
+    for(const item of list){
+      const product=productById[item.component_product_id];
+      if(!product)continue;
+      const gross=round6(parentQty*(Number(item.quantity_per)||0)
+        *(1+(Number(item.loss_pct)||0)/100));
+      const unit=item.unit||product.unit||"un";
+      const unitMismatch=engNormCode(unit)!==engNormCode(product.unit||"un");
+      const hasBom=!!engReleasedVersion(versions,product.id,todayStr);
+      const stockTotal=unitMismatch?0:stockOf(product);
+      const stockUsed=unitMismatch?0:Math.min(stockPool[product.id]||0,gross);
+      if(!unitMismatch&&product.id in stockPool)
+        stockPool[product.id]=round6(stockPool[product.id]-stockUsed);
+      const net=round6(Math.max(0,gross-stockUsed));
+      const key=product.id+"|"+engNormCode(unit);
+      let row=rowByKey[key];
+      if(!row){
+        row={product_id:product.id,code:product.code||"",
+          description:product.description||"",product_type:product.product_type||"",
+          unit,level,gross:0,stock:stockTotal,stock_used:0,net:0,missing:0,
+          has_bom:hasBom,acquisition:product.acquisition_default||"",
+          material_id:product.material_id||null,unit_mismatch:unitMismatch,
+          weight_kg:product.weight_kg==null?null:Number(product.weight_kg),
+          packaging:product.packaging||""};
+        rowByKey[key]=row;rows.push(row);
+      }
+      row.level=Math.min(row.level,level);
+      row.gross=round6(row.gross+gross);
+      row.stock_used=round6(row.stock_used+stockUsed);
+      row.net=round6(row.net+net);
+      row.missing=row.has_bom?0:row.net;
+      row.unit_mismatch=row.unit_mismatch||unitMismatch;
+      if(hasBom&&net>0&&!path.includes(product.id))
+        walk(product.id,net,level+1,[...path,product.id],null);
+    }
+  }
+  if(rootProductId&&qtyRoot>0&&rootVersion)
+    walk(rootProductId,qtyRoot,1,[rootProductId],rootVersion);
+  return {root_version_id:rootVersion?rootVersion.id:null,rows};
+}
+function engRoutingStepRows(order,item,version,operations,existingSteps,processNameById,todayStr){
+  if(!order||!item||!version)return [];
+  const today=engDateKey(todayStr)||new Date().toISOString().slice(0,10);
+  const existing=new Set((existingSteps||[])
+    .filter(s=>s.order_id===order.id&&s.item_id===item.id&&s.routing_operation_id)
+    .map(s=>s.routing_operation_id));
+  return (operations||[])
+    .filter(op=>op.routing_version_id===version.id&&!existing.has(op.id))
+    .slice().sort((a,b)=>(Number(a.sequence)||0)-(Number(b.sequence)||0))
+    .map(op=>{
+      const process=(processNameById&&processNameById[op.process_id])||"";
+      const lead=Number(op.lead_time_days)||0;
+      const notes=[process?"Processo: "+process:"",
+        op.work_center?"Centro de trabalho: "+op.work_center:"",
+        op.instructions||""].filter(Boolean).join(" · ");
+      return {order_id:order.id,item_id:item.id,
+        step_name:process&&engNormCode(process)!==engNormCode(op.description)
+          ?process+" — "+op.description:op.description,
+        sequence:Number(op.sequence)||null,status:"Pendente",quantity_done:0,
+        partner_id:op.partner_id||null,
+        execution_type:op.partner_id?"Terceirizado":"Interno",
+        expected_return:op.partner_id&&lead>0?engAddDays(today,lead):null,
+        notes:notes||null,routing_operation_id:op.id,
+        setup_minutes:Number(op.setup_minutes)||0,
+        minutes_per_unit:Number(op.minutes_per_unit)||0};
+    });
+}
+/* ENG-PURE-END */
+
+function engProducts(){return D.engineering_products||[]}
+function engProductById(id){return engProducts().find(p=>p.id===id)||null}
+function engProductByCode(code){
+  const key=engNormCode(code);
+  if(!key)return null;
+  return engProducts().find(p=>engNormCode(p.code)===key)||null;
+}
+function engBomVersionsOf(productId){
+  return (D.engineering_bom_versions||[]).filter(v=>v.product_id===productId)
+    .slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+}
+function engRoutingVersionsOf(productId){
+  return (D.engineering_routing_versions||[]).filter(v=>v.product_id===productId)
+    .slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+}
+function engBomItemsOf(versionId){
+  return (D.engineering_bom_items||[]).filter(i=>i.bom_version_id===versionId)
+    .slice().sort((a,b)=>(num(a.position)||0)-(num(b.position)||0));
+}
+function engRoutingOpsOf(versionId){
+  return (D.engineering_routing_operations||[]).filter(o=>o.routing_version_id===versionId)
+    .slice().sort((a,b)=>(num(a.sequence)||0)-(num(b.sequence)||0));
+}
+function engProcessById(id){
+  return (D.engineering_processes||[]).find(p=>p.id===id)||null;
+}
+function canWriteEng(){
+  return canWrite()&&canAccessModule("engenharia")&&!engSchemaMissing;
+}
+function engStatusBadge(status){
+  const cls=status==="Liberado"||status==="Liberada"?"ok"
+    :status==="Obsoleto"||status==="Obsoleta"?"out":"low";
+  return `<span class="badge ${cls}">${esc(status||"-")}</span>`;
+}
+function engProductOptions(selectedId,filterFn,placeholder){
+  const list=engProducts().filter(p=>!filterFn||filterFn(p))
+    .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+  return (placeholder?`<option value="">${esc(placeholder)}</option>`:"")
+    +list.map(p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(p.code)} — ${esc(p.description)} (${esc(p.status)})</option>`).join("");
+}
+function engQty(v){
+  return (Math.round(num(v)*1000000)/1000000).toLocaleString("pt-BR",{maximumFractionDigits:6});
+}
+function engSchemaAlertHtml(){
+  return `<div class="alert"><b>Engenharia ainda não ativada no banco.</b>
+  Rode o arquivo <b>engenharia-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar.
+  Sem isso, produtos, estrutura e roteiro não são salvos — o resto do sistema continua funcionando normalmente.</div>`;
+}
+function renderEngenharia(){
+  let h="";
+  if(engSchemaMissing)h+=engSchemaAlertHtml();
+  if(offlineMode)
+    h+=`<div class="alert"><b>Consulta offline:</b> produtos, estrutura e roteiro <b>liberados</b> deste aparelho. Criar, editar, liberar e gerar voltam quando a internet voltar.</div>`;
+  const tabs=[["produtos","Produtos"],["estrutura","Estrutura"],["roteiro","Roteiro"]];
+  h+=`<div class="panel"><div class="chip-group" role="tablist" aria-label="Engenharia">
+    ${tabs.map(([k,l])=>`<button type="button" class="chip ${engSection===k?"active":""}" onclick="engSection='${k}';render()">${l}</button>`).join("")}
+  </div></div>`;
+  if(engSection==="estrutura")h+=engEstruturaHtml();
+  else if(engSection==="roteiro")h+=engRoteiroHtml();
+  else h+=engProdutosHtml();
+  $("view").innerHTML=h;
+}
+
+/* ----- Produtos ----- */
+function engProdutosHtml(){
+  const q=engNormCode(engSearch);
+  const list=engProducts().filter(p=>
+    (!engTypeFilter||p.product_type===engTypeFilter)
+    &&(!engStatusFilter||p.status===engStatusFilter)
+    &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision].join(" ")).includes(q)))
+    .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+  let h=`<div class="panel"><h2>Produtos de engenharia</h2>
+  <p class="muted">Cadastro base: o código é o número do desenho. Nada entra na Estrutura ou no Roteiro sem existir aqui. Saldo e rua continuam no Almoxarifado, ligados ao produto sem duplicar cadastro.</p>
+  <div class="toolbar">
+    <input placeholder="Buscar por desenho, descrição ou material..." value="${esc(engSearch)}"
+      oninput="engSearch=this.value;renderEngProdutosListOnly()" id="engSearchInput">
+    <select onchange="engTypeFilter=this.value;render()">${options(ENG_PRODUCT_TYPES,engTypeFilter,"Todos os tipos")}</select>
+    <select onchange="engStatusFilter=this.value;render()">${options(ENG_PRODUCT_STATUS,engStatusFilter,"Todos os status")}</select>
+    ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo produto</button>`
+      :`<span class="muted">${engSchemaMissing?"Ative o schema para cadastrar.":readOnlyMsg()}</span>`}
+  </div>
+  <div id="engProdutosList">${engProdutosListHtml(list)}</div></div>`;
+  return h;
+}
+function renderEngProdutosListOnly(){
+  const q=engNormCode(engSearch);
+  const list=engProducts().filter(p=>
+    (!engTypeFilter||p.product_type===engTypeFilter)
+    &&(!engStatusFilter||p.status===engStatusFilter)
+    &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision].join(" ")).includes(q)))
+    .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+  const el=$("engProdutosList");
+  if(el)el.innerHTML=engProdutosListHtml(list);
+}
+function engProdutosListHtml(list){
+  if(!list.length)
+    return `<p class="muted">${engProducts().length?"Nenhum produto com esse filtro.":"Nenhum produto cadastrado ainda. Cadastre o primeiro pelo número do desenho."}</p>`;
+  return `<table><thead><tr><th>Código / desenho</th><th>Descrição</th><th>Tipo</th><th>Revisão</th><th>Unidade</th><th>Peso (kg)</th><th>Status</th><th>Estoque</th><th>Ações</th></tr></thead>
+  <tbody>${list.map(p=>{
+    const m=p.material_id?matById(p.material_id):null;
+    return `<tr>
+    <td><b>${esc(p.code)}</b></td>
+    <td><b>${esc(p.description)}</b>${p.material_spec?`<br><span class="muted">${esc(p.material_spec)}</span>`:""}</td>
+    <td>${esc(p.product_type)}</td>
+    <td>${esc(p.revision||"-")}</td>
+    <td>${esc(p.unit||"un")}</td>
+    <td>${p.weight_kg==null?"-":engQty(p.weight_kg)}</td>
+    <td>${engStatusBadge(p.status)}</td>
+    <td>${m?`<b>${engQty(m.quantity)} ${esc(m.unit||"")}</b><br><span class="muted">${esc(m.code||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</span>`
+      :p.product_type==="Serviço"?'<span class="muted">serviço, sem saldo</span>'
+      :'<span class="muted">sem ligação</span>'}</td>
+    <td style="white-space:nowrap">
+      ${canWriteEng()?`<button class="btn sec small" onclick="engProductForm('${p.id}')">Editar</button>`:""}
+      <button class="btn sec small" onclick="engOpenEstrutura('${p.id}')">Estrutura</button>
+      <button class="btn sec small" onclick="engOpenRoteiro('${p.id}')">Roteiro</button>
+      <button class="btn sec small" onclick="engWhereUsedModal('${p.id}')">Onde é usado</button>
+      ${isAdmin()&&!engSchemaMissing?`<button class="btn danger small" onclick="engProductDelete('${p.id}')">Excluir</button>`:""}
+    </td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+function engOpenEstrutura(productId){
+  engSection="estrutura";engBomProductId=productId;engBomVersionId="";engExplosion=null;render();
+}
+function engOpenRoteiro(productId){
+  engSection="roteiro";engRoutingProductId=productId;engRoutingVersionId="";render();
+}
+function engProductForm(id){
+  if(!canWriteEng()){toast(engSchemaMissing?"Rode o engenharia-schema.sql primeiro.":readOnlyMsg());return}
+  const p=id?engProductById(id):null;
+  if(id&&!p)return;
+  const linkedElsewhere=new Set(engProducts()
+    .filter(x=>x.material_id&&(!p||x.id!==p.id)).map(x=>x.material_id));
+  const materials=(D.materials||[]).filter(m=>!linkedElsewhere.has(m.id))
+    .slice().sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),"pt-BR",{numeric:true}));
+  const linkValue=p&&p.material_id?p.material_id:"";
+  openModal(`<h2>${p?"Editar":"Novo"} produto de engenharia</h2>
+  <form id="engProductF"><div class="grid2">
+  ${field("Código (número do desenho)","code","text",p?p.code:"",'required placeholder="Ex.: 112.123.000"')}
+  ${field("Descrição","description","text",p?p.description:"","required")}
+  ${field("Tipo","product_type","select",options(ENG_PRODUCT_TYPES,p?p.product_type:"Componente"))}
+  ${field("Status","status","select",options(ENG_PRODUCT_STATUS,p?p.status:"Em desenvolvimento"))}
+  ${field("Revisão","revision","text",p?p.revision||"":"",'placeholder="Ex.: R00"')}
+  ${field("Material / especificação","material_spec","text",p?p.material_spec||"":"")}
+  ${field("Unidade de medida","unit","text",p?p.unit||"un":"un","required")}
+  ${field("Peso unitário (kg)","weight_kg","text",p&&p.weight_kg!=null?String(p.weight_kg).replace(".",","):"",'inputmode="decimal"')}
+  ${field("Embalagem padrão","packaging","text",p?p.packaging||"":"",'placeholder="Ex.: CX/AB"')}
+  ${field("Aquisição padrão na LF","acquisition_default","select",
+    options([["","— definir na LF —"],["F","F — Fabricação"],["C","C — Compra"],["I","I — Importação"],["E","E — Estoque"]],p?p.acquisition_default||"":""))}
+  </div>
+  <div class="field"><label>Ligação com o estoque (saldo no Almoxarifado)</label>
+    <select name="material_link">
+      <option value="" ${!linkValue?"selected":""}>Sem ligação por enquanto</option>
+      <option value="__create__">Criar item em Partes e peças (código = desenho, rua Contêiner)</option>
+      ${materials.map(m=>`<option value="${m.id}" ${m.id===linkValue?"selected":""}>${esc(m.code||"-")} — ${esc(m.description)} · saldo ${engQty(m.quantity)} ${esc(m.unit||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</option>`).join("")}
+    </select>
+    <p class="muted">Serviço não tem saldo. Se já existir item de estoque com o mesmo desenho, ele é ligado em vez de duplicado.</p>
+  </div>
+  ${field("Observações","notes","textarea",p?p.notes||"":"")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar produto</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>`);
+  $("engProductF").onsubmit=e=>{e.preventDefault();engProductSave(id,e.target)};
+}
+async function engProductSave(id,form){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const o=formData(form);
+  const code=String(o.code||"").trim(),description=String(o.description||"").trim();
+  if(!code||!description){toast("Informe código/desenho e descrição.");return}
+  const dup=engProducts().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
+  if(dup){toast("Já existe produto com o desenho "+dup.code+": "+dup.description+".");return}
+  const weight=o.weight_kg===""?null:parseBRNumber(o.weight_kg);
+  if(o.weight_kg!==""&&(weight==null||weight<0)){toast("Peso inválido.");return}
+  if(o.product_type==="Serviço"&&o.material_link){
+    toast("Serviço não tem saldo nem ligação com estoque.");return;
+  }
+  try{
+    let materialId=null;
+    if(o.material_link==="__create__"){
+      const existing=(D.materials||[]).find(m=>engNormCode(m.code)===engNormCode(code));
+      if(existing){
+        const other=engProducts().find(x=>x.material_id===existing.id&&x.id!==id);
+        if(other)throw new Error("o item de estoque "+existing.code+" já está ligado ao produto "+other.code);
+        materialId=existing.id;
+      }else{
+        const {data,error}=await sb.from("materials").insert({
+          code,description,category:PART_CATEGORY,unit:o.unit||"un",
+          quantity:0,min_stock:0,location:"Contêiner",
+          notes:"Produto de Engenharia "+code+(o.material_spec?" · "+o.material_spec:"")
+        }).select().single();
+        if(error)throw new Error("item em Partes e peças: "+error.message);
+        materialId=data.id;D.materials.unshift(data);
+      }
+    }else if(o.material_link){
+      const other=engProducts().find(x=>x.material_id===o.material_link&&x.id!==id);
+      if(other)throw new Error("esse item de estoque já está ligado ao produto "+other.code);
+      materialId=o.material_link;
+    }
+    const obj={code,description,product_type:o.product_type,revision:o.revision||null,
+      material_spec:o.material_spec||null,unit:o.unit||"un",weight_kg:weight,
+      packaging:o.packaging||null,status:o.status,
+      acquisition_default:o.acquisition_default||null,material_id:materialId,
+      notes:o.notes||null};
+    let res;
+    if(id)res=await sb.from("engineering_products").update(obj).eq("id",id).select().single();
+    else res=await sb.from("engineering_products")
+      .insert({...obj,created_by:currentUser.id}).select().single();
+    if(res.error)throw new Error(res.error.message);
+    await audit(id?"editar_engenharia_produto":"criar_engenharia_produto",
+      "engineering_products",res.data.id,
+      {codigo:code,descricao:description,tipo:o.product_type,status:o.status,
+       item_estoque:materialId?"ligado":"sem ligação"});
+    closeModal();await loadAll();toast("Produto salvo.");
+  }catch(e){toast("Erro ao salvar produto: "+e.message)}
+}
+function engProductUsage(id){
+  const uses=[];
+  if((D.engineering_bom_versions||[]).some(v=>v.product_id===id))uses.push("estrutura");
+  if((D.engineering_bom_items||[]).some(i=>i.component_product_id===id))uses.push("estrutura de outro produto");
+  if((D.engineering_routing_versions||[]).some(v=>v.product_id===id))uses.push("roteiro");
+  if((D.engineering_routing_operations||[]).some(o=>o.service_product_id===id))uses.push("operação de roteiro");
+  if((D.production_items||[]).some(i=>i.product_id===id))uses.push("item de LF no PCP");
+  return uses;
+}
+async function engProductDelete(id){
+  if(!isAdmin()||engSchemaMissing){toast("Somente o Administrador exclui produto.");return}
+  const p=engProductById(id);if(!p)return;
+  const uses=engProductUsage(id);
+  if(uses.length){
+    toast("Produto usado em "+uses.join(", ")+": não exclui. Mude o status para Obsoleto.");
+    return;
+  }
+  if(!confirm("Excluir o produto "+p.code+" — "+p.description+"? A exclusão fica na auditoria. O item de estoque ligado, se houver, não é apagado."))return;
+  const {error}=await sb.from("engineering_products").delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_engenharia_produto","engineering_products",id,
+    {codigo:p.code,descricao:p.description});
+  await loadAll();toast("Produto excluído.");
+}
+function engWhereUsedModal(productId){
+  const p=engProductById(productId);if(!p)return;
+  const rows=engWhereUsed(productId,D.engineering_bom_versions,
+    D.engineering_bom_items,engProducts());
+  openModal(`<h2>Onde é usado — ${esc(p.code)}</h2>
+  <p class="muted">${esc(p.description)}</p>
+  ${rows.length?`<table><thead><tr><th>Produto pai</th><th>Revisão</th><th>Status</th><th>Posição</th><th>Qtd por unidade</th><th>Perda</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td><b>${esc(r.parent_code)}</b> — ${esc(r.parent_description)}</td>
+    <td>${esc(r.revision)}</td><td>${engStatusBadge(r.status)}</td><td>${esc(r.position)}</td>
+    <td>${engQty(r.quantity_per)} ${esc(r.unit)}</td><td>${engQty(r.loss_pct)}%</td></tr>`).join("")}</tbody></table>`
+  :'<p class="muted">Este produto ainda não entra em nenhuma estrutura.</p>'}
+  <div class="modal-actions"><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
+}
+
+/* ----- revisões (estrutura e roteiro) ----- */
+function engVersionTableHtml(kind,productId,selectedId){
+  const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
+  if(!versions.length)return '<p class="muted">Nenhuma revisão ainda. Crie a primeira revisão em rascunho.</p>';
+  const pick=kind==="bom"?"engBomVersionId":"engRoutingVersionId";
+  return `<table><thead><tr><th>Revisão</th><th>Status</th><th>Vigência</th><th>Liberada em</th><th>Ações</th></tr></thead>
+  <tbody>${versions.map(v=>`<tr>
+    <td><b>${esc(v.revision)}</b>${v.id===selectedId?' <span class="badge ok">aberta</span>':""}</td>
+    <td>${engStatusBadge(v.status)}</td>
+    <td>${fmtD(v.valid_from)} → ${v.valid_to?fmtD(v.valid_to):"sem fim"}</td>
+    <td>${v.released_at?fmtDT(v.released_at):"-"}</td>
+    <td style="white-space:nowrap">
+      <button class="btn sec small" onclick="${pick}='${v.id}';render()">Abrir</button>
+      ${canWriteEng()&&v.status==="Rascunho"?`<button class="btn sec small" onclick="engVersionForm('${kind}','${productId}','${v.id}')">Editar revisão</button>
+      <button class="btn small" onclick="engVersionRelease('${kind}','${v.id}')">Liberar</button>`:""}
+      ${canWriteEng()&&v.status!=="Obsoleta"?`<button class="btn sec small" onclick="engVersionObsolete('${kind}','${v.id}')">Obsoletar</button>`:""}
+      ${isAdmin()&&!engSchemaMissing&&v.status==="Rascunho"?`<button class="btn danger small" onclick="engVersionDelete('${kind}','${v.id}')">Excluir rascunho</button>`:""}
+    </td></tr>`).join("")}</tbody></table>`;
+}
+function engNextRevision(versions){
+  let max=-1;
+  (versions||[]).forEach(v=>{
+    const m=String(v.revision||"").match(/(\d+)\s*$/);
+    if(m)max=Math.max(max,Number(m[1]));
+  });
+  return "R"+String(max+1).padStart(2,"0");
+}
+function engVersionForm(kind,productId,versionId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const product=engProductById(productId);if(!product)return;
+  const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
+  const v=versionId?versions.find(x=>x.id===versionId):null;
+  if(versionId&&(!v||v.status!=="Rascunho")){
+    toast("Revisão liberada/obsoleta não é editada. Crie uma nova revisão.");return;
+  }
+  const label=kind==="bom"?"estrutura":"roteiro";
+  openModal(`<h2>${v?"Editar":"Nova"} revisão de ${label} — ${esc(product.code)}</h2>
+  <form id="engVersionF"><div class="grid2">
+  ${field("Revisão","revision","text",v?v.revision:engNextRevision(versions),"required")}
+  ${field("Vigência a partir de","valid_from","date",v?v.valid_from||"":today())}
+  ${field("Vigência até (opcional)","valid_to","date",v?v.valid_to||"":"")}
+  </div>
+  ${!v&&versions.length?`<div class="field"><label style="font-weight:400">
+    <input type="checkbox" name="copy_items" checked style="width:auto">
+    Copiar ${kind==="bom"?"os itens":"as operações"} da revisão mais recente</label></div>`:""}
+  ${field("Observações","notes","textarea",v?v.notes||"":"")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar revisão</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>`);
+  $("engVersionF").onsubmit=e=>{
+    e.preventDefault();
+    engVersionSave(kind,productId,versionId,e.target);
+  };
+}
+async function engVersionSave(kind,productId,versionId,form){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const o=formData(form);
+  const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
+  const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
+  if(!o.revision){toast("Informe a revisão.");return}
+  if(versions.some(v=>v.id!==versionId&&engNormCode(v.revision)===engNormCode(o.revision))){
+    toast("Já existe a revisão "+o.revision+" para este produto.");return;
+  }
+  if(o.valid_from&&o.valid_to&&o.valid_to<o.valid_from){
+    toast("Vigência final antes da inicial.");return;
+  }
+  const obj={revision:o.revision,valid_from:o.valid_from||null,
+    valid_to:o.valid_to||null,notes:o.notes||null};
+  try{
+    let res;
+    if(versionId)res=await sb.from(table).update(obj).eq("id",versionId).select().single();
+    else res=await sb.from(table).insert({product_id:productId,...obj,
+      status:"Rascunho",created_by:currentUser.id}).select().single();
+    if(res.error)throw new Error(res.error.message);
+    const newVersion=res.data;
+    const copyEl=form.querySelector('input[name="copy_items"]');
+    if(!versionId&&copyEl&&copyEl.checked&&versions.length){
+      const source=versions.find(v=>v.id===(kind==="bom"?engBomVersionId:engRoutingVersionId))
+        ||engReleasedVersion(versions,productId)||versions[0];
+      if(kind==="bom"){
+        const rows=engBomItemsOf(source.id).map(i=>({
+          bom_version_id:newVersion.id,component_product_id:i.component_product_id,
+          position:i.position,quantity_per:i.quantity_per,unit:i.unit,
+          loss_pct:i.loss_pct,notes:i.notes}));
+        if(rows.length){
+          const ins=await sb.from("engineering_bom_items").insert(rows);
+          if(ins.error)throw new Error("copiar itens: "+ins.error.message);
+        }
+      }else{
+        const rows=engRoutingOpsOf(source.id).map(op=>({
+          routing_version_id:newVersion.id,sequence:op.sequence,
+          description:op.description,process_id:op.process_id,
+          work_center:op.work_center,partner_id:op.partner_id,
+          service_product_id:op.service_product_id,
+          setup_minutes:op.setup_minutes,minutes_per_unit:op.minutes_per_unit,
+          lead_time_days:op.lead_time_days,instructions:op.instructions}));
+        if(rows.length){
+          const ins=await sb.from("engineering_routing_operations").insert(rows);
+          if(ins.error)throw new Error("copiar operações: "+ins.error.message);
+        }
+      }
+    }
+    await audit(versionId?"editar_engenharia_revisao":"criar_engenharia_revisao",
+      table,newVersion.id,{produto:(engProductById(productId)||{}).code||"",
+        tipo:kind==="bom"?"estrutura":"roteiro",revisao:o.revision});
+    if(kind==="bom"){engBomProductId=productId;engBomVersionId=newVersion.id}
+    else{engRoutingProductId=productId;engRoutingVersionId=newVersion.id}
+    closeModal();await loadAll();toast("Revisão salva em rascunho.");
+  }catch(e){toast("Erro ao salvar revisão: "+e.message)}
+}
+async function engVersionRelease(kind,versionId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
+  const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
+  const v=versions.find(x=>x.id===versionId);
+  if(!v||v.status!=="Rascunho"){toast("Só revisão em rascunho é liberada.");return}
+  const product=engProductById(v.product_id);
+  if(product&&product.status==="Obsoleto"){
+    toast("Produto obsoleto não libera revisão nova.");return;
+  }
+  if(kind==="bom"){
+    const items=engBomItemsOf(versionId);
+    if(!items.length){toast("Estrutura vazia não é liberada. Adicione os itens.");return}
+    const notReleased=items.map(i=>engProductById(i.component_product_id))
+      .filter(p=>!p||p.status!=="Liberado");
+    if(notReleased.length){
+      toast("Liberação exige componentes liberados. Pendente: "
+        +notReleased.map(p=>p?p.code+" ("+p.status+")":"item sem produto").join(", ")+".");
+      return;
+    }
+    for(const i of items){
+      if(engWouldCycle(v.product_id,i.component_product_id,
+          D.engineering_bom_versions,D.engineering_bom_items)){
+        toast("Estrutura com ciclo envolvendo "
+          +((engProductById(i.component_product_id)||{}).code||"componente")
+          +": corrija antes de liberar.");
+        return;
+      }
+    }
+  }else{
+    const ops=engRoutingOpsOf(versionId);
+    if(!ops.length){toast("Roteiro vazio não é liberado. Adicione as operações.");return}
+    for(const op of ops){
+      if(!op.partner_id&&!String(op.work_center||"").trim()){
+        toast("Operação "+op.sequence+" sem centro de trabalho nem parceiro.");return;
+      }
+      if(op.partner_id){
+        const partner=partnerById(op.partner_id);
+        if(!partner||partner.active===false){
+          toast("Operação "+op.sequence+" com parceiro inativo/inexistente.");return;
+        }
+      }
+      if(op.service_product_id){
+        const svc=engProductById(op.service_product_id);
+        if(!svc||svc.product_type!=="Serviço"||svc.status!=="Liberado"){
+          toast("Operação "+op.sequence+" consome serviço não liberado.");return;
+        }
+      }
+    }
+  }
+  const others=versions.filter(x=>x.product_id===v.product_id
+    &&x.id!==v.id&&x.status==="Liberada");
+  for(const other of others){
+    if(engValidityOverlaps(v,other)
+        &&engDateKey(v.valid_from)&&engDateKey(other.valid_from)
+        &&engDateKey(v.valid_from)<engDateKey(other.valid_from)){
+      toast("Vigência anterior à revisão liberada "+other.revision
+        +". Ajuste a vigência ou obsoletar a revisão atual antes.");
+      return;
+    }
+  }
+  if(!confirm("Liberar a revisão "+v.revision+" de "
+      +(kind==="bom"?"estrutura":"roteiro")+" do produto "
+      +(product?product.code:"")+"? Depois de liberada, ela não é editada; alteração cria nova revisão."))return;
+  try{
+    for(const other of others){
+      if(engValidityOverlaps(v,other)){
+        const patch={status:"Obsoleta"};
+        if(engDateKey(v.valid_from)){
+          const dayBefore=engAddDays(v.valid_from,-1);
+          patch.valid_to=engDateKey(other.valid_from)
+            &&dayBefore<engDateKey(other.valid_from)
+            ?other.valid_from:dayBefore;
+        }
+        const up=await sb.from(table).update(patch).eq("id",other.id);
+        if(up.error)throw new Error("obsoletar revisão anterior: "+up.error.message);
+      }
+    }
+    const {error}=await sb.from(table).update({
+      status:"Liberada",released_by:currentUser.id,
+      released_at:new Date().toISOString()}).eq("id",versionId);
+    if(error)throw new Error(error.message);
+    await audit("liberar_engenharia_revisao",table,versionId,
+      {produto:product?product.code:"",tipo:kind==="bom"?"estrutura":"roteiro",
+       revisao:v.revision});
+    await loadAll();toast("Revisão "+v.revision+" liberada.");
+  }catch(e){toast("Erro ao liberar: "+e.message)}
+}
+async function engVersionObsolete(kind,versionId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
+  const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
+  const v=versions.find(x=>x.id===versionId);
+  if(!v||v.status==="Obsoleta")return;
+  if(!confirm("Obsoletar a revisão "+v.revision+"? Ela deixa de valer para explosão, LF nova e geração de etapas."))return;
+  const patch={status:"Obsoleta"};
+  if(v.status==="Liberada"&&!v.valid_to)patch.valid_to=today();
+  const {error}=await sb.from(table).update(patch).eq("id",versionId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("obsoletar_engenharia_revisao",table,versionId,
+    {produto:(engProductById(v.product_id)||{}).code||"",
+     tipo:kind==="bom"?"estrutura":"roteiro",revisao:v.revision});
+  await loadAll();toast("Revisão obsoletada.");
+}
+async function engVersionDelete(kind,versionId){
+  if(!isAdmin()||engSchemaMissing){toast("Somente o Administrador exclui rascunho.");return}
+  const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
+  const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
+  const v=versions.find(x=>x.id===versionId);
+  if(!v||v.status!=="Rascunho"){toast("Só rascunho é excluído.");return}
+  if(!confirm("Excluir o rascunho "+v.revision+" e seus "
+      +(kind==="bom"?"itens":"operações")+"?"))return;
+  const {error}=await sb.from(table).delete().eq("id",versionId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_engenharia_revisao",table,versionId,
+    {produto:(engProductById(v.product_id)||{}).code||"",
+     tipo:kind==="bom"?"estrutura":"roteiro",revisao:v.revision});
+  if(kind==="bom"&&engBomVersionId===versionId)engBomVersionId="";
+  if(kind==="roteiro"&&engRoutingVersionId===versionId)engRoutingVersionId="";
+  await loadAll();toast("Rascunho excluído.");
+}
+
+/* ----- Estrutura ----- */
+function engSelectedBomVersion(productId){
+  const versions=engBomVersionsOf(productId);
+  return versions.find(v=>v.id===engBomVersionId)
+    ||engReleasedVersion(D.engineering_bom_versions,productId)
+    ||versions[0]||null;
+}
+function engEstruturaHtml(){
+  const parents=engProducts().filter(p=>p.product_type!=="Serviço");
+  if(!engBomProductId&&parents.length)engBomProductId=parents[0].id;
+  const product=engProductById(engBomProductId);
+  const version=product?engSelectedBomVersion(product.id):null;
+  if(version)engBomVersionId=version.id;
+  let h=`<div class="panel"><h2>Estrutura — do que o produto é feito</h2>
+  <p class="muted">Itens somente do cadastro de Produtos, com revisão e vigência. Item fabricado dentro da estrutura pode ter a própria estrutura (multinível).</p>
+  <div class="toolbar">
+    <select onchange="engBomProductId=this.value;engBomVersionId='';engExplosion=null;render()">
+      ${engProductOptions(engBomProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
+    </select>
+    ${product&&canWriteEng()?`<button class="btn" onclick="engVersionForm('bom','${product.id}',null)">+ Nova revisão</button>`:""}
+    ${product?`<button class="btn sec" onclick="engWhereUsedModal('${product.id}')">Onde é usado</button>`:""}
+  </div>`;
+  if(!product){
+    h+='<p class="muted">Cadastre um produto na área Produtos para montar a estrutura.</p></div>';
+    return h;
+  }
+  h+=engVersionTableHtml("bom",product.id,version?version.id:"");
+  if(!version){
+    h+='<p class="muted">Crie a primeira revisão para adicionar os itens.</p></div>';
+    return h;
+  }
+  const items=engBomItemsOf(version.id);
+  const draft=version.status==="Rascunho";
+  h+=`<h3 style="margin-top:16px">Itens da revisão ${esc(version.revision)} ${engStatusBadge(version.status)}</h3>`;
+  if(draft&&canWriteEng())
+    h+=`<div class="toolbar"><button class="btn" onclick="engBomItemForm('${version.id}',null)">+ Adicionar item</button></div>`;
+  else if(!draft)
+    h+=`<p class="muted">Revisão ${esc(version.status.toLowerCase())} não é editada. Para alterar, crie uma nova revisão.</p>`;
+  h+=items.length?`<table><thead><tr><th>Posição</th><th>Código / desenho</th><th>Descrição</th><th>Tipo</th><th>Qtd por unidade</th><th>Unidade</th><th>Perda</th><th>Status</th><th>Ações</th></tr></thead>
+  <tbody>${items.map(i=>{
+    const c=engProductById(i.component_product_id)||{};
+    return `<tr><td>${esc(i.position)}</td><td><b>${esc(c.code||"-")}</b></td>
+    <td><b>${esc(c.description||"Produto não encontrado")}</b>${i.notes?`<br><span class="muted">${esc(i.notes)}</span>`:""}</td>
+    <td>${esc(c.product_type||"-")}</td><td>${engQty(i.quantity_per)}</td>
+    <td>${esc(i.unit||c.unit||"un")}${engNormCode(i.unit)!==engNormCode(c.unit||"un")?' <span class="badge low">unidade diferente</span>':""}</td>
+    <td>${engQty(i.loss_pct)}%</td><td>${engStatusBadge(c.status)}</td>
+    <td style="white-space:nowrap">${draft&&canWriteEng()?`<button class="btn sec small" onclick="engBomItemForm('${version.id}','${i.id}')">Editar</button>
+      <button class="btn danger small" onclick="engBomItemDelete('${i.id}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</tbody></table>`
+  :'<p class="muted">Nenhum item nesta revisão ainda.</p>';
+  h+=`<h3 style="margin-top:16px">Árvore da estrutura</h3>${engBomTreeHtml(product.id,version.id)}`;
+  h+=engExplosionHtml(product,version);
+  h+="</div>";
+  return h;
+}
+function engBomTreeHtml(productId,versionId){
+  const renderLevel=(parentId,forcedVersionId,level,path)=>{
+    const version=forcedVersionId
+      ?(D.engineering_bom_versions||[]).find(v=>v.id===forcedVersionId)
+      :engReleasedVersion(D.engineering_bom_versions,parentId);
+    if(!version)return "";
+    const items=engBomItemsOf(version.id);
+    if(!items.length)return "";
+    return `<ul style="margin:4px 0 4px ${level?18:0}px;padding-left:16px">`
+      +items.map(i=>{
+        const c=engProductById(i.component_product_id)||{};
+        const child=path.includes(i.component_product_id)?""
+          :renderLevel(i.component_product_id,null,level+1,[...path,i.component_product_id]);
+        return `<li><b>${esc(c.code||"-")}</b> — ${esc(c.description||"")}
+          · ${engQty(i.quantity_per)} ${esc(i.unit||c.unit||"un")} por unidade
+          ${num(i.loss_pct)?"· perda "+engQty(i.loss_pct)+"%":""}
+          ${child}</li>`;
+      }).join("")+"</ul>";
+  };
+  const tree=renderLevel(productId,versionId,0,[productId]);
+  return tree||'<p class="muted">Sem itens para mostrar na árvore.</p>';
+}
+function engBomItemForm(versionId,itemId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const version=(D.engineering_bom_versions||[]).find(v=>v.id===versionId);
+  if(!version||version.status!=="Rascunho"){
+    toast("Revisão liberada/obsoleta não é editada. Crie uma nova revisão.");return;
+  }
+  const item=itemId?(D.engineering_bom_items||[]).find(i=>i.id===itemId):null;
+  const items=engBomItemsOf(versionId);
+  const nextPos=items.length?Math.max(...items.map(i=>num(i.position)||0))+1:1;
+  openModal(`<h2>${item?"Editar":"Adicionar"} item da estrutura</h2>
+  <form id="engBomItemF"><div class="grid2">
+  <div class="field"><label>Produto componente</label>
+    <select name="component_product_id" required>
+      ${engProductOptions(item?item.component_product_id:"",
+        p=>p.id!==version.product_id&&p.product_type!=="Serviço"&&p.status!=="Obsoleto",
+        "Selecione do cadastro de Produtos...")}
+    </select></div>
+  ${field("Posição","position","number",item?item.position:nextPos,'min="1" step="1" required')}
+  ${field("Quantidade por unidade do pai","quantity_per","text",
+    item?String(item.quantity_per).replace(".",","):"",'inputmode="decimal" required')}
+  ${field("Unidade","unit","text",item?item.unit||"un":"un","required")}
+  ${field("Percentual de perda (%)","loss_pct","text",
+    item?String(item.loss_pct??0).replace(".",","):"0",'inputmode="decimal"')}
+  </div>
+  ${field("Observações","notes","textarea",item?item.notes||"":"")}
+  <p class="muted">Componente obsoleto não entra em estrutura nova. Unidade diferente da do produto gera aviso e o saldo não é abatido na explosão até a conversão de unidades.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar item</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>`);
+  $("engBomItemF").onsubmit=e=>{
+    e.preventDefault();engBomItemSave(versionId,itemId,e.target);
+  };
+}
+async function engBomItemSave(versionId,itemId,form){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const version=(D.engineering_bom_versions||[]).find(v=>v.id===versionId);
+  if(!version||version.status!=="Rascunho"){
+    toast("Revisão liberada/obsoleta não é editada.");return;
+  }
+  const o=formData(form);
+  const component=engProductById(o.component_product_id);
+  if(!component){toast("Selecione um produto do cadastro.");return}
+  if(component.status==="Obsoleto"){
+    toast("Produto obsoleto não entra em estrutura nova.");return;
+  }
+  if(component.product_type==="Serviço"){
+    toast("Serviço entra no Roteiro, não na Estrutura.");return;
+  }
+  const position=Number(o.position),quantity=parseBRNumber(o.quantity_per),
+    loss=o.loss_pct===""?0:parseBRNumber(o.loss_pct);
+  if(!Number.isInteger(position)||position<=0){toast("Posição inválida.");return}
+  if(quantity==null||quantity<=0){toast("Quantidade por unidade deve ser maior que zero.");return}
+  if(loss==null||loss<0||loss>100){toast("Perda deve ficar entre 0% e 100%.");return}
+  const items=engBomItemsOf(versionId);
+  if(items.some(i=>i.id!==itemId&&num(i.position)===position)){
+    toast("Posição "+position+" já usada nesta revisão.");return;
+  }
+  if(engWouldCycle(version.product_id,component.id,
+      D.engineering_bom_versions,D.engineering_bom_items)){
+    toast("Isso criaria ciclo na estrutura: "+component.code
+      +" já usa, direta ou indiretamente, o produto pai.");return;
+  }
+  const obj={bom_version_id:versionId,component_product_id:component.id,
+    position,quantity_per:quantity,unit:o.unit||component.unit||"un",
+    loss_pct:loss,notes:o.notes||null};
+  let res;
+  if(itemId)res=await sb.from("engineering_bom_items").update(obj)
+    .eq("id",itemId).select().single();
+  else res=await sb.from("engineering_bom_items").insert(obj).select().single();
+  if(res.error){toast("Erro: "+res.error.message);return}
+  await audit(itemId?"editar_engenharia_estrutura":"criar_engenharia_estrutura",
+    "engineering_bom_items",res.data.id,
+    {produto:(engProductById(version.product_id)||{}).code||"",
+     revisao:version.revision,componente:component.code,
+     quantidade_por_unidade:quantity,perda_pct:loss});
+  closeModal();await loadAll();toast("Item da estrutura salvo.");
+}
+async function engBomItemDelete(itemId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const item=(D.engineering_bom_items||[]).find(i=>i.id===itemId);
+  const version=item&&(D.engineering_bom_versions||[])
+    .find(v=>v.id===item.bom_version_id);
+  if(!item||!version||version.status!=="Rascunho"){
+    toast("Só item de revisão em rascunho é excluído.");return;
+  }
+  const component=engProductById(item.component_product_id)||{};
+  if(!confirm("Excluir "+(component.code||"o item")+" da estrutura em rascunho?"))return;
+  const {error}=await sb.from("engineering_bom_items").delete().eq("id",itemId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_engenharia_estrutura","engineering_bom_items",itemId,
+    {produto:(engProductById(version.product_id)||{}).code||"",
+     revisao:version.revision,componente:component.code||""});
+  await loadAll();toast("Item excluído da estrutura.");
+}
+
+/* ----- explosão da estrutura ----- */
+function engExplosionHtml(product,version){
+  const released=version.status==="Liberada";
+  let h=`<h3 style="margin-top:18px">Explosão da estrutura</h3>
+  <p class="muted">Necessidade multinível com perda, saldo do Almoxarifado e faltante.
+  ${released?"A geração pede conferência e confirmação e não reserva nem baixa saldo."
+    :"Explosão de rascunho é só prévia: libere a revisão para gerar separação, compra ou LF."}</p>
+  ${!canAccessModule("estoque")&&!canAccessModule("pcp")
+    ?'<div class="alert">Sem Almoxarifado/PCP liberado, o saldo não é carregado neste aparelho e a explosão pode mostrar faltante maior. Peça a liberação ou confira com quem tem o Almoxarifado.</div>':""}
+  <div class="toolbar">
+    <label class="muted">Quantidade a fabricar
+      <input id="engExpQty" inputmode="decimal" value="${engExplosion&&engExplosion.product_id===product.id?esc(String(engExplosion.qty).replace(".",",")):"1"}" style="width:120px"></label>
+    <button class="btn sec" onclick="engExplosionCalc('${product.id}','${version.id}')">Calcular explosão</button>
+  </div>`;
+  if(!engExplosion||engExplosion.product_id!==product.id
+      ||engExplosion.version_id!==version.id)return h;
+  const rows=engExplosion.rows;
+  if(!rows.length)return h+'<p class="muted">Nenhuma necessidade calculada.</p>';
+  h+=`<table><thead><tr><th>Nível</th><th>Código / desenho</th><th>Descrição</th><th>Necessidade</th><th>Saldo</th><th>Usa do saldo</th><th>Faltante / fabricar</th><th>Situação</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${r.level}</td><td><b>${esc(r.code)}</b></td>
+    <td><b>${esc(r.description)}</b><br><span class="muted">${esc(r.product_type)}${r.has_bom?" · tem estrutura própria":""}${r.unit_mismatch?" · unidade diferente do produto":""}</span></td>
+    <td>${engQty(r.gross)} ${esc(r.unit)}</td><td>${engQty(r.stock)}</td>
+    <td>${engQty(r.stock_used)}</td>
+    <td><b>${engQty(r.has_bom?r.net:r.missing)} ${esc(r.unit)}</b></td>
+    <td>${r.has_bom?(r.net>0?'<span class="badge low">fabricar</span>':'<span class="badge ok">saldo cobre</span>')
+      :r.missing>0?'<span class="badge out">em falta</span>':'<span class="badge ok">disponível</span>'}</td></tr>`).join("")}
+  </tbody></table>`;
+  if(released&&canWriteEng()){
+    h+=`<div class="grid3" style="margin-top:12px">
+      ${field("Centro de custo / obra","engExpCostCenter","text","","")}
+      ${field("Cliente","engExpClient","text","","")}
+      ${field("Local da obra / service","engExpService","text","","")}
+      ${field("Data necessária","engExpNeeded","date","","")}
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0">
+      <label style="font-weight:400"><input type="checkbox" id="engExpSep" checked style="width:auto"> Gerar lista de separação</label>
+      <label style="font-weight:400"><input type="checkbox" id="engExpBuy" checked style="width:auto"> Gerar compra sugerida dos faltantes</label>
+      <label style="font-weight:400"><input type="checkbox" id="engExpLF" checked style="width:auto"> Gerar itens de LF no PCP</label>
+    </div>
+    <button class="btn" onclick="engExplosionGenerateAsk()">Conferir e gerar selecionados</button>
+    <p class="muted">Separação nasce pendente, compra nasce como relatório sugerido e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
+  }
+  return h;
+}
+function engExplosionCalc(productId,versionId){
+  const qty=parseBRNumber($("engExpQty")?$("engExpQty").value:"");
+  if(qty==null||qty<=0){toast("Informe a quantidade a fabricar.");return}
+  const result=engExplode(productId,qty,{
+    products:engProducts(),bomVersions:D.engineering_bom_versions,
+    bomItems:D.engineering_bom_items,materials:D.materials},versionId);
+  engExplosion={product_id:productId,version_id:versionId,qty,rows:result.rows};
+  render();
+}
+function engExplosionGenerateAsk(){
+  if(!canWriteEng()||!engExplosion)return;
+  const version=(D.engineering_bom_versions||[])
+    .find(v=>v.id===engExplosion.version_id);
+  if(!version||version.status!=="Liberada"){
+    toast("Libere a revisão da estrutura antes de gerar.");return;
+  }
+  const meta={
+    cost_center:$("engExpCostCenter").value.trim(),
+    client:$("engExpClient").value.trim(),
+    service_name:$("engExpService").value.trim(),
+    needed_date:$("engExpNeeded").value||null,
+    separation:$("engExpSep").checked,
+    purchase:$("engExpBuy").checked,
+    lf:$("engExpLF").checked
+  };
+  if(!meta.separation&&!meta.purchase&&!meta.lf){
+    toast("Marque pelo menos uma geração.");return;
+  }
+  const rows=engExplosion.rows;
+  const sepRows=rows.filter(r=>r.stock_used>0||!r.has_bom);
+  const buyRows=rows.filter(r=>r.missing>0&&r.acquisition!=="F");
+  const product=engProductById(engExplosion.product_id);
+  const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
+    ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
+  engExplosionPending={meta};
+  openModal(`<h2>Conferir geração da explosão</h2>
+  <p>Produto <b>${esc(product?product.code:"")}</b> · quantidade a fabricar <b>${engQty(engExplosion.qty)}</b>
+  · revisão ${esc(version.revision)}${meta.cost_center?" · centro de custo <b>"+esc(meta.cost_center)+"</b>":""}.</p>
+  <ul>
+    ${meta.separation?`<li><b>Lista de separação</b> pendente com ${sepRows.length} item(ns), sem baixar saldo.</li>`:""}
+    ${meta.purchase?`<li><b>Compra sugerida</b> com ${buyRows.length} faltante(s), sem preços.</li>`:""}
+    ${meta.lf?`<li><b>LF no PCP</b> com o produto e ${lfRows.length} item(ns) de fabricação, com etapas do roteiro liberado quando houver.</li>`:""}
+  </ul>
+  <p class="muted">Confira a tabela da explosão antes de confirmar. Nenhuma reserva ou baixa de estoque é feita agora.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" onclick="engExplosionGenerateConfirm()">Confirmar e gerar</button>
+    <button class="btn sec" onclick="closeModal()">Voltar e conferir</button>
+  </div>`);
+}
+async function engExplosionGenerateConfirm(){
+  if(!canWriteEng()||!engExplosion||!engExplosionPending)return;
+  const {meta}=engExplosionPending;
+  const product=engProductById(engExplosion.product_id);
+  const version=(D.engineering_bom_versions||[])
+    .find(v=>v.id===engExplosion.version_id);
+  if(!product||!version||version.status!=="Liberada"){
+    toast("Estrutura liberada não encontrada.");return;
+  }
+  const rows=engExplosion.rows;
+  const done=[];
+  try{
+    if(meta.separation){
+      const sepRows=rows.filter(r=>r.stock_used>0||!r.has_bom);
+      if(sepRows.length){
+        const {data:sep,error}=await sb.from("material_separations").insert({
+          cost_center:meta.cost_center||null,client:meta.client||null,
+          service_name:meta.service_name||null,
+          responsible:formatPersonName(profile.name)||currentUser.email,
+          needed_date:meta.needed_date,status:"Pendente",
+          source_file_name:"Engenharia — explosão "+product.code,
+          notes:"Explosão da estrutura "+product.code+" revisão "
+            +version.revision+" · quantidade a fabricar "+engQty(engExplosion.qty)
+            +". Sem reserva/baixa de saldo.",
+          created_by:currentUser.id}).select().single();
+        if(error)throw new Error("separação: "+error.message);
+        const itemRows=sepRows.map(r=>({
+          separation_id:sep.id,material_id:r.material_id,
+          item_code:r.code,description:r.description,
+          quantity_requested:r.gross,quantity_available:r.stock,
+          quantity_missing:r.has_bom?0:r.missing,unit:r.unit,
+          status:r.has_bom||r.missing<=0?"Disponível"
+            :(r.stock>0?"Parcial":"Em falta"),
+          notes:"Engenharia · nível "+r.level+" · desenho "+r.code}));
+        const ins=await sb.from("separation_items").insert(itemRows);
+        if(ins.error)throw new Error("itens da separação: "+ins.error.message);
+        done.push("separação com "+sepRows.length+" item(ns)");
+      }
+    }
+    if(meta.purchase){
+      const buyRows=rows.filter(r=>r.missing>0&&r.acquisition!=="F");
+      if(buyRows.length){
+        const ref="ENG-"+product.code+"-"+Date.now().toString(36).toUpperCase();
+        const res=await ensurePurchaseRequest({
+          cost_center:meta.cost_center,client:meta.client,
+          equipment:product.description,detail:"Explosão da estrutura revisão "+version.revision,
+          source:"Engenharia",needed_date:meta.needed_date,source_reference:ref},
+          buyRows.map(r=>({item_code:r.code,description:r.description,
+            drawing_number:r.code,quantity_needed:r.gross,
+            quantity_in_stock:r.stock,quantity_to_buy:r.missing,unit:r.unit,
+            acquisition:r.acquisition==="I"?"Importação":"Compra",
+            notes:"Engenharia · faltante da explosão de "+product.code
+              +" revisão "+version.revision})));
+        done.push("compra sugerida "+ocCodeOf(res.request)
+          +" com "+buyRows.length+" faltante(s)");
+      }
+    }
+    if(meta.lf){
+      const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
+        ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
+      const payload={reference:meta.cost_center||null,
+        cost_center:meta.cost_center||null,sub_number:null,
+        client:meta.client||null,equipment:product.description,
+        detail:"Engenharia · estrutura revisão "+version.revision,
+        drawing_number:product.code,order_date:today(),
+        delivery_date:meta.needed_date,
+        total_weight:product.weight_kg==null?null
+          :Math.round(product.weight_kg*engExplosion.qty*1000)/1000,
+        source_file_name:"Engenharia — explosão "+product.code,
+        status:"Planejada",
+        notes:"LF gerada da explosão da estrutura "+product.code
+          +" revisão "+version.revision+".",
+        created_by:currentUser.id};
+      const {data:order,error}=await insertProductionOrder(payload);
+      if(error)throw new Error("ordem do PCP: "+error.message);
+      const itemDefs=[{product,qty:engExplosion.qty,bomVersionId:version.id},
+        ...lfRows.map(r=>({product:engProductById(r.product_id),qty:r.net,
+          bomVersionId:(engReleasedVersion(D.engineering_bom_versions,r.product_id)||{}).id||null}))];
+      const itemRows=itemDefs.filter(x=>x.product).map((x,idx)=>({
+        order_id:order.id,item_code:String(idx+1).padStart(2,"0"),
+        quantity:x.qty,unit:x.product.unit||"un",
+        description:x.product.description,drawing_number:x.product.code,
+        weight:x.product.weight_kg==null?null
+          :Math.round(x.product.weight_kg*x.qty*1000)/1000,
+        acquisition:"F",packaging:x.product.packaging||null,supplier:null,
+        status:"Pendente",notes:"Produto de Engenharia "+x.product.code,
+        product_id:x.product.id,bom_version_id:x.bomVersionId,
+        routing_version_id:(engReleasedVersion(
+          D.engineering_routing_versions,x.product.id)||{}).id||null}));
+      const {data:items,error:itemError}=await sb.from("production_items")
+        .insert(itemRows).select();
+      if(itemError)throw new Error("itens da LF: "+itemError.message);
+      let stepCount=0;
+      for(const item of items||[])
+        stepCount+=await engInsertRoutingSteps(order,item,true);
+      if(!stepCount){
+        const steps=PCP_STEPS.map((s,idx)=>({order_id:order.id,step_name:s,
+          sequence:idx+1,status:"Pendente",quantity_done:0}));
+        const stepIns=await sb.from("production_steps").insert(steps);
+        if(stepIns.error)throw new Error("etapas do PCP: "+stepIns.error.message);
+        stepCount=steps.length;
+      }
+      done.push("LF no PCP com "+itemRows.length+" item(ns) e "
+        +stepCount+" etapa(s)");
+    }
+    await audit("explodir_engenharia_estrutura","engineering_bom_versions",
+      version.id,{produto:product.code,revisao:version.revision,
+        quantidade:engExplosion.qty,centro_custo:meta.cost_center||null,
+        gerado:done});
+    engExplosionPending=null;
+    closeModal();await loadAll();
+    toast(done.length?"Gerado: "+done.join(" · ")+"."
+      :"Nada para gerar com os itens marcados.");
+  }catch(e){
+    closeModal();await loadAll();
+    toast("Erro na geração: "+e.message
+      +(done.length?" Já gerado antes do erro: "+done.join(" · ")+".":""));
+  }
+}
+
+/* ----- Roteiro ----- */
+function engSelectedRoutingVersion(productId){
+  const versions=engRoutingVersionsOf(productId);
+  return versions.find(v=>v.id===engRoutingVersionId)
+    ||engReleasedVersion(D.engineering_routing_versions,productId)
+    ||versions[0]||null;
+}
+function engRoteiroHtml(){
+  const parents=engProducts().filter(p=>p.product_type!=="Serviço");
+  if(!engRoutingProductId&&parents.length)engRoutingProductId=parents[0].id;
+  const product=engProductById(engRoutingProductId);
+  const version=product?engSelectedRoutingVersion(product.id):null;
+  if(version)engRoutingVersionId=version.id;
+  let h=`<div class="panel"><h2>Roteiro — como o produto é feito</h2>
+  <p class="muted">Operações em sequência, com processo, centro de trabalho ou parceiro terceirizado, serviço cadastrado, tempos e instruções. O roteiro liberado gera as etapas do PCP do item de LF ligado ao produto.</p>
+  <div class="toolbar">
+    <select onchange="engRoutingProductId=this.value;engRoutingVersionId='';render()">
+      ${engProductOptions(engRoutingProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
+    </select>
+    ${product&&canWriteEng()?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
+  </div>`;
+  if(!product){
+    h+='<p class="muted">Cadastre um produto na área Produtos para montar o roteiro.</p></div>';
+    return h+engProcessesHtml();
+  }
+  h+=engVersionTableHtml("roteiro",product.id,version?version.id:"");
+  if(!version){
+    h+='<p class="muted">Crie a primeira revisão para adicionar as operações.</p></div>';
+    return h+engProcessesHtml();
+  }
+  const ops=engRoutingOpsOf(version.id);
+  const draft=version.status==="Rascunho";
+  h+=`<h3 style="margin-top:16px">Operações da revisão ${esc(version.revision)} ${engStatusBadge(version.status)}</h3>`;
+  if(draft&&canWriteEng())
+    h+=`<div class="toolbar"><button class="btn" onclick="engRoutingOpForm('${version.id}',null)">+ Adicionar operação</button></div>`;
+  else if(!draft)
+    h+=`<p class="muted">Revisão ${esc(version.status.toLowerCase())} não é editada. Para alterar, crie uma nova revisão. No detalhe da LF no PCP, o botão <b>Gerar etapas do roteiro</b> cria as etapas que ainda faltam, sem duplicar.</p>`;
+  h+=ops.length?`<table><thead><tr><th>Ordem</th><th>Operação</th><th>Processo</th><th>Centro / parceiro</th><th>Serviço</th><th>Setup (min)</th><th>Tempo/peça (min)</th><th>Lead time (dias)</th><th>Ações</th></tr></thead>
+  <tbody>${ops.map((op,idx)=>{
+    const process=engProcessById(op.process_id);
+    const partner=op.partner_id?partnerById(op.partner_id):null;
+    const svc=op.service_product_id?engProductById(op.service_product_id):null;
+    return `<tr><td>${esc(op.sequence)}</td>
+    <td><b>${esc(op.description)}</b>${op.instructions?`<br><span class="muted">${esc(op.instructions)}</span>`:""}</td>
+    <td>${esc(process?process.name:"-")}</td>
+    <td>${partner?`<b>${esc(partnerDisplayName(partner))}</b><br><span class="muted">terceirizado</span>`
+      :esc(op.work_center||"-")}</td>
+    <td>${svc?esc(svc.code+" — "+svc.description):"-"}</td>
+    <td>${engQty(op.setup_minutes)}</td><td>${engQty(op.minutes_per_unit)}</td>
+    <td>${engQty(op.lead_time_days)}</td>
+    <td style="white-space:nowrap">${draft&&canWriteEng()?`
+      <button class="btn sec small" onclick="engRoutingOpMove('${op.id}',-1)" ${idx===0?"disabled":""}>Subir</button>
+      <button class="btn sec small" onclick="engRoutingOpMove('${op.id}',1)" ${idx===ops.length-1?"disabled":""}>Descer</button>
+      <button class="btn sec small" onclick="engRoutingOpForm('${version.id}','${op.id}')">Editar</button>
+      <button class="btn danger small" onclick="engRoutingOpDelete('${op.id}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</tbody></table>`
+  :'<p class="muted">Nenhuma operação nesta revisão ainda.</p>';
+  h+="</div>";
+  return h+engProcessesHtml();
+}
+function engProcessesHtml(){
+  const list=(D.engineering_processes||[]).slice()
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  return `<div class="panel"><h2>Processos</h2>
+  <p class="muted">Catálogo usado no roteiro. Nasce com Usinagem, Corte e Dobra e Pintura e Jateamento; novos processos entram aqui sem mexer em código.</p>
+  ${canWriteEng()?`<div class="toolbar"><button class="btn" onclick="engProcessForm(null)">+ Novo processo</button></div>`:""}
+  ${list.length?`<table><thead><tr><th>Processo</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td>
+    <td>${p.active===false?'<span class="badge out">Inativo</span>':'<span class="badge ok">Ativo</span>'}</td>
+    <td style="white-space:nowrap">${canWriteEng()?`<button class="btn sec small" onclick="engProcessForm('${p.id}')">Editar</button>
+      <button class="btn sec small" onclick="engProcessToggle('${p.id}')">${p.active===false?"Reativar":"Inativar"}</button>`:""}
+      ${isAdmin()&&!engSchemaMissing?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`).join("")}
+  </tbody></table>`:'<p class="muted">Nenhum processo cadastrado.</p>'}
+  </div>`;
+}
+function engProcessForm(id){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const p=id?engProcessById(id):null;
+  openModal(`<h2>${p?"Editar":"Novo"} processo</h2>
+  <form id="engProcessF">
+  ${field("Nome do processo","name","text",p?p.name:"","required")}
+  <div class="field"><label style="font-weight:400">
+    <input type="checkbox" name="active" ${!p||p.active!==false?"checked":""} style="width:auto"> Processo ativo</label></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar processo</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>`);
+  $("engProcessF").onsubmit=async e=>{
+    e.preventDefault();
+    const o=formData(e.target);
+    if(!o.name){toast("Informe o nome do processo.");return}
+    const dup=(D.engineering_processes||[])
+      .find(x=>x.id!==id&&engNormCode(x.name)===engNormCode(o.name));
+    if(dup){toast("Processo já cadastrado: "+dup.name+".");return}
+    const obj={name:o.name,active:!!e.target.querySelector('input[name="active"]').checked};
+    let res;
+    if(id)res=await sb.from("engineering_processes").update(obj).eq("id",id).select().single();
+    else res=await sb.from("engineering_processes")
+      .insert({...obj,created_by:currentUser.id}).select().single();
+    if(res.error){toast("Erro: "+res.error.message);return}
+    await audit(id?"editar_engenharia_processo":"criar_engenharia_processo",
+      "engineering_processes",res.data.id,{processo:o.name,ativo:obj.active});
+    closeModal();await loadAll();toast("Processo salvo.");
+  };
+}
+async function engProcessToggle(id){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const p=engProcessById(id);if(!p)return;
+  const {error}=await sb.from("engineering_processes")
+    .update({active:p.active===false}).eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("editar_engenharia_processo","engineering_processes",id,
+    {processo:p.name,ativo:p.active===false});
+  await loadAll();toast(p.active===false?"Processo reativado.":"Processo inativado.");
+}
+async function engProcessDelete(id){
+  if(!isAdmin()||engSchemaMissing){toast("Somente o Administrador exclui processo.");return}
+  const p=engProcessById(id);if(!p)return;
+  if((D.engineering_routing_operations||[]).some(o=>o.process_id===id)){
+    toast("Processo usado em roteiro: inative em vez de excluir.");return;
+  }
+  if(!confirm("Excluir o processo "+p.name+"?"))return;
+  const {error}=await sb.from("engineering_processes").delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_engenharia_processo","engineering_processes",id,
+    {processo:p.name});
+  await loadAll();toast("Processo excluído.");
+}
+function engRoutingOpForm(versionId,opId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const version=(D.engineering_routing_versions||[]).find(v=>v.id===versionId);
+  if(!version||version.status!=="Rascunho"){
+    toast("Revisão liberada/obsoleta não é editada. Crie uma nova revisão.");return;
+  }
+  const op=opId?(D.engineering_routing_operations||[]).find(o=>o.id===opId):null;
+  const ops=engRoutingOpsOf(versionId);
+  const nextSeq=ops.length?Math.max(...ops.map(o=>num(o.sequence)||0))+1:1;
+  const processes=(D.engineering_processes||[])
+    .filter(p=>p.active!==false||(op&&p.id===op.process_id))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const partners=(D.outsourcing_partners||[])
+    .filter(p=>(p.active!==false||(op&&p.id===op.partner_id))
+      &&p.service_type!=="Embalagens")
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  openModal(`<h2>${op?"Editar":"Adicionar"} operação do roteiro</h2>
+  <form id="engRoutingOpF"><div class="grid2">
+  ${field("Ordem","sequence","number",op?op.sequence:nextSeq,'min="1" step="1" required')}
+  ${field("Descrição da operação","description","text",op?op.description:"","required")}
+  <div class="field"><label>Processo</label><select name="process_id">
+    <option value="">— sem processo —</option>
+    ${processes.map(p=>`<option value="${p.id}" ${op&&op.process_id===p.id?"selected":""}>${esc(p.name)}${p.active===false?" (inativo)":""}</option>`).join("")}
+  </select></div>
+  ${field("Centro de trabalho (interno)","work_center","text",op?op.work_center||"":"",'placeholder="Ex.: Torno CNC 1"')}
+  <div class="field"><label>Parceiro terceirizado</label><select name="partner_id">
+    <option value="">Interno / sem parceiro</option>
+    ${partners.map(p=>`<option value="${p.id}" ${op&&op.partner_id===p.id?"selected":""}>${esc(partnerDisplayName(p))} · ${esc(p.service_type||"Outro")}${p.active===false?" (inativo)":""}</option>`).join("")}
+  </select></div>
+  <div class="field"><label>Serviço cadastrado consumido</label><select name="service_product_id">
+    ${engProductOptions(op?op.service_product_id:"",
+      p=>p.product_type==="Serviço"&&p.status!=="Obsoleto","Nenhum serviço")}
+  </select></div>
+  ${field("Tempo de preparação — setup (min)","setup_minutes","text",
+    op?String(op.setup_minutes??0).replace(".",","):"0",'inputmode="decimal"')}
+  ${field("Tempo por peça (min)","minutes_per_unit","text",
+    op?String(op.minutes_per_unit??0).replace(".",","):"0",'inputmode="decimal"')}
+  ${field("Lead time do terceirizado (dias)","lead_time_days","text",
+    op?String(op.lead_time_days??0).replace(".",","):"0",'inputmode="decimal"')}
+  </div>
+  ${field("Instruções","instructions","textarea",op?op.instructions||"":"")}
+  <p class="muted">Informe centro de trabalho interno ou parceiro terceirizado. A previsão de retorno da etapa do PCP nasce do lead time.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar operação</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>`);
+  $("engRoutingOpF").onsubmit=e=>{
+    e.preventDefault();engRoutingOpSave(versionId,opId,e.target);
+  };
+}
+async function engRoutingOpSave(versionId,opId,form){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const version=(D.engineering_routing_versions||[]).find(v=>v.id===versionId);
+  if(!version||version.status!=="Rascunho"){
+    toast("Revisão liberada/obsoleta não é editada.");return;
+  }
+  const o=formData(form);
+  const sequence=Number(o.sequence);
+  const setup=o.setup_minutes===""?0:parseBRNumber(o.setup_minutes);
+  const perUnit=o.minutes_per_unit===""?0:parseBRNumber(o.minutes_per_unit);
+  const lead=o.lead_time_days===""?0:parseBRNumber(o.lead_time_days);
+  if(!o.description){toast("Informe a descrição da operação.");return}
+  if(!Number.isInteger(sequence)||sequence<=0){toast("Ordem inválida.");return}
+  if(engRoutingOpsOf(versionId).some(x=>x.id!==opId&&num(x.sequence)===sequence)){
+    toast("Ordem "+sequence+" já usada nesta revisão.");return;
+  }
+  if([setup,perUnit,lead].some(v=>v==null||v<0)){
+    toast("Tempos e lead time não podem ser negativos.");return;
+  }
+  if(!o.partner_id&&!o.work_center){
+    toast("Informe o centro de trabalho ou o parceiro terceirizado.");return;
+  }
+  if(o.service_product_id){
+    const svc=engProductById(o.service_product_id);
+    if(!svc||svc.product_type!=="Serviço"){
+      toast("Serviço consumido precisa ser produto do tipo Serviço.");return;
+    }
+  }
+  const obj={routing_version_id:versionId,sequence,description:o.description,
+    process_id:o.process_id||null,work_center:o.work_center||null,
+    partner_id:o.partner_id||null,
+    service_product_id:o.service_product_id||null,
+    setup_minutes:setup,minutes_per_unit:perUnit,lead_time_days:lead,
+    instructions:o.instructions||null};
+  let res;
+  if(opId)res=await sb.from("engineering_routing_operations").update(obj)
+    .eq("id",opId).select().single();
+  else res=await sb.from("engineering_routing_operations").insert(obj)
+    .select().single();
+  if(res.error){toast("Erro: "+res.error.message);return}
+  await audit(opId?"editar_engenharia_roteiro":"criar_engenharia_roteiro",
+    "engineering_routing_operations",res.data.id,
+    {produto:(engProductById(version.product_id)||{}).code||"",
+     revisao:version.revision,ordem:sequence,operacao:o.description,
+     processo:(engProcessById(o.process_id)||{}).name||"",
+     parceiro:o.partner_id?(partnerById(o.partner_id)||{}).name||"":""});
+  closeModal();await loadAll();toast("Operação salva.");
+}
+async function engRoutingOpDelete(opId){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const op=(D.engineering_routing_operations||[]).find(o=>o.id===opId);
+  const version=op&&(D.engineering_routing_versions||[])
+    .find(v=>v.id===op.routing_version_id);
+  if(!op||!version||version.status!=="Rascunho"){
+    toast("Só operação de revisão em rascunho é excluída.");return;
+  }
+  if(!confirm("Excluir a operação "+op.sequence+" — "+op.description+"?"))return;
+  const {error}=await sb.from("engineering_routing_operations")
+    .delete().eq("id",opId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_engenharia_roteiro","engineering_routing_operations",
+    opId,{produto:(engProductById(version.product_id)||{}).code||"",
+      revisao:version.revision,operacao:op.description});
+  await loadAll();toast("Operação excluída.");
+}
+async function engRoutingOpMove(opId,dir){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const op=(D.engineering_routing_operations||[]).find(o=>o.id===opId);
+  if(!op)return;
+  const version=(D.engineering_routing_versions||[])
+    .find(v=>v.id===op.routing_version_id);
+  if(!version||version.status!=="Rascunho"){
+    toast("Revisão liberada/obsoleta não é reordenada.");return;
+  }
+  const ops=engRoutingOpsOf(op.routing_version_id);
+  const idx=ops.findIndex(o=>o.id===opId),other=ops[idx+dir];
+  if(!other)return;
+  try{
+    // Sequência única no banco: passa por valor temporário.
+    let res=await sb.from("engineering_routing_operations")
+      .update({sequence:100000+num(op.sequence)}).eq("id",op.id);
+    if(res.error)throw new Error(res.error.message);
+    res=await sb.from("engineering_routing_operations")
+      .update({sequence:op.sequence}).eq("id",other.id);
+    if(res.error)throw new Error(res.error.message);
+    res=await sb.from("engineering_routing_operations")
+      .update({sequence:other.sequence}).eq("id",op.id);
+    if(res.error)throw new Error(res.error.message);
+    await audit("editar_engenharia_roteiro","engineering_routing_operations",
+      op.id,{produto:(engProductById(version.product_id)||{}).code||"",
+        revisao:version.revision,operacao:op.description,
+        nova_ordem:other.sequence});
+    await loadAll();
+  }catch(e){toast("Erro ao reordenar: "+e.message);await loadAll()}
+}
+async function engInsertRoutingSteps(order,item,doAudit=true){
+  if(!order||!item||!item.product_id||engSchemaMissing)return 0;
+  const version=(item.routing_version_id
+    ?(D.engineering_routing_versions||[])
+      .find(v=>v.id===item.routing_version_id&&v.status==="Liberada")
+    :null)
+    ||engReleasedVersion(D.engineering_routing_versions,item.product_id);
+  if(!version)return 0;
+  const processNameById={};
+  (D.engineering_processes||[]).forEach(p=>{processNameById[p.id]=p.name});
+  const rows=engRoutingStepRows(order,item,version,
+    D.engineering_routing_operations,D.production_steps,processNameById);
+  if(!rows.length)return 0;
+  const {data,error}=await sb.from("production_steps").insert(rows).select();
+  if(error)throw new Error("etapas do roteiro: "+error.message);
+  D.production_steps.push(...(data||[]));
+  if(doAudit)await audit("gerar_etapas_roteiro","production_steps",null,
+    {ordem:order.id,item:item.description||"",
+     produto:(engProductById(item.product_id)||{}).code||"",
+     revisao_roteiro:version.revision,etapas_geradas:rows.length});
+  return rows.length;
+}
+async function engGenerateStepsForItem(orderId,itemId){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const order=(D.production_orders||[]).find(o=>o.id===orderId);
+  const item=(D.production_items||[]).find(i=>i.id===itemId);
+  if(!order||!item)return;
+  if(!item.product_id){
+    toast("Item sem produto de Engenharia ligado.");return;
+  }
+  try{
+    const count=await engInsertRoutingSteps(order,item,true);
+    await loadAll();
+    toast(count?count+" etapa(s) do roteiro gerada(s) no PCP."
+      :"Nenhuma etapa nova: roteiro liberado não encontrado ou etapas já geradas.");
+  }catch(e){toast("Erro ao gerar etapas: "+e.message)}
 }
 
 /* ---------- Orçamentos (só Adm e quem ele autorizar) ---------- */
@@ -6847,7 +8308,7 @@ function accessModulesSummary(p){
   if(stored===null)
     return (p.access_status==="Pendente"
       ?"Sugestão para aprovar: <b>Almoxarifado</b>. Marque as abas que a pessoa vai usar e clique em Aprovar ou Salvar."
-      :"Vê <b>todas as abas</b> (ainda sem restrição gravada). Desmarque o que não for dela e clique em Salvar.")+hiddenNote;
+      :"Vê <b>as abas antigas</b> (ainda sem restrição gravada; <b>Engenharia</b> só com marcação explícita). Marque o que for dela e clique em Salvar.")+hiddenNote;
   const visible=stored.filter(k=>!isHiddenModule(k));
   if(!visible.length)return "<b>Nenhuma aba liberada</b> — a pessoa vê só a tela de aguardando liberação."+hiddenNote;
   return "Vê somente: <b>"+visible.map(k=>esc(MODULE_LABEL[k])).join(", ")+"</b>."+hiddenNote+
@@ -7164,7 +8625,7 @@ function exportBackup(){
     outsourcing_partners:D.outsourcing_partners,production_services:D.production_services,
     production_service_budgets:D.production_service_budgets,
     service_rates:D.service_rates,quotes:D.quotes,quote_items:D.quote_items,quote_cost_lines:D.quote_cost_lines,
-    app_functions:D.app_functions,purchase_requests:D.purchase_requests,purchase_items:D.purchase_items,purchase_item_budgets:D.purchase_item_budgets,material_separations:D.material_separations,separation_items:D.separation_items};
+    app_functions:D.app_functions,purchase_requests:D.purchase_requests,purchase_items:D.purchase_items,purchase_item_budgets:D.purchase_item_budgets,material_separations:D.material_separations,separation_items:D.separation_items,engineering_products:D.engineering_products,engineering_bom_versions:D.engineering_bom_versions,engineering_bom_items:D.engineering_bom_items,engineering_processes:D.engineering_processes,engineering_routing_versions:D.engineering_routing_versions,engineering_routing_operations:D.engineering_routing_operations,expedicao_romaneios:D.expedicao_romaneios};
   download("weghaux-backup-"+today()+".json",JSON.stringify(data,null,2),"application/json");
 }
 async function importBackup(input){
@@ -7173,7 +8634,7 @@ async function importBackup(input){
   if(!confirm("Restaurar este backup? Registros com o mesmo ID serão atualizados."))return;
   try{
     const data=JSON.parse(await file.text());
-    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions","purchase_requests","purchase_items","purchase_item_budgets","material_separations","separation_items"]){
+    for(const t of["materials","employees","tools","epi_deliveries","movements","tool_loans","outsourcing_partners","production_orders","production_items","production_steps","production_services","production_service_budgets","service_rates","quotes","quote_items","quote_cost_lines","app_functions","purchase_requests","purchase_items","purchase_item_budgets","material_separations","separation_items","engineering_products","engineering_processes","engineering_bom_versions","engineering_routing_versions","engineering_bom_items","engineering_routing_operations","expedicao_romaneios"]){
       if(Array.isArray(data[t])&&data[t].length){
         let {error}=await sb.from(t).upsert(data[t]);
         if(error&&t==="production_orders"&&/cost_center|schema cache|column/i.test(error.message||"")){
@@ -9028,6 +10489,12 @@ function expSplitPackaging(pack){
 function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   // Peso da LF é o peso TOTAL do item: vira peso unitário
   // (total ÷ quantidade), editável e sinalizado para conferir.
+  // Sem peso/desenho/embalagem na LF, herda do produto de
+  // Engenharia ligado (ou do desenho conhecido no cadastro).
+  const product=!engSchemaMissing
+    ?(i.product_id?engProductById(i.product_id)
+      :engProductByCode(String(i.drawing_number||"").trim().split(/\s+/)[0]))
+    :null;
   const quant=expParseNumber(i.quantity);
   let total=expParseNumber(i.weight);
   if(total==null&&fallbackTotalWeight!=null)total=expParseNumber(fallbackTotalWeight);
@@ -9035,13 +10502,16 @@ function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   if(total!=null){
     pesoUnit=quant&&quant>0?Math.round((total/quant)*1000)/1000:total;
     conferir=true;
+  }else if(product&&product.weight_kg!=null){
+    pesoUnit=num(product.weight_kg);
   }
-  const pack=expSplitPackaging(i.packaging);
+  const pack=expSplitPackaging(i.packaging||(product?product.packaging:""));
   // Como no romaneio manual: POS. é sequencial da linha (gerado na
   // planilha) e a unidade sai na coluna ITEM, com UNID. em branco.
-  const desenho=[i.drawing_number,i.drawing_spec].filter(Boolean).join(" ").trim();
-  return {sub:sub||"",unid:"",pos:"",item:(i.unit||"CJ").toUpperCase(),
-    quant,descricao:expShortDescription(i.description||""),desenho,
+  const desenho=[i.drawing_number||(product?product.code:""),i.drawing_spec]
+    .filter(Boolean).join(" ").trim();
+  return {sub:sub||"",unid:"",pos:"",item:(i.unit||(product?product.unit:"")||"CJ").toUpperCase(),
+    quant,descricao:expShortDescription(i.description||(product?product.description:"")),desenho,
     peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volume:volume||1,volumes:"",dimensoes:"",nf:"",
     peso_conferir:conferir};
 }
