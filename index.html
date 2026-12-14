@@ -730,6 +730,21 @@ table.employees-table tr.emp-inactive td{opacity:.55}
 @media(max-width:700px){.timeline-ev{grid-template-columns:86px 16px 1fr}.timeline-ev:before{left:93px}}
 @media print{.exp-labels{grid-template-columns:1fr 1fr}.attention-item{break-inside:avoid}}
 
+/* ---------- Expedição: conferência do romaneio (v1.8.11) ----------
+   Tabela larga de edição com rolagem só nela: descrição e desenho
+   cabem por inteiro no PC, sem cortar texto nem apertar selects. */
+.exp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border:1px solid #d7e1ec;border-radius:10px;background:#fff}
+.panel table.exp-items,table.exp-items{min-width:1680px;width:1680px;table-layout:fixed;font-size:13.5px}
+table.exp-items th{white-space:nowrap;background:#eef3f9;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+table.exp-items th,table.exp-items td{padding:8px;vertical-align:middle}
+table.exp-items input,table.exp-items select{width:100%;min-width:0;box-sizing:border-box;padding:8px 9px}
+table.exp-items .exp-i-descricao,table.exp-items .exp-i-desenho{font-weight:600}
+table.exp-items .exp-actions{white-space:nowrap}
+table.exp-items .exp-actions .btn{white-space:nowrap}
+@media(max-width:860px){
+  .panel table.exp-items,table.exp-items{min-width:1320px;width:1320px}
+}
+
 /* ---------- celular: regra geral das listas (v1.8.5) ----------
    Causa do texto "em pé": as tabelas de parceiros/colaboradores usam
    table-layout:fixed + <colgroup> percentual do PC (ex.: Cidade = 8%).
@@ -1072,9 +1087,15 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.10";
+const APP_VERSION="1.8.11";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.11",date:"14/12/2026",title:"Expedição: romaneio no padrão do modelo, código editável e conferência limpa",items:[
+    "O código do documento voltou ao romaneio, no padrão do modelo manual (ex.: CEN-WGX-000-LE-401022), já preenchido abaixo do título e editável na conferência. A sequência acompanha os romaneios salvos e o prefixo acompanha o cliente conhecido; título, pedido de compra, tara, dimensões e NF continuam editáveis/manuais.",
+    "Quantidade inteira sai limpa, sem vírgula sobrando: 4 na conferência e 4 no Excel, igual ao manual. Quantidade fracionária real continua possível.",
+    "Descrição enxuta e legível por inteiro: a LF “PORTA DE INSPEÇÃO RETANGULAR 600X500” entra no romaneio como “PORTA DE INSPEÇÃO 600X500”, editável na conferência. No Excel, descrição e desenho usam o ajuste à célula do modelo manual, sem cortar o nome da peça e deixando só a medida.",
+    "Conferência do romaneio limpa no PC: tabela larga com rolagem só nela, descrição e desenho com largura de verdade, T.E./A.M. sem cortar e padrão visual sóbrio do ERP. Cabeçalho padrão mantido: título PEÇAS DE REP. PARA PRECIP. ELETROSTÁTICO, projeto FORNECIMENTO DE PEÇAS SOBRESSALENTES, equipamento PARTES E PEÇAS e data do despacho de hoje, editável."
+  ]},
   {version:"1.8.10",date:"14/12/2026",title:"PCP: leitura da LF corrigida no último item",items:[
     "Corrigida a leitura da LF no PCP (e no importador do Painel e na Expedição, que usam o mesmo leitor): o último item não vira mais o rodapé da LF. Na LF CENIBRA 1813.13.0525 SUB 023, o item 04 sai certo — PORTA DE INSPEÇÃO RETANGULAR 650X850, desenho 024.108.850 com a especificação, 6 CJ, peso 546,36, aquisição F e embalagem CX/AB — em vez de “546,36 F CX/AB PESO TOTAL (Kg) 1.189,54 ENTREGA:”.",
     "A causa era a montagem das linhas do PDF: descrição/desenho ficam um fio acima do código/quantidade/peso e o sistema separava o item em duas linhas. Agora as linhas do PDF são agrupadas por proximidade e, se a leitura quebrar mesmo assim (foto/OCR), descrição e desenho das linhas vizinhas são juntados ao item — juntos ou separados — sem nunca usar o rodapé “PESO TOTAL ... ENTREGA:” como descrição.",
@@ -8947,6 +8968,38 @@ function expParseNumber(v){
   const n=parseBRNumber(s);
   return n==null||!isFinite(n)?null:n;
 }
+function expClientPrefix(client){
+  const c=stripAccents(client).toUpperCase();
+  if(c.includes("CENIBRA"))return "CEN";
+  if(c.includes("BRASKEM"))return "BRK";
+  const letters=c.replace(/[^A-Z]/g,"");
+  return letters.length>=3?letters.slice(0,3):"XXX";
+}
+function expNextDocumentSequence(){
+  let max=401021;
+  const rows=(typeof D!=="undefined"&&D&&D.expedicao_romaneios)||[];
+  for(const r of rows){
+    const m=String((r&&r.document_code)||"").match(/-LE-(\d+)\s*$/i);
+    if(m)max=Math.max(max,Number(m[1])||0);
+  }
+  return max+1;
+}
+function expDefaultDocumentCode(client){
+  return expClientPrefix(client)+"-WGX-000-LE-"+expNextDocumentSequence();
+}
+function expShortDescription(desc){
+  // Áudio do Maatheus: não precisa da descrição inteira da LF;
+  // "PORTA DE INSPEÇÃO RETANGULAR 600X500" vira
+  // "PORTA DE INSPEÇÃO 600X500". Só essa forma é enxugada; o resto
+  // da descrição fica como veio e continua editável.
+  return String(desc||"").replace(/\b(PORTA\s+DE\s+INSPE[CÇ][AÃ]O)\s+RETANGULAR\b/i,"$1")
+    .replace(/\s+/g," ").trim();
+}
+function expQtyText(v){
+  const n=expParseNumber(v);
+  if(n==null)return "";
+  return Number.isInteger(n)?String(n):String(n).replace(".",",");
+}
 function expBlankItem(sub,volume){
   return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
     peso_unit:null,tara:null,te:"",am:"",volume:volume||1,volumes:"",dimensoes:"",nf:"",peso_conferir:false};
@@ -8954,7 +9007,7 @@ function expBlankItem(sub,volume){
 function expBlankRomaneio(){
   // Cabeçalho padrão da L.T.D. (igual nos modelos CEN/BRK e no
   // romaneio manual): já vem preenchido e continua editável.
-  return {id:null,document_code:"",title:"PEÇAS DE REP. PARA PRECIP. ELETROSTÁTICO",cost_center:"",sub_number:"",revision:"0",
+  return {id:null,document_code:expDefaultDocumentCode(""),title:"PEÇAS DE REP. PARA PRECIP. ELETROSTÁTICO",cost_center:"",sub_number:"",revision:"0",
     purchase_order:"",client:"",dispatch_date:today(),project:"FORNECIMENTO DE PEÇAS SOBRESSALENTES",equipment:"PARTES E PEÇAS",notes:"",
     source:"Manual",production_order_id:null,items:[expBlankItem("")]};
 }
@@ -8988,7 +9041,7 @@ function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   // planilha) e a unidade sai na coluna ITEM, com UNID. em branco.
   const desenho=[i.drawing_number,i.drawing_spec].filter(Boolean).join(" ").trim();
   return {sub:sub||"",unid:"",pos:"",item:(i.unit||"CJ").toUpperCase(),
-    quant,descricao:i.description||"",desenho,
+    quant,descricao:expShortDescription(i.description||""),desenho,
     peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volume:volume||1,volumes:"",dimensoes:"",nf:"",
     peso_conferir:conferir};
 }
@@ -9000,6 +9053,8 @@ function expRomaneioFromLF(parsed,fileName){
   rom.cost_center=o.cost_center||o.reference||"";
   rom.sub_number=o.sub_number||"";
   rom.client=String(o.client||"").replace(/\s+VER\s+ABAIXO\s*$/i,"").trim();
+  if(/^CENIBRA$/i.test(rom.client))rom.client="CENIBRA S/A";
+  rom.document_code=expDefaultDocumentCode(rom.client);
   if(o.revision!=null&&o.revision!=="")rom.revision=String(o.revision);
   // Só o necessário da LF: título/projeto/equipamento são o padrão
   // da L.T.D. e observações saem em branco, igual ao manual.
@@ -9016,6 +9071,8 @@ function expRomaneioFromOrder(order,items){
   rom.cost_center=costCenterOf(order);
   rom.sub_number=order.sub_number||"";
   rom.client=order.client||"";
+  if(/^CENIBRA$/i.test(String(rom.client).trim()))rom.client="CENIBRA S/A";
+  rom.document_code=expDefaultDocumentCode(rom.client);
   // Ordem da LF, sem embaralhar: a carga geral vem do banco do mais
   // novo para o mais velho, então reordena pela numeração do item
   // da LF (01, 02, 03...) e, sem numeração, pela ordem de cadastro.
@@ -9155,8 +9212,8 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const thin={style:"thin"},medium={style:"medium"};
     const borderAll={left:thin,right:thin,top:thin,bottom:thin};
     const font=(size,bold,name)=>({name:name||"Arial",size:size||11,bold:!!bold});
-    const align=(h,wrap,rotation)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap,
-      ...(rotation?{textRotation:rotation}:{})});
+    const align=(h,wrap,rotation,shrink)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap,
+      ...(rotation?{textRotation:rotation}:{}),...(shrink?{shrinkToFit:true}:{})});
     // Linhas estimadas de um texto numa faixa de colunas mescladas,
     // para crescer a altura da linha em vez de truncar (descrição e
     // equipamento longos). Fator calibrado no render do modelo.
@@ -9170,7 +9227,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const c=ws.getCell(ref);
       c.value=value===""?null:value;
       c.font=font(opts&&opts.size,opts&&opts.bold,opts&&opts.fontName);
-      c.alignment=align(opts&&opts.align,opts&&opts.wrap,opts&&opts.rotation);
+      c.alignment=align(opts&&opts.align,opts&&opts.wrap,opts&&opts.rotation,opts&&opts.shrink);
       if(!opts||opts.border!==false)c.border=borderAll;
       if(opts&&opts.fill)c.fill=opts.fill;
       // ExcelJS usa numFmt (numberFormat é ignorado e o peso/data
@@ -9293,9 +9350,13 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     // Itens desta aba.
     chunk.forEach((i,idx)=>{
       const r=firstItemRow+idx;
-      // Altura cresce com descrição/desenho longos (sem truncar).
-      const descLines=estLines(i.descricao,32.28,9,false);
-      const drawLines=estLines(i.desenho,26.28,11,false);
+      // Igual ao manual: descrição/desenho em uma linha com ajuste
+      // à célula (shrinkToFit), sem quebrar e cortar o nome da peça.
+      // Só texto muito longo quebra, com a altura crescendo junto.
+      const descLong=String(i.descricao||"").length>72;
+      const drawLong=String(i.desenho||"").length>62;
+      const descLines=descLong?estLines(i.descricao,30,9,false):1;
+      const drawLines=drawLong?estLines(i.desenho,24,11,false):1;
       ws.getRow(r).height=Math.max(16.5,Math.max(descLines,drawLines)*13.5);
       const subNum=/^\d+$/.test(i.sub)?Number(i.sub):i.sub;
       setCell("B"+r,subNum,{size:11,bold:true,align:"center",fmt:typeof subNum==="number"?"000":"General"});
@@ -9303,9 +9364,12 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       posSeq++;
       setCell("D"+r,i.pos||String(posSeq),{size:11,align:"center",fmt:"@"});
       setCell("E"+r,i.item,{size:11,align:"center",fmt:"@"});
-      setCell("F"+r,i.quant,{size:11,align:"center",fmt:"0.##"});
-      box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:true});
-      box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@"});
+      // Quantidade inteira com formato "0" do manual: 4, sem a
+      // vírgula que o formato decimal deixava no Excel pt-BR.
+      setCell("F"+r,i.quant,{size:11,align:"center",
+        fmt:i.quant!=null&&Number.isInteger(i.quant)?"0":"0.##"});
+      box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:descLong,shrink:!descLong});
+      box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@",wrap:drawLong,shrink:!drawLong});
       setCell("K"+r,i.peso_unit,{size:11,fmt:"0.00"});
       const pliq=expItemPliq(i);
       setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")",
@@ -9486,16 +9550,16 @@ function renderExpedicaoEditor(){
   const totals=expRomaneioTotals(rom.items);
   const itemRows=rom.items.map((i,idx)=>{
     const pliq=(i.quant==null||i.peso_unit==null)?null:num(i.quant)*num(i.peso_unit);
-    const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()" style="min-width:64px">`;
-    const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true" style="min-width:86px"><option value="">-</option>${options(opts,val)}</select>`;
+    const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()">`;
+    const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true"><option value="">-</option>${options(opts,val)}</select>`;
     return `<tr class="exp-item-row">
-      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="min-width:56px;font-weight:700;text-align:center"></td>
+      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center"></td>
       <td>${inp("exp-i-sub",i.sub)}</td>
       <td>${inp("exp-i-unid",i.unid)}</td>
       <td>${inp("exp-i-pos",i.pos)}</td>
       <td>${inp("exp-i-item",i.item)}</td>
-      <td>${inp("exp-i-quant",i.quant,"number","any")}</td>
-      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" ${dis} oninput="expDirty=true" style="min-width:180px"></td>
+      <td><input class="exp-i-quant" type="text" inputmode="decimal" value="${esc(expQtyText(i.quant))}" ${dis} oninput="expDirty=true;expRecalc()" style="text-align:center"></td>
+      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
       <td>${inp("exp-i-desenho",i.desenho)}</td>
       <td>${inp("exp-i-peso",i.peso_unit,"number","any")}${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
       <td class="exp-i-pliq" style="white-space:nowrap">${pliq==null?"-":expFmtKg(pliq)}</td>
@@ -9504,7 +9568,7 @@ function renderExpedicaoEditor(){
       <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
       <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
       <td>${inp("exp-i-nf",i.nf)}</td>
-      <td>${ro?"":`<button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button> <button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
+      <td class="exp-actions">${ro?"":`<button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button> <button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
     </tr>`;
   }).join("");
   $("view").innerHTML=`<div class="panel">
@@ -9518,13 +9582,14 @@ function renderExpedicaoEditor(){
     ${expField("Código do documento","exp_document_code",rom.document_code,"text",ro)}
     ${expField("Pedido de compra","exp_purchase_order",rom.purchase_order,"text",ro)}
     ${expField("Revisão","exp_revision",rom.revision,"text",ro)}
-    ${expField("Cliente","exp_client",rom.client,"text",ro)}
+    <div class="field"><label>Cliente</label><input id="exp_client" type="text" value="${esc(rom.client)}" ${dis} oninput="expDirty=true" onchange="expClientChanged()"></div>
     ${expField("Data do despacho","exp_dispatch_date",rom.dispatch_date,"date",ro)}
     ${expField("Projeto","exp_project",rom.project,"text",ro)}
   </div>
   <div class="field"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
-  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. Código do documento, pedido de compra, tara, dimensões e NF são manuais.</p>
-  <div style="overflow-x:auto"><table>
+  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. O código do documento já vem no padrão do modelo e continua editável; pedido de compra, tara, dimensões e NF são manuais.</p>
+  <div class="exp-table-wrap"><table class="exp-items">
+    <colgroup><col style="width:72px"><col style="width:72px"><col style="width:72px"><col style="width:64px"><col style="width:72px"><col style="width:84px"><col style="width:300px"><col style="width:260px"><col style="width:150px"><col style="width:110px"><col style="width:100px"><col style="width:150px"><col style="width:190px"><col style="width:170px"><col style="width:110px"><col style="width:184px"></colgroup>
     <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
     <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
     <th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
@@ -9630,6 +9695,14 @@ function expCheckPhotoRemove(volume){
   if(first&&first.conferencia)delete first.conferencia.foto;
   expEdit=rom;expDirty=true;render();
 }
+function expClientChanged(){
+  const clientEl=$("exp_client"),codeEl=$("exp_document_code");
+  if(!clientEl||!codeEl)return;
+  // Prefixo do código padrão acompanha o cliente; código editado
+  // fora do padrão é respeitado e não é mexido.
+  const m=String(codeEl.value||"").trim().match(/^[A-Z]{3}(-WGX-000-LE-\d+)$/i);
+  if(m)codeEl.value=expClientPrefix(clientEl.value)+m[1].toUpperCase();
+}
 function expNew(){
   if(!canWrite()){toast(readOnlyMsg());return}
   expEdit=expBlankRomaneio();expDirty=false;render();
@@ -9637,7 +9710,9 @@ function expNew(){
 function expOpen(id){
   const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
   if(!row){toast("Romaneio não encontrado.");return}
-  expEdit=expRomaneioFromRow(row);expDirty=false;render();
+  expEdit=expRomaneioFromRow(row);
+  if(!expEdit.document_code)expEdit.document_code=expDefaultDocumentCode(expEdit.client);
+  expDirty=false;render();
 }
 function expClose(){
   if(expDirty&&canWrite()&&!confirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."))return;
