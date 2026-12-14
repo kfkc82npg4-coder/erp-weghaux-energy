@@ -1072,9 +1072,14 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.6";
+const APP_VERSION="1.8.7";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.7",date:"14/12/2026",title:"Expedição: romaneio com pesos calculando e itens na ordem da LF",items:[
+    "Romaneio em Excel com os pesos calculando de verdade: P. LÍQ. de cada linha (quantidade × peso unitário), peso líquido e bruto do volume no cabeçalho, PESO TOTAL (ESTE VOLUME) e total geral na última aba já vêm com o valor calculado e a fórmula viva — aparece certo mesmo abrindo o arquivo sem habilitar edição, e recalcula se você alterar quantidade, peso ou tara.",
+    "Quantidade e peso que vêm da LF como texto (4, 4., 62,40 ou 62.40) entram na planilha como número de verdade, sem quebrar a fórmula. Tara em branco conta como zero, sem erro.",
+    "Itens na ordem da LF, sem embaralhar: dentro de cada volume a ordem é a da conferência e as abas saem 1 de N, 2 de N... na ordem dos volumes, com descrição, desenho e dimensões na mesma linha do item. Romaneio montado a partir do PCP também segue a numeração dos itens da LF."
+  ]},
   {version:"1.8.6",date:"14/12/2026",title:"Ficha de EPI mais simples, com logo e sem data repetida na assinatura",items:[
     "A ficha de entrega de EPI impressa ficou mais simples e objetiva: logo da WEGHAUX no topo da folha, cabeçalho enxuto com registro e data/hora da entrega uma vez só, e sem a data para preencher embaixo das assinaturas — a data e o horário já vão lançados na ficha.",
     "Termo de recebimento (NR-6) resumido, mantendo o essencial: recebimento gratuito, uso correto, conservação, comunicar dano ou extravio e devolução. Observações só aparecem quando há texto.",
@@ -8370,6 +8375,18 @@ async function movementReceiptConfirm(movementId){
 let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false;
 const EXP_TE_OPTIONS=[["PL","PL - Palet"],["CX","CX - Caixa"],["EV","EV - Envelope"],["S/E","S/E - Desembalado"],["EM","EM - Estrutura metálica"],["A","A - Amarrado"],["EN","EN - Engradado"]];
 const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"],["AB","AB - Abrigado (LF)"]];
+function expParseNumber(v){
+  // Número da LF/conferência pode vir como texto brasileiro
+  // ("62,40", "1.234,56") ou com ponto final ("4."): vira número
+  // de verdade; inválido/vazio vira null (nunca NaN, que gravava
+  // célula inválida no Excel e apagava os pesos do romaneio).
+  if(v==null||v==="")return null;
+  if(typeof v==="number")return isFinite(v)?v:null;
+  const s=String(v).trim().replace(/\s/g,"").replace(/[.,]+$/,"");
+  if(!s)return null;
+  const n=parseBRNumber(s);
+  return n==null||!isFinite(n)?null:n;
+}
 function expBlankItem(sub,volume){
   return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
     peso_unit:null,tara:null,te:"",am:"",volume:volume||1,volumes:"",dimensoes:"",nf:"",peso_conferir:false};
@@ -8395,9 +8412,9 @@ function expSplitPackaging(pack){
 function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   // Peso da LF é o peso TOTAL do item: vira peso unitário
   // (total ÷ quantidade), editável e sinalizado para conferir.
-  const quant=i.quantity==null?null:num(i.quantity);
-  let total=i.weight==null?null:num(i.weight);
-  if(total==null&&fallbackTotalWeight!=null)total=num(fallbackTotalWeight);
+  const quant=expParseNumber(i.quantity);
+  let total=expParseNumber(i.weight);
+  if(total==null&&fallbackTotalWeight!=null)total=expParseNumber(fallbackTotalWeight);
   let pesoUnit=null,conferir=false;
   if(total!=null){
     pesoUnit=quant&&quant>0?Math.round((total/quant)*1000)/1000:total;
@@ -8436,7 +8453,20 @@ function expRomaneioFromOrder(order,items){
   rom.equipment=[order.equipment,order.detail].filter(Boolean).join(" — ");
   rom.title=order.detail||"";
   rom.notes="Identificar na embalagem o nome \"WEGHAUX\", nº do SUB, posição e nº do desenho de montagem.";
-  const list=(items||[]).filter(i=>i.order_id===order.id);
+  // Ordem da LF, sem embaralhar: a carga geral vem do banco do mais
+  // novo para o mais velho, então reordena pela numeração do item
+  // da LF (01, 02, 03...) e, sem numeração, pela ordem de cadastro.
+  const list=(items||[]).filter(i=>i.order_id===order.id)
+    .map((i,idx)=>({i,idx}))
+    .sort((a,b)=>{
+      const ca=expParseNumber(a.i.item_code),cb=expParseNumber(b.i.item_code);
+      if(ca!=null&&cb!=null&&ca!==cb)return ca-cb;
+      if(ca!=null&&cb==null)return -1;
+      if(ca==null&&cb!=null)return 1;
+      const ta=String(a.i.created_at||""),tb=String(b.i.created_at||"");
+      if(ta&&tb&&ta!==tb)return ta<tb?-1:1;
+      return a.idx-b.idx;
+    }).map(x=>x.i);
   rom.items=list.length
     ?list.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,list.length===1?order.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
@@ -8445,11 +8475,12 @@ function expRomaneioFromOrder(order,items){
 function expNormalizeItem(i,idx){
   const base=expBlankItem("");
   const out={...base,...(i||{})};
-  const volRaw=i&&i.volume!=null&&i.volume!==""?Math.floor(num(i.volume)):0;
+  const volParsed=expParseNumber(i&&i.volume);
+  const volRaw=volParsed==null?0:Math.floor(volParsed);
   out.volume=volRaw>=1?volRaw:(idx||0)+1;
-  out.quant=out.quant===""||out.quant==null?null:num(out.quant);
-  out.peso_unit=out.peso_unit===""||out.peso_unit==null?null:num(out.peso_unit);
-  out.tara=out.tara===""||out.tara==null?null:num(out.tara);
+  out.quant=expParseNumber(out.quant);
+  out.peso_unit=expParseNumber(out.peso_unit);
+  out.tara=expParseNumber(out.tara);
   ["sub","unid","pos","item","descricao","desenho","te","am","volumes","dimensoes","nf"]
     .forEach(k=>{out[k]=String(out[k]??"").trim()});
   out.peso_conferir=!!out.peso_conferir;
@@ -8466,12 +8497,16 @@ function expNormalizeRomaneio(rom){
     .map((i,idx)=>expNormalizeItem(i,idx));
   return out;
 }
+function expItemPliq(i){
+  const quant=expParseNumber(i&&i.quant),peso=expParseNumber(i&&i.peso_unit);
+  return quant==null||peso==null?null:Math.round(quant*peso*100)/100;
+}
 function expRomaneioTotals(items){
   let liquido=0,bruto=0;
   for(const i of items||[]){
-    const pliq=(i.quant==null||i.peso_unit==null)?0:num(i.quant)*num(i.peso_unit);
+    const pliq=expItemPliq(i)||0;
     liquido+=pliq;
-    bruto+=pliq+num(i.tara||0);
+    bruto+=pliq+(expParseNumber(i&&i.tara)||0);
   }
   return {liquido:Math.round(liquido*100)/100,bruto:Math.round(bruto*100)/100};
 }
@@ -8481,14 +8516,17 @@ function expVolumeGroups(items){
   // preenchidas nos itens dele e sai só na primeira linha da aba.
   const byVol=new Map();
   (items||[]).forEach(i=>{
-    const v=Math.max(1,Math.floor(num(i.volume))||1);
+    const parsed=expParseNumber(i&&i.volume);
+    const v=Math.max(1,parsed==null?1:Math.floor(parsed));
     if(!byVol.has(v))byVol.set(v,[]);
     byVol.get(v).push(i);
   });
+  // Abas na ordem dos volumes (1..N); dentro do volume, a ordem dos
+  // itens é a da LF/conferência (ordem de entrada no agrupamento).
   return [...byVol.keys()].sort((a,b)=>a-b).map(v=>{
     const list=byVol.get(v);
     const t=expRomaneioTotals(list);
-    const tara=Math.round(list.reduce((acc,i)=>acc+num(i.tara||0),0)*100)/100;
+    const tara=Math.round(list.reduce((acc,i)=>acc+(expParseNumber(i.tara)||0),0)*100)/100;
     const firstNonEmpty=k=>{const f=list.find(i=>String(i[k]||"").trim());return f?f[k]:""};
     return {volume:v,items:list,liquido:t.liquido,bruto:t.bruto,tara:tara||null,
       te:firstNonEmpty("te"),am:firstNonEmpty("am"),dimensoes:firstNonEmpty("dimensoes")};
@@ -8532,6 +8570,10 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
   const rom=expNormalizeRomaneio(romInput);
   const wb=new ExcelJS.Workbook();
   wb.creator="WEGHAUX ENERGY ERP";
+  // Recalcula ao abrir E cada fórmula já leva o valor calculado
+  // gravado (result): sem isso o Excel em modo protegido/sem
+  // habilitar edição mostrava P. LÍQ. e totais em branco.
+  wb.calcProperties={...(wb.calcProperties||{}),fullCalcOnLoad:true};
   const groups=expVolumeGroups(rom.items);
   if(!groups.length)groups.push({volume:1,items:[expBlankItem(rom.sub_number)],tara:null,te:"",am:"",dimensoes:""});
   const sheetCount=groups.length;
@@ -8645,10 +8687,10 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     });
     setCell("O11","PESO LIQUIDO=",{size:11,bold:true,border:false});
     setCell("P11","",{size:11,bold:true,border:false});
-    setCell("Q11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("Q11",{formula:"SUM(L"+firstItemRow+":L"+lastItemRow+")",result:group.liquido},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
     setCell("O13","PESO BRUTO= ",{size:11,bold:true,border:false});
     setCell("P13","",{size:11,bold:true,border:false});
-    setCell("Q13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")"},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
+    setCell("Q13",{formula:"SUM(L"+firstItemRow+":M"+lastItemRow+")",result:group.bruto},{size:11,bold:true,align:"center",border:false,fmt:"#,##0.00"});
     // Bordas do bloco de legendas/pesos como no modelo: esquerda em
     // B e I, direita em N e R, base na linha 14 (sem grade interna).
     for(let r=11;r<=14;r++){
@@ -8685,7 +8727,9 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:true});
       box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@"});
       setCell("K"+r,i.peso_unit,{size:11,fmt:"0.00"});
-      setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")"},{size:11,fmt:"0.00"});
+      const pliq=expItemPliq(i);
+      setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")",
+        result:pliq==null?"":pliq},{size:11,fmt:"0.00"});
       setCell("M"+r,idx===0?group.tara:null,{size:11,align:"center",fmt:'_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'});
       setCell("N"+r,idx===0?group.te:"",{size:11,align:"center"});
       setCell("O"+r,idx===0?group.am:"",{size:11,align:"center"});
@@ -8712,7 +8756,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const totalLabel=sheetCount>1?"PESO TOTAL (ESTE VOLUME)":"PESO TOTAL";
     const totalFormula="SUM(L"+firstItemRow+":M"+lastItemRow+")";
     box("B"+totalRow+":J"+totalRow,totalLabel,{size:12,bold:true,align:"right"});
-    box("K"+totalRow+":M"+totalRow,{formula:totalFormula},
+    box("K"+totalRow+":M"+totalRow,{formula:totalFormula,result:group.bruto},
       {size:12,bold:true,align:"center",fmt:"#,##0.00"});
     box("N"+totalRow+":R"+totalRow,"",{});
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
@@ -8721,14 +8765,15 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     });
     let afterTotalRow=totalRow+1;
     if(sheetCount>1&&isLast){
-      const geral=[["PESO TOTAL GERAL — LÍQUIDO (TODOS OS VOLUMES)","Q11"],
-                   ["PESO TOTAL GERAL — BRUTO (TODOS OS VOLUMES)","Q13"]];
-      geral.forEach(([label,cell],gi)=>{
+      const geralTotals=expRomaneioTotals(rom.items);
+      const geral=[["PESO TOTAL GERAL — LÍQUIDO (TODOS OS VOLUMES)","Q11",geralTotals.liquido],
+                   ["PESO TOTAL GERAL — BRUTO (TODOS OS VOLUMES)","Q13",geralTotals.bruto]];
+      geral.forEach(([label,cell,result],gi)=>{
         const r=totalRow+1+gi;
         ws.getRow(r).height=20.1;
         box("B"+r+":J"+r,label,{size:12,bold:true,align:"right"});
         const parts=groups.map((g,idx)=>"'"+(idx+1)+" de "+sheetCount+"'!"+cell);
-        box("K"+r+":M"+r,{formula:"SUM("+parts.join(",")+")"},
+        box("K"+r+":M"+r,{formula:"SUM("+parts.join(",")+")",result},
           {size:12,bold:true,align:"center",fmt:"#,##0.00"});
         box("N"+r+":R"+r,"kg",{size:11,bold:true});
         "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
