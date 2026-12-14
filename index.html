@@ -1072,9 +1072,16 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.8.7";
+const APP_VERSION="1.8.8";
 const APP_BUILD_DATE="14/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.8.8",date:"14/12/2026",title:"Almoxarifado: excluir separação de teste/errada com estorno",items:[
+    "Separação de obra agora pode ser excluída de verdade: botão Excluir separação na lista e dentro da separação (Administrador e Almoxarife, nunca na consulta offline), com confirmação mostrando centro de custo, cliente, situação, quantidade de itens e o que vai acontecer antes de apagar.",
+    "Separação pendente, que ainda não baixou nada, apaga sem mexer em saldo — junto com os itens dela e com o relatório/ordem de compra gerado só dela, se ainda não tiver recebimento.",
+    "Separação já separada/entregue estorna antes de apagar: a quantidade volta ao saldo do material e ao disponível da ferramenta, e as saídas geradas pela separação são apagadas junto, sem devolver duas vezes. Daqui para frente a baixa guarda exatamente de onde saiu cada quantidade; separação antiga entregue é conferida pelas movimentações vinculadas e, se não der para identificar a origem com segurança, a exclusão é bloqueada com explicação em vez de estornar errado.",
+    "Compra já recebida não é apagada: se algum item do relatório já entrou no estoque, a separação é excluída e a compra recebida fica mantida, avisado na confirmação — entrada de estoque não some junto com a separação de teste.",
+    "A exclusão fica registrada na auditoria (quem excluiu, qual separação, situação, estornos e eventuais pendências). Se alguma etapa falhar no meio, o sistema relata a pendência na tela, sem fingir sucesso."
+  ]},
   {version:"1.8.7",date:"14/12/2026",title:"Expedição: romaneio com pesos calculando e itens na ordem da LF",items:[
     "Romaneio em Excel com os pesos calculando de verdade: P. LÍQ. de cada linha (quantidade × peso unitário), peso líquido e bruto do volume no cabeçalho, PESO TOTAL (ESTE VOLUME) e total geral na última aba já vêm com o valor calculado e a fórmula viva — aparece certo mesmo abrindo o arquivo sem habilitar edição, e recalcula se você alterar quantidade, peso ou tara.",
     "Quantidade e peso que vêm da LF como texto (4, 4., 62,40 ou 62.40) entram na planilha como número de verdade, sem quebrar a fórmula. Tara em branco conta como zero, sem erro.",
@@ -7621,7 +7628,7 @@ function renderSeparationsSection(){
     <td>${separationBadge(s.status)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="separationDetailId='${s.id}';render()">Abrir</button>
     <button class="btn sec small" onclick="printSeparation('${s.id}')">Imprimir lista</button>
-    ${isAdmin()?`<button class="btn danger small" onclick="deleteRow('material_separations','${s.id}','separação centro de custo ${esc(s.cost_center||"")}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`
+    ${canWrite()?`<button class="btn danger small" onclick="deleteSeparation('${s.id}')">Excluir separação</button>`:""}</td></tr>`}).join("")}</table>`
   :'<p class="muted">Nenhuma lista de separação ainda.</p>'}</div>`;
 }
 /* ---------- planilha de obra (LISTA FERRAMENTAS + UNIFORMES) ----------
@@ -8062,7 +8069,8 @@ function renderSeparationDetail(id){
     <button class="btn sec" onclick="separationDetailId=null;render()">← Voltar</button>
     <button class="btn sec" onclick="printSeparation('${s.id}')">Imprimir lista de separação</button>
     ${missing.length?`<button class="btn sec" onclick="downloadSeparationPurchaseCsv('${s.id}')">⬇ Baixar planilha de compras</button>`:""}
-    ${canWrite()&&s.status!=="Entregue"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
+    ${canWrite()&&s.status!=="Entregue"&&s.status!=="Cancelado"?`<button class="btn" onclick="deliverSeparation('${s.id}')">✔ Separar / entregar (baixa estoque)</button>`:""}
+    ${canWrite()?`<button class="btn danger" onclick="deleteSeparation('${s.id}')">Excluir separação</button>`:""}
   </div>
   <h2>Separação — centro de custo ${esc(s.cost_center||"-")} ${separationBadge(s.status)}</h2>
   <p class="muted">${esc(s.client||"")} ${s.service_name?"· "+esc(s.service_name):""} · Responsável: ${esc(responsibleDisplayName(s.responsible)||"-")} · Data necessária: ${fmtD(s.needed_date)}${s.notes?"<br>"+esc(s.notes):""}</p>
@@ -8084,9 +8092,395 @@ function renderSeparationDetail(id){
     ${i.notes?`<div class="muted" style="margin-top:5px">${esc(i.notes)}</div>`:""}
     </div>`}).join("")||'<p class="muted">Sem itens.</p>'}</div></div>`;
 }
+/* ---------- excluir separação de obra com estorno (v1.8.8) ----------
+   Separação de teste/errada pode ser apagada por quem pode escrever
+   (Administrador/Almoxarife), nunca offline, na lista e no detalhe.
+   Pendente (nada baixado) apaga sem mexer em saldo, junto com os
+   itens e com o relatório/ordem de compra gerado só dela, se ainda
+   não tiver recebimento. Já separada/entregue estorna antes: a
+   quantidade volta ao saldo do material e ao disponível da
+   ferramenta e as saídas da separação são apagadas junto, sem
+   devolver duas vezes (trava otimista no saldo, compensação se
+   apagar falhar e item marcado como estornado antes de apagar a
+   separação, para tentar de novo não estornar de novo).
+   Compra já recebida NÃO é apagada: a separação sai e a compra
+   recebida fica mantida (a entrada no estoque não some), avisado
+   na confirmação. A baixa nova guarda as fontes exatas
+   (delivered_quantity/delivery_sources, SQL da v1.8.8); separação
+   antiga entregue é conferida pelas movimentações vinculadas e,
+   se a origem não der para identificar com segurança, a exclusão
+   é bloqueada com explicação em vez de estornar errado.
+   A exclusão no banco exige as policies do arquivo
+   excluir-separacao-schema.sql (quem pode escrever com a aba
+   liberada); sem ele, só o Administrador consegue apagar e o
+   sistema avisa sem estornar à toa. */
+/* SEPDEL-PURE-START — funções puras do plano de exclusão, testadas em Node. */
+function sepDelQty(v){const n=Number(v);return isFinite(n)?n:0}
+function separationPurchaseRule(groups){
+  const deleteRequests=[],keepRequests=[];let receivedItems=0;
+  (groups||[]).forEach(g=>{
+    const items=(g&&g.items)||[];
+    const received=items.filter(i=>i.status==="Recebido"||i.stock_entry_movement_id).length;
+    receivedItems+=received;
+    if(received>0||(g.request&&g.request.status==="Recebido"))keepRequests.push(g.request);
+    else if(g.request)deleteRequests.push(g.request);
+  });
+  return {deleteRequests,keepRequests,receivedItems};
+}
+function separationDeletePlan(sep,enrichedItems,purchaseGroups){
+  const items=enrichedItems||[];
+  const purchase=separationPurchaseRule(purchaseGroups);
+  const opsByKey=new Map(),movementIds=[],blockers=[],warnings=[];
+  let deliveredItems=0,restockQty=0;
+  items.forEach(i=>{
+    (i._blockers||[]).forEach(b=>blockers.push(b));
+    const delivered=sepDelQty(i._deliveredQty);
+    if(delivered>0)deliveredItems++;
+    let sourceQty=0;
+    (i._sources||[]).forEach(src=>{
+      const qty=sepDelQty(src.quantity);if(qty<=0)return;
+      sourceQty+=qty;restockQty+=qty;
+      if(!src.id||src.current==null){
+        blockers.push("Não foi possível identificar o cadastro de origem da baixa de "+(i.description||"um item")+" para devolver a quantidade com segurança.");
+        return;
+      }
+      const key=src.kind+":"+src.id;
+      if(!opsByKey.has(key))opsByKey.set(key,{kind:src.kind,id:src.id,
+        description:src.description||i.description||"",quantity:0,
+        current:sepDelQty(src.current),
+        total:src.total==null?null:sepDelQty(src.total),status:src.status||""});
+      opsByKey.get(key).quantity+=qty;
+    });
+    if(delivered>0&&Math.abs(sourceQty-delivered)>0.000001)
+      blockers.push("A quantidade baixada de "+(i.description||"um item")+" ("+delivered+") não fecha com a origem identificada ("+sourceQty+"). Exclusão bloqueada para não estornar errado — confira o item no Almoxarifado ou exclua a saída dele em Entradas e saídas primeiro.");
+    (i._movementIds||[]).forEach(id=>{if(id&&!movementIds.includes(id))movementIds.push(id)});
+  });
+  const ops=[...opsByKey.values()].map(op=>{
+    if(op.kind==="tool"){
+      const cap=op.total==null?op.quantity:Math.max(0,op.total-op.current);
+      if(op.quantity>cap+0.000001)
+        blockers.push("A ferramenta "+op.description+" já está com "+op.current+" disponível de "+op.total+" no total: devolver "+op.quantity+" passaria do total. Ela pode já ter sido devolvida/ajustada na mão — confira antes de excluir a separação.");
+      op.newQty=Math.min(op.total==null?op.current+op.quantity:op.total,op.current+op.quantity);
+    }else op.newQty=op.current+op.quantity;
+    return op;
+  });
+  if(purchase.keepRequests.length)
+    warnings.push("Compra já recebida será MANTIDA: "+purchase.keepRequests.map(r=>ocCodeOf(r)).join(", ")+" já teve item recebido e a entrada no estoque não será apagada. Só a separação sai.");
+  if(purchase.deleteRequests.length)
+    warnings.push("O relatório/ordem de compra gerado só desta separação ("+purchase.deleteRequests.map(r=>ocCodeOf(r)).join(", ")+"), ainda sem recebimento, será apagado junto.");
+  return {sep,items,purchase,ops,movementIds,blockers,warnings,
+    deliveredItems,restockQty,
+    pendingOnly:deliveredItems===0&&ops.length===0&&movementIds.length===0};
+}
+function separationDeleteConfirmText(plan){
+  const s=plan.sep||{};
+  const lines=[
+    "Excluir esta separação de obra?",
+    "",
+    "Centro de custo: "+(s.cost_center||"-"),
+    "Cliente: "+(s.client||"-")+(s.service_name?" · "+s.service_name:""),
+    "Situação: "+(s.status||"-"),
+    "Itens: "+plan.items.length,
+    ""
+  ];
+  if(plan.pendingOnly)
+    lines.push("Nada foi baixado ainda: a separação e os itens dela serão apagados sem mexer em nenhum saldo.");
+  else{
+    lines.push("Já houve baixa de "+plan.deliveredItems+" item(ns). Antes de apagar, o sistema devolve ao Almoxarifado:");
+    plan.ops.forEach(op=>lines.push("- "+op.description+": +"+op.quantity
+      +(op.kind==="tool"?" no disponível da ferramenta":" no saldo")
+      +" ("+op.current+" → "+op.newQty+")"));
+    if(plan.movementIds.length)
+      lines.push("E apaga "+plan.movementIds.length+" saída(s) gerada(s) por esta separação em Entradas e saídas.");
+  }
+  plan.warnings.forEach(w=>lines.push("",w));
+  lines.push("","A exclusão fica registrada na auditoria e não pode ser desfeita.");
+  return lines.filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n");
+}
+/* SEPDEL-PURE-END */
+async function separationDeleteFreshData(id){
+  const q=async(promise,label)=>{
+    const {data,error}=await promise;
+    if(error)throw new Error(label+": "+error.message);
+    return data;
+  };
+  const sep=await q(sb.from("material_separations").select("*").eq("id",id).maybeSingle(),"separação");
+  if(!sep)return null;
+  const items=await q(sb.from("separation_items").select("*").eq("separation_id",id),"itens da separação")||[];
+  const purchases=await q(sb.from("purchase_requests").select("*")
+    .eq("source_reference","SEP-"+id),"relatório de compra")||[];
+  let purchaseItems=[];
+  if(purchases.length)
+    purchaseItems=await q(sb.from("purchase_items").select("*")
+      .in("request_id",purchases.map(r=>r.id)),"itens da compra")||[];
+  const reason="Separação para obra/service — centro de custo "+(sep.cost_center||"-");
+  const byReason=await q(sb.from("movements").select("*")
+    .eq("type","saida").eq("reason",reason),"saídas da separação")||[];
+  const linkedIds=[...new Set(items.flatMap(i=>[
+    i.movement_id,
+    ...(Array.isArray(i.delivery_sources)?i.delivery_sources.map(x=>x&&x.movement_id):[])
+  ]).filter(Boolean))];
+  let linked=[];
+  if(linkedIds.length)
+    linked=await q(sb.from("movements").select("*").in("id",linkedIds),"saídas vinculadas")||[];
+  const movementsById=new Map([...byReason,...linked].map(m=>[m.id,m]));
+  const otherLinked=await q(sb.from("separation_items").select("movement_id,separation_id")
+    .not("movement_id","is",null),"vínculos de outras separações")||[];
+  const otherLinkedIds=new Set(otherLinked
+    .filter(x=>x.separation_id!==id&&x.movement_id).map(x=>x.movement_id));
+  const materials=await q(sb.from("materials").select("*"),"materiais")||[];
+  const tools=await q(sb.from("tools").select("*"),"ferramentas")||[];
+  return {sep,items,purchases,purchaseItems,
+    movements:[...movementsById.values()],otherLinkedIds,materials,tools};
+}
+function separationDeleteEnrich(data){
+  const {sep,items,movements,otherLinkedIds,materials,tools}=data;
+  const matByIdFresh=id=>materials.find(m=>m.id===id)||null;
+  const toolByIdFresh=id=>tools.find(t=>t.id===id)||null;
+  const assignedMovements=new Set();
+  const enriched=items.map(i=>{
+    const exact=Array.isArray(i.delivery_sources)?i.delivery_sources.filter(x=>x&&x.id&&sepDelQty(x.quantity)>0):[];
+    const wasDelivered=["Separado","Entregue"].includes(i.status)||exact.length>0||sepDelQty(i.delivered_quantity)>0;
+    const blockers=[],sources=[],movementIds=[];
+    if(!wasDelivered)return {...i,_deliveredQty:0,_sources:[],_movementIds:[],_blockers:[]};
+    if(exact.length){
+      exact.forEach(src=>{
+        const rec=src.kind==="tool"?toolByIdFresh(src.id):matByIdFresh(src.id);
+        sources.push({kind:src.kind==="tool"?"tool":"material",id:src.id,
+          description:rec?rec.description:i.description,quantity:sepDelQty(src.quantity),
+          current:rec?(src.kind==="tool"?sepDelQty(rec.quantity_available):sepDelQty(rec.quantity)):null,
+          total:rec&&src.kind==="tool"?sepDelQty(rec.quantity_total):null,
+          status:rec?rec.status||"":""});
+        if(src.movement_id&&movements.some(m=>m.id===src.movement_id)){
+          movementIds.push(src.movement_id);assignedMovements.add(src.movement_id);
+        }
+      });
+      const delivered=sepDelQty(i.delivered_quantity)>0
+        ?sepDelQty(i.delivered_quantity)
+        :sources.reduce((sum,x)=>sum+x.quantity,0);
+      return {...i,_deliveredQty:delivered,_sources:sources,_movementIds:movementIds,_blockers:blockers};
+    }
+    // Separação antiga, sem fontes gravadas: confere pelas saídas
+    // vinculadas (a primeira vai em movement_id; as demais, do mesmo
+    // lançamento, têm o mesmo motivo e horário próximo).
+    const type=sepItemType(i);
+    const materialCandidates=[];
+    if(i.material_id&&matByIdFresh(i.material_id))materialCandidates.push(matByIdFresh(i.material_id));
+    findMaterialsForItem(i.item_code,i.description,materials).materials.forEach(m=>{
+      if(!materialCandidates.some(x=>x.id===m.id))materialCandidates.push(m);
+    });
+    const toolCandidates=findMaterialsForItem(i.item_code,i.description,tools).materials;
+    const requested=sepDelQty(i.quantity_requested);
+    const linked=i.movement_id?movements.find(m=>m.id===i.movement_id):null;
+    if(i.movement_id&&!linked)
+      blockers.push("A saída vinculada ao item "+(i.description||"")+" não foi encontrada (pode já ter sido excluída/estornada). Exclusão bloqueada para não devolver a quantidade duas vezes — confira Entradas e saídas.");
+    const estimate=i.status==="Entregue"?requested
+      :Math.max(linked?sepDelQty(linked.quantity):0,
+        Math.min(requested,sepDelQty(i.quantity_available)));
+    const itemMovements=[];
+    if(linked){itemMovements.push(linked);assignedMovements.add(linked.id)}
+    const refTime=linked?new Date(linked.created_at).getTime()
+      :(i.updated_at?new Date(i.updated_at).getTime():NaN);
+    movements
+      .filter(m=>!assignedMovements.has(m.id)&&!otherLinkedIds.has(m.id)
+        &&materialCandidates.some(mat=>mat.id===m.material_id)
+        &&isFinite(refTime)&&Math.abs(new Date(m.created_at).getTime()-refTime)<=15*60*1000)
+      .sort((a,b)=>Math.abs(new Date(a.created_at).getTime()-refTime)
+                  -Math.abs(new Date(b.created_at).getTime()-refTime))
+      .forEach(m=>{
+        const used=itemMovements.reduce((sum,x)=>sum+sepDelQty(x.quantity),0);
+        if(used+sepDelQty(m.quantity)<=estimate+0.000001){
+          itemMovements.push(m);assignedMovements.add(m.id);
+        }
+      });
+    const materialQty=itemMovements.reduce((sum,m)=>sum+sepDelQty(m.quantity),0);
+    const byMaterial=new Map();
+    itemMovements.forEach(m=>{
+      movementIds.push(m.id);
+      byMaterial.set(m.material_id,(byMaterial.get(m.material_id)||0)+sepDelQty(m.quantity));
+    });
+    byMaterial.forEach((qty,materialId)=>{
+      const rec=matByIdFresh(materialId);
+      sources.push({kind:"material",id:materialId,
+        description:rec?rec.description:i.description,quantity:qty,
+        current:rec?sepDelQty(rec.quantity):null,total:null,status:""});
+    });
+    let delivered=Math.max(estimate,materialQty);
+    let remainder=delivered-materialQty;
+    if(remainder>0.000001){
+      // O restante da baixa antiga só pode ter saído do disponível
+      // de ferramenta (material sempre gera saída). Sem ferramenta
+      // que feche a conta, bloqueia em vez de chutar a origem.
+      let left=remainder;
+      toolCandidates.forEach(tool=>{
+        if(left<=0.000001)return;
+        const cap=Math.max(0,sepDelQty(tool.quantity_total)-sepDelQty(tool.quantity_available));
+        const qty=Math.min(left,cap);
+        if(qty<=0)return;
+        sources.push({kind:"tool",id:tool.id,description:tool.description,
+          quantity:qty,current:sepDelQty(tool.quantity_available),
+          total:sepDelQty(tool.quantity_total),status:tool.status||""});
+        left-=qty;
+      });
+      if(left>0.000001)
+        blockers.push("Não foi possível identificar de onde saíram "+left+" de "+(i.description||"um item")+" nesta separação antiga. Exclusão bloqueada para não estornar errado — confira o saldo/disponível no Almoxarifado.");
+    }
+    if(delivered<=0)
+      blockers.push("O item "+(i.description||"")+" consta como "+i.status+", mas não foi possível identificar a quantidade baixada nesta separação antiga. Exclusão bloqueada para não estornar errado.");
+    return {...i,_deliveredQty:delivered,_sources:sources,_movementIds:movementIds,_blockers:blockers};
+  });
+  const purchaseGroups=data.purchases.map(request=>({
+    request,items:data.purchaseItems.filter(x=>x.request_id===request.id)}));
+  return separationDeletePlan(sep,enriched,purchaseGroups);
+}
+async function deleteSeparation(id){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  let data;
+  try{data=await separationDeleteFreshData(id)}
+  catch(e){toast("Não foi possível conferir a separação no banco: "+e.message);return}
+  if(!data){toast("Esta separação já foi excluída. Atualizando a lista.");separationDetailId=null;await loadAll();return}
+  const plan=separationDeleteEnrich(data);
+  if(plan.blockers.length){alert("Não dá para excluir esta separação com segurança:\n\n- "+plan.blockers.join("\n- "));return}
+  if(!confirm(separationDeleteConfirmText(plan)))return;
+  const sep=data.sep,originalStatus=sep.status;
+  const pendencias=[];let claimed=false,deleted=false;
+  const deletedPurchaseCodes=[],keptPurchaseCodes=plan.purchase.keepRequests.map(r=>ocCodeOf(r));
+  let movementsDeleted=0;
+  const finish=async(message)=>{
+    await audit("excluir_separacao","material_separations",id,{
+      centro_custo:sep.cost_center||"",cliente:sep.client||"",
+      service:sep.service_name||"",status_original:originalStatus,
+      itens:plan.items.length,itens_baixados:plan.deliveredItems,
+      estornos:plan.ops.map(op=>(op.kind==="tool"?"ferramenta ":"material ")
+        +op.description+" +"+op.quantity+" ("+op.current+" -> "+op.newQty+")"),
+      movimentacoes_apagadas:movementsDeleted,
+      compras_excluidas:deletedPurchaseCodes,
+      compras_mantidas_recebidas:keptPurchaseCodes,
+      resultado:deleted?"excluida":(pendencias.length?"parcial":"nao_excluida"),
+      pendencias});
+    separationDetailId=null;purchaseDetailId=null;
+    view=isHiddenModule("compras")?"estoque":(resolveAllowedView("compras")||"estoque");
+    estoqueSection="itens";
+    await loadAll().catch(()=>{});
+    toast(message);
+  };
+  // Trava a separação como Cancelado antes de mexer em saldo: outra
+  // pessoa não entrega no meio da exclusão e, se algo falhar depois
+  // do estorno, tentar de novo não estorna duas vezes (os itens
+  // baixados são marcados como estornados antes de apagar).
+  if(originalStatus!=="Cancelado"){
+    const claim=await sb.from("material_separations").update({status:"Cancelado"})
+      .eq("id",id).eq("status",originalStatus).select("id");
+    if(claim.error){toast("Erro ao travar a separação para exclusão: "+claim.error.message+" — nada foi alterado.");return}
+    if(!claim.data||!claim.data.length){
+      toast("A situação da separação mudou enquanto você confirmava. Toque em Atualizar e tente de novo — nada foi alterado.");
+      await loadAll().catch(()=>{});return;
+    }
+    claimed=true;
+  }
+  const restoreClaim=async()=>{
+    if(!claimed)return true;
+    const r=await sb.from("material_separations").update({status:originalStatus})
+      .eq("id",id).eq("status","Cancelado").select("id");
+    return !r.error&&r.data&&r.data.length>0;
+  };
+  // 1) Estorna os saldos com trava otimista. Falhou no meio:
+  // compensa o que já voltou e destrava a separação.
+  const applied=[];
+  const compensate=async()=>{
+    let ok=true;
+    for(const op of [...applied].reverse()){
+      const table=op.kind==="tool"?"tools":"materials";
+      const field=op.kind==="tool"?"quantity_available":"quantity";
+      const patch={[field]:op.current};
+      if(op.kind==="tool")patch.status=op.status||"Disponível";
+      const r=await sb.from(table).update(patch).eq("id",op.id).eq(field,op.newQty).select("id");
+      if(r.error||!r.data||!r.data.length)ok=false;
+    }
+    return ok;
+  };
+  for(const op of plan.ops){
+    const table=op.kind==="tool"?"tools":"materials";
+    const field=op.kind==="tool"?"quantity_available":"quantity";
+    const patch={[field]:op.newQty};
+    if(op.kind==="tool"&&op.status==="Emprestada"&&op.newQty>0)patch.status="Disponível";
+    const r=await sb.from(table).update(patch).eq("id",op.id).eq(field,op.current).select("id");
+    if(r.error||!r.data||!r.data.length){
+      const compensated=await compensate();
+      const restored=compensated?await restoreClaim():false;
+      pendencias.push("estorno de "+op.description+" não foi concluído");
+      await finish("Exclusão interrompida: não foi possível estornar "+op.description
+        +(r.error?" ("+r.error.message+")":" (o saldo mudou no meio da confirmação)")+"."
+        +(compensated?" Os saldos já estornados foram compensados de volta.":" ATENÇÃO: algum saldo já estornado não voltou — confira o Almoxarifado antes de tentar de novo.")
+        +(restored?" A separação continua como estava.":" A separação ficou como Cancelado; tente excluir de novo depois de conferir."));
+      return;
+    }
+    applied.push(op);
+  }
+  // 2) Apaga as saídas geradas pela separação. Falhou: compensa os
+  // saldos de volta (a separação volta a constar como entregue) e
+  // relata — nunca deixa saldo devolvido com a saída ainda lançada.
+  for(const movementId of plan.movementIds){
+    const r=await sb.from("movements").delete().eq("id",movementId).select("id");
+    if(r.error||!r.data||!r.data.length){
+      const compensated=await compensate();
+      const restored=compensated&&movementsDeleted===0?await restoreClaim():false;
+      pendencias.push("uma saída da separação não foi apagada");
+      await finish("Exclusão interrompida: não foi possível apagar uma saída da separação"
+        +(r.error?" ("+r.error.message+")":" (sem permissão de exclusão no banco — rode o excluir-separacao-schema.sql uma vez no Supabase)")+"."
+        +(compensated?" Os saldos foram compensados de volta, sem devolver duas vezes.":" ATENÇÃO: algum saldo estornado não voltou — confira o Almoxarifado antes de tentar de novo.")
+        +(restored?" A separação continua como estava.":" A separação ficou como Cancelado; confira e tente excluir de novo."));
+      return;
+    }
+    movementsDeleted++;
+  }
+  // 3) Marca os itens baixados como estornados. Se apagar a
+  // separação falhar depois disso, tentar de novo só apaga o
+  // restante — não estorna outra vez.
+  for(const i of plan.items.filter(x=>x._deliveredQty>0)){
+    let r=await sb.from("separation_items")
+      .update({status:"Parcial",movement_id:null,delivered_quantity:0,delivery_sources:[]})
+      .eq("id",i.id).select("id");
+    if(r.error&&/delivered_quantity|delivery_sources|schema cache|column/i.test(r.error.message||""))
+      r=await sb.from("separation_items")
+        .update({status:"Parcial",movement_id:null}).eq("id",i.id).select("id");
+    if(r.error||!r.data||!r.data.length)
+      pendencias.push("o item "+(i.description||"")+" não foi marcado como estornado");
+  }
+  if(pendencias.length){
+    await finish("Saldo estornado, mas ficou pendência: "+pendencias.join("; ")
+      +". A separação ficou como Cancelado — confira antes de tentar excluir de novo, para não estornar duas vezes.");
+    return;
+  }
+  // 4) Apaga a compra gerada só desta separação, se sem
+  // recebimento. Compra recebida fica mantida (regra do plano).
+  for(const req of plan.purchase.deleteRequests){
+    const r=await sb.from("purchase_requests").delete().eq("id",req.id).select("id");
+    if(r.error||!r.data||!r.data.length)
+      pendencias.push("o relatório de compra "+ocCodeOf(req)+" não foi apagado");
+    else deletedPurchaseCodes.push(ocCodeOf(req));
+  }
+  // 5) Apaga a separação (os itens saem junto, em cascata no banco).
+  const del=await sb.from("material_separations").delete().eq("id",id).select("id");
+  if(del.error||!del.data||!del.data.length){
+    pendencias.push("a separação não foi apagada do banco");
+    await finish("Estorno feito"+(deletedPurchaseCodes.length?" e compra "+deletedPurchaseCodes.join(", ")+" apagada":"")
+      +", mas a separação não foi apagada"
+      +(del.error?" ("+del.error.message+")":" (sem permissão de exclusão no banco — rode o excluir-separacao-schema.sql uma vez no Supabase)")
+      +". Ela ficou como Cancelado, sem baixar de novo; tente excluir outra vez.");
+    return;
+  }
+  deleted=true;
+  await finish(pendencias.length
+    ?"Separação excluída"+(plan.ops.length?" e saldo estornado":"")+", mas ficou pendência: "+pendencias.join("; ")+". Ajuste manualmente."
+    :"Separação excluída"+(plan.ops.length?" e saldo estornado":"")
+      +(deletedPurchaseCodes.length?"; compra "+deletedPurchaseCodes.join(", ")+" apagada junto":"")
+      +(keptPurchaseCodes.length?"; compra recebida "+keptPurchaseCodes.join(", ")+" mantida":"")+".");
+}
 async function deliverSeparation(id){
   if(!canWrite()){toast(readOnlyMsg());return}
   const s=(D.material_separations||[]).find(x=>x.id===id);if(!s)return;
+  if(s.status==="Cancelado"){toast("Esta separação está cancelada/em exclusão e não pode ser entregue.");return}
   // Item já Separado/Entregue não baixa de novo (ferramenta não gera
   // movimentação, então o status é a trava contra baixa dupla).
   const items=separationItemsOf(id).filter(i=>!["Separado","Entregue"].includes(i.status));
@@ -8101,6 +8495,7 @@ async function deliverSeparation(id){
       let sources=check.stockItems.filter(x=>num(x.quantity)>0);
       if(!sources.length&&i.material_id){const m=matById(i.material_id);if(m&&num(m.quantity)>0)sources=[{kind:"material",record:m,quantity:num(m.quantity)}]}
       let remaining=num(i.quantity_requested),delivered=0,firstMovementId=null;
+      const deliverySources=[];
       for(const src of sources){
         if(remaining<=0)break;
         const qty=Math.min(remaining,num(src.quantity));
@@ -8113,6 +8508,7 @@ async function deliverSeparation(id){
           if(error)throw new Error("baixar ferramenta "+i.description+": "+error.message);
           tool.quantity_available=available;
           if(available<=0)tool.status="Emprestada";
+          deliverySources.push({kind:"tool",id:tool.id,quantity:qty});
         }else{
           const mat=src.record;
           const {data:mov,error}=await sb.from("movements").insert({
@@ -8122,6 +8518,7 @@ async function deliverSeparation(id){
           if(!firstMovementId)firstMovementId=mov.id;
           await sb.from("materials").update({quantity:num(mat.quantity)-qty}).eq("id",mat.id);
           mat.quantity=num(mat.quantity)-qty;
+          deliverySources.push({kind:"material",id:mat.id,quantity:qty,movement_id:mov.id});
         }
         remaining-=qty;delivered+=qty;
       }
@@ -8130,9 +8527,17 @@ async function deliverSeparation(id){
         const full=delivered>=num(i.quantity_requested);
         const upd={status:full?"Entregue":"Separado"};
         if(firstMovementId)upd.movement_id=firstMovementId;
-        const res=await sb.from("separation_items").update(upd).eq("id",i.id);
+        // Guarda de onde saiu cada quantidade (material/ferramenta e
+        // movimentação) para a exclusão da separação estornar exato,
+        // sem inferir. Sem as colunas novas no banco (SQL da v1.8.8
+        // ainda não rodado), grava só o básico, como antes.
+        let res=await sb.from("separation_items")
+          .update({...upd,delivered_quantity:delivered,delivery_sources:deliverySources})
+          .eq("id",i.id);
+        if(res.error&&/delivered_quantity|delivery_sources|schema cache|column/i.test(res.error.message||""))
+          res=await sb.from("separation_items").update(upd).eq("id",i.id);
         if(res.error)throw new Error("atualizar item da separação: "+res.error.message);
-        i.status=upd.status;
+        i.status=upd.status;i.delivered_quantity=delivered;i.delivery_sources=deliverySources;
       }
     }
     if(!deliveredItems){toast("Nenhum item disponível em estoque para separar/entregar.");return}
