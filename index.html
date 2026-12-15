@@ -1095,9 +1095,18 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.1";
-const APP_BUILD_DATE="14/12/2026";
+const APP_VERSION="1.9.2";
+const APP_BUILD_DATE="15/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.2",date:"15/12/2026",title:"Engenharia: geração da explosão, LF completa e apontamento por item",items:[
+    "Geração a partir da estrutura liberada corrigida: o botão Conferir e gerar selecionados não respondia porque os campos de geração (centro de custo, cliente, local e data) não tinham identificação interna e o clique caía em erro escondido. Agora abre a conferência, gera separação no Almoxarifado, compra sugerida e itens de LF no PCP, mostra mensagem clara quando algo impede e nunca falha em silêncio. Recalcular a explosão não apaga mais os campos preenchidos, editar a quantidade avisa que a explosão está desatualizada e gerar de novo avisa que pode duplicar (tentar de novo depois de erro não duplica o que já foi gerado).",
+    "Importação de LF completa: desenho do cabeçalho/composição (ex.: 164.177.000), revisão no formato R00, composição do conjunto (1 placa coletora, 2 placa de reforço, 4 guia de alinhamento) e tratamento (NÃO PINTAR) são lidos, editáveis na conferência e salvos na ordem. O item liga automaticamente ao Produto de Engenharia pelo desenho, mostrando a estrutura liberada; desenho, composição ou tratamento em branco geram aviso na conferência. Itens idênticos ganham diferenciador (posição, desenho, especificação e quantidade).",
+    "Peso e data estáveis na leitura da LF: data de modificação/visto não é mais confundida com a data da LF, e a conferência mostra a origem quando há outra data no documento. Se a soma dos pesos divergir do total declarado, a conferência mostra a divergência; itens iguais do mesmo conjunto têm o peso rateado pelo total declarado — peso de componente não entra como peso do conjunto.",
+    "LF duplicada não entra em silêncio: mesmo centro de custo + SUB + revisão já salvo avisa na conferência e, ao salvar, pergunta cancelar ou substituir a existente.",
+    "Estrutura sem ciclo: produto pai/ancestral não aparece mais como filho na seleção e o salvamento bloqueia com mensagem. Status alinhados: liberar revisão de estrutura/roteiro exige o produto Liberado, com aviso do desencontro na tela.",
+    "Apontamento do PCP por item e operação do roteiro, com trava de sequência: etapa seguinte só começa/termina depois que a anterior estiver concluída, e a quantidade feita mostra a unidade e o total do item. Serviços: botão + Novo serviço em Produtos (tipo Serviço aparece no roteiro), gerar serviços a partir do roteiro liberado sem duplicar e sem valor inventado, e processo padronizado como Corte e Dobra.",
+    "Detalhes: explosão em rascunho explica quando não desce de nível (revisão do filho não liberada), item de LF sem produto tem caminho claro para virar Produto de Engenharia (na conferência e em Produtos), e salvamentos confirmam com a lista já atualizada. Para gravar composição/tratamento e a ligação serviço-roteiro no banco, rode o arquivo engenharia-v192-schema.sql uma vez no Supabase; sem ele, o sistema continua funcionando e guarda composição/tratamento nas observações."
+  ]},
   {version:"1.9.1",date:"14/12/2026",title:"Correções do teste de ponta a ponta (QA)",items:[
     "Preço do item protegido de verdade: saiu da tabela do almoxarifado para tabela separada que só o Administrador e quem ele autorizar leem — Almoxarife sem autorização não vê preço na tela nem por trás dela. Para ativar, rode o arquivo qa-v191-schema.sql uma vez no Supabase e publique esta versão logo em seguida; quem estiver com a tela antiga aberta deve atualizar antes de salvar item.",
     "Confirmações no modal do próprio sistema: excluir movimentação/separação/produto/rascunho, liberar ou obsoletar revisão, inativar processo e cancelar importação da LF agora abrem a confirmação do app, que responde em qualquer navegador e celular.",
@@ -2813,6 +2822,8 @@ function pcpTimelineHtml(order){
 async function pcpQuickStep(stepId,status){
   if(!canWrite()){toast(readOnlyMsg());return}
   const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
+  const seqBlock=pcpStepSequenceBlock(step,D.production_steps);
+  if(seqBlock){toast(seqBlock);return}
   const respEl=$("step-resp-"+stepId),notesEl=$("step-notes-"+stepId),qtyEl=$("step-qty-"+stepId);
   const patch={status};
   if(respEl&&respEl.value.trim())patch.responsible=responsibleDisplayName(respEl.value);
@@ -5042,7 +5053,7 @@ function classifyPartnerType(text){
 function costCenterOf(o){return (o&&(o.cost_center||o.reference))||""}
 async function insertProductionOrder(payload){
   let result=await sb.from("production_orders").insert(payload).select().single();
-  for(let tries=0;result.error&&tries<3;tries++){
+  for(let tries=0;result.error&&tries<8;tries++){
     const m=String(result.error.message||"").match(/'([a-z_]+)' column|column "([a-z_]+)"/i);
     const col=m&&(m[1]||m[2]);
     if(!col||!(col in payload))break;
@@ -5415,32 +5426,42 @@ function lfExtractSub(text,fileName){
   }
   return "";
 }
+function lfRevisionNorm(r){
+  const m=String(r||"").trim().toUpperCase().match(/^(?:R\s*)?(\d{1,3})$/);
+  return m?"R"+String(parseInt(m[1],10)).padStart(2,"0"):String(r||"").trim().toUpperCase();
+}
 function lfExtractDates(lines,flat){
   const dateRe=/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/g;
-  const allDates=[...flat.matchAll(dateRe)].map(m=>parseBRDate(m[1])).filter(Boolean);
-  let orderDate=null,deliveryDate=null,orderExplicit=false,deliveryExplicit=false;
-  const assign=(type,date,explicit)=>{
+  let orderDate=null,deliveryDate=null,orderScore=-1,deliveryScore=-1;
+  const candidates={order:[],delivery:[]};
+  const assign=(type,date,score)=>{
     if(!date)return;
-    if(type==="delivery"&&(!deliveryDate||(explicit&&!deliveryExplicit))){deliveryDate=date;deliveryExplicit=explicit||deliveryExplicit}
-    if(type==="order"&&(!orderDate||(explicit&&!orderExplicit))){orderDate=date;orderExplicit=explicit||orderExplicit}
+    if(!candidates[type].includes(date))candidates[type].push(date);
+    if(type==="delivery"&&score>deliveryScore){deliveryDate=date;deliveryScore=score}
+    if(type==="order"&&score>orderScore){orderDate=date;orderScore=score}
   };
   lines.forEach((line,i)=>{
     const norm=lfNorm(line),labels=[];
+    // Data de modificação/visto/revisão anterior nunca é a data da LF:
+    // era assim que a mesma LF lia 22/10 numa versão e 23/10 em outra.
+    if(/\b(MODIFICA|VISTO|REVISAO\s+ANTERIOR|ALTERA[CÇ])/.test(norm))return;
     for(const m of norm.matchAll(/\b(DATA\s+DE\s+ENTREGA|DATA\s+ENTREGA|ENTREGA|PRAZO(?:\s+DE\s+ENTREGA)?)\b/g))
-      labels.push({type:"delivery",index:m.index,end:m.index+m[0].length});
-    for(const m of norm.matchAll(/\b(DATA\s+DE\s+EMISSAO|DATA\s+EMISSAO|EMISSAO|DATA)\b/g)){
+      labels.push({type:"delivery",index:m.index,end:m.index+m[0].length,
+        score:/DATA|PRAZO/.test(m[0])?3:2});
+    for(const m of norm.matchAll(/\b(DATA\s+(?:DE\s+)?(?:EMISSAO|LF|FL)|EMISSAO|DATA)\b/g)){
       if(/^\s+(?:DE\s+)?ENTREGA\b/.test(norm.slice(m.index+m[0].length)))continue;
       if(labels.some(l=>m.index>=l.index&&m.index<l.end))continue;
-      labels.push({type:"order",index:m.index,end:m.index+m[0].length});
+      labels.push({type:"order",index:m.index,end:m.index+m[0].length,
+        score:m[0]==="DATA"?1:3});
     }
     if(!labels.length)return;
     labels.sort((a,b)=>a.index-b.index);
     const dates=[...line.matchAll(dateRe)].map(m=>({date:parseBRDate(m[1]),index:m.index}));
     if(dates.length){
-      if(labels.length===1)assign(labels[0].type,dates[0].date,true);
+      if(labels.length===1)assign(labels[0].type,dates[0].date,labels[0].score);
       else labels.forEach((label,k)=>{
         const after=dates.find(d=>d.index>=label.end&&(k===labels.length-1||d.index<labels[k+1].index));
-        assign(label.type,(after||dates[k]||{}).date,true);
+        assign(label.type,(after||dates[k]||{}).date,label.score);
       });
       return;
     }
@@ -5448,7 +5469,7 @@ function lfExtractDates(lines,flat){
       const nextDates=[...lines[j].matchAll(dateRe)].map(m=>parseBRDate(m[1]));
       if(!nextDates.length)continue;
       // Rótulos em colunas e valores na linha seguinte: casa pela ordem.
-      labels.forEach((label,k)=>assign(label.type,nextDates[Math.min(k,nextDates.length-1)],true));
+      labels.forEach((label,k)=>assign(label.type,nextDates[Math.min(k,nextDates.length-1)],label.score));
       break;
     }
   });
@@ -5458,7 +5479,71 @@ function lfExtractDates(lines,flat){
     // Rótulos trocados na leitura: mantém como lido para conferência,
     // sem trocar silenciosamente.
   }
-  return {orderDate,deliveryDate};
+  return {orderDate,deliveryDate,candidates};
+}
+/* Composição do conjunto (1 placa coletora / 2 reforço / 4 guia) e
+   tratamento (NÃO PINTAR etc.): estavam no texto bruto da LF e se
+   perdiam na importação. Leitura por padrão geral, sem inventar. */
+function lfExtractComposition(lines){
+  const cleanName=n=>String(n||"").replace(/\|/g," ")
+    .replace(/\b(PE[CÇ]AS?|UNIDADES?|CONJUNTOS?)\b/gi," ")
+    .replace(/\s+/g," ").replace(/^[\s\-–—:;,/]+|[\s\-–—:;,/.]+$/g,"").trim();
+  const parseChunk=chunk=>{
+    const out=[];
+    const parts=String(chunk||"").split(/[,;\n]|\s+\/\s+/);
+    for(const part of parts){
+      let m=part.match(/(\d+(?:,\d+)?)\s*(?:x|×)?\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ \-]{2,60})/i)
+        ||part.match(/([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ \-]{2,60}?)\s*\(\s*(\d+(?:,\d+)?)\s*\)/);
+      if(!m)continue;
+      const qty=parseBRNumber(m[1].match(/^\d/)?m[1]:m[2]);
+      const name=cleanName(m[1].match(/^\d/)?m[2]:m[1]);
+      if(qty==null||qty<=0||qty>999||name.length<3)continue;
+      if(/^(COMPOSI|CONJUNTO|ITEM|QUANT|DESCRI|PESO|TRATAMENTO|OBS)/i.test(lfNorm(name)))continue;
+      if(!out.some(x=>lfNorm(x.name)===lfNorm(name)))out.push({qty,name});
+    }
+    return out;
+  };
+  for(let i=0;i<lines.length;i++){
+    const norm=lfNorm(lines[i]);
+    const at=norm.search(/COMPOSI[CÇ][AÃ]O/);
+    if(at<0)continue;
+    let chunk=lines[i].slice(at).replace(/^[^:]*:\s*/,"");
+    for(let j=i+1;j<Math.min(lines.length,i+4);j++){
+      if(/^(TRATAMENTO|OBSERVA|PESO\s+TOTAL|ENTREGA|LEGENDA)/.test(lfNorm(lines[j])))break;
+      if(/^\d+\.?\s+[\d.,]+\s*(CJ|PC|PÇ|UN)\b/i.test(lines[j]))break;
+      chunk+="\n"+lines[j];
+    }
+    const parts=parseChunk(chunk);
+    if(parts.length)return parts;
+  }
+  // Sem rótulo: só aceita se houver reforço/guia/coletora com proporção.
+  const flat=lines.join("\n");
+  if(/(REFOR[CÇ]O|GUIA\s+DE\s+ALINHAMENTO)/i.test(flat)){
+    const parts=parseChunk(flat.split("\n")
+      .filter(l=>/(COLETORA|REFOR[CÇ]O|GUIA)/i.test(l)
+        &&!/^\d+\.?\s+[\d.,]+\s*(CJ|PC|PÇ|UN)\b/i.test(l)).join("\n"));
+    if(parts.length>=2)return parts;
+  }
+  return [];
+}
+function lfExtractTreatment(lines){
+  for(const line of lines){
+    const norm=lfNorm(line);
+    if(/NAO\s+PINTAR|SEM\s+PINTURA/.test(norm))return "NÃO PINTAR";
+  }
+  for(const line of lines){
+    const m=line.match(/TRATAMENTO\s*(?:SUPERFICIAL)?\s*[:\-]\s*(.+)$/i);
+    if(m){
+      const v=m[1].replace(/\|.*$/,"").trim();
+      if(v&&!lfIsLabelOnly(v))return v.toUpperCase();
+    }
+  }
+  for(const line of lines){
+    const norm=lfNorm(line);
+    const m=norm.match(/\b(GALVANIZAR|JATEAR\s+E\s+PINTAR|PINTAR|JATEAR)\b/);
+    if(m&&norm.length<60)return m[1];
+  }
+  return "";
 }
 function parseLFText(rawText,fileName){
   const text=String(rawText||"").replace(/\r/g,"");
@@ -5466,23 +5551,37 @@ function parseLFText(rawText,fileName){
   const flat=lines.join("\n");
   const flatNorm=lfNorm(flat);
   const order={reference:"",cost_center:"",sub_number:"",client:"",equipment:"",detail:"",drawing_number:"",revision:"",
+    composition:"",treatment:"",
     order_date:null,delivery_date:null,total_weight:null,source_file_name:fileName||"",notes:""};
+  const parseNotes=[];
   const ref=flat.match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/)||String(fileName||"").match(/\b(\d{4}\.\d{2}\.\d{3,4})\b/);
   if(ref){order.reference=ref[1];order.cost_center=ref[1]}
   order.sub_number=lfExtractSub(flat,fileName);
-  const revM=String(fileName||"").match(/[-_ ]R(\d{2})(?=[-_. ]|$)/i)||flatNorm.match(/REV(?:ISAO)?\.?\s*(?:DESTE\s*FL\.?)?\s*[:\-]?\s*(\d{1,2})\b/);
-  if(revM)order.revision=String(parseInt(revM[1],10));
+  const revM=String(fileName||"").match(/[-_ ]R(\d{1,3})(?=[-_. ]|$)/i)
+    ||flatNorm.match(/REV(?:ISAO)?\.?\s*(?:DESTE\s*FL\.?)?\s*[:\-]?\s*R?\s*(\d{1,3})\b/)
+    ||flatNorm.match(/\bSUB\s*\d+\s+R(\d{1,3})\b/);
+  if(revM)order.revision=lfRevisionNorm(revM[1]);
   const equipDetail=lfPickEquipmentDetail(
     lfValuesAfterLabel(lines,["OBJETO\\s*\\/\\s*EQUIPAMENTO","OBJETO","EQUIPAMENTO"],2,"equipment"),
     lfValuesAfterLabel(lines,["DETALHE"],2,"detail"));
   order.equipment=equipDetail.equipment;
   order.detail=equipDetail.detail;
   order.client=lfExtractClient(lines,order.equipment,order.detail);
-  const dw=flatNorm.match(/DESENHO\s*(?:N\s*[Oº°.]?)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
+  const dw=flatNorm.match(/(?:DESENHO|DES\.)\s*(?:N\s*[Oº°.]?)?\s*[:\-]?\s*(\d{3}\.\d{3}\.\d{3})/);
   if(dw)order.drawing_number=dw[1];
+  const compositionParts=lfExtractComposition(lines);
+  if(compositionParts.length)
+    order.composition=compositionParts
+      .map(x=>String(x.qty).replace(".",",")+"× "+x.name).join("; ");
+  order.treatment=lfExtractTreatment(lines);
   const dates=lfExtractDates(lines,flat);
   order.order_date=dates.orderDate;
   order.delivery_date=dates.deliveryDate;
+  if(dates.candidates&&dates.candidates.order.length>1)
+    parseNotes.push("Data da LF: lida "+fmtD(order.order_date)
+      +" pelo rótulo mais forte; outra(s) data(s) no documento: "
+      +dates.candidates.order.filter(d=>d!==order.order_date).map(fmtD).join(", ")
+      +". Confira.");
   const tw=flatNorm.match(/(?:PESO\s+TOTAL|TOTAL\s+GERAL|PESO\s+BRUTO\s+TOTAL)[\s\S]{0,100}?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/);
   if(tw)order.total_weight=parseBRNumber(tw[1]);
   // itens: código quantidade unidade descrição desenho peso [aquisição] [embalagem]
@@ -5664,9 +5763,58 @@ function parseLFText(rawText,fileName){
     if(!items.some(i=>i.item_code===item.item_code&&i.description===item.description
       &&i.drawing_number===item.drawing_number&&i.quantity===item.quantity))items.push(item);
   }
+  // Desenho único no documento inteiro (cabeçalho/composição) vale
+  // para a ordem e para item sem desenho próprio — era o caso do
+  // 164.177.000, que sumia do cabeçalho e dos itens.
+  const allDrawings=[...new Set([...flat.matchAll(/\b(\d{3}\.\d{3}\.\d{3})\b/g)].map(m=>m[1]))];
+  if(!order.drawing_number&&allDrawings.length===1)order.drawing_number=allDrawings[0];
   if(!order.drawing_number&&items.length)order.drawing_number=items[0].drawing_number||"";
+  if(order.drawing_number)
+    items.forEach(i=>{if(!i.drawing_number)i.drawing_number=order.drawing_number});
+  // Itens idênticos ganham diferenciador exibido (posição/desenho/
+  // especificação), sem sujar a descrição gravada.
+  const descCount={};
+  items.forEach(i=>{const k=lfNorm(i.description);descCount[k]=(descCount[k]||0)+1});
+  items.forEach(i=>{
+    i.display_description=i.description;
+    if(i.description&&descCount[lfNorm(i.description)]>1){
+      const bits=["item "+(i.item_code||"-")];
+      if(i.drawing_number)bits.push("desenho "+i.drawing_number);
+      if(i.drawing_spec)bits.push(i.drawing_spec);
+      if(i.quantity!=null)bits.push(String(i.quantity).replace(".",",")+" "+(i.unit||""));
+      i.display_description=i.description+" ("+bits.join(" · ")+")";
+    }
+  });
+  // Peso: soma dos itens x total declarado. Divergência é mostrada;
+  // itens iguais (mesmo desenho/descrição) têm o peso rateado pelo
+  // total declarado, nunca o peso de componente como peso do conjunto.
+  const sumWeights=items.reduce((a,i)=>a+(i.weight==null?0:num(i.weight)),0);
+  if(order.total_weight!=null&&items.length&&items.every(i=>i.weight!=null)
+      &&Math.abs(sumWeights-order.total_weight)>Math.max(0.5,order.total_weight*0.005)){
+    const sameItem=items.every(i=>lfNorm(i.description)===lfNorm(items[0].description)
+      &&String(i.drawing_number||"")===String(items[0].drawing_number||""));
+    const totalQty=items.reduce((a,i)=>a+num(i.quantity),0);
+    if(sameItem&&totalQty>0){
+      items.forEach(i=>{
+        i.weight=Math.round(order.total_weight*num(i.quantity)/totalQty*1000)/1000;
+      });
+      parseNotes.push("Peso: a soma lida dos itens ("+sumWeights.toLocaleString("pt-BR")
+        +" kg) divergia do total declarado ("+num(order.total_weight).toLocaleString("pt-BR")
+        +" kg). Como os itens são o mesmo conjunto, o peso foi rateado pelo total declarado ("
+        +(order.total_weight/totalQty).toLocaleString("pt-BR",{maximumFractionDigits:3})
+        +" kg por unidade) — peso de componente não entra como peso do conjunto. Confira.");
+    }else{
+      parseNotes.push("Peso: soma dos itens "+sumWeights.toLocaleString("pt-BR")
+        +" kg difere do total declarado "+num(order.total_weight).toLocaleString("pt-BR")
+        +" kg. Confira item a item antes de salvar.");
+    }
+  }
+  const noteBits=[];
+  if(order.composition)noteBits.push("Composição do conjunto: "+order.composition);
+  if(order.treatment)noteBits.push("Tratamento: "+order.treatment);
+  if(noteBits.length)order.notes=noteBits.join(" | ");
   // Peso total só quando a LF declara; sem declaração fica em branco.
-  return {order,items,rawText:text};
+  return {order,items,rawText:text,parseNotes};
 }
 async function extractPdfText(file){
   if(!window.pdfjsLib)throw new Error("Biblioteca de leitura de PDF (pdf.js) não carregou. Verifique a internet e recarregue a página.");
@@ -5733,7 +5881,8 @@ function collectLF(){
   if(!pcpImport)return;
   const v=id=>{const el=$(id);return el?el.value.trim():""};
   Object.assign(pcpImport.order,{reference:v("lf_reference"),cost_center:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
-    equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),revision:v("lf_revision"),
+    equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),revision:lfRevisionNorm(v("lf_revision"))||v("lf_revision"),
+    composition:v("lf_composition"),treatment:v("lf_treatment"),
     order_date:v("lf_order_date")||null,delivery_date:v("lf_delivery_date")||null,
     total_weight:parseBRNumber(v("lf_total_weight")),notes:v("lf_notes")});
   const rows=document.querySelectorAll(".lf-item-row");
@@ -5786,7 +5935,7 @@ function lfConferenceSnapshot(imp){
   const n=v=>v==null||v===""?null:num(v);
   return JSON.stringify({
     order:[txt(o.cost_center||o.reference),txt(o.sub_number),txt(o.client),txt(o.equipment),
-      txt(o.detail),txt(o.drawing_number),txt(o.order_date),txt(o.delivery_date),n(o.total_weight),txt(o.notes)],
+      txt(o.detail),txt(o.drawing_number),txt(o.revision),txt(o.composition),txt(o.treatment),txt(o.order_date),txt(o.delivery_date),n(o.total_weight),txt(o.notes)],
     items:(imp.items||[]).map(i=>[txt(i.item_code),n(i.quantity),txt(i.unit),txt(i.description),
       txt(i.drawing_number),n(i.weight),txt(i.acquisition),txt(i.packaging),txt(i.supplier),
       txt(i.product_id),i._dest||lfItemDestination(i)])
@@ -5872,6 +6021,59 @@ async function lfCancelConfirm(){
 }
 function lfCancel(){lfCancelAsk()}
 
+function lfFindDuplicate(o){
+  const cc=String(o.cost_center||o.reference||"").trim();
+  const sub=String(o.sub_number||"").trim();
+  if(!cc||!sub)return null;
+  const rev=lfRevisionNorm(o.revision);
+  return (D.production_orders||[]).find(x=>
+    String(costCenterOf(x)).trim()===cc
+    &&String(x.sub_number||"").trim()===sub
+    &&(!rev||!x.revision||lfRevisionNorm(x.revision)===rev)
+    &&x.id!==(pcpImport&&pcpImport.savedOrderId))||null;
+}
+function lfDuplicateAsk(dup,o){
+  return new Promise(resolve=>{
+    openModal(`<h2>Esta LF já está salva</h2>
+    <p>Já existe ordem com centro de custo <b>${esc(costCenterOf(dup))}</b>, SUB <b>${esc(dup.sub_number||"-")}</b>${dup.revision?" e revisão <b>"+esc(lfRevisionNorm(dup.revision))+"</b>":""}
+    (${esc(dup.client||"sem cliente")} · ${esc(dup.equipment||"")} · status ${esc(dup.status||"-")}).</p>
+    <p>Salvar de novo duplicaria a ordem. O que fazer?</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn sec" id="lfDupCancel">Cancelar (não salvar)</button>
+      <button class="btn danger" id="lfDupReplace">Substituir a existente</button>
+    </div>
+    <p class="muted">Substituir exclui a ordem antiga com itens/etapas/serviços dela e salva esta leitura no lugar. O relatório de compra da obra é mantido e reaproveitado.</p>`);
+    $("lfDupCancel").onclick=()=>{closeModal();resolve("cancel")};
+    $("lfDupReplace").onclick=()=>{closeModal();resolve("replace")};
+  });
+}
+function engProductStructureSummary(product){
+  if(!product||engSchemaMissing)return "";
+  const version=engReleasedVersion(D.engineering_bom_versions,product.id);
+  if(!version)return ' <span class="muted">sem estrutura liberada</span>';
+  const items=(D.engineering_bom_items||[]).filter(i=>i.bom_version_id===version.id);
+  const names=items.slice(0,6).map(i=>{
+    const c=engProductById(i.component_product_id);
+    return engQty(i.quantity_per)+"× "+(c?c.description:i.component_product_id);
+  }).join("; ");
+  return ` <span class="muted">estrutura ${esc(version.revision)} liberada: ${esc(names||"sem itens")}${items.length>6?"…":""}</span>`;
+}
+function engProductFromLFItem(idx){
+  collectLF();
+  const i=(pcpImport.items||[])[idx];if(!i)return;
+  engProductPrefill={code:i.drawing_number||pcpImport.order.drawing_number||"",
+    description:i.description||"",revision:pcpImport.order.revision||"",
+    unit:i.unit||"un",
+    weight_kg:i.weight!=null&&num(i.quantity)>0
+      ?Math.round(num(i.weight)/num(i.quantity)*1000)/1000:null,
+    packaging:i.packaging||"",acquisition_default:i.acquisition||"",
+    notes:"Criado a partir de item de LF"+(pcpImport.order.composition
+      ?" · Composição: "+pcpImport.order.composition:"")
+      +(pcpImport.order.treatment?" · Tratamento: "+pcpImport.order.treatment:"")};
+  view="engenharia";engSection="produtos";render();
+  engProductForm(null);
+  toast("Confira o cadastro e salve. Depois volte à LF e ligue o item ao produto pelo desenho.");
+}
 async function lfSave(){
   const release=beginSave("lfSave",typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
   if(!release)return;
@@ -5907,9 +6109,32 @@ async function lfSaveInner(){
   const buyItems=classified.filter(i=>i._dest==="compras");
   const stockItems=classified.filter(i=>i._dest==="estoque");
   const stockMissing=stockItems.filter(i=>num(i._cls.stock.missing)>0);
-  if(!pcpImport.savedOrderId&&o.cost_center&&o.sub_number){
-    const dup=(D.production_orders||[]).find(x=>String(x.cost_center||x.reference||"")===String(o.cost_center)&&String(x.sub_number||"")===String(o.sub_number));
-    if(dup&&!await appConfirm("Já existe LF/ordem com centro de custo "+o.cost_center+" SUB "+o.sub_number+". Salvar outra mesmo assim?"))return;
+  if(!pcpImport.savedOrderId){
+    const dup=lfFindDuplicate(o);
+    if(dup){
+      const choice=await lfDuplicateAsk(dup,o);
+      if(choice!=="replace"){
+        toast("Salvamento cancelado: a LF já existente foi mantida, nada duplicado.");
+        return;
+      }
+      try{
+        await lfDeleteRows("production_orders",[dup.id],"ordem antiga da LF");
+      }catch(e){
+        toast("Não foi possível substituir: "+e.message+" A conferência foi mantida e nada foi duplicado.");
+        return;
+      }
+      const svcIds=(D.production_services||[]).filter(x=>x.order_id===dup.id).map(x=>x.id);
+      D.production_orders=D.production_orders.filter(x=>x.id!==dup.id);
+      D.production_items=D.production_items.filter(i=>i.order_id!==dup.id);
+      D.production_steps=D.production_steps.filter(x=>x.order_id!==dup.id);
+      D.production_services=(D.production_services||[]).filter(x=>x.order_id!==dup.id);
+      D.production_service_budgets=(D.production_service_budgets||[]).filter(b=>!svcIds.includes(b.service_id));
+      if(pcpOrderId===dup.id)pcpOrderId=null;
+      await audit("substituir_lf_duplicada","production_orders",dup.id,
+        {centro_custo:o.cost_center||o.reference,sub:o.sub_number,
+         revisao:lfRevisionNorm(o.revision)||null,arquivo:o.source_file_name||null});
+      toast("Ordem antiga substituída. Salvando a nova leitura...");
+    }
   }
   pcpImport.saving=true;
   try{
@@ -5917,6 +6142,7 @@ async function lfSaveInner(){
     if(fabItems.length&&!orderId){
       const payload={reference:o.reference||null,cost_center:o.cost_center||o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
         equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,revision:o.revision||null,
+        composition:o.composition||null,treatment:o.treatment||null,
         order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
         source_file_name:o.source_file_name||null,status:"Planejada",notes:o.notes||null,created_by:currentUser.id};
       const {data,error}=await insertProductionOrder(payload);
@@ -6362,8 +6588,11 @@ function lfItemCardHtml(i,idx){
       <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
       <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
     </div>
+    ${i.display_description&&i.display_description!==i.description?`<div class="muted" style="margin-top:4px">Item idêntico a outro da LF — diferenciador: <b>${esc(i.display_description)}</b></div>`:""}
     <div style="margin-top:7px"><span class="badge ${dest==="pcp"?"ok":dest==="compras"?"low":""}">${esc(LF_DEST_LABEL[dest])}</span>
-    ${suggestedProduct?`<span class="badge">Engenharia: ${esc(suggestedProduct.code)} · ${esc(suggestedProduct.status)}</span>`:""}
+    ${suggestedProduct?`<span class="badge">Engenharia: ${esc(suggestedProduct.code)} · ${esc(suggestedProduct.status)}</span>${engProductStructureSummary(suggestedProduct)}`
+      :!engSchemaMissing&&canWriteEng()?`<button type="button" class="btn sec small" onclick="engProductFromLFItem(${idx})">Criar produto de Engenharia deste item</button>`:""}
+    ${i.weight!=null&&num(i.quantity)>0?`<span class="muted">peso unitário lido: <b>${(num(i.weight)/num(i.quantity)).toLocaleString("pt-BR",{maximumFractionDigits:3})} kg/${esc(i.unit||"un")}</b></span>`:""}
     <span class="muted"> ${esc(cls.reason)}${dest!=="pcp"?" · em estoque: "+num(cls.stock.inStock).toLocaleString("pt-BR")+(num(cls.stock.missing)>0?" · faltam "+num(cls.stock.missing).toLocaleString("pt-BR"):""):""}</span></div>
     <div class="lf-item-fields">
       <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
@@ -6397,6 +6626,11 @@ function renderLFConference(){
   if(pcpImport.lowText)h+=`<div class="alert"><b>Pouco texto foi extraído</b> (pode ser foto/PDF escaneado). Confira o texto bruto abaixo e complete manualmente antes de salvar.</div>`;
   const missingFields=[!o.client&&"Cliente",!o.sub_number&&"SUB Nº",!o.equipment&&"Objeto / Equipamento",!o.detail&&"Detalhe"].filter(Boolean);
   if(missingFields.length)h+=`<div class="alert"><b>Confira a LF:</b> não foi possível ler ${missingFields.join(", ")}. Complete manualmente abaixo antes de salvar.</div>`;
+  const engBlanks=[!o.drawing_number&&"desenho",!o.composition&&"composição do conjunto",!o.treatment&&"tratamento"].filter(Boolean);
+  if(engBlanks.length)h+=`<div class="alert"><b>Engenharia — confira:</b> ${engBlanks.join(", ")} em branco na leitura. Se a LF traz essa informação, complete abaixo antes de salvar (o desenho liga o item ao Produto de Engenharia).</div>`;
+  (pcpImport.parseNotes||[]).forEach(n=>{h+=`<div class="alert"><b>Origem/divergência da leitura:</b> ${esc(n)}</div>`});
+  const dupOrder=lfFindDuplicate(o);
+  if(dupOrder)h+=`<div class="alert"><b>LF já salva:</b> já existe ordem com centro de custo <b>${esc(costCenterOf(dupOrder))}</b>, SUB <b>${esc(dupOrder.sub_number||"-")}</b>${dupOrder.revision?" e revisão <b>"+esc(lfRevisionNorm(dupOrder.revision))+"</b>":""} (${esc(dupOrder.client||"sem cliente")}, status ${esc(dupOrder.status||"-")}). Ao salvar, o sistema pergunta: <b>cancelar</b> ou <b>substituir</b> a existente. Nada duplica em silêncio.</div>`;
   h+=`<div class="grid3">
     ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
     ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
@@ -6408,7 +6642,10 @@ function renderLFConference(){
     ${f("Data da LF","lf_order_date","date",o.order_date||"")}
     ${f("Data de entrega","lf_delivery_date","date",o.delivery_date||"")}
   </div>
-  <div class="grid3"><div class="field"><label>Peso total da LF (kg) — confira</label><input id="lf_total_weight" inputmode="decimal" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}"></div></div>
+  <div class="grid3"><div class="field"><label>Peso total da LF (kg) — confira</label><input id="lf_total_weight" inputmode="decimal" value="${o.total_weight!=null?esc(String(o.total_weight).replace(".",",")):""}"></div>
+    ${f("Composição do conjunto","lf_composition","text",o.composition||"")}
+    ${f("Tratamento","lf_treatment","text",o.treatment||"")}
+  </div>
   <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
   const groups=[["pcp","Itens de fabricação (PCP)"],["compras",isHiddenModule("compras")?"Itens comerciais (relatório de compra)":"Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
   for(const [dest,label] of groups){
@@ -6476,6 +6713,7 @@ function renderOrderServices(o,items){
     h+=`<div class="toolbar">
       <button class="btn" onclick="serviceForm('${o.id}',null)">+ Lançar serviço</button>
       <button class="btn sec" onclick="serviceGenerateAsk('${o.id}')">Gerar serviços dos itens da LF</button>
+      <button class="btn sec" onclick="serviceGenerateRoutingConfirm('${o.id}')">Gerar serviços do roteiro liberado</button>
     </div>`;
   }
   if(!services.length){
@@ -6651,6 +6889,64 @@ async function serviceGenerateConfirm(orderId){
   await loadAll();
   toast(rows.length+" serviço(s) de "+process+" gerado(s) a partir dos itens da LF.");
 }
+function engProcessName(name){
+  return /corte\s*laser/i.test(String(name||""))?"Corte e Dobra":String(name||"");
+}
+async function serviceGenerateRoutingConfirm(orderId){
+  if(!canWrite())return;
+  if(engSchemaMissing){toast("Engenharia ainda não ativada no banco: rode o engenharia-schema.sql.");return}
+  const items=D.production_items.filter(i=>i.order_id===orderId&&i.product_id);
+  if(!items.length){
+    toast("Nenhum item desta ordem está ligado a Produto de Engenharia. Ligue pelo desenho na importação da LF.");return;
+  }
+  const existing=(D.production_services||[]).filter(s=>s.order_id===orderId);
+  const rows=[];let skipped=0,noRouting=0;
+  for(const item of items){
+    const version=(item.routing_version_id
+      ?(D.engineering_routing_versions||[]).find(v=>v.id===item.routing_version_id&&v.status==="Liberada"):null)
+      ||engReleasedVersion(D.engineering_routing_versions,item.product_id);
+    if(!version){noRouting++;continue}
+    const ops=engRoutingOpsOf(version.id);
+    for(const op of ops){
+      const process=engProcessName((engProcessById(op.process_id)||{}).name||op.description);
+      const svc=op.service_product_id?engProductById(op.service_product_id):null;
+      const marker="Roteiro liberado "+version.revision+" · operação "+op.sequence;
+      const already=existing.some(s=>s.item_id===item.id
+        &&((s.routing_operation_id&&s.routing_operation_id===op.id)
+          ||String(s.notes||"").includes(marker)));
+      if(already){skipped++;continue}
+      const step=(D.production_steps||[]).find(x=>x.order_id===orderId
+        &&x.item_id===item.id&&x.routing_operation_id===op.id);
+      rows.push({order_id:orderId,item_id:item.id,step_id:step?step.id:null,
+        partner_id:op.partner_id||null,process,
+        service_description:(svc?svc.description:op.description)
+          +(svc?" — "+op.description:""),
+        quantity:item.quantity,unit:item.unit||null,
+        execution_type:op.partner_id?"Terceirizado":"Interno",
+        status:"Planejado",
+        notes:marker+(op.work_center?" · centro: "+op.work_center:""),
+        routing_operation_id:op.id,service_product_id:op.service_product_id||null});
+    }
+  }
+  if(!rows.length){
+    toast(noRouting&&!skipped
+      ?"Nenhum item tem roteiro liberado. Libere o roteiro do produto em Engenharia > Roteiro."
+      :"Serviços do roteiro já gerados ("+skipped+" operação(ões)). Nada duplicado.");
+    return;
+  }
+  if(!await appConfirm("Gerar "+rows.length+" serviço(s) a partir do roteiro liberado, sem valor preenchido?"+(skipped?"\n\n"+skipped+" operação(ões) já gerada(s) será(ão) pulada(s).":"")))return;
+  let ins=await sb.from("production_services").insert(rows);
+  if(ins.error&&/routing_operation_id|service_product_id|schema cache|column/i.test(ins.error.message||"")){
+    const stripped=rows.map(r=>{const x={...r};
+      delete x.routing_operation_id;delete x.service_product_id;return x});
+    ins=await sb.from("production_services").insert(stripped);
+  }
+  if(ins.error){toast("Erro ao gerar serviços do roteiro: "+ins.error.message);return}
+  await audit("gerar_servicos_roteiro","production_services",null,
+    {ordem:orderId,servicos_gerados:rows.length,pulados:skipped});
+  await loadAll();
+  toast(rows.length+" serviço(s) gerado(s) do roteiro liberado"+(skipped?", "+skipped+" já existia(m)":"")+". Valores ficam em branco para orçar.");
+}
 function serviceDeleteAsk(serviceId){
   if(!isAdmin()){toast("Somente o Administrador pode excluir serviço.");return}
   const s=(D.production_services||[]).find(x=>x.id===serviceId);if(!s)return;
@@ -6704,6 +7000,9 @@ function renderPCPDetail(orderId){
     <div><span class="muted">Peso total</span><br>${o.total_weight!=null?num(o.total_weight).toLocaleString("pt-BR")+" kg":"-"}</div>
   </div>
   ${o.source_file_name?`<p class="muted">Arquivo de origem: ${esc(o.source_file_name)}</p>`:""}
+  ${o.composition?`<p><b>Composição do conjunto:</b> ${esc(o.composition)}</p>`:""}
+  ${o.treatment?`<p><b>Tratamento:</b> ${esc(o.treatment)}</p>`:""}
+  ${o.revision?`<p class="muted">Revisão da LF: <b>${esc(lfRevisionNorm(o.revision))}</b></p>`:""}
   ${o.notes?`<p>${esc(o.notes)}</p>`:""}
   <div style="margin-top:10px"><span class="muted">Progresso das etapas: <b>${pct}%</b></span>
   <div class="progress" style="margin-top:6px"><div style="width:${pct}%"></div></div></div>
@@ -6740,13 +7039,14 @@ function renderPCPDetail(orderId){
     <div class="muted" style="margin:6px 0">Início: ${fmtDT(s.started_at)} · Fim: ${fmtDT(s.finished_at)}${s.responsible?" · Responsável: "+esc(responsibleDisplayName(s.responsible)):""}${num(s.quantity_done)?" · Qtd feita: "+num(s.quantity_done):""}</div>
     ${s.execution_type==="Terceirizado"&&partnerById(s.partner_id)?`<div style="margin:6px 0"><b>Terceirizado: ${esc(partnerById(s.partner_id).name)}</b><br>${partnerContactHtml(partnerById(s.partner_id))}${s.sent_at?`<br><span class="muted">Envio: ${fmtD(s.sent_at)}${s.expected_return?" · Previsão de retorno: "+fmtD(s.expected_return):""}${s.returned_at?" · Retorno: "+fmtD(s.returned_at):""}</span>`:""}</div>`:""}
     ${canWrite()?`<div class="pcp-quick">
-      <button type="button" class="btn" onclick="pcpQuickStep('${s.id}','Em andamento')" ${s.status==="Em andamento"||s.status==="Concluída"?"disabled":""}>Começou</button>
-      <button type="button" class="btn sec" onclick="pcpQuickStep('${s.id}','Concluída')" ${s.status==="Concluída"?"disabled":""}>Terminou</button>
+      <button type="button" class="btn" onclick="pcpQuickStep('${s.id}','Em andamento')" ${s.status==="Em andamento"||s.status==="Concluída"||pcpStepSequenceBlock(s,steps)?"disabled":""}>Começou</button>
+      <button type="button" class="btn sec" onclick="pcpQuickStep('${s.id}','Concluída')" ${s.status==="Concluída"||pcpStepSequenceBlock(s,steps)?"disabled":""}>Terminou</button>
+      ${pcpStepSequenceBlock(s,steps)?`<span class="muted">${esc(pcpStepSequenceBlock(s,steps))}</span>`:""}
     </div>
     <div class="grid3">
       <div class="field"><label>Status</label><select id="step-status-${s.id}">${options(PCP_STEP_STATUS,s.status)}</select></div>
       <div class="field"><label>Responsável</label><input id="step-resp-${s.id}" value="${esc(responsibleDisplayName(s.responsible))}"></div>
-      <div class="field"><label>Quantidade feita</label><input id="step-qty-${s.id}" type="number" step="any" value="${num(s.quantity_done)}"></div>
+      <div class="field"><label>Quantidade feita${itemOfStep(s)?" ("+esc(itemOfStep(s).unit||"un")+" de "+num(itemOfStep(s).quantity).toLocaleString("pt-BR")+" do item)":""}</label><input id="step-qty-${s.id}" type="number" step="any" min="0" ${itemOfStep(s)?'max="'+num(itemOfStep(s).quantity)+'"':""} value="${num(s.quantity_done)}"></div>
     </div>
     <div class="grid3">
       <div class="field"><label>Execução</label><select id="step-exec-${s.id}" onchange="pcpToggleExecution('${s.id}')">${options(["Interno","Terceirizado"],s.execution_type||"Interno")}</select></div>
@@ -6782,6 +7082,10 @@ async function pcpSaveStep(stepId){
   if(!canWrite())return;
   const step=D.production_steps.find(s=>s.id===stepId);if(!step)return;
   const status=$("step-status-"+stepId).value;
+  if(status==="Em andamento"||status==="Concluída"){
+    const seqBlock=pcpStepSequenceBlock(step,D.production_steps);
+    if(seqBlock){toast(seqBlock);return}
+  }
   const qtyDone=Number(String($("step-qty-"+stepId).value||"0").replace(",","."));
   const itemQty=num((D.production_items.find(i=>i.id===step.item_id)||{}).quantity);
   if(!isFinite(qtyDone)||qtyDone<0||(itemQty>0&&qtyDone>itemQty)){
@@ -6836,6 +7140,9 @@ let engSearch="",engTypeFilter="",engStatusFilter="";
 let engBomProductId="",engBomVersionId="";
 let engRoutingProductId="",engRoutingVersionId="";
 let engExplosion=null,engExplosionPending=null;
+let engExplosionGen={cost_center:"",client:"",service_name:"",needed_date:"",separation:true,purchase:true,lf:true};
+let engExplosionStale=false;
+let engProductPrefill=null;
 const ENG_PRODUCT_TYPES=["Produto acabado","Subconjunto","Componente","Matéria-prima","Item comprado","Serviço"];
 const ENG_PRODUCT_STATUS=["Em desenvolvimento","Liberado","Obsoleto"];
 const ENG_VERSION_STATUS=["Rascunho","Liberada","Obsoleta"];
@@ -6906,6 +7213,46 @@ function engWouldCycle(parentId,componentId,versions,items){
   }
   return false;
 }
+function engAncestorIds(productId,versions,items){
+  // Todos os pais/avós do produto nas estruturas (rascunho ou
+  // liberada): nenhum deles pode virar filho dele (ciclo).
+  const versionById={};
+  (versions||[]).forEach(v=>{versionById[v.id]=v});
+  const parentsOf={};
+  (items||[]).forEach(i=>{
+    const v=versionById[i.bom_version_id];
+    if(!v||v.status==="Obsoleta")return;
+    if(!parentsOf[i.component_product_id])parentsOf[i.component_product_id]=[];
+    parentsOf[i.component_product_id].push(v.product_id);
+  });
+  const out=new Set(),stack=[...(parentsOf[productId]||[])];
+  while(stack.length){
+    const cur=stack.pop();
+    if(out.has(cur))continue;
+    out.add(cur);
+    (parentsOf[cur]||[]).forEach(n=>stack.push(n));
+  }
+  return out;
+}
+function engReleaseBlockReason(product,kindLabel){
+  if(!product)return "Produto da revisão não encontrado no cadastro.";
+  if(product.status==="Obsoleto")
+    return "Produto "+product.code+" está Obsoleto: não libera revisão de "+kindLabel+".";
+  if(product.status!=="Liberado")
+    return "Produto "+product.code+" está \""+product.status+"\": mude o status do produto para Liberado em Produtos antes de liberar a revisão de "+kindLabel+" (status desencontrados não são permitidos).";
+  return "";
+}
+function pcpStepSequenceBlock(step,steps){
+  // Trava de sequência do apontamento: etapa seguinte do mesmo item
+  // só começa/termina depois que a anterior estiver Concluída.
+  if(!step)return "";
+  const seqOf=x=>Number(x.sequence)||0;
+  const prev=(steps||[]).filter(x=>x.id!==step.id&&x.order_id===step.order_id
+    &&(x.item_id||null)===(step.item_id||null)&&seqOf(x)<seqOf(step)
+    &&x.status!=="Concluída")
+    .sort((a,b)=>seqOf(a)-seqOf(b))[0];
+  return prev?"Etapa anterior \""+prev.step_name+"\" ainda não foi concluída (status: "+prev.status+"). Aponte Começou/Terminou na sequência do roteiro.":"";
+}
 function engWhereUsed(productId,versions,items,products){
   const versionById={},productById={};
   (versions||[]).forEach(v=>{versionById[v.id]=v});
@@ -6958,7 +7305,16 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
         *(1+(Number(item.loss_pct)||0)/100));
       const unit=item.unit||product.unit||"un";
       const unitMismatch=engNormCode(unit)!==engNormCode(product.unit||"un");
-      const hasBom=!!engReleasedVersion(versions,product.id,todayStr);
+      const childReleased=engReleasedVersion(versions,product.id,todayStr);
+      const hasBom=!!childReleased;
+      const childVersions=versions.filter(v=>v.product_id===product.id&&v.status!=="Obsoleta");
+      const notDescendedNote=!hasBom&&childVersions.length
+        ?"não desceu de nível: revisão "+(childVersions[0].revision||"")
+          +" do filho está "+String(childVersions[0].status||"").toLowerCase()
+          +" (libere a revisão do filho para explodir os componentes dele)"
+        :path.includes(product.id)?"não desceu de nível: ciclo na estrutura":"";
+      const effectiveAcquisition=product.acquisition_default
+        ||(hasBom?"F":product.product_type==="Item comprado"?"C":"");
       const stockTotal=unitMismatch?0:stockOf(product);
       const stockUsed=unitMismatch?0:Math.min(stockPool[product.id]||0,gross);
       if(!unitMismatch&&product.id in stockPool)
@@ -6970,7 +7326,7 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
         row={product_id:product.id,code:product.code||"",
           description:product.description||"",product_type:product.product_type||"",
           unit,level,gross:0,stock:stockTotal,stock_used:0,net:0,missing:0,
-          has_bom:hasBom,acquisition:product.acquisition_default||"",
+          has_bom:hasBom,acquisition:effectiveAcquisition,note:notDescendedNote,
           material_id:product.material_id||null,unit_mismatch:unitMismatch,
           weight_kg:product.weight_kg==null?null:Number(product.weight_kg),
           packaging:product.packaging||""};
@@ -6982,6 +7338,7 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
       row.net=round6(row.net+net);
       row.missing=row.has_bom?0:row.net;
       row.unit_mismatch=row.unit_mismatch||unitMismatch;
+      if(notDescendedNote&&!row.note)row.note=notDescendedNote;
       if(hasBom&&net>0&&!path.includes(product.id))
         walk(product.id,net,level+1,[...path,product.id],null);
     }
@@ -7097,11 +7454,45 @@ function engProdutosHtml(){
       oninput="engSearch=this.value;renderEngProdutosListOnly()" id="engSearchInput">
     <select onchange="engTypeFilter=this.value;render()">${options(ENG_PRODUCT_TYPES,engTypeFilter,"Todos os tipos")}</select>
     <select onchange="engStatusFilter=this.value;render()">${options(ENG_PRODUCT_STATUS,engStatusFilter,"Todos os status")}</select>
-    ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo produto</button>`
+    ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo produto</button>
+    <button class="btn sec" onclick="engServiceProductForm()">+ Novo serviço</button>`
       :`<span class="muted">${engSchemaMissing?"Ative o schema para cadastrar.":readOnlyMsg()}</span>`}
   </div>
   <div id="engProdutosList">${engProdutosListHtml(list)}</div></div>`;
+  const unlinked=[];
+  const seenUnlinked=new Set();
+  (D.production_items||[]).forEach(i=>{
+    if(i.product_id)return;
+    const key=String(i.drawing_number||"")+"|"+lfNorm(i.description);
+    if(seenUnlinked.has(key))return;
+    seenUnlinked.add(key);unlinked.push(i);
+  });
+  if(unlinked.length&&canWriteEng()){
+    h+=`<div class="panel"><h2>Itens de LF ainda sem produto de Engenharia</h2>
+    <p class="muted">Estes itens vieram de LF e não têm produto ligado (código —). Crie o produto pelo desenho e, na próxima LF, a ligação é automática.</p>
+    <table><thead><tr><th>Código / desenho</th><th>Descrição</th><th>Qtd na LF</th><th>Ações</th></tr></thead>
+    <tbody>${unlinked.slice(0,30).map(i=>`<tr>
+      <td><b>${esc(i.drawing_number||"—")}</b></td><td>${esc(i.description||"")}</td>
+      <td>${esc(lfQtyLabel(i))}</td>
+      <td><button class="btn sec small" onclick="engProductFromOrderItem('${i.id}')">Criar produto</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
   return h;
+}
+function engServiceProductForm(){
+  engProductPrefill={code:"",description:"",product_type:"Serviço",status:"Liberado",unit:"un"};
+  engProductForm(null);
+}
+function engProductFromOrderItem(itemId){
+  const i=(D.production_items||[]).find(x=>x.id===itemId);if(!i)return;
+  const order=(D.production_orders||[]).find(o=>o.id===i.order_id);
+  engProductPrefill={code:i.drawing_number||"",description:i.description||"",
+    revision:order?lfRevisionNorm(order.revision):"",unit:i.unit||"un",
+    weight_kg:i.weight!=null&&num(i.quantity)>0
+      ?Math.round(num(i.weight)/num(i.quantity)*1000)/1000:null,
+    packaging:i.packaging||"",acquisition_default:i.acquisition||"",
+    notes:"Criado a partir de item de LF do PCP."};
+  engProductForm(null);
 }
 function renderEngProdutosListOnly(){
   const q=engNormCode(engSearch);
@@ -7147,14 +7538,21 @@ function engOpenRoteiro(productId){
 }
 function engProductForm(id){
   if(!canWriteEng()){toast(engSchemaMissing?"Rode o engenharia-schema.sql primeiro.":readOnlyMsg());return}
-  const p=id?engProductById(id):null;
+  const prefill=!id?engProductPrefill:null;
+  engProductPrefill=null;
+  const p=id?engProductById(id):(prefill?{code:prefill.code||"",description:prefill.description||"",
+    product_type:prefill.product_type||"Componente",status:prefill.status||"Em desenvolvimento",
+    revision:prefill.revision||"",material_spec:prefill.material_spec||"",
+    unit:prefill.unit||"un",weight_kg:prefill.weight_kg??null,
+    packaging:prefill.packaging||"",acquisition_default:prefill.acquisition_default||"",
+    notes:prefill.notes||"",material_id:null}:null);
   if(id&&!p)return;
   const linkedElsewhere=new Set(engProducts()
     .filter(x=>x.material_id&&(!p||x.id!==p.id)).map(x=>x.material_id));
   const materials=(D.materials||[]).filter(m=>!linkedElsewhere.has(m.id))
     .slice().sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),"pt-BR",{numeric:true}));
   const linkValue=p&&p.material_id?p.material_id:"";
-  openModal(`<h2>${p?"Editar":"Novo"} produto de engenharia</h2>
+  openModal(`<h2>${id?"Editar":"Novo"} produto de engenharia</h2>
   <form id="engProductF"><div class="grid2">
   ${field("Código (número do desenho)","code","text",p?p.code:"",'required placeholder="Ex.: 112.123.000"')}
   ${field("Descrição","description","text",p?p.description:"","required")}
@@ -7240,7 +7638,8 @@ async function engProductSave(id,form){
       "engineering_products",res.data.id,
       {codigo:code,descricao:description,tipo:o.product_type,status:o.status,
        item_estoque:materialId?"ligado":"sem ligação"});
-    closeModal();await loadAll();toast("Produto salvo.");
+    closeModal();await loadAll();
+    toast("Produto salvo: "+code+" — "+description+" ("+o.product_type+", "+o.status+"). A lista já está atualizada.");
   }catch(e){toast("Erro ao salvar produto: "+e.message)}
 }
 function engProductUsage(id){
@@ -7409,9 +7808,8 @@ async function engVersionRelease(kind,versionId){
   const v=versions.find(x=>x.id===versionId);
   if(!v||v.status!=="Rascunho"){toast("Só revisão em rascunho é liberada.");return}
   const product=engProductById(v.product_id);
-  if(product&&product.status==="Obsoleto"){
-    toast("Produto obsoleto não libera revisão nova.");return;
-  }
+  const statusBlock=engReleaseBlockReason(product,kind==="bom"?"estrutura":"roteiro");
+  if(statusBlock){toast(statusBlock);return}
   if(kind==="bom"){
     const items=engBomItemsOf(versionId);
     if(!items.length){toast("Estrutura vazia não é liberada. Adicione os itens.");return}
@@ -7558,6 +7956,8 @@ function engEstruturaHtml(){
     h+='<p class="muted">Cadastre um produto na área Produtos para montar a estrutura.</p></div>';
     return h;
   }
+  if(product.status!=="Liberado")
+    h+=`<div class="alert"><b>Status desencontrado:</b> o produto está <b>${esc(product.status)}</b>. Para liberar uma revisão da estrutura, mude o status do produto para <b>Liberado</b> em Produtos.</div>`;
   h+=engVersionTableHtml("bom",product.id,version?version.id:"");
   if(!version){
     h+='<p class="muted">Crie a primeira revisão para adicionar os itens.</p></div>';
@@ -7623,7 +8023,8 @@ function engBomItemForm(versionId,itemId){
   <div class="field"><label>Produto componente</label>
     <select name="component_product_id" required>
       ${engProductOptions(item?item.component_product_id:"",
-        p=>p.id!==version.product_id&&p.product_type!=="Serviço"&&p.status!=="Obsoleto",
+        p=>p.id!==version.product_id&&p.product_type!=="Serviço"&&p.status!=="Obsoleto"
+          &&!engAncestorIds(version.product_id,D.engineering_bom_versions,D.engineering_bom_items).has(p.id),
         "Selecione do cadastro de Produtos...")}
     </select></div>
   ${field("Posição","position","number",item?item.position:nextPos,'min="1" step="1" required')}
@@ -7634,7 +8035,7 @@ function engBomItemForm(versionId,itemId){
     item?String(item.loss_pct??0).replace(".",","):"0",'inputmode="decimal"')}
   </div>
   ${field("Observações","notes","textarea",item?item.notes||"":"")}
-  <p class="muted">Componente obsoleto não entra em estrutura nova. Unidade diferente da do produto gera aviso e o saldo não é abatido na explosão até a conversão de unidades.</p>
+  <p class="muted">Produto pai/ancestral não aparece na lista: isso criaria ciclo na estrutura. Componente obsoleto não entra em estrutura nova. Unidade diferente da do produto gera aviso e o saldo não é abatido na explosão até a conversão de unidades.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar item</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
@@ -7706,8 +8107,35 @@ async function engBomItemDelete(itemId){
 }
 
 /* ----- explosão da estrutura ----- */
+/* v1.9.2: os campos de geração têm id de verdade e estado próprio
+   (engExplosionGen). A causa raiz da geração que "não respondia"
+   era field() gerar input só com name, sem id: $("engExpCostCenter")
+   era null e .value lançava erro não tratado no clique — sem
+   conferência, sem erro e sem registro. Recalcular também
+   apagava os campos porque a tela renascia com valores vazios. */
+function engExplosionCollectGen(){
+  const v=id=>{const el=$(id);return el?el.value.trim():null};
+  const c=id=>{const el=$(id);return el?el.checked:null};
+  const cc=v("engExpCostCenter"),cl=v("engExpClient"),
+    sv=v("engExpService"),nd=v("engExpNeeded");
+  if(cc!==null)engExplosionGen.cost_center=cc;
+  if(cl!==null)engExplosionGen.client=cl;
+  if(sv!==null)engExplosionGen.service_name=sv;
+  if(nd!==null)engExplosionGen.needed_date=nd;
+  const sep=c("engExpSep"),buy=c("engExpBuy"),lf=c("engExpLF");
+  if(sep!==null)engExplosionGen.separation=sep;
+  if(buy!==null)engExplosionGen.purchase=buy;
+  if(lf!==null)engExplosionGen.lf=lf;
+  return {...engExplosionGen};
+}
+function engExplosionQtyEdited(){
+  engExplosionStale=true;
+  const el=$("engExpStale");
+  if(el)el.style.display="block";
+}
 function engExplosionHtml(product,version){
   const released=version.status==="Liberada";
+  const g=engExplosionGen;
   let h=`<h3 style="margin-top:18px">Explosão da estrutura</h3>
   <p class="muted">Necessidade multinível com perda, saldo do Almoxarifado e faltante.
   ${released?"A geração pede conferência e confirmação e não reserva nem baixa saldo."
@@ -7716,16 +8144,17 @@ function engExplosionHtml(product,version){
     ?'<div class="alert">Sem Almoxarifado/PCP liberado, o saldo não é carregado neste aparelho e a explosão pode mostrar faltante maior. Peça a liberação ou confira com quem tem o Almoxarifado.</div>':""}
   <div class="toolbar">
     <label class="muted">Quantidade a fabricar
-      <input id="engExpQty" inputmode="decimal" value="${engExplosion&&engExplosion.product_id===product.id?esc(String(engExplosion.qty).replace(".",",")):"1"}" style="width:120px"></label>
+      <input id="engExpQty" inputmode="decimal" oninput="engExplosionQtyEdited()" value="${engExplosion&&engExplosion.product_id===product.id?esc(String(engExplosion.qty).replace(".",",")):"1"}" style="width:120px"></label>
     <button class="btn sec" onclick="engExplosionCalc('${product.id}','${version.id}')">Calcular explosão</button>
-  </div>`;
+  </div>
+  <div class="alert" id="engExpStale" style="display:${engExplosionStale&&engExplosion?"block":"none"}"><b>Explosão desatualizada:</b> a quantidade mudou depois do cálculo. Toque em <b>Calcular explosão</b> para recalcular — gerar também recalcula antes, sem apagar os campos de geração.</div>`;
   if(!engExplosion||engExplosion.product_id!==product.id
       ||engExplosion.version_id!==version.id)return h;
   const rows=engExplosion.rows;
   if(!rows.length)return h+'<p class="muted">Nenhuma necessidade calculada.</p>';
   h+=`<table><thead><tr><th>Nível</th><th>Código / desenho</th><th>Descrição</th><th>Necessidade</th><th>Saldo</th><th>Usa do saldo</th><th>Faltante / fabricar</th><th>Situação</th></tr></thead>
   <tbody>${rows.map(r=>`<tr><td>${r.level}</td><td><b>${esc(r.code)}</b></td>
-    <td><b>${esc(r.description)}</b><br><span class="muted">${esc(r.product_type)}${r.has_bom?" · tem estrutura própria":""}${r.unit_mismatch?" · unidade diferente do produto":""}</span></td>
+    <td><b>${esc(r.description)}</b><br><span class="muted">${esc(r.product_type)}${r.has_bom?" · tem estrutura própria":""}${r.unit_mismatch?" · unidade diferente do produto":""}${r.note?" · "+esc(r.note):""}</span></td>
     <td>${engQty(r.gross)} ${esc(r.unit)}</td><td>${engQty(r.stock)}</td>
     <td>${engQty(r.stock_used)}</td>
     <td><b>${engQty(r.has_bom?r.net:r.missing)} ${esc(r.unit)}</b></td>
@@ -7734,79 +8163,119 @@ function engExplosionHtml(product,version){
   </tbody></table>`;
   if(released&&canWriteEng()){
     h+=`<div class="grid3" style="margin-top:12px">
-      ${field("Centro de custo / obra","engExpCostCenter","text","","")}
-      ${field("Cliente","engExpClient","text","","")}
-      ${field("Local da obra / service","engExpService","text","","")}
-      ${field("Data necessária","engExpNeeded","date","","")}
+      <div class="field"><label>Centro de custo / obra</label><input id="engExpCostCenter" type="text" value="${esc(g.cost_center)}" oninput="engExplosionCollectGen()"></div>
+      <div class="field"><label>Cliente</label><input id="engExpClient" type="text" value="${esc(g.client)}" oninput="engExplosionCollectGen()"></div>
+      <div class="field"><label>Local da obra / service</label><input id="engExpService" type="text" value="${esc(g.service_name)}" oninput="engExplosionCollectGen()"></div>
+      <div class="field"><label>Data necessária</label><input id="engExpNeeded" type="date" lang="pt-BR" value="${esc(g.needed_date)}" oninput="engExplosionCollectGen()"></div>
     </div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0">
-      <label style="font-weight:400"><input type="checkbox" id="engExpSep" checked style="width:auto"> Gerar lista de separação</label>
-      <label style="font-weight:400"><input type="checkbox" id="engExpBuy" checked style="width:auto"> Gerar compra sugerida dos faltantes</label>
-      <label style="font-weight:400"><input type="checkbox" id="engExpLF" checked style="width:auto"> Gerar itens de LF no PCP</label>
+      <label style="font-weight:400"><input type="checkbox" id="engExpSep" ${g.separation?"checked":""} onchange="engExplosionCollectGen()" style="width:auto"> Gerar lista de separação</label>
+      <label style="font-weight:400"><input type="checkbox" id="engExpBuy" ${g.purchase?"checked":""} onchange="engExplosionCollectGen()" style="width:auto"> Gerar compra sugerida dos faltantes</label>
+      <label style="font-weight:400"><input type="checkbox" id="engExpLF" ${g.lf?"checked":""} onchange="engExplosionCollectGen()" style="width:auto"> Gerar itens de LF no PCP</label>
     </div>
     ${engExplosion&&engExplosion.generated?`<p><span class="badge low">já gerado em ${esc(fmtDT(engExplosion.generated.at))}</span> <span class="muted">${esc(engExplosion.generated.done.join(" · "))}</span></p>`:""}
     <button class="btn" onclick="engExplosionGenerateAsk()">${engExplosion&&engExplosion.generated?"Gerar de novo (pode duplicar)":"Conferir e gerar selecionados"}</button>
-    <p class="muted">Separação nasce pendente, compra nasce como relatório sugerido e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
+    <p class="muted">Separação nasce pendente no Almoxarifado, compra nasce como relatório sugerido e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
   }
   return h;
 }
 function engExplosionCalc(productId,versionId){
-  const qty=parseBRNumber($("engExpQty")?$("engExpQty").value:"");
-  if(qty==null||qty<=0){toast("Informe a quantidade a fabricar.");return}
-  const result=engExplode(productId,qty,{
-    products:engProducts(),bomVersions:D.engineering_bom_versions,
-    bomItems:D.engineering_bom_items,materials:D.materials},versionId);
-  engExplosion={product_id:productId,version_id:versionId,qty,rows:result.rows};
-  render();
+  try{
+    engExplosionCollectGen();
+    const qty=parseBRNumber($("engExpQty")?$("engExpQty").value:"");
+    if(qty==null||qty<=0){toast("Informe a quantidade a fabricar.");return}
+    const result=engExplode(productId,qty,{
+      products:engProducts(),bomVersions:D.engineering_bom_versions,
+      bomItems:D.engineering_bom_items,materials:D.materials},versionId);
+    const generated=engExplosion&&engExplosion.product_id===productId
+      &&engExplosion.version_id===versionId?engExplosion.generated:null;
+    engExplosion={product_id:productId,version_id:versionId,qty,rows:result.rows,generated};
+    engExplosionStale=false;
+    render();
+    toast("Explosão calculada para "+engQty(qty)+": "+result.rows.length+" necessidade(s).");
+  }catch(e){toast("Erro ao calcular a explosão: "+e.message)}
+}
+function engExplosionDestinations(rows){
+  return {
+    sepRows:rows.filter(r=>r.stock_used>0||!r.has_bom),
+    buyRows:rows.filter(r=>r.missing>0&&r.acquisition!=="F"),
+    lfRows:rows.filter(r=>(r.has_bom&&r.net>0)
+      ||(!r.has_bom&&r.acquisition==="F"&&r.net>0))
+  };
 }
 function engExplosionGenerateAsk(){
-  if(!canWriteEng()||!engExplosion)return;
+  try{engExplosionGenerateAskInner()}
+  catch(e){
+    // Nunca falhar em silêncio: qualquer erro vira mensagem na tela.
+    toast("Não foi possível abrir a conferência da geração: "+e.message);
+    if(typeof appAlert==="function")
+      appAlert("Não foi possível abrir a conferência da geração.\n\nMotivo: "+e.message+"\n\nConfira a explosão e tente de novo. Se continuar, copie esta mensagem e envie para ajuste.");
+  }
+}
+function engExplosionGenerateAskInner(){
+  if(!engExplosion){
+    toast("Calcule a explosão antes de gerar.");return;
+  }
+  if(!canWriteEng()){
+    toast(engSchemaMissing?"Engenharia ainda não ativada no banco: rode o engenharia-schema.sql."
+      :"Sem permissão para gerar: é preciso nível de escrita e a aba Engenharia liberada.");
+    return;
+  }
+  const meta=engExplosionCollectGen();
   // Recalcula com quantidade/saldo atuais: saldo que mudou depois
   // do Calcular nao gera separacao/compra com numero velho.
   const qtyNow=parseBRNumber($("engExpQty")?$("engExpQty").value:"");
-  if(qtyNow!=null&&qtyNow>0){
-    const fresh=engExplode(engExplosion.product_id,qtyNow,{
-      products:engProducts(),bomVersions:D.engineering_bom_versions,
-      bomItems:D.engineering_bom_items,materials:D.materials},
-      engExplosion.version_id);
-    const changed=qtyNow!==engExplosion.qty
-      ||JSON.stringify(fresh.rows)!==JSON.stringify(engExplosion.rows);
-    engExplosion={...engExplosion,qty:qtyNow,rows:fresh.rows};
-    if(changed)toast("Explosão recalculada com a quantidade/saldo atuais antes de gerar.");
+  if(qtyNow==null||qtyNow<=0){
+    toast("Informe a quantidade a fabricar para gerar.");return;
   }
+  const fresh=engExplode(engExplosion.product_id,qtyNow,{
+    products:engProducts(),bomVersions:D.engineering_bom_versions,
+    bomItems:D.engineering_bom_items,materials:D.materials},
+    engExplosion.version_id);
+  const changed=qtyNow!==engExplosion.qty
+    ||JSON.stringify(fresh.rows)!==JSON.stringify(engExplosion.rows);
+  engExplosion={...engExplosion,qty:qtyNow,rows:fresh.rows};
+  engExplosionStale=false;
+  if(changed)toast("Explosão recalculada com a quantidade/saldo atuais antes de gerar.");
   const version=(D.engineering_bom_versions||[])
     .find(v=>v.id===engExplosion.version_id);
   if(!version||version.status!=="Liberada"){
     toast("Libere a revisão da estrutura antes de gerar.");return;
   }
-  const meta={
-    cost_center:$("engExpCostCenter").value.trim(),
-    client:$("engExpClient").value.trim(),
-    service_name:$("engExpService").value.trim(),
-    needed_date:$("engExpNeeded").value||null,
-    separation:$("engExpSep").checked,
-    purchase:$("engExpBuy").checked,
-    lf:$("engExpLF").checked
-  };
   if(!meta.separation&&!meta.purchase&&!meta.lf){
-    toast("Marque pelo menos uma geração.");return;
+    toast("Marque pelo menos uma geração: separação, compra ou LF.");return;
   }
-  const rows=engExplosion.rows;
-  const sepRows=rows.filter(r=>r.stock_used>0||!r.has_bom);
-  const buyRows=rows.filter(r=>r.missing>0&&r.acquisition!=="F");
+  if(!meta.cost_center){
+    toast("Informe o centro de custo / obra para gerar — é ele que amarra separação, compra e LF.");return;
+  }
+  const {sepRows,buyRows,lfRows}=engExplosionDestinations(engExplosion.rows);
+  const problems=[];
+  if(meta.separation&&!sepRows.length)
+    problems.push("separação: nenhum item usa saldo nem entra como necessidade");
+  if(meta.purchase&&!buyRows.length)
+    problems.push("compra sugerida: nenhum faltante comprável (saldo cobre ou é fabricação)");
+  if(meta.lf&&!lfRows.length&&!(engProductById(engExplosion.product_id)))
+    problems.push("LF no PCP: produto pai não encontrado");
+  if(problems.length===((meta.separation?1:0)+(meta.purchase?1:0)+(meta.lf?1:0))){
+    appAlert("Nada para gerar com os itens marcados.\n\n- "+problems.join("\n- ")
+      +"\n\nConfira a tabela da explosão (saldo, faltante e situação) e marque outro destino.");
+    return;
+  }
   const product=engProductById(engExplosion.product_id);
-  const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
-    ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
-  engExplosionPending={meta,sepDone:false,purchaseDone:false,lfDone:false,purchaseRef:"ENG-"+(product?product.code:"")+"-"+Date.now().toString(36).toUpperCase()};
+  engExplosionPending={meta,sepDone:false,purchaseDone:false,lfDone:false,
+    lfOrderId:null,lfItemsDone:false,lfStepsDone:false,
+    purchaseRef:"ENG-"+(product?product.code:"")+"-"+Date.now().toString(36).toUpperCase()};
   openModal(`<h2>Conferir geração da explosão</h2>
   <p>Produto <b>${esc(product?product.code:"")}</b> · quantidade a fabricar <b>${engQty(engExplosion.qty)}</b>
-  · revisão ${esc(version.revision)}${meta.cost_center?" · centro de custo <b>"+esc(meta.cost_center)+"</b>":""}.</p>
+  · revisão ${esc(version.revision)} · centro de custo <b>${esc(meta.cost_center)}</b>${meta.client?" · cliente <b>"+esc(meta.client)+"</b>":""}${meta.service_name?" · local <b>"+esc(meta.service_name)+"</b>":""}${meta.needed_date?" · data necessária <b>"+esc(fmtD(meta.needed_date))+"</b>":""}.</p>
   <ul>
-    ${meta.separation?`<li><b>Lista de separação</b> pendente com ${sepRows.length} item(ns), sem baixar saldo.</li>`:""}
+    ${meta.separation?`<li><b>Lista de separação</b> pendente no Almoxarifado com ${sepRows.length} item(ns), sem baixar saldo.</li>`:""}
     ${meta.purchase?`<li><b>Compra sugerida</b> com ${buyRows.length} faltante(s), sem preços.</li>`:""}
     ${meta.lf?`<li><b>LF no PCP</b> com o produto e ${lfRows.length} item(ns) de fabricação, com etapas do roteiro liberado quando houver.</li>`:""}
   </ul>
+  ${problems.length?`<div class="alert"><b>Confira:</b><br>- ${problems.map(esc).join("<br>- ")}</div>`:""}
   ${engExplosion.generated?`<div class="alert"><b>Esta explosão já foi gerada</b> em ${esc(fmtDT(engExplosion.generated.at))} (${esc(engExplosion.generated.done.join(" · "))}). Gerar de novo pode duplicar separação/compra/LF.</div>`:""}
+  <div class="alert" id="engGenError" style="display:none"></div>
   <p class="muted">Confira a tabela da explosão antes de confirmar. Nenhuma reserva ou baixa de estoque é feita agora.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn" onclick="engExplosionGenerateConfirm()">Confirmar e gerar</button>
@@ -7816,30 +8285,33 @@ function engExplosionGenerateAsk(){
 
 async function engExplosionGenerateConfirm(){
   const release=beginSave("engExplosion",typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
-  if(!release)return;
+  if(!release){toast("A geração já está em andamento. Aguarde.");return}
   try{return await engExplosionGenerateConfirmInner()}finally{release()}
 }
 async function engExplosionGenerateConfirmInner(){
-  if(!canWriteEng()||!engExplosion||!engExplosionPending)return;
+  if(!canWriteEng()||!engExplosion||!engExplosionPending){
+    toast("Geração não está pronta: calcule a explosão e abra a conferência de novo.");
+    return;
+  }
   const {meta}=engExplosionPending;
   const pending=engExplosionPending;
   const product=engProductById(engExplosion.product_id);
   const version=(D.engineering_bom_versions||[])
     .find(v=>v.id===engExplosion.version_id);
   if(!product||!version||version.status!=="Liberada"){
-    toast("Estrutura liberada não encontrada.");return;
+    toast("Estrutura liberada não encontrada. Recalcule a explosão.");return;
   }
   const rows=engExplosion.rows;
+  const {sepRows,buyRows,lfRows}=engExplosionDestinations(rows);
   const done=[];
   try{
     if(meta.separation&&!pending.sepDone){
-      const sepRows=rows.filter(r=>r.stock_used>0||!r.has_bom);
       if(sepRows.length){
         const {data:sep,error}=await sb.from("material_separations").insert({
           cost_center:meta.cost_center||null,client:meta.client||null,
           service_name:meta.service_name||null,
           responsible:formatPersonName(profile.name)||currentUser.email,
-          needed_date:meta.needed_date,status:"Pendente",
+          needed_date:meta.needed_date||null,status:"Pendente",
           source_file_name:"Engenharia — explosão "+product.code,
           notes:"Explosão da estrutura "+product.code+" revisão "
             +version.revision+" · quantidade a fabricar "+engQty(engExplosion.qty)
@@ -7854,21 +8326,26 @@ async function engExplosionGenerateConfirmInner(){
           quantity_missing:r.has_bom?0:r.missing,unit:r.unit,
           status:r.has_bom||r.missing<=0?"Disponível"
             :(r.stock>0?"Parcial":"Em falta"),
-          notes:"Engenharia · nível "+r.level+" · desenho "+r.code}));
+          notes:"Engenharia · nível "+r.level+" · desenho "+r.code
+            +(r.material_id?"":" · sem ligação com item de estoque")}));
         const ins=await sb.from("separation_items").insert(itemRows);
-        if(ins.error)throw new Error("itens da separação: "+ins.error.message);
+        if(ins.error){
+          // Não deixa cabeçalho de separação órfão sem itens.
+          await sb.from("material_separations").delete().eq("id",sep.id);
+          throw new Error("itens da separação: "+ins.error.message);
+        }
         pending.sepDone=true;
         done.push("separação com "+sepRows.length+" item(ns)");
       }
     }
     if(meta.purchase&&!pending.purchaseDone){
-      const buyRows=rows.filter(r=>r.missing>0&&r.acquisition!=="F");
       if(buyRows.length){
         const ref=pending.purchaseRef||("ENG-"+product.code+"-"+Date.now().toString(36).toUpperCase());
+        pending.purchaseRef=ref;
         const res=await ensurePurchaseRequest({
           cost_center:meta.cost_center,client:meta.client,
           equipment:product.description,detail:"Explosão da estrutura revisão "+version.revision,
-          source:"Engenharia",needed_date:meta.needed_date,source_reference:ref},
+          source:"Engenharia",needed_date:meta.needed_date||null,source_reference:ref},
           buyRows.map(r=>({item_code:r.code,description:r.description,
             drawing_number:r.code,quantity_needed:r.gross,
             quantity_in_stock:r.stock,quantity_to_buy:r.missing,unit:r.unit,
@@ -7881,52 +8358,70 @@ async function engExplosionGenerateConfirmInner(){
       }
     }
     if(meta.lf&&!pending.lfDone){
-      const lfRows=rows.filter(r=>(r.has_bom&&r.net>0)
-        ||(!r.has_bom&&r.acquisition==="F"&&r.net>0));
-      const payload={reference:meta.cost_center||null,
-        cost_center:meta.cost_center||null,sub_number:null,
-        client:meta.client||null,equipment:product.description,
-        detail:"Engenharia · estrutura revisão "+version.revision,
-        drawing_number:product.code,order_date:today(),
-        delivery_date:meta.needed_date,
-        total_weight:product.weight_kg==null?null
-          :Math.round(product.weight_kg*engExplosion.qty*1000)/1000,
-        source_file_name:"Engenharia — explosão "+product.code,
-        status:"Planejada",
-        notes:"LF gerada da explosão da estrutura "+product.code
-          +" revisão "+version.revision+".",
-        created_by:currentUser.id};
-      const {data:order,error}=await insertProductionOrder(payload);
-      if(error)throw new Error("ordem do PCP: "+error.message);
-      const itemDefs=[{product,qty:engExplosion.qty,bomVersionId:version.id},
-        ...lfRows.map(r=>({product:engProductById(r.product_id),qty:r.net,
-          bomVersionId:(engReleasedVersion(D.engineering_bom_versions,r.product_id)||{}).id||null}))];
-      const itemRows=itemDefs.filter(x=>x.product).map((x,idx)=>({
-        order_id:order.id,item_code:String(idx+1).padStart(2,"0"),
-        quantity:x.qty,unit:x.product.unit||"un",
-        description:x.product.description,drawing_number:x.product.code,
-        weight:x.product.weight_kg==null?null
-          :Math.round(x.product.weight_kg*x.qty*1000)/1000,
-        acquisition:"F",packaging:x.product.packaging||null,supplier:null,
-        status:"Pendente",notes:"Produto de Engenharia "+x.product.code,
-        product_id:x.product.id,bom_version_id:x.bomVersionId,
-        routing_version_id:(engReleasedVersion(
-          D.engineering_routing_versions,x.product.id)||{}).id||null}));
-      const {data:items,error:itemError}=await sb.from("production_items")
-        .insert(itemRows).select();
-      if(itemError)throw new Error("itens da LF: "+itemError.message);
-      let stepCount=0;
-      for(const item of items||[])
-        stepCount+=await engInsertRoutingSteps(order,item,true);
-      if(!stepCount){
-        const steps=PCP_STEPS.map((s,idx)=>({order_id:order.id,step_name:s,
-          sequence:idx+1,status:"Pendente",quantity_done:0}));
-        const stepIns=await sb.from("production_steps").insert(steps);
-        if(stepIns.error)throw new Error("etapas do PCP: "+stepIns.error.message);
-        stepCount=steps.length;
+      let order=null;
+      if(pending.lfOrderId)
+        order=(D.production_orders||[]).find(o=>o.id===pending.lfOrderId)||{id:pending.lfOrderId};
+      if(!order){
+        const payload={reference:meta.cost_center||null,
+          cost_center:meta.cost_center||null,sub_number:null,
+          client:meta.client||null,equipment:product.description,
+          detail:"Engenharia · estrutura revisão "+version.revision,
+          drawing_number:product.code,revision:product.revision||version.revision,
+          order_date:today(),
+          delivery_date:meta.needed_date||null,
+          total_weight:product.weight_kg==null?null
+            :Math.round(product.weight_kg*engExplosion.qty*1000)/1000,
+          source_file_name:"Engenharia — explosão "+product.code,
+          status:"Planejada",
+          notes:"LF gerada da explosão da estrutura "+product.code
+            +" revisão "+version.revision+".",
+          created_by:currentUser.id};
+        const ins=await insertProductionOrder(payload);
+        if(ins.error)throw new Error("ordem do PCP: "+ins.error.message);
+        order=ins.data;pending.lfOrderId=order.id;
+        if(!D.production_orders.some(o=>o.id===order.id))D.production_orders.unshift(order);
+      }
+      let items=pending.lfItems||[];
+      if(!pending.lfItemsDone){
+        const itemDefs=[{product,qty:engExplosion.qty,bomVersionId:version.id},
+          ...lfRows.map(r=>({product:engProductById(r.product_id),qty:r.net,
+            bomVersionId:(engReleasedVersion(D.engineering_bom_versions,r.product_id)||{}).id||null}))];
+        const itemRows=itemDefs.filter(x=>x.product).map((x,idx)=>({
+          order_id:order.id,item_code:String(idx+1).padStart(2,"0"),
+          quantity:x.qty,unit:x.product.unit||"un",
+          description:x.product.description,drawing_number:x.product.code,
+          drawing_spec:x.product.material_spec||"",
+          weight:x.product.weight_kg==null?null
+            :Math.round(x.product.weight_kg*x.qty*1000)/1000,
+          acquisition:"F",packaging:x.product.packaging||null,supplier:null,
+          status:"Pendente",notes:"Produto de Engenharia "+x.product.code,
+          product_id:x.product.id,bom_version_id:x.bomVersionId,
+          routing_version_id:(engReleasedVersion(
+            D.engineering_routing_versions,x.product.id)||{}).id||null}));
+        let insItems=await sb.from("production_items").insert(itemRows).select();
+        if(insItems.error&&/drawing_spec|schema cache|column/i.test(insItems.error.message||"")){
+          const stripped=itemRows.map(r=>{const x={...r};delete x.drawing_spec;return x});
+          insItems=await sb.from("production_items").insert(stripped).select();
+        }
+        if(insItems.error)throw new Error("itens da LF: "+insItems.error.message);
+        items=insItems.data||[];pending.lfItems=items;pending.lfItemsDone=true;
+        D.production_items.push(...items);
+      }
+      let stepCount=pending.lfStepCount||0;
+      if(!pending.lfStepsDone){
+        for(const item of items)
+          stepCount+=await engInsertRoutingSteps(order,item,true);
+        if(!stepCount){
+          const steps=PCP_STEPS.map((s,idx)=>({order_id:order.id,step_name:s,
+            sequence:idx+1,status:"Pendente",quantity_done:0}));
+          const stepIns=await sb.from("production_steps").insert(steps);
+          if(stepIns.error)throw new Error("etapas do PCP: "+stepIns.error.message);
+          stepCount=steps.length;
+        }
+        pending.lfStepCount=stepCount;pending.lfStepsDone=true;
       }
       pending.lfDone=true;
-        done.push("LF no PCP com "+itemRows.length+" item(ns) e "
+      done.push("LF no PCP com "+items.length+" item(ns) e "
         +stepCount+" etapa(s)");
     }
     await audit("explodir_engenharia_estrutura","engineering_bom_versions",
@@ -7936,12 +8431,19 @@ async function engExplosionGenerateConfirmInner(){
     engExplosionPending=null;
     if(done.length)engExplosion.generated={at:new Date().toISOString(),done:done.slice()};
     closeModal();await loadAll();
-    toast(done.length?"Gerado: "+done.join(" · ")+"."
-      :"Nada para gerar com os itens marcados.");
+    toast(done.length?"Gerado: "+done.join(" · ")+". Confira no Almoxarifado/PCP."
+      :"Nada foi gerado: os destinos marcados não tinham itens. Confira saldo/faltante na tabela.");
   }catch(e){
-    closeModal();await loadAll();
-    toast("Erro na geração: "+e.message
-      +(done.length?" Já gerado antes do erro: "+done.join(" · ")+".":""));
+    // Erro fica visível na própria conferência, com os destinos já
+    // gerados marcados: tentar de novo não duplica o que já saiu.
+    const errEl=$("engGenError");
+    const msg="Erro na geração: "+e.message
+      +(done.length?" Já gerado antes do erro: "+done.join(" · ")+".":"")
+      +" Corrija o motivo e toque em Confirmar e gerar de novo — o que já foi gerado não duplica.";
+    if(errEl){errEl.style.display="block";errEl.textContent=msg}
+    toast(msg);
+    await loadAll();
+    if(!errEl||!document.contains(errEl))appAlert(msg);
   }
 }
 
@@ -7970,6 +8472,8 @@ function engRoteiroHtml(){
     h+='<p class="muted">Cadastre um produto na área Produtos para montar o roteiro.</p></div>';
     return h+engProcessesHtml();
   }
+  if(product.status!=="Liberado")
+    h+=`<div class="alert"><b>Status desencontrado:</b> o produto está <b>${esc(product.status)}</b>. Para liberar uma revisão do roteiro, mude o status do produto para <b>Liberado</b> em Produtos.</div>`;
   h+=engVersionTableHtml("roteiro",product.id,version?version.id:"");
   if(!version){
     h+='<p class="muted">Crie a primeira revisão para adicionar as operações.</p></div>';
@@ -8096,7 +8600,7 @@ function engRoutingOpForm(versionId,opId){
   ${field("Descrição da operação","description","text",op?op.description:"","required")}
   <div class="field"><label>Processo</label><select name="process_id">
     <option value="">— sem processo —</option>
-    ${processes.map(p=>`<option value="${p.id}" ${op&&op.process_id===p.id?"selected":""}>${esc(p.name)}${p.active===false?" (inativo)":""}</option>`).join("")}
+    ${processes.map(p=>`<option value="${p.id}" ${op&&op.process_id===p.id?"selected":""}>${esc(engProcessName(p.name))}${p.active===false?" (inativo)":""}</option>`).join("")}
   </select></div>
   ${field("Centro de trabalho (interno)","work_center","text",op?op.work_center||"":"",'placeholder="Ex.: Torno CNC 1"')}
   <div class="field"><label>Parceiro terceirizado</label><select name="partner_id">
@@ -8106,7 +8610,10 @@ function engRoutingOpForm(versionId,opId){
   <div class="field"><label>Serviço cadastrado consumido</label><select name="service_product_id">
     ${engProductOptions(op?op.service_product_id:"",
       p=>p.product_type==="Serviço"&&p.status!=="Obsoleto","Nenhum serviço")}
-  </select></div>
+  </select>
+  ${engProducts().some(p=>p.product_type==="Serviço"&&p.status!=="Obsoleto")?""
+    :'<span class="muted">Nenhum serviço cadastrado ainda: cadastre em Engenharia &gt; Produtos com tipo <b>Serviço</b> (botão + Novo serviço) e ele aparece aqui.</span>'}
+  </div>
   ${field("Tempo de preparação — setup (min)","setup_minutes","text",
     op?String(op.setup_minutes??0).replace(".",","):"0",'inputmode="decimal"')}
   ${field("Tempo por peça (min)","minutes_per_unit","text",
@@ -8228,7 +8735,7 @@ async function engInsertRoutingSteps(order,item,doAudit=true){
     ||engReleasedVersion(D.engineering_routing_versions,item.product_id);
   if(!version)return 0;
   const processNameById={};
-  (D.engineering_processes||[]).forEach(p=>{processNameById[p.id]=p.name});
+  (D.engineering_processes||[]).forEach(p=>{processNameById[p.id]=engProcessName(p.name)});
   const rows=engRoutingStepRows(order,item,version,
     D.engineering_routing_operations,D.production_steps,processNameById);
   if(!rows.length)return 0;
@@ -11143,7 +11650,8 @@ function expRomaneioFromLF(parsed,fileName){
   rom.client=String(o.client||"").replace(/\s+VER\s+ABAIXO\s*$/i,"").trim();
   if(/^CENIBRA$/i.test(rom.client))rom.client="CENIBRA S/A";
   rom.document_code=expDefaultDocumentCode(rom.client);
-  if(o.revision!=null&&o.revision!=="")rom.revision=String(o.revision);
+  if(o.revision!=null&&o.revision!=="")
+    rom.revision=String(o.revision).replace(/^R\s*/i,"").replace(/^0+(\d)/,"$1");
   // Só o necessário da LF: título/projeto/equipamento são o padrão
   // da L.T.D. e observações saem em branco, igual ao manual.
   rom.items=items.length
@@ -11161,7 +11669,8 @@ function expRomaneioFromOrder(order,items){
   rom.client=order.client||"";
   if(/^CENIBRA$/i.test(String(rom.client).trim()))rom.client="CENIBRA S/A";
   rom.document_code=expDefaultDocumentCode(rom.client);
-  if(order.revision!=null&&order.revision!=="")rom.revision=String(order.revision);
+  if(order.revision!=null&&order.revision!=="")
+    rom.revision=String(order.revision).replace(/^R\s*/i,"").replace(/^0+(\d)/,"$1");
   // Ordem da LF, sem embaralhar: a carga geral vem do banco do mais
   // novo para o mais velho, então reordena pela numeração do item
   // da LF (01, 02, 03...) e, sem numeração, pela ordem de cadastro.
