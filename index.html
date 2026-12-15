@@ -1095,9 +1095,14 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.2";
+const APP_VERSION="1.9.3";
 const APP_BUILD_DATE="15/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.3",date:"15/12/2026",title:"Almoxarifado: relatórios de compra gerados visíveis e excluíveis",items:[
+    "Compra gerada não fica mais órfã: o Almoxarifado ganhou a lista Relatórios / ordens de compra gerados, com origem (Engenharia, LF, Separação, Manual), centro de custo/cliente, data, status e itens faltantes. A compra da explosão da Engenharia aparece ali imediatamente após gerar, e a mensagem de sucesso oferece abrir a compra direto no Almoxarifado.",
+    "Cada relatório abre no detalhe já existente para imprimir, baixar planilha, enviar pelo WhatsApp/e-mail ou copiar resumo — sem preços para quem não tem autorização. Excluir pede confirmação no modal do sistema; se já houver item recebido, o aviso mostra o estorno da entrada e do saldo antes de apagar, e saldo insuficiente ou estorno já iniciado bloqueia sem mexer em nada.",
+    "A Compra sugerida por ponto de pedido continua igual, separada dos relatórios já gerados: uma é a sugestão pelo estoque mínimo, a outra é o registro gerado pela Engenharia, LF, separação ou manualmente."
+  ]},
   {version:"1.9.2",date:"15/12/2026",title:"Engenharia: geração da explosão, LF completa e apontamento por item",items:[
     "Geração a partir da estrutura liberada corrigida: o botão Conferir e gerar selecionados não respondia porque os campos de geração (centro de custo, cliente, local e data) não tinham identificação interna e o clique caía em erro escondido. Agora abre a conferência, gera separação no Almoxarifado, compra sugerida e itens de LF no PCP, mostra mensagem clara quando algo impede e nunca falha em silêncio. Recalcular a explosão não apaga mais os campos preenchidos, editar a quantidade avisa que a explosão está desatualizada e gerar de novo avisa que pode duplicar (tentar de novo depois de erro não duplica o que já foi gerado).",
     "Importação de LF completa: desenho do cabeçalho/composição (ex.: 164.177.000), revisão no formato R00, composição do conjunto (1 placa coletora, 2 placa de reforço, 4 guia de alinhamento) e tratamento (NÃO PINTAR) são lidos, editáveis na conferência e salvos na ordem. O item liga automaticamente ao Produto de Engenharia pelo desenho, mostrando a estrutura liberada; desenho, composição ou tratamento em branco geram aviso na conferência. Itens idênticos ganham diferenciador (posição, desenho, especificação e quantidade).",
@@ -3494,7 +3499,7 @@ function estoqueExtrasHtml(){
   // v1.7.3: Compras oculto — listas de separação (e o relatório de
   // compra de cada uma) ficam acessíveis aqui no Almoxarifado.
   if(isHiddenModule("compras")&&estoqueFilter==="todos")
-    h+=renderSeparationsSection();
+    h+=renderSeparationsSection()+renderPurchaseOrdersSection();
   return h;
 }
 function estoqueRefresh(){
@@ -3543,6 +3548,7 @@ function renderEstoque(){
       <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
       <button type="button" class="btn sec" onclick="suggestedPurchaseModal()">Compra sugerida (${suggestedPurchaseItems(D.materials).length})</button>
       <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra no almoxarifado, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
+      <button type="button" class="btn sec" onclick="goPurchaseOrders()">Relatórios de compra gerados (${(D.purchase_requests||[]).length})</button>
     </div>
     ${queue}
     <div class="sap-strip" aria-label="Indicadores do almoxarifado">
@@ -8173,7 +8179,7 @@ function engExplosionHtml(product,version){
       <label style="font-weight:400"><input type="checkbox" id="engExpBuy" ${g.purchase?"checked":""} onchange="engExplosionCollectGen()" style="width:auto"> Gerar compra sugerida dos faltantes</label>
       <label style="font-weight:400"><input type="checkbox" id="engExpLF" ${g.lf?"checked":""} onchange="engExplosionCollectGen()" style="width:auto"> Gerar itens de LF no PCP</label>
     </div>
-    ${engExplosion&&engExplosion.generated?`<p><span class="badge low">já gerado em ${esc(fmtDT(engExplosion.generated.at))}</span> <span class="muted">${esc(engExplosion.generated.done.join(" · "))}</span></p>`:""}
+    ${engExplosion&&engExplosion.generated?`<p><span class="badge low">já gerado em ${esc(fmtDT(engExplosion.generated.at))}</span> <span class="muted">${esc(engExplosion.generated.done.join(" · "))}</span>${engExplosion.generated.purchase_request_id&&canAccessModule("estoque")?` <button type="button" class="btn sec small" onclick="openPurchaseInEstoque('${engExplosion.generated.purchase_request_id}')">Abrir compra no Almoxarifado</button>`:""}</p>`:""}
     <button class="btn" onclick="engExplosionGenerateAsk()">${engExplosion&&engExplosion.generated?"Gerar de novo (pode duplicar)":"Conferir e gerar selecionados"}</button>
     <p class="muted">Separação nasce pendente no Almoxarifado, compra nasce como relatório sugerido e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
   }
@@ -8352,7 +8358,7 @@ async function engExplosionGenerateConfirmInner(){
             acquisition:r.acquisition==="I"?"Importação":"Compra",
             notes:"Engenharia · faltante da explosão de "+product.code
               +" revisão "+version.revision})));
-        pending.purchaseDone=true;
+        pending.purchaseDone=true;pending.purchaseRequestId=res.request.id;
         done.push("compra sugerida "+ocCodeOf(res.request)
           +" com "+buyRows.length+" faltante(s)");
       }
@@ -8429,10 +8435,20 @@ async function engExplosionGenerateConfirmInner(){
         quantidade:engExplosion.qty,centro_custo:meta.cost_center||null,
         gerado:done});
     engExplosionPending=null;
-    if(done.length)engExplosion.generated={at:new Date().toISOString(),done:done.slice()};
+    if(done.length)engExplosion.generated={at:new Date().toISOString(),done:done.slice(),
+      purchase_request_id:pending.purchaseRequestId||null};
+    const generatedPurchaseId=pending.purchaseRequestId||null;
     closeModal();await loadAll();
-    toast(done.length?"Gerado: "+done.join(" · ")+". Confira no Almoxarifado/PCP."
-      :"Nada foi gerado: os destinos marcados não tinham itens. Confira saldo/faltante na tabela.");
+    if(done.length&&generatedPurchaseId&&canAccessModule("estoque")){
+      const openNow=await appConfirm("Gerado: "+done.join(" · ")
+        +".\n\nA compra já está na lista Relatórios / ordens de compra gerados, no Almoxarifado. Abrir agora?",
+        {title:"Geração concluída",confirmLabel:"Abrir compra no Almoxarifado",cancelLabel:"Continuar na Engenharia"});
+      if(openNow)openPurchaseInEstoque(generatedPurchaseId);
+      else toast("Gerado: "+done.join(" · ")+". Confira no Almoxarifado/PCP.");
+    }else{
+      toast(done.length?"Gerado: "+done.join(" · ")+". Confira no Almoxarifado/PCP."
+        :"Nada foi gerado: os destinos marcados não tinham itens. Confira saldo/faltante na tabela.");
+    }
   }catch(e){
     // Erro fica visível na própria conferência, com os destinos já
     // gerados marcados: tentar de novo não duplica o que já saiu.
@@ -9930,16 +9946,291 @@ function purchaseBadge(status){
   const cls=status==="Recebido"?"ok":status==="Cancelado"?"out":status==="Pendente"?"low":"";
   return `<span class="badge ${cls}">${esc(status)}</span>`;
 }
+
+/* PURCHASE-ORDERS-PURE-START — lista/exclusão de compra gerada,
+   testadas em Node (v1.9.3). Compra gerada sem tela é órfã: a lista
+   vive no Almoxarifado enquanto a aba Compras está oculta. */
+function purchaseSourceLabel(r){
+  const src=String((r&&r.source)||"").trim();
+  if(src)return src;
+  const ref=String((r&&r.source_reference)||"");
+  if(ref.startsWith("ENG-"))return "Engenharia";
+  if(ref.startsWith("SEP-"))return "Separação";
+  if(ref.startsWith("LF-"))return "LF";
+  return "Manual";
+}
+function purchaseOrdersSorted(list){
+  return (list||[]).slice().sort((a,b)=>
+    String(b.created_at||"").localeCompare(String(a.created_at||"")));
+}
+function purchaseOrdersFiltered(list,query,status){
+  const q=String(query||"").toLowerCase();
+  return purchaseOrdersSorted(list).filter(r=>
+    (!status||r.status===status)&&
+    (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,
+      r.detail,purchaseSourceLabel(r),r.source_reference]
+      .join(" ").toLowerCase().includes(q)));
+}
+function purchaseMissingItems(items){
+  return (items||[]).filter(i=>!["Recebido","Cancelado"].includes(i.status)
+    &&num(i.quantity_to_buy)>0);
+}
+/* Plano de exclusão: item recebido tem entrada no estoque; excluir a
+   compra estorna entrada+saldo. Saldo insuficiente (material já
+   consumido), estorno já iniciado ou entrada sumida bloqueiam sem
+   mexer em nada — nunca apagar a compra deixando o saldo errado. */
+function purchaseDeletePlan(req,items,movements,materials){
+  const movById=new Map((movements||[]).map(m=>[m.id,m]));
+  const matById=new Map((materials||[]).map(m=>[m.id,m]));
+  const received=(items||[]).filter(i=>i.status==="Recebido"
+    ||i.stock_entry_movement_id);
+  const entries=[],warnings=[],blocked=[];
+  const byMaterial=new Map();
+  for(const i of received){
+    if(!i.stock_entry_movement_id){
+      warnings.push("Item \""+i.description+"\" consta Recebido sem entrada vinculada: excluir a compra não mexe no saldo dele — confira se a entrada foi lançada por outro caminho.");
+      continue;
+    }
+    const mov=movById.get(i.stock_entry_movement_id);
+    if(!mov){
+      blocked.push("A entrada do item \""+i.description+"\" não foi encontrada: não dá para estornar com segurança. Confira em Entradas e saídas antes de excluir.");
+      continue;
+    }
+    if(mov.reversal_claimed_at){
+      blocked.push("A entrada do item \""+i.description+"\" já tem estorno iniciado e não concluído: confira o saldo manualmente antes de excluir, para não estornar duas vezes.");
+      continue;
+    }
+    if(mov.type!=="entrada"){
+      blocked.push("O lançamento vinculado ao item \""+i.description+"\" não é uma entrada: confira em Entradas e saídas antes de excluir.");
+      continue;
+    }
+    entries.push({item:i,movement:mov});
+    if(mov.material_id){
+      const agg=byMaterial.get(mov.material_id)||{material:matById.get(mov.material_id)||null,quantity:0};
+      agg.quantity+=num(mov.quantity);
+      byMaterial.set(mov.material_id,agg);
+    }else{
+      warnings.push("A entrada do item \""+i.description+"\" não tem material vinculado: só o lançamento será apagado, sem ajuste de saldo.");
+    }
+  }
+  const reversals=[];
+  for(const [materialId,agg] of byMaterial){
+    const current=agg.material?num(agg.material.quantity):null;
+    const next=current==null?null:current-agg.quantity;
+    reversals.push({material_id:materialId,material:agg.material,
+      quantity:agg.quantity,current,next});
+    if(agg.material&&next<0)
+      blocked.push("Saldo insuficiente para estornar \""+agg.material.description+"\": saldo atual "+current+", entrada recebida "+agg.quantity+". O material já saiu ou foi consumido — corrija a saída correspondente ou ajuste a quantidade antes de excluir a compra.");
+    if(!agg.material)
+      warnings.push("Um item recebido não está mais cadastrado no Almoxarifado: a entrada será apagada sem ajuste de saldo.");
+  }
+  return {received,entries,reversals,warnings,blocked,
+    hasReceived:received.length>0};
+}
+function purchaseDeleteConfirmText(req,items,plan){
+  const lines=[
+    "Excluir o relatório/ordem de compra "+ocCodeOf(req)+"?",
+    "",
+    "Origem: "+purchaseSourceLabel(req)
+      +" · Centro de custo: "+(req.cost_center||"-")
+      +(req.client?" · Cliente: "+req.client:""),
+    "Itens: "+(items||[]).length
+      +" · faltantes: "+purchaseMissingItems(items).length
+      +" · Status: "+(req.status||"-"),
+    ""
+  ];
+  if(plan.hasReceived){
+    lines.push("ATENÇÃO: esta compra já tem item(ns) recebido(s) com entrada no estoque.");
+    plan.reversals.forEach(r=>lines.push(
+      "- Estorno: "+(r.material?r.material.description:"item não cadastrado")
+      +" sai "+r.quantity+" do saldo"
+      +(r.current!=null?" ("+r.current+" → "+r.next+")":"")+"."));
+    lines.push("As entradas de recebimento serão apagadas junto, para o saldo não ficar com material de compra excluída.");
+  }else{
+    lines.push("Nenhum item foi recebido: excluir não mexe em saldo nem em Entradas e saídas.");
+  }
+  plan.warnings.forEach(w=>lines.push("",w));
+  lines.push("","A exclusão fica registrada na auditoria e não pode ser desfeita.");
+  return lines.join("\n");
+}
+/* PURCHASE-ORDERS-PURE-END */
+function goPurchaseOrders(){
+  estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="todas";
+  separationDetailId=null;purchaseDetailId=null;
+  view="estoque";render();
+  const el=document.getElementById("purchaseOrdersPanel");
+  if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openPurchaseInEstoque(id){
+  if(!canAccessModule("estoque")){
+    toast("A compra foi gerada, mas seu usuário não tem o Almoxarifado liberado para abrir a lista. Peça a liberação ao Administrador.");
+    return;
+  }
+  estoqueSection="itens";estoqueFilter="todos";
+  separationDetailId=null;purchaseDetailId=id;
+  view="estoque";render();
+}
+function renderPurchaseOrdersSection(){
+  const list=purchaseOrdersFiltered(D.purchase_requests,purchaseSearch,purchaseStatusFilter);
+  return `<div class="panel" id="purchaseOrdersPanel"><h2>Relatórios / ordens de compra gerados</h2>
+  <p class="muted">Compras já geradas pela <b>Engenharia</b> (explosão), <b>LF</b>, <b>separação de obra</b> ou <b>manualmente</b> — diferentes da <b>Compra sugerida</b> por ponto de pedido, que é só a sugestão pelo estoque mínimo. Abra para imprimir, compartilhar ou excluir. Preços só para Administrador e quem ele autorizar.</p>
+  <div class="toolbar">
+    <input placeholder="Buscar por OC, centro de custo, cliente ou origem..." value="${esc(purchaseSearch)}" oninput="purchaseSearch=this.value;renderPurchaseListOnly()" id="purchaseSearchInput">
+    <select onchange="purchaseStatusFilter=this.value;render()">${options(PURCHASE_STATUS,purchaseStatusFilter,"Todos os status")}</select>
+    ${canWrite()?'<button class="btn sec" onclick="purchaseRequestForm(null)">+ Nova ordem de compra</button>':""}
+  </div><div id="purchaseList">${purchaseListHtml(list)}</div></div>`;
+}
+async function deletePurchaseRequest(id){
+  const release=beginSave("deletePurchase:"+id,
+    typeof event!=="undefined"&&event&&event.currentTarget?event.currentTarget:null);
+  if(!release){toast("A exclusão já está em andamento. Aguarde.");return}
+  try{return await deletePurchaseRequestInner(id)}finally{release()}
+}
+async function deletePurchaseRequestInner(id){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  let req=(D.purchase_requests||[]).find(r=>r.id===id);
+  if(!req){toast("Compra não encontrada. Toque em Atualizar.");return}
+  // Relê compra, itens, entradas e saldos: a tela pode estar velha e
+  // o estorno não pode partir de número desatualizado.
+  let items=purchaseItemsOf(id),movements=D.movements||[],materials=D.materials||[];
+  try{
+    const rq=await sb.from("purchase_requests").select("*").eq("id",id).maybeSingle();
+    if(rq.error)throw new Error(rq.error.message);
+    if(!rq.data){toast("Esta compra já foi excluída. Atualizando a lista.");await loadAll();return}
+    req=rq.data;
+    const iq=await sb.from("purchase_items").select("*").eq("request_id",id);
+    if(iq.error)throw new Error(iq.error.message);
+    items=iq.data||[];
+    const movIds=items.map(i=>i.stock_entry_movement_id).filter(Boolean);
+    if(movIds.length){
+      const mq=await sb.from("movements").select("*").in("id",movIds);
+      if(mq.error)throw new Error(mq.error.message);
+      movements=mq.data||[];
+      const matIds=[...new Set(movements.map(m=>m.material_id).filter(Boolean))];
+      if(matIds.length){
+        const tq=await sb.from("materials").select(MATERIAL_COLUMNS).in("id",matIds);
+        if(tq.error)throw new Error(tq.error.message);
+        materials=tq.data||[];
+      }
+    }
+  }catch(e){toast("Não foi possível conferir a compra no banco: "+e.message);return}
+  const plan=purchaseDeletePlan(req,items,movements,materials);
+  if(plan.blocked.length){
+    await appAlert("Não dá para excluir a compra "+ocCodeOf(req)+" agora.\\n\\n- "
+      +plan.blocked.join("\\n- "));
+    return;
+  }
+  if(!await appConfirm(purchaseDeleteConfirmText(req,items,plan),
+    {title:"Excluir compra",confirmLabel:"Excluir compra"}))return;
+  const claimed=[],reversed=[],unreceived=[];
+  let movementsDeleted=false;
+  const clearClaims=async()=>{
+    for(const movId of claimed){
+      try{await sb.from("movements").update({reversal_claimed_at:null}).eq("id",movId)}catch(e){}
+    }
+  };
+  const compensate=async()=>{
+    // Volta saldo e status dos itens ao que eram: exclusão que falhou
+    // no meio não deixa saldo estornado com a compra ainda viva.
+    let ok=true;
+    for(const r of reversed){
+      const back=await sb.from("materials").update({quantity:r.current})
+        .eq("id",r.material_id).eq("quantity",r.next).select("id");
+      if(back.error||!(back.data&&back.data.length))ok=false;
+    }
+    for(const u of unreceived){
+      const back=await sb.from("purchase_items")
+        .update({status:u.status,stock_entry_movement_id:u.movementId})
+        .eq("id",u.itemId).select("id");
+      if(back.error||!(back.data&&back.data.length))ok=false;
+    }
+    if(ok)await clearClaims();
+    return ok;
+  };
+  try{
+    // 1) Marca as entradas antes do estorno: queda no meio não
+    // permite tentar de novo estornando duas vezes.
+    for(const e of plan.entries){
+      const claim=await sb.from("movements")
+        .update({reversal_claimed_at:new Date().toISOString()})
+        .eq("id",e.movement.id).is("reversal_claimed_at",null).select("id");
+      if(claim.error&&!/reversal_claimed_at|schema cache|column/i.test(claim.error.message||""))
+        throw new Error("marcar estorno: "+claim.error.message);
+      if(!claim.error&&!(claim.data&&claim.data.length))
+        throw new Error("outro estorno de uma entrada desta compra já foi iniciado; atualize e confira o saldo");
+      if(!claim.error)claimed.push(e.movement.id);
+    }
+    // 2) Estorna o saldo agregado por material, com trava otimista.
+    for(const r of plan.reversals){
+      if(!r.material)continue;
+      const up=await sb.from("materials").update({quantity:r.next})
+        .eq("id",r.material_id).eq("quantity",r.current).select("id");
+      if(up.error)throw new Error("estornar saldo: "+up.error.message);
+      if(!(up.data&&up.data.length))
+        throw new Error("o saldo de \""+r.material.description+"\" mudou enquanto você confirmava; atualize e tente de novo");
+      reversed.push(r);
+    }
+    // 3) Itens recebidos voltam para Comprado sem vínculo: se apagar
+    // a compra falhar depois, ela continua visível e coerente para
+    // tentar de novo sem estornar outra vez.
+    for(const e of plan.entries){
+      const up=await sb.from("purchase_items")
+        .update({status:"Comprado",stock_entry_movement_id:null})
+        .eq("id",e.item.id).select("id");
+      if(up.error||!(up.data&&up.data.length))
+        throw new Error("desvincular recebimento: "+((up.error&&up.error.message)||"nenhum item atualizado"));
+      unreceived.push({itemId:e.item.id,status:e.item.status,movementId:e.movement.id});
+    }
+    // 4) Apaga as entradas de recebimento.
+    if(plan.entries.length){
+      const del=await sb.from("movements").delete()
+        .in("id",plan.entries.map(e=>e.movement.id)).select("id");
+      if(del.error)throw new Error("apagar entradas: "+del.error.message);
+      if(!del.data||del.data.length!==plan.entries.length)
+        throw new Error("nem todas as entradas foram apagadas (permissão no banco?); confira em Entradas e saídas");
+      movementsDeleted=true;
+    }
+    // 5) Apaga itens e a compra (valores orçados saem em cascata).
+    const delItems=await sb.from("purchase_items").delete().eq("request_id",id).select("id");
+    if(delItems.error)throw new Error("apagar itens: "+delItems.error.message);
+    const delReq=await sb.from("purchase_requests").delete().eq("id",id).select("id");
+    if(delReq.error)throw new Error("apagar compra: "+delReq.error.message);
+    if(!(delReq.data&&delReq.data.length))
+      throw new Error("a compra não foi apagada (permissão de exclusão no banco?)");
+  }catch(e){
+    if(movementsDeleted){
+      // Entradas já apagadas e saldo estornado: não compensa (seria
+      // inventar saldo). A compra continua na lista para nova tentativa.
+      toast("Erro ao excluir a compra: "+e.message
+        +" As entradas recebidas já foram estornadas e apagadas; a compra continua na lista — tente excluir de novo para concluir, sem estornar outra vez.");
+      await loadAll().catch(()=>{});
+      return;
+    }
+    const ok=await compensate();
+    toast("Erro ao excluir a compra: "+e.message
+      +(ok?" Nada foi excluído e o saldo foi mantido como estava."
+        :" ATENÇÃO: parte do estorno não voltou — confira o saldo dos itens recebidos no Almoxarifado."));
+    await loadAll().catch(()=>{});
+    return;
+  }
+  await audit("excluir_compra","purchase_requests",id,
+    {ordem_compra:ocCodeOf(req),origem:purchaseSourceLabel(req),
+     centro_custo:req.cost_center||null,cliente:req.client||null,
+     itens:items.length,recebidos:plan.received.length,
+     estornos:plan.reversals.map(r=>({material:r.material?r.material.description:r.material_id,
+       quantidade:r.quantity,saldo_de:r.current,saldo_para:r.next}))});
+  if(purchaseDetailId===id)purchaseDetailId=null;
+  await loadAll();
+  toast("Compra "+ocCodeOf(req)+" excluída"
+    +(plan.hasReceived?" com o estorno das entradas recebidas.":"."));
+}
 function renderPurchases(){
   if(purchaseDetailId)return renderPurchaseDetail(purchaseDetailId);
   if(separationDetailId)return renderSeparationDetail(separationDetailId);
   let h="";
   if(comprasSchemaMissing)h+=`<div class="alert"><b>Tabelas de Compras/Separação ainda não criadas no banco.</b> Rode o arquivo <b>compras-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Sem isso, ordens de compra e separações não serão salvas.</div>`;
   h+=uniPanelHtml("compras",true);
-  const q=purchaseSearch.toLowerCase();
-  const list=(D.purchase_requests||[]).filter(r=>
-    (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
-    (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+  const list=purchaseOrdersFiltered(D.purchase_requests,purchaseSearch,purchaseStatusFilter);
   h+=`<div class="panel"><h2>Compras — ordens de compra por obra</h2>
   <p class="muted">Ordens de compra geradas dos itens comerciais da LF, dos faltantes da lista de separação e de compras manuais, vinculadas ao centro de custo/obra. Preços só para Administrador e quem ele autorizar.</p>
   <div class="toolbar">
@@ -9951,26 +10242,24 @@ function renderPurchases(){
   $("view").innerHTML=h;
 }
 function renderPurchaseListOnly(){
-  const q=purchaseSearch.toLowerCase();
-  const list=(D.purchase_requests||[]).filter(r=>
-    (!purchaseStatusFilter||r.status===purchaseStatusFilter)&&
-    (!q||[ocCodeOf(r),r.cost_center,r.sub_number,r.client,r.equipment,r.detail,r.source].join(" ").toLowerCase().includes(q)));
+  const list=purchaseOrdersFiltered(D.purchase_requests,purchaseSearch,purchaseStatusFilter);
   const el=$("purchaseList");if(el)el.innerHTML=purchaseListHtml(list);
 }
 function purchaseListHtml(list){
-  if(!list.length)return '<p class="muted">Nenhuma ordem de compra ainda. Itens comerciais da LF e faltantes da separação geram ordem de compra aqui automaticamente.</p>';
-  return `<table><tr><th>Ordem de compra</th><th>Centro de custo / SUB</th><th>Cliente / obra</th><th>Origem</th><th>Prazo</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
+  if(!list.length)return '<p class="muted">Nenhum relatório/ordem de compra gerado ainda. Compra da explosão da Engenharia, itens comerciais da LF, faltantes da separação e compras manuais aparecem aqui assim que são gerados.</p>';
+  return `<table><tr><th>Ordem de compra</th><th>Origem</th><th>Centro de custo / cliente</th><th>Data</th><th>Itens faltantes</th><th>Status</th><th>Ações</th></tr>
   ${list.map(r=>{const items=purchaseItemsOf(r.id);
-    const missing=items.filter(i=>!["Recebido","Cancelado"].includes(i.status)).length;
-    return `<tr><td><b>${esc(ocCodeOf(r))}</b></td><td><b>${esc(r.cost_center||"-")}</b><br><span class="muted">SUB ${esc(r.sub_number||"-")}</span></td>
-    <td>${esc(r.client||"-")}<br><span class="muted">${esc(r.equipment||"")} ${esc(r.detail||"")}</span></td>
-    <td>${esc(r.source||"Manual")}</td><td>${fmtD(r.needed_date)}</td>
-    <td>${items.length} item(ns)${missing?" · "+missing+" pendente(s)":""}</td>
+    const missing=purchaseMissingItems(items);
+    return `<tr><td><b>${esc(ocCodeOf(r))}</b></td>
+    <td>${esc(purchaseSourceLabel(r))}${r.source_reference?`<br><span class="muted">${esc(r.source_reference)}</span>`:""}</td>
+    <td><b>${esc(r.cost_center||"-")}</b>${r.sub_number?` · SUB ${esc(r.sub_number)}`:""}<br><span class="muted">${esc(r.client||"-")}${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""}</span></td>
+    <td>${fmtD(r.created_at)}${r.needed_date?`<br><span class="muted">necessário ${fmtD(r.needed_date)}</span>`:""}</td>
+    <td>${items.length} item(ns)${missing.length?" · <b>"+missing.length+" faltante(s)</b>":""}</td>
     <td>${purchaseBadge(r.status)}</td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="purchaseDetailId='${r.id}';render()">Abrir</button>
-    <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Imprimir OC</button>
-    <button class="btn sec small" onclick="downloadPurchaseReportCsv('${r.id}')">Baixar planilha</button>
-    ${isAdmin()?`<button class="btn danger small" data-label="ordem de compra ${esc(ocCodeOf(r))}" onclick="deleteRow('purchase_requests','${r.id}',this)">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
+    <button class="btn sec small" onclick="printPurchaseReport('${r.id}')">Imprimir</button>
+    <button class="btn sec small" onclick="sharePurchaseWhatsApp('${r.id}')">WhatsApp</button>
+    ${canWrite()?`<button class="btn danger small" onclick="deletePurchaseRequest('${r.id}')">Excluir</button>`:""}</td></tr>`}).join("")}</table>`;
 }
 function purchaseRequestForm(id){
   if(!canWrite()){toast(readOnlyMsg());return}
@@ -10027,7 +10316,8 @@ function renderPurchaseDetail(id){
     <button class="btn sec" onclick="downloadPurchaseReportCsv('${r.id}')">Baixar planilha</button>
     <button class="btn sec" onclick="sharePurchaseWhatsApp('${r.id}')">Enviar pelo WhatsApp</button>
     <button class="btn sec" onclick="sharePurchaseEmail('${r.id}')">Enviar por e-mail</button>
-    <button class="btn sec" onclick="copyPurchaseSummary('${r.id}')">Copiar resumo</button></div>
+    <button class="btn sec" onclick="copyPurchaseSummary('${r.id}')">Copiar resumo</button>
+    ${canWrite()?`<button class="btn danger" onclick="deletePurchaseRequest('${r.id}')">Excluir compra</button>`:""}</div>
   <h2>Ordem de compra ${esc(ocCodeOf(r))} — centro de custo ${esc(r.cost_center||"-")} · SUB ${esc(r.sub_number||"-")} ${purchaseBadge(r.status)}</h2>
   <p class="compact-head">${esc(r.client||"")}${r.equipment?" · "+esc(r.equipment):""}${r.detail?" · "+esc(r.detail):""} · Prazo: <b>${fmtD(r.needed_date)}</b> · <b>${items.length} item(ns) a comprar</b><br>
   Origem: ${esc(r.source||"Manual")}${r.source_reference?" · "+esc(r.source_reference):""}${r.notes?" · "+esc(r.notes):""}</p>
