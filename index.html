@@ -1101,9 +1101,15 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.5";
+const APP_VERSION="1.9.6";
 const APP_BUILD_DATE="15/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.6",date:"15/12/2026",title:"Engenharia: sugestões da ordem antiga e selo de geração sem silêncio",items:[
+    "Revisar ordem da LF antiga agora encontra o produto correspondente de verdade (ex.: conjunto 164.177.000 pela descrição do item e pela estrutura liberada, mesmo com componentes de nome parecido no cadastro): desenho, ligação do item ao produto, composição da estrutura liberada e revisão aparecem como sugestão preenchida com a fonte, para confirmação item a item. Desenho vazio da ordem sempre entra na lista.",
+    "Tratamento sem fonte no sistema não é inventado: a revisão mostra campo editável com opções comuns (NÃO PINTAR, PINTAR, JATEAR E PINTAR, GALVANIZAR) para você informar e confirmar — vazio não grava nada.",
+    "Criar produto a partir de item de LF traz a revisão mesmo quando a ordem antiga está sem revisão gravada: vem do produto correspondente, da estrutura liberada ou do padrão R00 rotulado como sugestão editável para conferir na LF.",
+    "Explosão sem geração anterior não fica silenciosa: a tela e a conferência mostram nenhuma geração anterior registrada para esta estrutura/revisão quando separação, compra e LF geradas não existem (ex.: foram excluídas na limpeza)."
+  ]},
   {version:"1.9.5",date:"15/12/2026",title:"Engenharia: composição sem divergência, revisão com sugestões e histórico de geração",items:[
     "Conferência da LF sem informação divergente: o campo antigo Composição do conjunto saiu como fonte separada e a seção Composição por item virou a única exibição. O texto consolidado que grava na ordem é derivado dela já na abertura, sem precisar desligar e religar o produto. Se a composição do documento divergir da estrutura liberada, as duas aparecem rotuladas (documento x estrutura liberada) e você escolhe qual grava, com a da estrutura como padrão quando há produto ligado.",
     "Criar produto a partir de item de LF traz a revisão do cabeçalho da LF (R00) preenchida e o código quando o documento traz desenho. Quando o item não tem desenho no documento, o formulário avisa de forma visível que o código está vazio por isso e que ele é obrigatório para salvar.",
@@ -6335,10 +6341,39 @@ function lfRevisionFromKnown(order,item){
   if(m)return {revision:lfRevisionNorm(m[1]),source:"documento da LF"};
   return {revision:"",source:""};
 }
+/* Revisão sugerida para item/ordem de LF antiga sem revisão gravada:
+   cabeçalho/documento, produto correspondente, estrutura liberada e,
+   por último, padrão R00 rotulado como sugestão editável (v1.9.6).
+   Nunca silenciosa: a fonte acompanha o valor na tela. */
+function lfRevisionSuggestion(order,item,ctx){
+  const known=lfRevisionFromKnown(order,item);
+  if(known.revision)return known;
+  const data=ctx||(typeof D!=="undefined"?D:{});
+  const products=data.engineering_products||[];
+  const drawing=String((item&&item.drawing_number)
+    ||(order&&order.drawing_number)||"").trim().split(/\s+/)[0];
+  let product=drawing?products.find(p=>p.product_type!=="Serviço"
+    &&engNormCode(p.code)===engNormCode(drawing)):null;
+  if(!product&&typeof engProductForOrder==="function")
+    product=engProductForOrder(order,item?[item]:[],products,
+      data.engineering_bom_versions).product;
+  if(product&&product.revision)
+    return {revision:lfRevisionNorm(product.revision)||product.revision,
+      source:"produto correspondente "+product.code+" — confira na LF"};
+  if(product){
+    const bv=typeof engReleasedVersion==="function"
+      ?engReleasedVersion(data.engineering_bom_versions,product.id):null;
+    if(bv&&bv.revision)
+      return {revision:lfRevisionNorm(bv.revision)||bv.revision,
+        source:"estrutura liberada do produto "+product.code+" — confira na LF"};
+  }
+  return {revision:"R00",
+    source:"padrão R00 — sugestão editável, confira na LF antes de salvar"};
+}
 function engProductFromLFItem(idx){
   collectLF();
   const i=(pcpImport.items||[])[idx];if(!i)return;
-  const rev=lfRevisionFromKnown(pcpImport.order,i);
+  const rev=lfRevisionSuggestion(pcpImport.order,i);
   const code=String(i.drawing_number||pcpImport.order.drawing_number||"").trim().split(/\s+/)[0];
   engProductPrefill={fromLF:true,noDrawing:!code,lfRevisionSource:rev.source,
     code,
@@ -7295,29 +7330,65 @@ function engProductForOrder(order,items,products,bomVersions){
     const hit=list.find(p=>engNormCode(p.code)===engNormCode(d));
     if(hit)return {product:hit,source:"desenho "+d+" da ordem/item"};
   }
+  // Desenho citado em texto conhecido da ordem/item (observações,
+  // detalhe, arquivo de origem): ordem antiga sem desenho gravado
+  // ainda pode citar o desenho no texto.
+  const texts=[order&&order.source_file_name,order&&order.notes,
+    order&&order.detail,order&&order.equipment,
+    ...(items||[]).flatMap(i=>[i.notes,i.drawing_spec,i.description])]
+    .filter(Boolean).join(" ");
+  const cited=[...new Set((texts.match(/\b\d{2,4}\.\d{2,4}\.\d{2,4}\b/g)||[]))];
+  for(const d of cited){
+    const hit=list.find(p=>engNormCode(p.code)===engNormCode(d));
+    if(hit)return {product:hit,source:"desenho "+d+" citado na ordem/item"};
+  }
   const linked=(items||[]).map(i=>i.product_id).filter(Boolean);
   for(const id of linked){
     const hit=list.find(p=>p.id===id);
     if(hit)return {product:hit,source:"produto já ligado a item da ordem"};
   }
+  /* Correspondência por descrição com pontuação (v1.9.6): nos dados
+     reais o conjunto (com estrutura liberada) compete com o próprio
+     componente de nome igual ao item — exigir vencedor único fazia a
+     correspondência falhar e derrubava desenho/ligação/composição/
+     revisão em cascata. Agora estrutura liberada e tipo pai pesam,
+     e empate vira sugestão provável rotulada para conferir (a
+     confirmação item a item continua sendo a trava). */
   const normName=v=>lfNorm(String(v||"").replace(/\[[^\]]*\]/g,""))
-    .replace(/\s+/g," ").trim();
+    .replace(/[^A-Z0-9 ]/g," ").replace(/\s+/g," ").trim();
+  const stop=new Set(["DE","DA","DO","DAS","DOS","E","PARA","COM","SEM"]);
+  const tokens=v=>normName(v).split(" ").filter(w=>w.length>2&&!stop.has(w));
   const names=[...(items||[]).map(i=>i.description),order&&order.detail]
-    .map(normName).filter(n=>n.length>=8);
-  const score=p=>{
-    let v=p.status==="Liberado"?1:0;
-    if(["Produto acabado","Subconjunto"].includes(p.product_type))v+=2;
-    if((bomVersions||[]).some(x=>x.product_id===p.id&&x.status==="Liberada"))v+=4;
-    return v;
-  };
-  const byName=list.filter(p=>{
+    .map(normName).filter(n=>n.length>=6);
+  if(!names.length)return {product:null,source:""};
+  const scored=list.map(p=>{
     const pn=normName(p.description);
-    return pn.length>=8&&names.some(n=>n===pn||n.includes(pn)||pn.includes(n));
-  }).sort((a,b)=>score(b)-score(a));
-  if(byName.length===1||(byName.length>1&&score(byName[0])>score(byName[1])))
-    return {product:byName[0],
-      source:"produto correspondente pela descrição do item"};
-  return {product:null,source:""};
+    if(pn.length<6)return null;
+    let nameScore=0;
+    for(const n of names){
+      if(n===pn)nameScore=Math.max(nameScore,30);
+      else if(pn.includes(n)||n.includes(pn))nameScore=Math.max(nameScore,24);
+      else{
+        const a=new Set(tokens(n)),b=new Set(tokens(pn));
+        const shared=[...a].filter(w=>b.has(w)).length;
+        if(shared)nameScore=Math.max(nameScore,
+          Math.round(20*shared/Math.max(1,Math.min(a.size,b.size))));
+      }
+    }
+    if(nameScore<12)return null;
+    let v=nameScore;
+    if(p.status==="Liberado")v+=2;
+    if(["Produto acabado","Subconjunto"].includes(p.product_type))v+=6;
+    if((bomVersions||[]).some(x=>x.product_id===p.id&&x.status==="Liberada"))v+=12;
+    return {p,v};
+  }).filter(Boolean).sort((a,b)=>b.v-a.v
+    ||String(a.p.code).localeCompare(String(b.p.code),"pt-BR",{numeric:true}));
+  if(!scored.length)return {product:null,source:""};
+  const top=scored[0];
+  const probable=scored.length>1&&scored[1].v>=top.v-4;
+  return {product:top.p,
+    source:"produto correspondente pela descrição do item"
+      +(probable?" (provável — confira antes de confirmar)":"")};
 }
 function pcpOrderReviewIssues(order,items,steps,ctx){
   const data=ctx||{};
@@ -7367,31 +7438,22 @@ function pcpOrderReviewIssues(order,items,steps,ctx){
       {type:"order_field",field:"drawing_number",value:corrProduct.code,
        source:corresponding.source,
        label:"Preencher desenho da ordem com "+corrProduct.code});
+  else if(!order.drawing_number)
+    add("desenho-ordem","Desenho da ordem em branco",
+      "O cabeçalho da ordem está sem desenho e nenhum produto de Engenharia correspondeu à descrição do item. Confira a LF e complete manualmente — sem desenho a ordem não liga à estrutura.",null);
   if(order.revision&&lfRevisionNorm(order.revision)!==order.revision)
     add("revisao-formato","Revisão fora do padrão R00",
       "Revisão gravada como \""+order.revision+"\"; o padrão é "+lfRevisionNorm(order.revision)+".",
       {type:"order_field",field:"revision",value:lfRevisionNorm(order.revision),
        label:"Padronizar revisão para "+lfRevisionNorm(order.revision)});
   if(!order.revision){
-    let revSug=lfRevisionFromKnown(order,its[0]);
-    if(!revSug.revision&&corrProduct&&corrProduct.revision)
-      revSug={revision:lfRevisionNorm(corrProduct.revision)||corrProduct.revision,
-        source:"produto correspondente "+corrProduct.code};
-    if(!revSug.revision&&corrProduct){
-      const bv=engReleasedVersion(data.engineering_bom_versions,corrProduct.id);
-      if(bv&&bv.revision)revSug={revision:lfRevisionNorm(bv.revision)||bv.revision,
-        source:"estrutura liberada do produto "+corrProduct.code};
-    }
-    if(revSug.revision)
-      add("revisao-branco","Revisão da LF em branco",
-        "Sem revisão não dá para conferir duplicidade nem ligar a estrutura certa. Sugestão: "
-        +revSug.revision+" (fonte: "+revSug.source+"). Nada é aplicado sem a sua confirmação.",
-        {type:"order_field",field:"revision",value:revSug.revision,
-         source:revSug.source,
-         label:"Preencher revisão com "+revSug.revision+" ("+revSug.source+")"});
-    else
-      add("revisao-branco","Revisão da LF em branco",
-        "Sem revisão não dá para conferir duplicidade nem ligar a estrutura certa. Complete manualmente se a LF trouxer a revisão.",null);
+    const revSug=lfRevisionSuggestion(order,its[0],data);
+    add("revisao-branco","Revisão da LF em branco",
+      "Sem revisão não dá para conferir duplicidade nem ligar a estrutura certa. Sugestão: "
+      +revSug.revision+" (fonte: "+revSug.source+"). Nada é aplicado sem a sua confirmação.",
+      {type:"order_field",field:"revision",value:revSug.revision,
+       source:revSug.source,
+       label:"Preencher revisão com "+revSug.revision+" ("+revSug.source+")"});
   }
   if(!order.composition){
     const withStruct=its.map(i=>lfItemComposition(i,order,data))
@@ -7420,19 +7482,37 @@ function pcpOrderReviewIssues(order,items,steps,ctx){
         "Não há estrutura liberada ligada para completar automaticamente. Confira a LF e complete manualmente se ela trouxer a composição.",null);
   }
   if(!order.treatment){
-    const knownTexts=[order.notes,order.detail,
-      corrProduct&&corrProduct.notes,
-      ...its.map(i=>i.notes)].filter(Boolean).join(" · ");
+    const bomVersion=corrProduct
+      ?engReleasedVersion(data.engineering_bom_versions,corrProduct.id):null;
+    const routingOps=corrProduct
+      ?(data.engineering_routing_operations||[]).filter(op=>{
+          const rv=(data.engineering_routing_versions||[])
+            .find(v=>v.id===op.routing_version_id);
+          return rv&&rv.product_id===corrProduct.id;
+        }):[];
+    const knownTexts=[order.notes,order.detail,order.equipment,
+      order.source_file_name,
+      corrProduct&&corrProduct.notes,corrProduct&&corrProduct.material_spec,
+      corrProduct&&corrProduct.description,
+      bomVersion&&bomVersion.notes,
+      ...routingOps.flatMap(op=>[op.description,op.instructions]),
+      ...its.flatMap(i=>[i.notes,i.description,i.drawing_spec])]
+      .filter(Boolean).join(" · ");
     const treat=lfExtractTreatment(knownTexts.split(/\n|·/));
     if(treat)
       add("tratamento-branco","Tratamento em branco",
         "Sugestão: "+treat+" (fonte: leitura conhecida da LF/produto correspondente). Nada é aplicado sem a sua confirmação.",
         {type:"order_field",field:"treatment",value:treat,
-         source:"leitura conhecida da LF",
+         source:"leitura conhecida da LF/produto correspondente",
          label:"Preencher tratamento com "+treat});
     else
       add("tratamento-branco","Tratamento em branco",
-        "Se a LF traz tratamento (ex.: NÃO PINTAR), complete manualmente — o sistema não inventa tratamento.",null);
+        "Nenhuma fonte conhecida (ordem, produto correspondente, estrutura/roteiro) traz o tratamento — o sistema não inventa NÃO PINTAR. Informe na revisão, conferindo a LF, e confirme: campo vazio não grava nada.",
+        {type:"order_field",field:"treatment",value:"",editable:true,
+         input_id:"pcpReviewTreatment",
+         options:["NÃO PINTAR","PINTAR","JATEAR E PINTAR","GALVANIZAR","JATEAR","SEM TRATAMENTO"],
+         source:"informar na revisão (sem fonte no sistema)",
+         label:"Preencher tratamento com o valor informado abaixo"});
   }
   its.forEach(i=>{
     const drawing=String(i.drawing_number||order.drawing_number||"")
@@ -7502,6 +7582,9 @@ function pcpReviewOrder(orderId){
     <b>${esc(i.title)}</b>
     <p class="muted" style="margin:6px 0">${esc(i.detail)}</p>
     ${i.fix&&i.fix.source?`<p class="muted" style="margin:6px 0">Fonte da sugestão: <b>${esc(i.fix.source)}</b></p>`:""}
+    ${i.fix&&i.fix.editable&&canWrite()?`<div class="field"><label>Tratamento (confira a LF)</label>
+      <input id="${esc(i.fix.input_id)}" list="pcpReviewTreatmentOptions" type="text" value="" placeholder="Ex.: NÃO PINTAR">
+      <datalist id="pcpReviewTreatmentOptions">${(i.fix.options||[]).map(o=>`<option value="${esc(o)}">`).join("")}</datalist></div>`:""}
     ${i.fix?(canWrite()
       ?`<label style="font-weight:400"><input type="checkbox" class="pcp-review-fix" value="${esc(i.id)}" checked style="width:auto"> ${esc(i.fix.label)}</label>
         <button type="button" class="btn sec small" onclick="pcpReviewApply('${orderId}',['${esc(i.id)}'])">Aplicar só esta</button>`
@@ -7528,6 +7611,18 @@ async function pcpReviewApply(orderId,ids){
   const chosen=pcpOrderReviewIssues(order,items,steps,D)
     .filter(i=>i.fix&&ids.includes(i.id));
   if(!chosen.length){toast("Nenhuma correção aplicável selecionada.");return}
+  for(const issue of chosen){
+    if(issue.fix.editable){
+      const el=$(issue.fix.input_id);
+      issue.fix.value=el?String(el.value||"").trim().toUpperCase():"";
+      if(!issue.fix.value){
+        toast("Informe o tratamento conferindo a LF, ou desmarque a correção de tratamento — campo vazio não grava nada.");
+        return;
+      }
+      issue.fix.label="Preencher tratamento com "+issue.fix.value
+        +" (informado na revisão)";
+    }
+  }
   if(!await appConfirm("Aplicar "+chosen.length+" correção(ões) nesta ordem?\n\n- "
       +chosen.map(i=>i.fix.label).join("\n- ")
       +"\n\nO histórico é preservado e cada correção fica na auditoria."))return;
@@ -8165,7 +8260,7 @@ function engUnlinkedLFItems(items,products){
 function engProductFromOrderItem(itemId){
   const i=(D.production_items||[]).find(x=>x.id===itemId);if(!i)return;
   const order=(D.production_orders||[]).find(o=>o.id===i.order_id);
-  const rev=lfRevisionFromKnown(order,i);
+  const rev=lfRevisionSuggestion(order,i);
   const code=String(i.drawing_number||(order&&order.drawing_number)||"").trim().split(/\s+/)[0];
   engProductPrefill={fromLF:true,noDrawing:!code,lfRevisionSource:rev.source,
     code,
@@ -8928,7 +9023,7 @@ function engExplosionHtml(product,version){
       const gen=engExplosion&&engExplosion.generated;
       if(gen)return `<p><span class="badge low">já gerado em ${esc(fmtDT(gen.at))}</span> <span class="muted">estrutura revisão ${esc(version.revision)} · ${esc(gen.done.join(" · "))}</span>${gen.purchase_request_id&&canAccessModule("estoque")?` <button type="button" class="btn sec small" onclick="openPurchaseInEstoque('${gen.purchase_request_id}')">Abrir compra no Almoxarifado</button>`:""}</p>`;
       if(hist.last)return `<p><span class="badge low">já gerado em ${esc(fmtDT(hist.last.at))}</span> <span class="muted">estrutura revisão ${esc(version.revision)} · ${esc(hist.destinations.join(" · "))}${hist.original_at&&hist.original_at!==hist.last.at?" · geração original de "+esc(fmtDT(hist.original_at)):""}</span></p>`;
-      return ""})()}
+      return `<p><span class="badge ok">nenhuma geração anterior registrada</span> <span class="muted">para esta estrutura/revisão ${esc(version.revision)} — nenhuma separação, compra ou LF gerada dela existe no sistema (se houve, foi excluída).</span></p>`})()}
     <button class="btn" onclick="engExplosionGenerateAsk()">${(engExplosion&&engExplosion.generated)||engGenerationHistory(product,version).last?"Gerar de novo (pode duplicar)":"Conferir e gerar selecionados"}</button>
     <p class="muted">Separação nasce pendente no Almoxarifado, compra nasce como relatório gerado e LF nasce planejada no PCP. Nada baixa saldo agora.</p>`;
   }
@@ -9092,6 +9187,7 @@ function engExplosionGenerateAskInner(){
     ${meta.lf?`<li><b>LF no PCP</b> com o produto e ${lfRows.length} item(ns) de fabricação, com etapas do roteiro liberado quando houver.</li>`:""}
   </ul>
   ${problems.length?`<div class="alert"><b>Confira:</b><br>- ${problems.map(esc).join("<br>- ")}</div>`:""}
+  ${previousGen?"":`<div class="alert"><b>Nenhuma geração anterior registrada</b> para esta estrutura/revisão ${esc(version.revision)}: nenhuma separação, compra ou LF gerada dela existe no sistema (se houve, foi excluída). Esta será a geração original.</div>`}
   ${previousGen?`<div class="alert"><b>Esta estrutura já foi gerada</b> em ${esc(fmtDT(previousGen.at))} — estrutura revisão ${esc(version.revision)} · destinos: ${esc(previousGen.done.join(" · "))}. Gerar de novo pode duplicar separação/compra/LF e fica registrado como <b>geração repetida nº ${repeatOf.repeat_count}</b> da geração original de ${esc(fmtDT(previousGen.original_at))}, na tela, nos registros e na auditoria.</div>`:""}
   <div class="alert" id="engGenError" style="display:none"></div>
   <p class="muted">Confira a tabela da explosão antes de confirmar. Nenhuma reserva ou baixa de estoque é feita agora.</p>
