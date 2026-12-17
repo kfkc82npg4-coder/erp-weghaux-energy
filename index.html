@@ -23,6 +23,19 @@ a{color:var(--blue)}button,input,select,textarea{font:inherit}
 .btn:hover{background:var(--navy2)}.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .btn.danger{background:var(--bad)}.btn.small{padding:5px 9px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+/* lista suspensa própria (processos que executa) no visual dos selects */
+.partner-process-combo{position:relative;flex:1;min-width:0}
+.partner-process-combo::after{content:"\25BE";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--navy);font-size:14px;pointer-events:none}
+.partner-process-input{padding-right:34px}
+.partner-process-input:focus{outline:2px solid rgba(29,111,184,.35);border-color:var(--blue)}
+.partner-process-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 28px rgba(11,42,74,.18);max-height:244px;overflow:auto;padding:4px}
+.partner-process-menu.open{display:block}
+.partner-process-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;color:var(--txt);font:inherit}
+.partner-process-option:hover{background:#eef3f9}
+.partner-process-option.active{background:var(--blue);color:#fff}
+.partner-process-option .pp-note{color:var(--mut);font-size:12px;white-space:nowrap}
+.partner-process-option.active .pp-note{color:#dbeafe}
+.partner-process-empty{padding:9px 10px;color:var(--mut);font-size:14px}
 label{font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:4px}
 .field{margin-bottom:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
@@ -1105,9 +1118,17 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.7";
-const APP_BUILD_DATE="16/12/2026";
+const APP_VERSION="1.9.8";
+const APP_BUILD_DATE="17/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.8",date:"17/12/2026",title:"Lista mestra, módulo Cadastros, parceiro e serviço filtrados",items:[
+    "A aba Produtos da Engenharia é a lista mestra: todo item entra com código, descrição, tipo (matéria-prima, serviço, terceirização, processo, produto acabado, conjunto/subconjunto, componente, fixação ou comercial) e almoxarifado (fábrica ou Service). Botão Sugerir código WGX propõe o próximo código do tipo (PD, MP, SV ou CM) sem renumerar o que já existe. O campo Material/especificação virou só Especificação técnica (norma, tratamento e desenho): material de fabricação mora na Estrutura.",
+    "Estrutura só aceita item existente da lista mestra: digite para buscar pelo código/descrição e escolha o item; texto livre de material é recusado na hora de salvar. A busca mostra tipo, almoxarifado e saldo do item escolhido.",
+    "Novo módulo Cadastros, fora da Engenharia: Parceiros em cadastro único com papéis acumuláveis (cliente, fornecedor e terceirizado) e os processos que cada um executa, e Unidades de medida cadastráveis. A Engenharia cadastra e altera nesse módulo. No item da lista mestra: unidade primária, unidade secundária e a conversão entre elas (1 primária = X secundária), usada na explosão da estrutura.",
+    "Na operação do roteiro, o parceiro terceirizado vem do Cadastros filtrado pelo processo da operação — nada embutido no sistema. Processo sem parceiro cadastrado mostra lista vazia, só interno/sem parceiro, com + Novo parceiro sem sair da operação, já ligado ao processo e sem perder o preenchido. O serviço consumido também é filtrado pelo processo e, se externo, pelo parceiro: sem serviço compatível, lista vazia com aviso, nunca a lista inteira.",
+    "Revisão: o botão Abrir some na revisão já aberta; Obsoletar não aparece na revisão ativa/em uso (a antiga só obsoleta quando a nova liberada substitui, com troca automática ao liberar); item e revisão obsoletos podem ser reativados, com registro na auditoria. Antes de editar ou obsoletar um item da lista mestra, o sistema mostra onde ele é usado.",
+    "Para gravar papéis/processos do parceiro, almoxarifado/unidade secundária do item, unidades cadastráveis e a ligação da LF ao cliente, rode o arquivo cadastros-v198-schema.sql uma vez no Supabase. Sem ele, o resto do sistema continua funcionando e as telas novas avisam o que falta — nada é gravado pela metade em silêncio."
+  ]},
   {version:"1.9.7",date:"16/12/2026",title:"Engenharia: composição consolidada completa, processos sem padrão e aba Processo",items:[
     "Conferência da LF: a composição consolidada que será gravada soma todos os itens lidos, com proporção por conjunto e total de cada item (inclui guias de alinhamento e o item 02). Divergência entre documento e estrutura liberada só aparece se for real e diz exatamente qual peça difere; escolher a opção documento com peça faltando pede confirmação consciente, nunca grava incompleto em silêncio.",
     "Revisar ordem propõe o tratamento (ex.: NÃO PINTAR) preenchido e editável, com a fonte citada, inclusive quando ele está gravado em outra ordem da mesma LF/desenho lida do PDF. Nada é aplicado sem confirmar e cada correção fica na auditoria. Status sugerido explica que o progresso conta só etapas concluídas.",
@@ -1412,7 +1433,7 @@ renderAppVersion();
 let sb=null, currentUser=null, profile=null, view="dashboard";
 let estoqueSection="itens"; /* "itens" | "movements" (Entradas e saídas, v1.6.3) */
 let offlineMode=false, offlineSnapshotAt=null, lastSyncAt=null, reconnecting=false, connectivityListenersReady=false;
-let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[],engineering_products:[],engineering_bom_versions:[],engineering_bom_items:[],engineering_processes:[],engineering_routing_versions:[],engineering_routing_operations:[],material_prices:[],engineering_service_prices:[]};
+let D={materials:[],employees:[],epi_deliveries:[],movements:[],tools:[],tool_loans:[],profiles:[],audit_log:[],production_orders:[],production_items:[],production_steps:[],service_rates:[],quotes:[],quote_items:[],quote_cost_lines:[],app_functions:[],outsourcing_partners:[],production_services:[],production_service_budgets:[],purchase_requests:[],purchase_items:[],purchase_item_budgets:[],material_separations:[],separation_items:[],expedicao_romaneios:[],engineering_products:[],engineering_bom_versions:[],engineering_bom_items:[],engineering_processes:[],engineering_routing_versions:[],engineering_routing_operations:[],material_prices:[],engineering_service_prices:[],measurement_units:[]};
 const CATS=["Matéria-prima","Ferramentas","Ferramentas Manuais","Ferramentas Elétricas e Máquinas","Consumíveis","Consumíveis e Diversos","Materiais de manutenção","EPIs","EPI / Uniformes","EPCs","Materiais de escritório","Fixadores e Ferragens","Solda e Oxicorte","Químicos e Lubrificantes","Elevação e Movimentação","Elétrica e Painéis","Abrasivos e Corte","Patrimônio e Infraestrutura","Partes e peças","Outros"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1561,7 +1582,7 @@ function isAdmin(){return !offlineMode&&profile&&profile.role==="Administrador"}
    Lançar movimentação offline (fila de escrita) NÃO existe nesta
    versão: é só consulta. */
 const OFFLINE_SNAPSHOT_KEY="weghaux_offline_snapshot_v1";
-const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations"];
+const OFFLINE_TABLES=["materials","employees","epi_deliveries","movements","tools","tool_loans","production_orders","production_items","production_steps","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations","measurement_units"];
 const OFFLINE_CORE_TABLES=["materials","tools","employees","movements","tool_loans","material_separations","separation_items","purchase_requests","purchase_items","expedicao_romaneios"];
 const OFFLINE_EXCLUDED_TABLES=["service_rates","quotes","quote_items","quote_cost_lines","production_service_budgets","purchase_item_budgets","material_prices","engineering_service_prices","audit_log","app_functions","profiles"];
 function readOnlyMsg(){
@@ -1769,6 +1790,7 @@ async function attemptReconnect(){
    apagar o que já está na tela nem formulário em edição. */
 let loadState={status:"idle",message:""};
 let engServicePricesSchemaMissing=false;
+let cadUnitsSchemaMissing=false;
 function setLoadState(status,message){
   loadState={status,message:message||""};
   const el=document.getElementById("loadBanner");
@@ -1824,7 +1846,7 @@ function setupConnectivityListeners(){
    "estoque" na leitura (normalizeAllowedModules), sem migração. */
 const MODULES=[
   ["dashboard","Painel"],["estoque","Almoxarifado"],
-  ["engenharia","Engenharia"],["employees","Colaboradores"],
+  ["engenharia","Engenharia"],["cadastros","Cadastros"],["employees","Colaboradores"],
   ["pcp","PCP / Produção"],["compras","Compras"],["expedicao","Expedição"],
   ["quotes","Orçamentos"],["reports","Relatórios"]];
 const MODULE_KEYS=MODULES.map(m=>m[0]);
@@ -1864,8 +1886,15 @@ function allowedModulesForProfile(p){
   if(prof.role==="Administrador")
     return VISIBLE_MODULE_KEYS.filter(k=>k!=="quotes"||!offlineMode);
   const stored=normalizeAllowedModules(prof.allowed_modules);
-  const modules=engModulesForStored(stored,MODULE_KEYS)
+  let modules=engModulesForStored(stored,MODULE_KEYS)
     .filter(k=>!isHiddenModule(k));
+  // v1.9.8: Cadastros é a casa compartilhada (parceiros/unidades).
+  // Quem tem Engenharia ou PCP entra nele sem marcação separada —
+  // a Engenharia cadastra e altera; quando Vendas/Compras/Fiscal
+  // entrarem, muda só a permissão, sem migração.
+  if((modules.includes("engenharia")||modules.includes("pcp"))
+      &&!modules.includes("cadastros"))
+    modules=MODULE_KEYS.filter(k=>modules.includes(k)||k==="cadastros");
   // Aba Orçamentos marcada sem autorização de preços não libera valores.
   // Offline, Orçamentos some para todo mundo: preço nunca vai ao aparelho.
   // v1.7.3: módulos ocultos não liberam nada, nem para o Adm.
@@ -1880,7 +1909,7 @@ function selectedModulesForAdminForm(p){
   const stored=normalizeAllowedModules(p.allowed_modules);
   if(stored!==null)return stored.filter(k=>!isHiddenModule(k));
   return p.access_status==="Pendente"?["estoque"]
-    :VISIBLE_MODULE_KEYS.filter(k=>k!=="engenharia");
+    :VISIBLE_MODULE_KEYS.filter(k=>k!=="engenharia"&&k!=="cadastros");
 }
 function canAccessModule(key,p){
   if(isHiddenModule(key))return false; // v1.7.3: oculto p/ todos
@@ -1923,7 +1952,8 @@ const TABLE_MODULES={
   production_orders:["pcp","quotes","expedicao","engenharia"],
   production_items:["pcp","expedicao","engenharia"],
   production_steps:["pcp","engenharia"],
-  outsourcing_partners:["pcp","engenharia"],
+  outsourcing_partners:["pcp","engenharia","cadastros"],
+  measurement_units:["cadastros","engenharia","pcp"],
   production_services:["pcp"],
   production_service_budgets:["pcp"],
   purchase_requests:["compras","estoque","pcp","engenharia"],
@@ -1937,7 +1967,7 @@ const TABLE_MODULES={
   engineering_products:["engenharia","estoque","pcp","expedicao"],
   engineering_bom_versions:["engenharia","pcp","estoque"],
   engineering_bom_items:["engenharia","pcp","estoque"],
-  engineering_processes:["engenharia","pcp"],
+  engineering_processes:["engenharia","pcp","cadastros"],
   engineering_routing_versions:["engenharia","pcp"],
   engineering_routing_operations:["engenharia","pcp"]
 };
@@ -2129,12 +2159,12 @@ async function loadAll(){
     buildNav();render();return;
   }
   pcpSchemaMissing=false;quotesSchemaMissing=false;accessSchemaMissing=false;partnersSchemaMissing=false;comprasSchemaMissing=false;expSchemaMissing=false;engSchemaMissing=false;
-  engServicePricesSchemaMissing=false;
+  engServicePricesSchemaMissing=false;cadUnitsSchemaMissing=false;
   setLoadState("loading","Carregando dados atualizados… a lista atual continua na tela até a recarga terminar.");
   const quoteTables=["service_rates","quotes","quote_items","quote_cost_lines"];
   // Valores de serviço do PCP também são preço: só carrega para Adm/autorizado.
   const priceTables=[...quoteTables,"production_service_budgets","purchase_item_budgets","material_prices","engineering_service_prices"];
-  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations",...priceTables];
+  const tables=["materials","employees","epi_deliveries","movements","tools","tool_loans","profiles","audit_log","production_orders","production_items","production_steps","app_functions","outsourcing_partners","production_services","purchase_requests","purchase_items","material_separations","separation_items","expedicao_romaneios","engineering_products","engineering_bom_versions","engineering_bom_items","engineering_processes","engineering_routing_versions","engineering_routing_operations","measurement_units",...priceTables];
   const truncatedTables=[];materialPricesSchemaMissing=false;
   let loadNetworkError=false,loadSuccessCount=0,loadErrorCount=0,loadAuthError=false;
   for(const t of tables){
@@ -2153,6 +2183,7 @@ async function loadAll(){
       else if(t==="expedicao_romaneios")expSchemaMissing=true;
       else if(t==="material_prices")materialPricesSchemaMissing=true;
       else if(t==="engineering_service_prices"){engServicePricesSchemaMissing=true;loadErrorCount--}
+      else if(t==="measurement_units"){cadUnitsSchemaMissing=true;loadErrorCount--}
       else if(t.startsWith("engineering_"))engSchemaMissing=true;
       else if(t.startsWith("production_"))pcpSchemaMissing=true;
       else if(quoteTables.includes(t))quotesSchemaMissing=true;
@@ -2257,12 +2288,12 @@ function render(){
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
-  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura, roteiro e processo de fabricação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",cadastros:"Cadastros",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura, roteiro e processo de fabricação",cadastros:"Parceiros (cliente, fornecedor, terceirizado) e unidades de medida",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
-  ({dashboard:renderDashboard,estoque:renderEstoque,engenharia:renderEngenharia,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,expedicao:renderExpedicao,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
+  ({dashboard:renderDashboard,estoque:renderEstoque,engenharia:renderEngenharia,cadastros:renderCadastros,employees:renderEmployees,pcp:renderPCP,compras:renderPurchases,expedicao:renderExpedicao,quotes:renderQuotes,reports:renderReports,admin:renderAdmin}[view]||renderDashboard)();
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
@@ -2868,7 +2899,19 @@ function accessApplyPreset(profileId,preset){
 const AUDIT_ACTION_LABEL={criar:"Criou",editar:"Editou",excluir:"Excluiu",
   emprestimo_ferramenta:"Emprestou ferramenta",devolucao_ferramenta:"Devolveu ferramenta",
   apontar_etapa:"Apontou etapa do PCP",alterar_status_ordem:"Alterou status da ordem",
-  excluir_movimentacao:"Excluiu lançamento",excluir_parceiro:"Excluiu parceiro"};
+  excluir_movimentacao:"Excluiu lançamento",excluir_parceiro:"Excluiu parceiro",
+  criar_parceiro:"Cadastrou parceiro",editar_parceiro:"Editou parceiro",
+  reativar_parceiro:"Reativou parceiro",desativar_parceiro:"Desativou parceiro",
+  criar_unidade:"Cadastrou unidade",editar_unidade:"Editou unidade",
+  reativar_unidade:"Reativou unidade",inativar_unidade:"Inativou unidade",
+  excluir_unidade:"Excluiu unidade",
+  criar_engenharia_produto:"Cadastrou item da lista mestra",
+  editar_engenharia_produto:"Editou item da lista mestra",
+  obsoletar_engenharia_produto:"Obsoletou item da lista mestra",
+  reativar_engenharia_produto:"Reativou item da lista mestra",
+  obsoletar_engenharia_revisao:"Obsoletou revisão",
+  reativar_engenharia_revisao:"Reativou revisão",
+  liberar_engenharia_revisao:"Liberou revisão"};
 function auditListHtml(){
   const filters={
     person:$("auditPerson")?$("auditPerson").value:"",
@@ -5732,7 +5775,7 @@ function lfItemComposition(item,order,ctx){
   if(item&&item._productExplicit)product=item.product_id
     ?products.find(p=>p.id===item.product_id)||null:null;
   else if(item&&item.product_id)product=products.find(p=>p.id===item.product_id)||null;
-  else if(drawing)product=products.find(p=>p.product_type!=="Serviço"
+  else if(drawing)product=products.find(p=>!engIsServiceType(p.product_type)
     &&engNormCode(p.code)===engNormCode(drawing))||null;
   const itemQty=num(item&&item.quantity);
   const structRows=engCompositionRows(product,data);
@@ -6214,6 +6257,7 @@ function collectLF(){
   if(!pcpImport)return;
   const v=id=>{const el=$(id);return el?el.value.trim():""};
   Object.assign(pcpImport.order,{reference:v("lf_reference"),cost_center:v("lf_reference"),sub_number:v("lf_sub_number"),client:v("lf_client"),
+    client_partner_id:v("lf_client_partner_id")||null,
     equipment:v("lf_equipment"),detail:v("lf_detail"),drawing_number:v("lf_drawing_number"),revision:lfRevisionNorm(v("lf_revision"))||v("lf_revision"),
     treatment:v("lf_treatment"),
     order_date:v("lf_order_date")||null,delivery_date:v("lf_delivery_date")||null,
@@ -6434,7 +6478,7 @@ function lfRevisionSuggestion(order,item,ctx){
   const products=data.engineering_products||[];
   const drawing=String((item&&item.drawing_number)
     ||(order&&order.drawing_number)||"").trim().split(/\s+/)[0];
-  let product=drawing?products.find(p=>p.product_type!=="Serviço"
+  let product=drawing?products.find(p=>!engIsServiceType(p.product_type)
     &&engNormCode(p.code)===engNormCode(drawing)):null;
   if(!product&&typeof engProductForOrder==="function")
     product=engProductForOrder(order,item?[item]:[],products,
@@ -6552,6 +6596,7 @@ async function lfSaveInner(){
     let orderId=pcpImport.savedOrderId||null;
     if(fabItems.length&&!orderId){
       const payload={reference:o.reference||null,cost_center:o.cost_center||o.reference||null,sub_number:o.sub_number||null,client:o.client||null,
+        client_partner_id:o.client_partner_id||null,
         equipment:o.equipment||null,detail:o.detail||null,drawing_number:o.drawing_number||null,revision:o.revision||null,
         composition:o.composition||null,treatment:o.treatment||null,
         order_date:o.order_date||null,delivery_date:o.delivery_date||null,total_weight:o.total_weight,
@@ -6673,9 +6718,277 @@ function pcpOrderBadge(o){
   const cls=o.status==="Concluída"||o.status==="Expedida"?"ok":o.status==="Cancelada"?"out":o.status==="Em produção"?"low":"";
   return `<span class="badge ${cls}">${esc(o.status)}</span>`;
 }
+
+/* ---------- módulo Cadastros (v1.9.8) ----------
+   Casa compartilhada fora da Engenharia: parceiro único com
+   papéis (cliente/fornecedor/terceirizado) e unidades de medida.
+   Engenharia cadastra e altera (escrita), não é só visualização.
+   Sem o SQL cadastros-v198-schema.sql, as telas avisam e o resto
+   do sistema continua funcionando. */
+let cadSection="parceiros",cadSearch="",cadRoleFilter="",unitSearch="";
+function canWriteCad(){
+  return canWrite()&&(canAccessModule("cadastros")
+    ||canAccessModule("engenharia")||canAccessModule("pcp"));
+}
+function cadPartnerColumnsMissing(){
+  const list=D.outsourcing_partners||[];
+  return list.length>0&&!list.some(x=>"roles" in x);
+}
+function cadProductColumnsMissing(){
+  const list=D.engineering_products||[];
+  return list.length>0&&!list.some(x=>"warehouse" in x);
+}
+function cadSchemaAlertHtml(){
+  const missing=[];
+  if(cadUnitsSchemaMissing)missing.push("tabela de unidades de medida");
+  if(cadPartnerColumnsMissing())missing.push("papéis/processos do parceiro");
+  if(cadProductColumnsMissing())missing.push("almoxarifado/unidade secundária do item");
+  if(!missing.length)return "";
+  return `<div class="alert"><b>Cadastros v1.9.8 ainda não ativado por completo no banco</b> (falta: ${esc(missing.join(", "))}).
+  Rode o arquivo <b>cadastros-v198-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.
+  Até lá, o sistema continua funcionando: parceiro antigo vale como terceirizado pelo tipo já cadastrado e campo novo que não gravar é avisado na tela, nunca perdido em silêncio.</div>`;
+}
+async function cadSaveWithStrip(table,obj,id,stripKeys){
+  // Grava no padrão existente; se a coluna nova ainda não existe
+  // no banco, retira só ela e tenta de novo, avisando o que ficou
+  // de fora — o cadastro base nunca quebra por causa do SQL novo.
+  let payload={...obj};const stripped=[];
+  for(let tries=0;tries<8;tries++){
+    const res=id
+      ?await sb.from(table).update(payload).eq("id",id).select().single()
+      :await sb.from(table).insert(payload).select().single();
+    if(!res.error)return {res,stripped};
+    const m=String(res.error.message||"")
+      .match(/'([a-z_]+)' column|column "([a-z_]+)"/i);
+    const col=m&&(m[1]||m[2]);
+    if(!col||!(col in payload)||!(stripKeys||[]).includes(col))
+      return {res,stripped};
+    stripped.push(col);delete payload[col];
+  }
+  return {res:{error:{message:"não foi possível gravar"}},stripped};
+}
+function cadClients(){
+  // Consulta pronta da LF: parceiros com papel cliente.
+  return (D.outsourcing_partners||[])
+    .filter(p=>p.active!==false&&cadPartnerRoles(p).includes("cliente"))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+}
+function cadRoleLabel(role){
+  return {cliente:"Cliente",fornecedor:"Fornecedor",
+    terceirizado:"Terceirizado"}[role]||role;
+}
+function renderCadastros(){
+  let h=cadSchemaAlertHtml();
+  const tabs=[["parceiros","Parceiros"],["unidades","Unidades de medida"]];
+  h+=`<div class="panel"><div class="chip-group" role="tablist" aria-label="Cadastros">
+    ${tabs.map(([k,l])=>`<button type="button" class="chip ${cadSection===k?"active":""}" onclick="cadSection='${k}';render()">${l}</button>`).join("")}
+  </div></div>`;
+  h+=cadSection==="unidades"?cadUnitsHtml():cadPartnersHtml();
+  $("view").innerHTML=h;
+}
+function cadPartnersHtml(){
+  const q=stripAccents(cadSearch.toLowerCase());
+  const list=(D.outsourcing_partners||[]).filter(p=>{
+    if(cadRoleFilter&&!cadPartnerRoles(p).includes(cadRoleFilter))return false;
+    if(!q)return true;
+    const hay=stripAccents([p.name,p.cnpj,formatCNPJ(p.cnpj),p.contact_name,
+      p.phone,p.email,p.city,p.notes,p.service_type,
+      cadPartnerRoles(p).map(cadRoleLabel).join(" "),
+      cadPartnerProcessNames(p,D.engineering_processes).join(" ")]
+      .join(" ").toLowerCase());
+    return hay.includes(q);
+  }).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  let h=`<div class="panel"><h2>Parceiros — cadastro único</h2>
+  <p class="muted">Um cadastro só por empresa/pessoa, com papéis acumuláveis: <b>cliente</b>, <b>fornecedor</b> e/ou <b>terceirizado</b> — sem duplicar. Quem é terceirizado escolhe os <b>processos que executa</b>: é isso que filtra a lista de parceiros na operação do roteiro. A Engenharia cadastra e altera aqui.</p>
+  <div class="toolbar">
+    <input placeholder="Buscar por nome, documento, contato, cidade, papel ou processo..." value="${esc(cadSearch)}" oninput="cadSearch=this.value;renderCadPartnersOnly()" id="cadSearchInput">
+    <select onchange="cadRoleFilter=this.value;render()">${options(CAD_PARTNER_ROLES.map(r=>[r,cadRoleLabel(r)]),cadRoleFilter,"Todos os papéis")}</select>
+    ${canWriteCad()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>'
+      :'<span class="muted">'+readOnlyMsg()+'</span>'}
+  </div>
+  <div id="cadPartnerList">${cadPartnerListHtml(list)}</div></div>`;
+  return h;
+}
+function renderCadPartnersOnly(){
+  const el=$("cadPartnerList");if(!el)return;
+  // Recalcula com a busca atual sem perder o foco do campo.
+  const keep=cadSearch;
+  el.innerHTML=(()=>{const q=stripAccents(keep.toLowerCase());
+    const list=(D.outsourcing_partners||[]).filter(p=>{
+      if(cadRoleFilter&&!cadPartnerRoles(p).includes(cadRoleFilter))return false;
+      if(!q)return true;
+      return stripAccents([p.name,p.cnpj,p.contact_name,p.city,
+        cadPartnerProcessNames(p,D.engineering_processes).join(" ")]
+        .join(" ").toLowerCase()).includes(q);
+    }).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+    return cadPartnerListHtml(list)})();
+}
+function cadPartnerListHtml(list){
+  if(!list.length)
+    return '<p class="muted">Nenhum parceiro com esse filtro. Cadastre o primeiro parceiro (cliente, fornecedor e/ou terceirizado).</p>';
+  return `<table><thead><tr><th>Parceiro</th><th>Papéis</th><th>Processos que executa</th><th>Documento</th><th>Contato</th><th>Cidade</th><th>Ações</th></tr></thead>
+  <tbody>${list.map(p=>{
+    const procs=cadPartnerProcessNames(p,D.engineering_processes);
+    return `<tr${p.active===false?' class="partner-inactive"':""}>
+    <td><b>${esc(partnerDisplayName(p))}</b>${p.active===false?' <span class="badge out">Inativo</span>':""}</td>
+    <td>${cadPartnerRoles(p).map(r=>`<span class="badge">${esc(cadRoleLabel(r))}</span>`).join(" ")}</td>
+    <td>${procs.length?esc(procs.join(", ")):'<span class="muted">nenhum processo ligado</span>'}</td>
+    <td>${p.cnpj?esc(formatCNPJ(p.cnpj)):'<span class="muted">cadastrar</span>'}</td>
+    <td>${partnerContactHtml(p)||'<span class="muted">cadastrar</span>'}</td>
+    <td>${esc(p.city||"-")}</td>
+    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>
+      <button class="btn sec small" onclick="partnerToggleActive('${p.id}')">${p.active===false?"Reativar":"Desativar"}</button>`:""}
+      ${isAdmin()?`<button class="btn danger small" onclick="partnerDeleteAsk('${p.id}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+/* ----- unidades de medida ----- */
+const CAD_COMMON_UNITS=[["un","Unidade"],["pc","Peça"],["CJ","Conjunto"],
+  ["mm","Milímetro"],["cm","Centímetro"],["m","Metro"],["kg","Quilograma"],
+  ["g","Grama"],["L","Litro"],["mL","Mililitro"],["barra","Barra"],
+  ["chapa","Chapa"],["tubo","Tubo"]];
+function cadUnits(){
+  return (D.measurement_units||[]).slice()
+    .sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+}
+function cadActiveUnits(){return cadUnits().filter(u=>u.active!==false)}
+function cadUnitsHtml(){
+  let h=`<div class="panel"><h2>Unidades de medida</h2>
+  <p class="muted">Lista cadastrável usada na unidade primária e secundária do item da lista mestra. A conversão entre primária e secundária é definida no cadastro de cada item (ex.: 1 barra = 6 m).</p>`;
+  if(cadUnitsSchemaMissing){
+    h+=`<div class="alert"><b>Tabela de unidades ainda não criada no banco.</b> Rode o arquivo <b>cadastros-v198-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, a unidade do item continua sendo digitada no cadastro dele e o resto do sistema funciona normalmente.</div></div>`;
+    return h;
+  }
+  const list=cadUnitsFiltered();
+  h+=`<div class="toolbar">
+    <input placeholder="Buscar unidade..." value="${esc(unitSearch)}" oninput="unitSearch=this.value;renderCadUnitsOnly()" id="unitSearchInput">
+    ${canWriteCad()?`<button class="btn" onclick="cadUnitForm(null)">+ Nova unidade</button>
+    ${cadUnits().length?"":'<button class="btn sec" onclick="cadUnitsSeed()">Cadastrar unidades comuns</button>'}`
+      :'<span class="muted">'+readOnlyMsg()+'</span>'}
+  </div>`;
+  h+=`<div id="cadUnitList">${cadUnitListHtml(list)}</div></div>`;
+  return h;
+}
+function cadUnitsFiltered(){
+  const q=engNormCode(unitSearch);
+  return cadUnits().filter(u=>!q
+    ||engNormCode(u.code+" "+u.name).includes(q));
+}
+function renderCadUnitsOnly(){
+  const el=$("cadUnitList");
+  if(el)el.innerHTML=cadUnitListHtml(cadUnitsFiltered());
+}
+function cadUnitListHtml(list){
+  return list.length?`<table><thead><tr><th>Sigla</th><th>Nome</th><th>Situação</th><th>Usada em</th><th>Ações</th></tr></thead>
+  <tbody>${list.map(u=>{
+    const used=engProducts().filter(p=>engNormCode(p.unit)===engNormCode(u.code)
+      ||engNormCode(p.secondary_unit||"")===engNormCode(u.code)).length;
+    return `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name||"")}</td>
+    <td>${u.active===false?'<span class="badge out">Inativa</span>':'<span class="badge ok">Ativa</span>'}</td>
+    <td>${used?used+" item(ns) da lista mestra":'<span class="muted">nenhum item ainda</span>'}</td>
+    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="cadUnitForm('${u.id}')">Editar</button>
+      <button class="btn sec small" onclick="cadUnitToggle('${u.id}')">${u.active===false?"Reativar":"Inativar"}</button>
+      <button class="btn danger small" onclick="cadUnitDelete('${u.id}')">Excluir</button>`:""}</td></tr>`;
+  }).join("")}</tbody></table>`
+  :'<p class="muted">Nenhuma unidade cadastrada ainda. Cadastre a primeira ou use o botão de unidades comuns.</p>';
+}
+function cadUnitForm(id){
+  if(!canWriteCad()){toast(readOnlyMsg());return}
+  if(cadUnitsSchemaMissing){
+    toast("Rode o cadastros-v198-schema.sql no Supabase para cadastrar unidades.");return;
+  }
+  const u=id?cadUnits().find(x=>x.id===id):null;
+  openModal(`<h2>${u?"Editar":"Nova"} unidade de medida</h2>
+  <form id="cadUnitF"><div class="grid2">
+  ${field("Sigla (ex.: un, pc, mm, m, L, barra)","code","text",u?u.code:"","required")}
+  ${field("Nome (ex.: Unidade, Peça, Milímetro)","name","text",u?u.name||"":"","required")}
+  <div class="field"><label>Situação</label>
+    <label style="font-weight:400"><input type="checkbox" name="active" style="width:auto" ${!u||u.active!==false?"checked":""}> Unidade ativa</label></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar unidade</button>
+  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  $("cadUnitF").onsubmit=async e=>{
+    e.preventDefault();
+    const o=formData(e.target);
+    const code=String(o.code||"").trim(),name=String(o.name||"").trim();
+    if(!code||!name){toast("Informe sigla e nome da unidade.");return}
+    const dup=cadUnits().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
+    if(dup){toast("Unidade já cadastrada: "+dup.code+" — "+dup.name+".");return}
+    const obj={code,name,
+      active:!!e.target.querySelector('input[name="active"]').checked};
+    showSavingOverlay("Salvando, aguarde...");
+    try{
+      const {res}=await cadSaveWithStrip("measurement_units",
+        id?obj:{...obj,created_by:currentUser.id},id,[]);
+      if(res.error){toast("Erro ao salvar unidade: "+res.error.message);return}
+      await audit(id?"editar_unidade":"criar_unidade","measurement_units",
+        res.data.id,{unidade:code,nome:name});
+      closeModal();await loadAll();
+      toast("Unidade salva: "+code+" — "+name+". Já aparece no cadastro do item.");
+    }finally{hideSavingOverlay()}
+  };
+}
+async function cadUnitsSeed(){
+  if(!canWriteCad()||cadUnitsSchemaMissing)return;
+  if(!await appConfirm("Cadastrar as unidades comuns (un, pc, CJ, mm, cm, m, kg, g, L, mL, barra, chapa, tubo)? Depois dá para editar, inativar ou excluir cada uma."))return;
+  showSavingOverlay("Salvando, aguarde...");
+  try{
+    const rows=CAD_COMMON_UNITS.map(([code,name])=>
+      ({code,name,active:true,created_by:currentUser.id}));
+    const {error}=await sb.from("measurement_units").insert(rows);
+    if(error){toast("Erro: "+error.message);return}
+    await audit("criar_unidade","measurement_units",null,
+      {unidades:rows.map(r=>r.code).join(", ")});
+    await loadAll();toast("Unidades comuns cadastradas.");
+  }finally{hideSavingOverlay()}
+}
+async function cadUnitToggle(id){
+  if(!canWriteCad())return;
+  const u=cadUnits().find(x=>x.id===id);if(!u)return;
+  const active=u.active===false;
+  const {error}=await sb.from("measurement_units").update({active}).eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit(active?"reativar_unidade":"inativar_unidade",
+    "measurement_units",id,{unidade:u.code});
+  await loadAll();toast(active?"Unidade reativada.":"Unidade inativada.");
+}
+async function cadUnitDelete(id){
+  if(!canWriteCad())return;
+  const u=cadUnits().find(x=>x.id===id);if(!u)return;
+  const used=engProducts().filter(p=>engNormCode(p.unit)===engNormCode(u.code)
+    ||engNormCode(p.secondary_unit||"")===engNormCode(u.code));
+  if(used.length){
+    toast("Unidade "+u.code+" em uso em "+used.length
+      +" item(ns) da lista mestra ("+used.slice(0,3).map(p=>p.code).join(", ")
+      +"): não exclui. Inative ou troque a unidade dos itens.");return;
+  }
+  if(!await appConfirm("Excluir a unidade "+u.code+" — "+u.name+"?"))return;
+  const {error}=await sb.from("measurement_units").delete().eq("id",id);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_unidade","measurement_units",id,{unidade:u.code});
+  await loadAll();toast("Unidade excluída.");
+}
+function cadUnitOptions(selected,placeholder){
+  const units=cadActiveUnits();
+  const has=units.some(u=>engNormCode(u.code)===engNormCode(selected||""));
+  return (placeholder?`<option value="">${esc(placeholder)}</option>`:"")
+    +(selected&&!has?`<option value="${esc(selected)}" selected>${esc(selected)} (atual, fora da lista)</option>`:"")
+    +units.map(u=>`<option value="${esc(u.code)}" ${engNormCode(u.code)===engNormCode(selected||"")?"selected":""}>${esc(u.code)} — ${esc(u.name||"")}</option>`).join("");
+}
+
 /* ---------- parceiros terceirizados (PCP, sem preços) ---------- */
 function partnerById(id){return (D.outsourcing_partners||[]).find(x=>x.id===id)}
 function cnpjDigits(v){return String(v||"").replace(/\D/g,"")}
+/* Unicidade de documento (decisão Erick 2026-12-17): ao salvar
+   parceiro com CPF/CNPJ já existente em OUTRO cadastro, avisa na
+   tela que o cadastro já existe e NÃO permite duplicar. Documento
+   vazio não bloqueia; editar o próprio mantendo o documento não
+   bloqueia. Comparação só por dígitos (formatação não importa). */
+function partnerDocumentDuplicate(partners,documentValue,excludeId){
+  const digits=cnpjDigits(documentValue);
+  if(!digits)return null;
+  return (partners||[]).find(p=>p&&p.id!==excludeId
+    &&cnpjDigits(p.cnpj)===digits)||null;
+}
 function formatCNPJ(v){
   const d=cnpjDigits(v);
   if(d.length!==14)return v||"";
@@ -6774,7 +7087,9 @@ function partnerDetailsHtml(p){
 function partnerListHtml(){
   const q=stripAccents(partnerSearch.toLowerCase());
   const list=(D.outsourcing_partners||[])
-    .filter(p=>(!partnerProcessFilter||p.service_type===partnerProcessFilter)&&
+    .filter(p=>(!partnerProcessFilter
+      ||cadPartnerProcessNames(p,D.engineering_processes)
+        .some(n=>engNormCode(n)===engNormCode(partnerProcessFilter)))&&
       (!q||stripAccents([p.name,p.service_type,p.cnpj,formatCNPJ(p.cnpj),p.contact_name,p.phone,p.email,p.city,p.notes].join(" ").toLowerCase()).includes(q)))
     .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
   if(!list.length)return '<p class="muted">Nenhum parceiro encontrado. Cadastre o primeiro parceiro terceirizado.</p>';
@@ -6784,7 +7099,7 @@ function partnerListHtml(){
     const detailsOpen=partnerDetailsOpen.has(p.id);
     const main=`<tr${p.active===false?' class="partner-inactive"':""}>
     <td class="partner-main" data-label="Parceiro"><div class="partner-name">${esc(partnerDisplayName(p))}</div>
-      <div class="partner-badges"><span class="badge">${esc(p.service_type||"Outro")}</span>${p.active===false?'<span class="badge out">Inativo</span>':""}</div>
+      <div class="partner-badges">${cadPartnerRoles(p).map(r=>`<span class="badge">${esc(cadRoleLabel(r))}</span>`).join(" ")}${cadPartnerProcessNames(p,D.engineering_processes).map(n=>`<span class="badge">${esc(n)}</span>`).join(" ")}${p.active===false?'<span class="badge out">Inativo</span>':""}</div>
       ${address?`<div class="partner-address" title="${esc(address)}">${esc(address)}</div>`:""}</td>
     <td class="partner-cnpj" data-label="CNPJ">${p.cnpj?esc(formatCNPJ(p.cnpj)):'<span class="muted">cadastrar</span>'}</td>
     <td data-label="Contato">${p.contact_name?esc(formatPersonName(p.contact_name)):'<span class="muted">cadastrar</span>'}</td>
@@ -6806,7 +7121,7 @@ function partnerListHtml(){
 }
 function renderPartnersSection(){
   let h=`<div class="panel"><h2>Parceiros terceirizados</h2>
-  <p class="muted">Empresas onde terceirizamos <b>Usinagem</b>, <b>Corte e Dobra</b>, <b>Pintura e Jateamento</b> e <b>Embalagens</b> (caixas, engradados e paletes). Os processos de produção do PCP continuam só os três primeiros. Complete CNPJ e contato de cada parceiro. Aqui não entram preços.</p>`;
+  <p class="muted">Cadastro único de parceiros (cliente, fornecedor e/ou terceirizado) — o mesmo do módulo <b>Cadastros</b>. Terceirizado só aparece na etapa/operação dos <b>processos que executa</b>. Aqui não entram preços.</p>`;
   if(partnersSchemaMissing){
     h+=`<div class="alert"><b>Tabela de parceiros ainda não criada no banco.</b> Rode o arquivo <b>parceiros-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar.</div></div>`;
     return h;
@@ -6822,70 +7137,338 @@ function renderPartnersSection(){
 function renderPartnerListOnly(){
   const el=$("partnerList");if(el)el.innerHTML=partnerListHtml();
 }
-function partnerForm(id){
-  if(!canWrite()){toast(readOnlyMsg());return}
-  const p=id?partnerById(id):{service_type:"Outro",active:true};
-  if(id&&!p)return;
-  openModal(`<h2>${id?"Editar":"Novo"} parceiro terceirizado</h2>
+let partnerFormProcessCatalog=[];
+function partnerProcessResolve(text){
+  const key=engNormCode(text||"");
+  if(!key)return null;
+  return partnerFormProcessCatalog.find(pr=>engNormCode(pr.name)===key)||null;
+}
+let partnerProcessRowSeq=0;
+function partnerProcessRowHtml(name){
+  const n=++partnerProcessRowSeq;
+  return `<div class="partner-process-row" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+    <div class="partner-process-combo">
+    <input class="partner-process-input" id="partnerProcessInput-${n}" autocomplete="off"
+      role="combobox" aria-expanded="false" aria-autocomplete="list"
+      aria-controls="partnerProcessMenu-${n}"
+      placeholder="Clique ou digite para buscar o processo..." value="${esc(name||"")}">
+    <div class="partner-process-menu" id="partnerProcessMenu-${n}" role="listbox"></div>
+    </div>
+    <button type="button" class="btn sec" onclick="partnerProcessRemoveRow(this)"
+      title="Remover este processo">Remover</button></div>`;
+}
+function partnerProcessMatches(text){
+  const key=engNormCode(text||"");
+  const all=partnerFormProcessCatalog||[];
+  // Campo vazio ou já com um processo exato: mostra a lista toda,
+  // igual ao select do "tipo antigo (PCP)".
+  if(!key||partnerProcessResolve(text))return all.slice();
+  const starts=[],contains=[];
+  all.forEach(pr=>{
+    const name=engNormCode(pr.name);
+    if(name.startsWith(key))starts.push(pr);
+    else if(name.includes(key))contains.push(pr);
+  });
+  return starts.concat(contains);
+}
+function partnerProcessMenuOf(input){
+  const combo=input.closest(".partner-process-combo");
+  return combo?combo.querySelector(".partner-process-menu"):null;
+}
+function partnerProcessCloseMenu(input){
+  const menu=partnerProcessMenuOf(input);
+  if(menu)menu.classList.remove("open");
+  input.setAttribute("aria-expanded","false");
+  input.removeAttribute("aria-activedescendant");
+  delete input.dataset.ppActive;
+}
+function partnerProcessCloseAllMenus(except){
+  document.querySelectorAll(".partner-process-input").forEach(other=>{
+    if(other!==except)partnerProcessCloseMenu(other);
+  });
+}
+function partnerProcessSetActive(input,idx){
+  const menu=partnerProcessMenuOf(input);if(!menu)return;
+  const opts=[...menu.querySelectorAll(".partner-process-option")];
+  if(!opts.length){delete input.dataset.ppActive;return}
+  const i=((idx%opts.length)+opts.length)%opts.length;
+  input.dataset.ppActive=String(i);
+  opts.forEach((o,j)=>o.classList.toggle("active",j===i));
+  input.setAttribute("aria-activedescendant",opts[i].id);
+  opts[i].scrollIntoView({block:"nearest"});
+}
+function partnerProcessOpenMenu(input){
+  const menu=partnerProcessMenuOf(input);if(!menu)return;
+  partnerProcessCloseAllMenus(input);
+  const box=input.closest("#partnerProcessRows");
+  const chosenElsewhere=new Set(box?[...box.querySelectorAll(".partner-process-input")]
+    .filter(o=>o!==input)
+    .map(o=>(partnerProcessResolve(o.value)||{}).id).filter(Boolean):[]);
+  const matches=partnerProcessMatches(input.value);
+  menu.innerHTML=matches.length?matches.map((pr,i)=>{
+    const notes=[pr.active===false?"(inativo)":"",
+      chosenElsewhere.has(pr.id)?"(já na lista)":""].filter(Boolean).join(" ");
+    return `<button type="button" class="partner-process-option" role="option"
+      id="${menu.id}-opt-${i}" data-process-id="${esc(pr.id)}" tabindex="-1">
+      <span>${esc(pr.name)}</span>${notes?`<span class="pp-note">${esc(notes)}</span>`:""}</button>`;
+  }).join(""):'<div class="partner-process-empty">Nenhum processo parecido com o texto digitado.</div>';
+  menu.classList.add("open");
+  input.setAttribute("aria-expanded","true");
+  const exact=partnerProcessResolve(input.value);
+  const exactIdx=exact?matches.findIndex(pr=>pr.id===exact.id):-1;
+  partnerProcessSetActive(input,exactIdx>=0?exactIdx:0);
+}
+function partnerProcessChoose(input,pr){
+  if(!pr)return;
+  input.value=pr.name;
+  partnerProcessCloseMenu(input);
+  partnerProcessInputChanged(input);
+  input.focus({preventScroll:true});
+  partnerProcessCloseMenu(input);
+}
+function partnerProcessDocumentClick(e){
+  if(!e.target.closest||!e.target.closest(".partner-process-combo"))
+    partnerProcessCloseAllMenus(null);
+}
+function partnerProcessSetup(box){
+  if(!box)return;
+  const isInput=e=>e.target.classList
+    &&e.target.classList.contains("partner-process-input");
+  box.addEventListener("focusin",e=>{if(isInput(e))partnerProcessOpenMenu(e.target)});
+  box.addEventListener("click",e=>{
+    if(isInput(e)){partnerProcessOpenMenu(e.target);return}
+    const opt=e.target.closest?e.target.closest(".partner-process-option"):null;
+    if(opt){
+      const input=opt.closest(".partner-process-combo")
+        .querySelector(".partner-process-input");
+      const pr=(partnerFormProcessCatalog||[])
+        .find(p=>String(p.id)===opt.dataset.processId);
+      partnerProcessChoose(input,pr);
+    }
+  });
+  // mousedown na opção não pode tirar o foco do campo antes do clique.
+  box.addEventListener("mousedown",e=>{
+    if(e.target.closest&&e.target.closest(".partner-process-option"))
+      e.preventDefault();
+  });
+  box.addEventListener("input",e=>{
+    if(!isInput(e))return;
+    partnerProcessOpenMenu(e.target);
+    partnerProcessInputChanged(e.target);
+    // Digitou o nome exato: fecha, igual a escolher na lista.
+    if(partnerProcessResolve(e.target.value))partnerProcessCloseMenu(e.target);
+  });
+  box.addEventListener("change",e=>{
+    if(isInput(e))partnerProcessInputChanged(e.target);
+  });
+  box.addEventListener("keydown",e=>{
+    if(!isInput(e))return;
+    const input=e.target,menu=partnerProcessMenuOf(input);
+    const open=menu&&menu.classList.contains("open");
+    const active=Number(input.dataset.ppActive||0);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      if(!open)partnerProcessOpenMenu(input);
+      else partnerProcessSetActive(input,active+(e.key==="ArrowDown"?1:-1));
+    }else if(e.key==="Enter"&&open){
+      const opt=menu.querySelectorAll(".partner-process-option")[active];
+      if(opt){
+        e.preventDefault();
+        const pr=(partnerFormProcessCatalog||[])
+          .find(p=>String(p.id)===opt.dataset.processId);
+        partnerProcessChoose(input,pr);
+      }
+    }else if(e.key==="Escape"&&open){
+      // Só fecha a lista; sem stopPropagation o Escape global
+      // fecharia o modal inteiro junto.
+      e.preventDefault();e.stopPropagation();partnerProcessCloseMenu(input);
+    }else if(e.key==="Tab"){
+      partnerProcessCloseMenu(input);
+    }
+  });
+  box.addEventListener("focusout",e=>{
+    if(isInput(e)&&!(e.relatedTarget
+        &&e.relatedTarget.closest
+        &&e.relatedTarget.closest(".partner-process-combo")))
+      partnerProcessCloseMenu(e.target);
+  });
+  document.removeEventListener("click",partnerProcessDocumentClick);
+  document.addEventListener("click",partnerProcessDocumentClick);
+}
+function partnerProcessEnsureTrailingEmpty(box){
+  if(!box)return;
+  const inputs=box.querySelectorAll(".partner-process-input");
+  const last=inputs[inputs.length-1];
+  if(!last||String(last.value||"").trim())
+    box.insertAdjacentHTML("beforeend",partnerProcessRowHtml(""));
+}
+function partnerProcessRemoveRow(btn){
+  const row=btn.closest(".partner-process-row");
+  const box=row?row.parentElement:null;
+  if(row)row.remove();
+  partnerProcessEnsureTrailingEmpty(box);
+}
+function partnerProcessInputChanged(input){
+  const pr=partnerProcessResolve(input.value);
+  if(!pr)return;
+  const box=input.closest("#partnerProcessRows");
+  const duplicate=box&&[...box.querySelectorAll(".partner-process-input")]
+    .some(other=>other!==input
+      &&(partnerProcessResolve(other.value)||{}).id===pr.id);
+  if(duplicate){
+    toast("Esse processo já está na lista: "+pr.name+".");
+    input.value="";
+    return;
+  }
+  input.value=pr.name;
+  partnerProcessEnsureTrailingEmpty(box);
+}
+function partnerProcessCollect(form){
+  const ids=[],invalid=[];
+  form.querySelectorAll(".partner-process-input").forEach(input=>{
+    const text=String(input.value||"").trim();
+    if(!text)return;
+    const pr=partnerProcessResolve(text);
+    if(!pr)invalid.push(text);
+    else if(!ids.includes(pr.id))ids.push(pr.id);
+  });
+  return {ids,invalid};
+}
+function partnerForm(id,preset){
+  // Cadastro único do módulo Cadastros (v1.9.8): papéis
+  // acumuláveis e processos que executa. preset.processId liga o
+  // parceiro novo ao processo da operação (cadastro rápido sem
+  // sair da operação, rascunho preservado pelo closeModal).
+  if(!canWriteCad()){toast(readOnlyMsg());return}
+  const existing=id?partnerById(id):null;
+  if(id&&!existing)return;
+  const p=existing||{service_type:"Outro",active:true};
+  const roles=existing?cadPartnerRoles(existing)
+    :(preset&&preset.roles?preset.roles:["terceirizado"]);
+  const linkedIds=new Set(existing
+    ?cadPartnerProcessIds(existing,D.engineering_processes)
+    :(preset&&preset.processId?[preset.processId]:[]));
+  const processes=(D.engineering_processes||[])
+    .filter(pr=>pr.active!==false||linkedIds.has(pr.id))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const presetProcess=preset&&preset.processId
+    ?(D.engineering_processes||[]).find(pr=>pr.id===preset.processId):null;
+  partnerFormProcessCatalog=processes;
+  const linkedProcessNames=processes.filter(pr=>linkedIds.has(pr.id))
+    .map(pr=>pr.name);
+  openModal(`<h2>${id?"Editar":"Novo"} parceiro</h2>
+  ${presetProcess?`<div class="alert">Parceiro novo já ligado ao processo <b>${esc(presetProcess.name)}</b> da operação. Ao salvar, você volta para a operação com ele selecionado e o que já estava preenchido.</div>`:""}
   <form id="partnerF"><div class="grid2">
   ${field("Nome / empresa","name","text",p.name||"","required")}
-  <div class="field"><label>Tipo de serviço</label><select name="service_type" id="partnerServiceType">${options(PARTNER_TYPES,p.service_type||"Outro")}</select><div class="muted" id="partnerTypeHint" style="font-size:12px;margin-top:4px"></div></div>
-  <div class="field"><label>CNPJ</label><input name="cnpj" value="${esc(p.cnpj?formatCNPJ(p.cnpj):"")}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="maskCNPJInput(this)"></div>
+  <div class="field"><label>Documento (CNPJ ou CPF)</label><input name="cnpj" value="${esc(p.cnpj?formatCNPJ(p.cnpj):"")}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="maskCNPJInput(this)"></div>
   ${field("Nome do contato","contact_name","text",formatPersonName(p.contact_name))}
   ${field("Telefone / WhatsApp","phone","tel",p.phone||"",'placeholder="(11) 99999-9999"')}
   ${field("E-mail","email","email",p.email||"")}
   ${field("Cidade","city","text",p.city||"")}
+  <div class="field"><label>Tipo antigo (PCP)</label><select name="service_type" id="partnerServiceType">${options(PARTNER_TYPES,p.service_type||"Outro")}</select>
+  <span class="muted">Compatibilidade com as etapas do PCP. Quem manda no filtro da operação são os processos escolhidos abaixo.</span></div>
   <div class="field"><label>Situação</label>
     <label style="font-weight:400"><input type="checkbox" name="active" style="width:auto" ${p.active!==false?"checked":""}> Parceiro ativo</label></div>
   </div>
+  <div class="field"><label>Papéis (pode marcar mais de um, sem duplicar o cadastro)</label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+    ${CAD_PARTNER_ROLES.map(r=>`<label style="font-weight:400"><input type="checkbox" name="role_${r}" style="width:auto" ${roles.includes(r)?"checked":""}> ${cadRoleLabel(r)}</label>`).join("")}
+    </div></div>
+  <div class="field"><label>Processos que executa (terceirizado)</label>
+    ${processes.length?`<div id="partnerProcessRows">
+      ${linkedProcessNames.map(name=>partnerProcessRowHtml(name)).join("")}
+      ${partnerProcessRowHtml("")}
+    </div>`:'<p class="muted">Nenhum processo cadastrado ainda: cadastre em Engenharia &gt; Processo e depois ligue aqui.</p>'}
+    <span class="muted">Clique no campo ou comece a digitar e escolha o processo na lista suspensa. Ao preencher uma linha, abre outra vazia embaixo; a última linha vazia é ignorada ao salvar. É esta ligação que filtra o parceiro na operação: processo sem parceiro ligado mostra lista vazia.</span></div>
   ${field("Observações","notes","textarea",p.notes||"")}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar parceiro</button>
   <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  partnerProcessSetup($("partnerProcessRows"));
   if(!id){
-    const form=$("partnerF"),typeSel=$("partnerServiceType"),hint=$("partnerTypeHint");
+    const form=$("partnerF"),typeSel=$("partnerServiceType");
     let manualType=false;
-    typeSel.addEventListener("change",()=>{
-      manualType=true;
-      if(hint)hint.textContent="Tipo definido manualmente.";
-    });
+    typeSel.addEventListener("change",()=>{manualType=true});
     const autoClassify=()=>{
       if(manualType)return;
       const text=[form.elements.name?.value,form.elements.notes?.value,form.elements.email?.value].join(" ");
       const detected=classifyPartnerType(text);
-      typeSel.value=detected||"Outro";
-      if(hint)hint.textContent=detected?"Tipo identificado automaticamente: "+detected:"";
+      if(detected)typeSel.value=detected;
     };
     ["name","notes","email"].forEach(n=>{
       const el=form.elements[n];
       if(el)el.addEventListener("input",autoClassify);
     });
+    if(presetProcess&&PARTNER_TYPES.includes(presetProcess.name)){
+      typeSel.value=presetProcess.name;manualType=true;
+    }
   }
   $("partnerF").onsubmit=async e=>{
     e.preventDefault();
     const o=formData(e.target);
     if(!o.name){toast("Informe o nome do parceiro.");return}
-    if(o.cnpj&&!validCNPJ(o.cnpj)){toast("CNPJ inválido. Confira os 14 dígitos ou deixe em branco.");return}
-    if(o.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)){toast("E-mail inválido.");return}
-    const obj={name:o.name,service_type:o.service_type||"Outro",
-      cnpj:o.cnpj?formatCNPJ(o.cnpj):null,contact_name:formatPersonName(o.contact_name)||null,
-      phone:o.phone||null,email:o.email||null,city:o.city||null,
-      notes:o.notes||null,active:!!e.target.querySelector('input[name="active"]').checked};
-    let res;
-    if(id)res=await sb.from("outsourcing_partners").update(obj).eq("id",id).select().single();
-    else res=await sb.from("outsourcing_partners").insert(obj).select().single();
-    if(res.error){
-      toast(/duplicate|unique/i.test(res.error.message)
-        ?"Já existe um parceiro com esse nome."
-        :"Erro ao salvar parceiro: "+res.error.message);
+    const docDigits=cnpjDigits(o.cnpj||"");
+    if(docDigits&&docDigits.length!==11&&!validCNPJ(o.cnpj)){
+      toast("Documento inválido. Confira o CNPJ (14 dígitos) ou CPF (11 dígitos), ou deixe em branco.");return;
+    }
+    const dupPartner=partnerDocumentDuplicate(
+      D.outsourcing_partners,o.cnpj,id);
+    if(dupPartner){
+      const dupName=partnerDisplayName(dupPartner);
+      toast("Cadastro já existe: já há um parceiro com esse documento"
+        +(dupName?" ("+dupName+")":"")
+        +". Não é permitido criar cadastro duplicado — edite o cadastro existente.");
       return;
     }
-    await audit(id?"editar_parceiro":"criar_parceiro","outsourcing_partners",res.data.id,
-      {parceiro:partnerDisplayName(obj),processo:obj.service_type});
-    closeModal();await loadAll();toast("Parceiro salvo com sucesso.");
+    if(o.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)){toast("E-mail inválido.");return}
+    const pickedRoles=CAD_PARTNER_ROLES.filter(r=>
+      e.target.querySelector('input[name="role_'+r+'"]').checked);
+    if(!pickedRoles.length){
+      toast("Marque pelo menos um papel: cliente, fornecedor ou terceirizado.");return;
+    }
+    const collectedProcesses=partnerProcessCollect(e.target);
+    if(collectedProcesses.invalid.length){
+      toast("Confira os processos que executa: \""+collectedProcesses.invalid[0]
+        +"\" não é um processo cadastrado. Escolha um da lista ou apague a linha.");
+      return;
+    }
+    const pickedProcesses=collectedProcesses.ids;
+    if(pickedRoles.includes("terceirizado")&&!pickedProcesses.length
+        &&processes.length&&!await appConfirm("Parceiro terceirizado sem nenhum processo escolhido: ele não vai aparecer na lista de nenhuma operação.\n\nSalvar assim mesmo? Depois dá para ligar os processos editando o parceiro em Cadastros."))
+      return;
+    const obj={name:o.name,service_type:o.service_type||"Outro",
+      cnpj:docDigits?(docDigits.length===14?formatCNPJ(o.cnpj):docDigits):null,
+      contact_name:formatPersonName(o.contact_name)||null,
+      phone:o.phone||null,email:o.email||null,city:o.city||null,
+      notes:o.notes||null,
+      active:!!e.target.querySelector('input[name="active"]').checked,
+      roles:pickedRoles,process_ids:pickedProcesses};
+    showSavingOverlay("Salvando, aguarde...");
+    try{
+      const {res,stripped}=await cadSaveWithStrip("outsourcing_partners",
+        obj,id,["roles","process_ids"]);
+      if(res.error){
+        toast(/duplicate|unique/i.test(res.error.message)
+          ?"Já existe um parceiro com esse nome."
+          :"Erro ao salvar parceiro: "+res.error.message);
+        return;
+      }
+      await audit(id?"editar_parceiro":"criar_parceiro","outsourcing_partners",res.data.id,
+        {parceiro:partnerDisplayName(obj),papeis:pickedRoles.join(", "),
+         processos:processes.filter(pr=>pickedProcesses.includes(pr.id))
+           .map(pr=>pr.name).join(", ")});
+      const back=engReturnRoutingOp;engReturnRoutingOp=null;
+      closeModal();await loadAll();
+      toast("Parceiro salvo: "+partnerDisplayName(obj)
+        +" ("+pickedRoles.map(cadRoleLabel).join(" + ")+")."
+        +(stripped.length?" Papéis/processos ainda não gravaram: rode o cadastros-v198-schema.sql no Supabase e edite o parceiro para ligar.":""));
+      if(back)engRoutingOpForm(back.versionId,back.opId,
+        {...(back.draft?{draft:back.draft}:{}),
+         partner_id:res.data.id,execution_type:"Externo"});
+    }finally{hideSavingOverlay()}
   };
 }
 async function partnerToggleActive(id){
-  if(!canWrite())return;
+  if(!canWriteCad())return;
   const p=partnerById(id);if(!p)return;
   const active=p.active===false;
   const {error}=await sb.from("outsourcing_partners").update({active}).eq("id",id);
@@ -6998,7 +7581,7 @@ function lfItemCardHtml(i,idx){
     ?(i._productExplicit
       ?(i.product_id?engProductById(i.product_id):null)
       :(i.product_id?engProductById(i.product_id):engProductByCode(drawingCode))):null;
-  const selectedProductId=suggestedProduct&&suggestedProduct.product_type!=="Serviço"
+  const selectedProductId=suggestedProduct&&!engIsServiceType(suggestedProduct.product_type)
     ?suggestedProduct.id:"";
   return `<div class="lf-item-card lf-item-row" data-lf-idx="${idx}">
     <div class="lf-item-head">
@@ -7028,11 +7611,17 @@ function lfItemCardHtml(i,idx){
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
       ${!engSchemaMissing?`<div class="field wide"><label>Produto de Engenharia (opcional)</label>
         <select class="lf-i-product" onchange="lfProductChanged()">${engProductOptions(selectedProductId,
-          p=>p.status!=="Obsoleto"&&p.product_type!=="Serviço","Sem produto ligado — LF como antes")}</select>
+          p=>p.status!=="Obsoleto"&&!engIsServiceType(p.product_type),"Sem produto ligado — LF como antes")}</select>
         <p class="muted">Só produto fabricável/comprável: serviço não se liga a item de fabricação da LF.</p></div>`:""}
     </div>
     <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">Excluir item</button></div>
   </div>`;
+}
+function lfClientPartnerChanged(){
+  const sel=$("lf_client_partner_id"),nameEl=$("lf_client");
+  if(!sel||!nameEl||!sel.value)return;
+  const client=partnerById(sel.value);
+  if(client)nameEl.value=partnerDisplayName(client);
 }
 function renderLFConference(){
   lfCompositionSync(pcpImport);
@@ -7054,6 +7643,12 @@ function renderLFConference(){
     ${f("Centro de custo (referência da LF)","lf_reference","text",o.cost_center||o.reference)}
     ${f("SUB Nº","lf_sub_number","text",o.sub_number)}
     ${f("Cliente","lf_client","text",o.client)}
+    <div class="field"><label>Cliente do Cadastros (papel cliente, opcional)</label>
+      <select id="lf_client_partner_id" onchange="lfClientPartnerChanged()">
+        <option value="">— sem ligação, só o nome acima —</option>
+        ${cadClients().map(c=>`<option value="${c.id}" ${o.client_partner_id===c.id?"selected":""}>${esc(partnerDisplayName(c))}</option>`).join("")}
+      </select>
+      <span class="muted">${cadClients().length?"Ligar o pedido ao cliente cadastrado em Cadastros.":"Nenhum parceiro com papel cliente em Cadastros ainda."}</span></div>
     ${f("Objeto / Equipamento","lf_equipment","text",o.equipment)}
     ${f("Detalhe","lf_detail","text",o.detail)}
     ${f("Desenho nº","lf_drawing_number","text",o.drawing_number)}
@@ -7092,15 +7687,15 @@ function budgetByService(serviceId){
   return (D.production_service_budgets||[]).find(b=>b.service_id===serviceId)||null;
 }
 function partnerOptions(process,selectedId){
-  const all=(D.outsourcing_partners||[]).slice()
-    .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
-  const usable=p=>(p.active!==false||p.id===selectedId)&&(p.service_type!=="Embalagens"||p.id===selectedId);
+  // v1.9.8: só parceiro terceirizado que executa este processo.
+  // Sem ninguém, lista vazia — nunca "outros tipos (ver todos)".
+  const list=(D.outsourcing_partners||[])
+    .filter(p=>p.id===selectedId
+      ||(p.active!==false
+        &&cadPartnerExecutesProcessName(p,process,D.engineering_processes)))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
   const opt=p=>`<option value="${p.id}" ${p.id===selectedId?"selected":""}>${esc(partnerDisplayName(p))}${p.active===false?" (inativo)":""}</option>`;
-  const doProcesso=all.filter(p=>usable(p)&&p.service_type===process);
-  const outros=all.filter(p=>usable(p)&&p.service_type!==process);
-  return `<option value="">Selecione o parceiro...</option>`+
-    (doProcesso.length?`<optgroup label="Parceiros de ${esc(process)}">${doProcesso.map(opt).join("")}</optgroup>`:"")+
-    (outros.length?`<optgroup label="Outros tipos (ver todos)">${outros.map(opt).join("")}</optgroup>`:"");
+  return `<option value="">Selecione o parceiro...</option>`+list.map(opt).join("");
 }
 function serviceBudgetTotals(orderId){
   // Só é chamado para quem pode ver preços; sem acesso, nada é calculado/exibido.
@@ -7418,7 +8013,7 @@ async function serviceDeleteConfirm(serviceId){
    e a correção proposta; nada muda sem confirmação, histórico é
    preservado e cada correção entra na auditoria. */
 function engProductForOrder(order,items,products,bomVersions){
-  const list=(products||[]).filter(p=>p.product_type!=="Serviço"
+  const list=(products||[]).filter(p=>!engIsServiceType(p.product_type)
     &&p.status!=="Obsoleto");
   const drawings=[order&&order.drawing_number,
     ...(items||[]).map(i=>i.drawing_number)]
@@ -7639,7 +8234,7 @@ function pcpOrderReviewIssues(order,items,steps,ctx){
          value:order.drawing_number,
          label:"Preencher desenho do item com "+order.drawing_number});
     if(!i.product_id){
-      const product=(drawing?products.find(p=>p.product_type!=="Serviço"
+      const product=(drawing?products.find(p=>!engIsServiceType(p.product_type)
         &&engNormCode(p.code)===engNormCode(drawing)):null)
         ||(corrProduct&&(!drawing||engNormCode(corrProduct.code)===engNormCode(drawing))
           ?corrProduct:null);
@@ -7952,16 +8547,17 @@ async function pcpSaveStep(stepId){
    nenhuma tabela/tela deste módulo. */
 let engSchemaMissing=false;
 let engSection="produtos";
-let engSearch="",engTypeFilter="",engStatusFilter="",engUnlinkedSearch="";
+let engSearch="",engTypeFilter="",engStatusFilter="",engUnlinkedSearch="",engWarehouseFilter="";
 let engBomProductId="",engBomVersionId="";
 let engRoutingProductId="",engRoutingVersionId="";
 let engExplosion=null,engExplosionPending=null;
-let engExplosionGen={cost_center:"",client:"",service_name:"",needed_date:"",separation:true,purchase:true,lf:true};
+let engExplosionGen={cost_center:"",client:"",client_partner_id:"",service_name:"",needed_date:"",separation:true,purchase:true,lf:true};
 let engExplosionStale=false;
 let engExplosionAutoTimer=null;
 let engProductPrefill=null;
 let engReturnRoutingOp=null; /* voltar à operação após cadastrar processo/serviço */
-const ENG_PRODUCT_TYPES=["Produto acabado","Subconjunto","Componente","Matéria-prima","Item comprado","Serviço"];
+const ENG_PRODUCT_TYPES=["Produto acabado","Conjunto","Subconjunto","Componente","Matéria-prima","Item de fixação","Item comercial","Item comprado","Serviço","Terceirização","Processo"];
+const ENG_WAREHOUSES=["Fábrica","Service"];
 const ENG_PRODUCT_STATUS=["Em desenvolvimento","Liberado","Obsoleto"];
 const ENG_VERSION_STATUS=["Rascunho","Liberada","Obsoleta"];
 
@@ -7974,7 +8570,7 @@ function engModulesForStored(stored,moduleKeys){
   // Aprovado antigo sem restrição (null) mantém as abas antigas,
   // mas Engenharia exige marcação explícita do Administrador.
   if(stored===null||stored===undefined)
-    return (moduleKeys||[]).filter(k=>k!=="engenharia");
+    return (moduleKeys||[]).filter(k=>k!=="engenharia"&&k!=="cadastros");
   return (moduleKeys||[]).filter(k=>stored.includes(k));
 }
 function engDateKey(v){
@@ -8121,8 +8717,13 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
       if(!product)continue;
       const gross=round6(parentQty*(Number(item.quantity_per)||0)
         *(1+(Number(item.loss_pct)||0)/100));
-      const unit=item.unit||product.unit||"un";
-      const unitMismatch=engNormCode(unit)!==engNormCode(product.unit||"un");
+      const bomUnit=item.unit||product.unit||"un";
+      // v1.9.8: quantidade na unidade secundária converte para a
+      // primária pela conversão do cadastro antes de abater saldo.
+      const converted=engUnitConvert(gross,bomUnit,product.unit||"un",product);
+      const unit=converted==null?bomUnit:(product.unit||"un");
+      const grossPrimary=converted==null?gross:round6(converted);
+      const unitMismatch=converted==null;
       const childReleased=engReleasedVersion(versions,product.id,todayStr);
       const hasBom=!!childReleased;
       const childVersions=versions.filter(v=>v.product_id===product.id&&v.status!=="Obsoleta");
@@ -8134,10 +8735,10 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
       const effectiveAcquisition=product.acquisition_default
         ||(hasBom?"F":product.product_type==="Item comprado"?"C":"");
       const stockTotal=unitMismatch?0:stockOf(product);
-      const stockUsed=unitMismatch?0:Math.min(stockPool[product.id]||0,gross);
+      const stockUsed=unitMismatch?0:Math.min(stockPool[product.id]||0,grossPrimary);
       if(!unitMismatch&&product.id in stockPool)
         stockPool[product.id]=round6(stockPool[product.id]-stockUsed);
-      const net=round6(Math.max(0,gross-stockUsed));
+      const net=round6(Math.max(0,grossPrimary-stockUsed));
       const key=product.id+"|"+engNormCode(unit);
       let row=rowByKey[key];
       if(!row){
@@ -8151,7 +8752,7 @@ function engExplode(rootProductId,rootQty,data,rootVersionId,todayStr){
         rowByKey[key]=row;rows.push(row);
       }
       row.level=Math.min(row.level,level);
-      row.gross=round6(row.gross+gross);
+      row.gross=round6(row.gross+grossPrimary);
       row.stock_used=round6(row.stock_used+stockUsed);
       row.net=round6(row.net+net);
       row.missing=row.has_bom?0:row.net;
@@ -8191,6 +8792,161 @@ function engRoutingStepRows(order,item,version,operations,existingSteps,processN
         setup_minutes:Number(op.setup_minutes)||0,
         minutes_per_unit:Number(op.minutes_per_unit)||0};
     });
+}
+
+/* ----- v1.9.8: lista mestra, Cadastros, filtros e revisões ----- */
+function engIsServiceType(t){
+  // Serviço e terceirização são consumidos na operação do roteiro,
+  // não entram na Estrutura nem se ligam a item de LF.
+  return t==="Serviço"||t==="Terceirização";
+}
+function engMasterTypePrefix(type){
+  // Codificação WGX fechada em 16/12: PD produto (inclusive
+  // intermediário/conjunto/componente), MP matéria-prima e fixação,
+  // SV serviço (inclusive terceirizado), CM comercial/comprado.
+  if(type==="Matéria-prima"||type==="Item de fixação")return "MP";
+  if(engIsServiceType(type))return "SV";
+  if(type==="Item comercial"||type==="Item comprado")return "CM";
+  if(type==="Processo")return "PR";
+  return "PD";
+}
+function engSuggestMasterCode(type,products){
+  // Próximo sequencial WGX-<tipo>-NNNN sem renumerar o existente:
+  // códigos de desenho (164.177.000) e WGX já usados convivem.
+  const prefix="WGX-"+engMasterTypePrefix(type)+"-";
+  let max=0;
+  (products||[]).forEach(x=>{
+    const code=engNormCode(x&&x.code);
+    if(code.startsWith(prefix)){
+      const n=Number(code.slice(prefix.length));
+      if(Number.isInteger(n)&&n>max)max=n;
+    }
+  });
+  return prefix+String(max+1).padStart(4,"0");
+}
+const CAD_PARTNER_ROLES=["cliente","fornecedor","terceirizado"];
+function cadPartnerRoles(partner){
+  // Papéis acumuláveis do parceiro único. Legado (antes da v1.9.8,
+  // sem a coluna roles): quem está em outsourcing_partners é
+  // terceirizado — é o que a tabela sempre significou.
+  if(partner&&Array.isArray(partner.roles)&&partner.roles.length)
+    return CAD_PARTNER_ROLES.filter(r=>partner.roles.includes(r));
+  return partner?["terceirizado"]:[];
+}
+function cadPartnerProcessIds(partner,processes){
+  // Processos que o parceiro executa. Com a coluna process_ids,
+  // vale a ligação gravada; sem ela (legado), vale o tipo antigo
+  // (service_type) casando EXATO com o nome do processo — sem
+  // sinônimo: "Corte e Dobra" não vira "Corte Laser".
+  if(!partner)return [];
+  if(Array.isArray(partner.process_ids)&&partner.process_ids.length)
+    return partner.process_ids.slice();
+  const legacy=engNormCode(partner.service_type||"");
+  if(!legacy||legacy==="OUTRO"||legacy==="EMBALAGENS")return [];
+  return (processes||[])
+    .filter(pr=>engNormCode(pr.name)===legacy)
+    .map(pr=>pr.id);
+}
+function cadPartnerProcessNames(partner,processes){
+  const ids=new Set(cadPartnerProcessIds(partner,processes));
+  const names=(processes||[]).filter(pr=>ids.has(pr.id)).map(pr=>pr.name);
+  // Legado do PCP: o tipo antigo também nomeia o processo da etapa
+  // (Usinagem, Corte e Dobra, Pintura e Jateamento).
+  if(partner&&partner.service_type&&partner.service_type!=="Outro"
+      &&!names.some(n=>engNormCode(n)===engNormCode(partner.service_type)))
+    names.push(partner.service_type);
+  return names;
+}
+function cadPartnersForProcess(partners,processId,processes,selectedId){
+  // Parceiro terceirizado da operação: só quem executa o processo.
+  // Sem ninguém, lista vazia (só interno/sem parceiro) — nunca a
+  // lista inteira. O já selecionado fica visível para não apagar
+  // dado antigo em silêncio; a tela marca que está fora do filtro.
+  return (partners||[]).filter(p=>{
+    if(p.id===selectedId)return true;
+    if(p.active===false)return false;
+    if(!cadPartnerRoles(p).includes("terceirizado"))return false;
+    if(!processId)return false;
+    return cadPartnerProcessIds(p,processes).includes(processId);
+  }).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+}
+function cadPartnerExecutesProcessName(partner,processName,processes){
+  const key=engNormCode(processName||"");
+  if(!partner||!key)return false;
+  if(!cadPartnerRoles(partner).includes("terceirizado"))return false;
+  return cadPartnerProcessNames(partner,processes)
+    .some(n=>engNormCode(n)===key);
+}
+function cadServicesForOperation(products,processId,partnerId,external,selectedId){
+  // Serviço consumido: só do processo da operação e, se externo,
+  // só do parceiro escolhido (interno: serviço sem parceiro).
+  // Sem compatível, lista vazia com aviso — nunca a lista inteira.
+  // Serviço legado sem processo ligado não entra até ser ligado
+  // no cadastro; o já selecionado fica visível e marcado.
+  return (products||[]).filter(p=>{
+    if(p.id===selectedId)return engIsServiceType(p.product_type);
+    if(!engIsServiceType(p.product_type)||p.status==="Obsoleto")return false;
+    if(!processId||p.service_process_id!==processId)return false;
+    if(external)return !!partnerId&&p.service_partner_id===partnerId;
+    return !p.service_partner_id;
+  }).slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+}
+function engUnitConvert(qty,fromUnit,toUnit,product){
+  // Conversão definida no cadastro do item: 1 unidade primária
+  // (product.unit) = unit_conversion unidades secundárias.
+  const q=Number(qty);
+  if(!product||isNaN(q))return null;
+  const from=engNormCode(fromUnit||""),to=engNormCode(toUnit||"");
+  const primary=engNormCode(product.unit||"un");
+  const secondary=engNormCode(product.secondary_unit||"");
+  const factor=Number(product.unit_conversion);
+  if(!from||!to||from===to)return q;
+  if(!secondary||!(factor>0))return null;
+  if(from===primary&&to===secondary)return q*factor;
+  if(from===secondary&&to===primary)return q/factor;
+  return null;
+}
+function engBomComponentBlock(component,parentId,ancestorIds){
+  // Estrutura só aceita item existente da lista mestra: texto
+  // livre (componente não resolvido) é recusado aqui.
+  if(!component)
+    return "Item não encontrado na lista mestra. Digite para buscar e escolha um item existente de Produtos — material digitado livre não é aceito na Estrutura.";
+  if(component.id===parentId)
+    return "O próprio produto não entra na estrutura dele.";
+  if(ancestorIds&&ancestorIds.has(component.id))
+    return "Produto pai/ancestral não entra como filho: isso criaria ciclo na estrutura.";
+  if(engIsServiceType(component.product_type))
+    return "Serviço/terceirização entra no Roteiro, não na Estrutura.";
+  if(component.product_type==="Processo")
+    return "Processo não entra na Estrutura: ele é usado na operação do Roteiro.";
+  if(component.status==="Obsoleto")
+    return "Item obsoleto não entra em estrutura nova. Reative o item na lista mestra antes, se for o caso.";
+  return "";
+}
+function engVersionIsActive(version,versions,todayStr){
+  // Revisão ativa/em uso = a liberada vigente hoje.
+  if(!version||version.status!=="Liberada")return false;
+  const active=engReleasedVersion(versions,version.product_id,todayStr);
+  return !!active&&active.id===version.id;
+}
+function engVersionCanObsolete(version,versions,todayStr){
+  // Obsoletar não existe na revisão ativa: ela só obsoleta quando
+  // uma nova liberada substitui (troca automática ao liberar).
+  // Rascunho pode obsoletar; liberada fora de vigência também,
+  // desde que exista outra liberada substituindo.
+  if(!version||version.status==="Obsoleta")return false;
+  if(version.status==="Rascunho")return true;
+  if(engVersionIsActive(version,versions,todayStr))return false;
+  return (versions||[]).some(v=>v.product_id===version.product_id
+    &&v.id!==version.id&&v.status==="Liberada");
+}
+function engVersionReactivateStatus(version,versions,todayStr){
+  // Reativar revisão obsoleta: sem revisão vigente, volta Liberada;
+  // com vigente, volta como Rascunho para revisar e liberar —
+  // ao liberar, a troca obsoleta a atual automaticamente.
+  if(!version||version.status!=="Obsoleta")return null;
+  const active=engReleasedVersion(versions,version.product_id,todayStr);
+  return active&&active.id!==version.id?"Rascunho":"Liberada";
 }
 /* ENG-PURE-END */
 
@@ -8259,20 +9015,27 @@ function renderEngenharia(){
 }
 
 /* ----- Produtos ----- */
-function engProdutosHtml(){
+function engMasterListFiltered(){
   const q=engNormCode(engSearch);
-  const list=engProducts().filter(p=>
+  return engProducts().filter(p=>
     (!engTypeFilter||p.product_type===engTypeFilter)
     &&(!engStatusFilter||p.status===engStatusFilter)
-    &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision].join(" ")).includes(q)))
+    &&(!engWarehouseFilter||(p.warehouse||"")===engWarehouseFilter)
+    &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision,
+      p.product_type,p.warehouse].join(" ")).includes(q)))
     .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
-  let h=`<div class="panel"><h2>Produtos de engenharia</h2>
-  <p class="muted">Cadastro base: o código é o número do desenho. Nada entra na Estrutura ou no Roteiro sem existir aqui. Saldo e rua continuam no Almoxarifado, ligados ao produto sem duplicar cadastro.</p>
+}
+function engProdutosHtml(){
+  const list=engMasterListFiltered();
+  let h=`<div class="panel"><h2>Produtos — lista mestra de cadastros</h2>
+  <p class="muted">Tudo que é criado entra aqui: código, descrição, <b>tipo</b> (matéria-prima, serviço, terceirização, processo, produto acabado, conjunto/subconjunto, componente, fixação ou comercial) e <b>almoxarifado</b> (fábrica ou Service). Fornecedor/cliente não mora aqui: fica no módulo <b>Cadastros</b>. Nada entra na Estrutura ou no Roteiro sem existir nesta lista. Saldo e rua continuam no Almoxarifado, ligados ao item sem duplicar cadastro.</p>
+  ${cadProductColumnsMissing()?'<div class="alert"><b>Almoxarifado/unidade secundária ainda não gravam:</b> rode o arquivo <b>cadastros-v198-schema.sql</b> no Supabase. O resto do cadastro funciona normalmente.</div>':""}
   <div class="toolbar">
-    <input placeholder="Buscar por desenho, descrição ou material..." value="${esc(engSearch)}"
+    <input placeholder="Buscar por código, descrição, tipo ou especificação..." value="${esc(engSearch)}"
       oninput="engSearch=this.value;renderEngProdutosListOnly()" id="engSearchInput">
     <select onchange="engTypeFilter=this.value;render()">${options(ENG_PRODUCT_TYPES,engTypeFilter,"Todos os tipos")}</select>
     <select onchange="engStatusFilter=this.value;render()">${options(ENG_PRODUCT_STATUS,engStatusFilter,"Todos os status")}</select>
+    <select onchange="engWarehouseFilter=this.value;render()">${options(ENG_WAREHOUSES,engWarehouseFilter,"Todos os almoxarifados")}</select>
     ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo produto</button>
     <button class="btn sec" onclick="engServiceProductForm()">+ Novo serviço</button>`
       :`<span class="muted">${engSchemaMissing?"Ative o schema para cadastrar.":readOnlyMsg()}</span>`}
@@ -8351,8 +9114,13 @@ async function engSaveServicePrice(productId,value){
   if(res.error){toast("Produto salvo, mas o valor do serviço não gravou: "+res.error.message);return false}
   return true;
 }
-function engServiceProductForm(){
-  engProductPrefill={code:"",description:"",product_type:"Serviço",status:"Liberado",unit:"un"};
+function engServiceProductForm(link){
+  // Cadastro rápido de serviço a partir da operação já nasce ligado
+  // ao processo (e ao parceiro, se externo) daquela operação.
+  engProductPrefill={code:"",description:"",product_type:"Serviço",
+    status:"Liberado",unit:"un",
+    service_process_id:(link&&link.process_id)||null,
+    service_partner_id:(link&&link.partner_id)||null};
   engProductForm(null);
 }
 function engUnlinkedLFItems(items,products){
@@ -8391,49 +9159,159 @@ async function engLinkOrderItem(itemId,productId){
   toast("Item de LF ligado ao produto "+product.code+".");
 }
 function renderEngProdutosListOnly(){
-  const q=engNormCode(engSearch);
-  const list=engProducts().filter(p=>
-    (!engTypeFilter||p.product_type===engTypeFilter)
-    &&(!engStatusFilter||p.status===engStatusFilter)
-    &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision].join(" ")).includes(q)))
-    .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
   const el=$("engProdutosList");
-  if(el)el.innerHTML=engProdutosListHtml(list);
+  if(el)el.innerHTML=engProdutosListHtml(engMasterListFiltered());
 }
 function engProdutosListHtml(list){
   if(!list.length)
-    return `<p class="muted">${engProducts().length?"Nenhum produto com esse filtro.":"Nenhum produto cadastrado ainda. Cadastre o primeiro pelo número do desenho."}</p>`;
-  return `<table><thead><tr><th>Código / desenho</th><th>Descrição</th><th>Tipo</th><th>Revisão</th><th>Unidade</th><th>Peso (kg)</th>${canSeePrices()?"<th>Valor do serviço</th>":""}<th>Status</th><th>Estoque</th><th>Ações</th></tr></thead>
+    return `<p class="muted">${engProducts().length?"Nenhum item com esse filtro.":"Nenhum item cadastrado ainda. Cadastre o primeiro item da lista mestra."}</p>`;
+  return `<table><thead><tr><th>Código / desenho</th><th>Descrição</th><th>Tipo</th><th>Almoxarifado</th><th>Revisão</th><th>Unidade</th><th>Peso (kg)</th>${canSeePrices()?"<th>Valor do serviço</th>":""}<th>Status</th><th>Estoque</th><th>Ações</th></tr></thead>
   <tbody>${list.map(p=>{
     const m=p.material_id?matById(p.material_id):null;
+    const service=engIsServiceType(p.product_type);
     return `<tr>
     <td><b>${esc(p.code)}</b></td>
     <td><b>${esc(p.description)}</b>${p.material_spec?`<br><span class="muted">${esc(p.material_spec)}</span>`:""}</td>
     <td>${esc(p.product_type)}</td>
+    <td>${p.warehouse?esc(p.warehouse):service||p.product_type==="Processo"
+      ?'<span class="muted">não se aplica</span>'
+      :'<span class="badge low">sem almoxarifado</span>'}</td>
     <td>${esc(p.revision||"-")}</td>
-    <td>${esc(p.unit||"un")}</td>
+    <td>${esc(p.unit||"un")}${p.secondary_unit
+      ?`<br><span class="muted">1 ${esc(p.unit||"un")} = ${engQty(p.unit_conversion)} ${esc(p.secondary_unit)}</span>`:""}</td>
     <td>${p.weight_kg==null?"-":engQty(p.weight_kg)}</td>
-    ${canSeePrices()?`<td>${p.product_type==="Serviço"
+    ${canSeePrices()?`<td>${service
       ?(engServicePrice(p.id)!=null?money(engServicePrice(p.id)):'<span class="muted">sem valor</span>')
       :"-"}</td>`:""}
     <td>${engStatusBadge(p.status)}</td>
     <td>${m?`<b>${engQty(m.quantity)} ${esc(m.unit||"")}</b><br><span class="muted">${esc(m.code||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</span>`
-      :p.product_type==="Serviço"?'<span class="muted">serviço, sem saldo</span>'
+      :service?'<span class="muted">serviço, sem saldo</span>'
       :'<span class="muted">sem ligação</span>'}</td>
     <td style="white-space:nowrap">
-      ${canWriteEng()?`<button class="btn sec small" onclick="engProductForm('${p.id}')">Editar</button>`:""}
-      <button class="btn sec small" onclick="engOpenEstrutura('${p.id}')">Estrutura</button>
-      <button class="btn sec small" onclick="engOpenRoteiro('${p.id}')">Roteiro</button>
+      ${canWriteEng()?`<button class="btn sec small" onclick="engProductEditAsk('${p.id}')">Editar</button>`:""}
+      ${service||p.product_type==="Processo"?"":`<button class="btn sec small" onclick="engOpenEstrutura('${p.id}')">Estrutura</button>
+      <button class="btn sec small" onclick="engOpenRoteiro('${p.id}')">Roteiro</button>`}
       <button class="btn sec small" onclick="engWhereUsedModal('${p.id}')">Onde é usado</button>
+      ${canWriteEng()&&p.status==="Obsoleto"
+        ?`<button class="btn sec small" onclick="engProductReactivate('${p.id}')">Reativar</button>`:""}
+      ${canWriteEng()&&p.status!=="Obsoleto"
+        ?`<button class="btn sec small" onclick="engProductObsoleteAsk('${p.id}')">Obsoletar</button>`:""}
       ${isAdmin()&&!engSchemaMissing?`<button class="btn danger small" onclick="engProductDelete('${p.id}')">Excluir</button>`:""}
     </td></tr>`;
   }).join("")}</tbody></table>`;
+}
+function engWhereUsedRows(productId){
+  return engWhereUsed(productId,D.engineering_bom_versions,
+    D.engineering_bom_items,engProducts());
+}
+function engWhereUsedTableHtml(rows){
+  return rows.length?`<table><thead><tr><th>Produto pai</th><th>Revisão</th><th>Status</th><th>Posição</th><th>Qtd por unidade</th><th>Perda</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td><b>${esc(r.parent_code)}</b> — ${esc(r.parent_description)}</td>
+    <td>${esc(r.revision)}</td><td>${engStatusBadge(r.status)}</td><td>${esc(r.position)}</td>
+    <td>${engQty(r.quantity_per)} ${esc(r.unit)}</td><td>${engQty(r.loss_pct)}%</td></tr>`).join("")}</tbody></table>`
+  :'<p class="muted">Este item ainda não entra em nenhuma estrutura.</p>';
+}
+function engProductEditAsk(id){
+  // Antes de alterar item da lista mestra, mostra onde ele é usado:
+  // a mesma matéria-prima pode estar em peças diferentes.
+  const p=engProductById(id);if(!p)return;
+  const rows=engWhereUsedRows(id);
+  if(!rows.length){engProductForm(id);return}
+  openModal(`<h2>Antes de editar — onde é usado</h2>
+  <p><b>${esc(p.code)}</b> — ${esc(p.description)} entra em <b>${rows.length} estrutura(s)</b>. Alterar este cadastro vale para todas elas.</p>
+  ${engWhereUsedTableHtml(rows)}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" onclick="engProductForm('${id}')">Continuar para editar</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+function engProductObsoleteAsk(id){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const p=engProductById(id);if(!p||p.status==="Obsoleto")return;
+  const rows=engWhereUsedRows(id);
+  openModal(`<h2>Obsoletar item da lista mestra?</h2>
+  <p><b>${esc(p.code)}</b> — ${esc(p.description)} (${esc(p.product_type)})</p>
+  ${rows.length?`<p class="muted">Ele é usado em <b>${rows.length} estrutura(s)</b> abaixo. Obsoletar não apaga as estruturas existentes, mas o item deixa de entrar em estrutura/roteiro novo e de ser liberado. Dá para <b>reativar</b> depois, com registro.</p>
+  ${engWhereUsedTableHtml(rows)}`
+  :'<p class="muted">Ele não entra em nenhuma estrutura. Obsoletar tira o item de uso novo; dá para reativar depois, com registro.</p>'}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn danger" onclick="engProductObsoleteConfirm('${id}')">Obsoletar item</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function engProductObsoleteConfirm(id){
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const p=engProductById(id);if(!p)return;
+  const rows=engWhereUsedRows(id);
+  showSavingOverlay("Salvando, aguarde...");
+  try{
+    const {error}=await sb.from("engineering_products")
+      .update({status:"Obsoleto"}).eq("id",id);
+    if(error){toast("Erro: "+error.message);return}
+    await audit("obsoletar_engenharia_produto","engineering_products",id,
+      {codigo:p.code,descricao:p.description,tipo:p.product_type,
+       onde_usado:rows.map(r=>r.parent_code+" rev. "+r.revision)});
+    closeModal();await loadAll();
+    toast("Item obsoletado: "+p.code+". Para voltar a usar, botão Reativar na lista mestra.");
+  }finally{hideSavingOverlay()}
+}
+async function engProductReactivate(id){
+  // Obsoleto não é para sempre: reativar volta como Em
+  // desenvolvimento (liberar de novo é decisão consciente),
+  // sempre com registro na auditoria.
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const p=engProductById(id);if(!p||p.status!=="Obsoleto")return;
+  if(!await appConfirm("Reativar o item "+p.code+" — "+p.description+"?\n\nEle volta como \"Em desenvolvimento\". Confira o cadastro e mude para Liberado quando estiver pronto. A reativação fica registrada na auditoria."))return;
+  showSavingOverlay("Salvando, aguarde...");
+  try{
+    const {error}=await sb.from("engineering_products")
+      .update({status:"Em desenvolvimento"}).eq("id",id);
+    if(error){toast("Erro: "+error.message);return}
+    await audit("reativar_engenharia_produto","engineering_products",id,
+      {codigo:p.code,descricao:p.description,tipo:p.product_type,
+       de:"Obsoleto",para:"Em desenvolvimento"});
+    await loadAll();
+    toast("Item reativado: "+p.code+" (Em desenvolvimento).");
+  }finally{hideSavingOverlay()}
 }
 function engOpenEstrutura(productId){
   engSection="estrutura";engBomProductId=productId;engBomVersionId="";engExplosion=null;render();
 }
 function engOpenRoteiro(productId){
   engSection="roteiro";engRoutingProductId=productId;engRoutingVersionId="";render();
+}
+function engUnitFieldHtml(label,name,value,placeholder){
+  // Unidade vem da lista cadastrável de Cadastros. Sem a tabela
+  // (SQL não rodado) ou sem unidade cadastrada, digita com
+  // sugestões — o cadastro do item não trava.
+  if(cadActiveUnits().length)
+    return `<div class="field"><label>${label}</label>
+      <select name="${name}">${cadUnitOptions(value,placeholder||"")}</select></div>`;
+  return `<div class="field"><label>${label}</label>
+    <input name="${name}" value="${esc(value||"")}" list="cadUnitSuggestions-${name}"
+      placeholder="${esc(placeholder||"Ex.: un, pc, mm, m, kg, barra")}">
+    <datalist id="cadUnitSuggestions-${name}">${CAD_COMMON_UNITS.map(([c,n])=>
+      `<option value="${esc(c)}">${esc(n)}</option>`).join("")}</datalist>
+    <span class="muted">Unidades cadastráveis moram em Cadastros &gt; Unidades de medida.</span></div>`;
+}
+function engProductTypeChanged(){
+  const form=$("engProductF");if(!form)return;
+  const type=form.querySelector('[name="product_type"]').value;
+  const box=$("engServiceLinkFields");
+  if(box)box.style.display=engIsServiceType(type)?"block":"none";
+}
+async function engSuggestCodeIntoForm(){
+  const form=$("engProductF");if(!form)return;
+  const type=form.querySelector('[name="product_type"]').value;
+  const codeEl=form.querySelector('[name="code"]');
+  const suggested=engSuggestMasterCode(type,engProducts());
+  if(codeEl.value.trim()&&engNormCode(codeEl.value)!==engNormCode(suggested)
+      &&!await appConfirm("Trocar o código "+codeEl.value.trim()
+        +" pelo sugerido "+suggested+" ("+type+")? Código de desenho já usado em LF/estrutura não deve ser trocado sem conferir."))
+    return;
+  codeEl.value=suggested;codeEl.focus();
+  toast("Código sugerido para "+type+": "+suggested
+    +". Confira antes de salvar — código de desenho continua valendo.");
 }
 function engProductForm(id){
   if(!canWriteEng()){toast(engSchemaMissing?"Rode o engenharia-schema.sql primeiro.":readOnlyMsg());return}
@@ -8444,28 +9322,68 @@ function engProductForm(id){
     revision:prefill.revision||"",material_spec:prefill.material_spec||"",
     unit:prefill.unit||"un",weight_kg:prefill.weight_kg??null,
     packaging:prefill.packaging||"",acquisition_default:prefill.acquisition_default||"",
-    notes:prefill.notes||"",material_id:null}:null);
+    notes:prefill.notes||"",material_id:null,
+    warehouse:prefill.warehouse||"",
+    secondary_unit:prefill.secondary_unit||"",
+    unit_conversion:prefill.unit_conversion??null,
+    service_process_id:prefill.service_process_id||null,
+    service_partner_id:prefill.service_partner_id||null}:null);
   if(id&&!p)return;
   const linkedElsewhere=new Set(engProducts()
     .filter(x=>x.material_id&&(!p||x.id!==p.id)).map(x=>x.material_id));
   const materials=(D.materials||[]).filter(m=>!linkedElsewhere.has(m.id))
     .slice().sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),"pt-BR",{numeric:true}));
   const linkValue=p&&p.material_id?p.material_id:"";
-  openModal(`<h2>${id?"Editar":"Novo"} produto de engenharia</h2>
+  const processes=(D.engineering_processes||[])
+    .filter(pr=>pr.active!==false||(p&&pr.id===p.service_process_id))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const servicePartners=(D.outsourcing_partners||[])
+    .filter(x=>x.active!==false||(p&&x.id===p.service_partner_id))
+    .filter(x=>cadPartnerRoles(x).includes("terceirizado")
+      ||(p&&x.id===p.service_partner_id))
+    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  openModal(`<h2>${id?"Editar":"Novo"} item da lista mestra</h2>
   ${prefill&&prefill.fromLF&&prefill.noDrawing?`<div class="alert"><b>Sem desenho no documento:</b> a LF não traz número de desenho para este item, por isso o código veio vazio. Informe o código (número do desenho) abaixo — ele é <b>obrigatório</b> para salvar e é o que liga as próximas LFs a este produto.${prefill.revision?` A revisão <b>${esc(prefill.revision)}</b> foi trazida do ${esc(prefill.lfRevisionSource||"cabeçalho da LF")}.`:""}</div>`
     :prefill&&prefill.fromLF?`<div class="alert">Desenho <b>${esc(prefill.code)}</b>${prefill.revision?` e revisão <b>${esc(prefill.revision)}</b> trazidos do ${esc(prefill.lfRevisionSource||"cabeçalho da LF")}`:""} já preenchidos a partir do item da LF. Confira e salve.</div>`:""}
   <form id="engProductF" data-no-drawing="${prefill&&prefill.fromLF&&prefill.noDrawing?"1":""}"><div class="grid2">
-  ${field("Código (número do desenho)","code","text",p?p.code:"",'required placeholder="Ex.: 112.123.000"')}
+  <div class="field"><label>Código (número do desenho ou WGX)</label>
+    <input name="code" value="${esc(p?p.code:"")}" required placeholder="Ex.: 112.123.000 ou WGX-MP-0001">
+    <button type="button" class="btn sec small" onclick="engSuggestCodeIntoForm()">Sugerir código WGX pelo tipo</button></div>
   ${field("Descrição","description","text",p?p.description:"","required")}
-  ${field("Tipo","product_type","select",options(ENG_PRODUCT_TYPES,p?p.product_type:"Componente"))}
+  <div class="field"><label>Tipo</label>
+    <select name="product_type" onchange="engProductTypeChanged()">${options(ENG_PRODUCT_TYPES,p?p.product_type:"Componente")}</select></div>
   ${field("Status","status","select",options(ENG_PRODUCT_STATUS,p?p.status:"Em desenvolvimento"))}
+  ${field("Almoxarifado","warehouse","select",
+    options(ENG_WAREHOUSES,p?p.warehouse||"":"","— selecionar (fábrica ou Service) —"))}
   ${field("Revisão *","revision","text",p?p.revision||"":"",'required placeholder="Ex.: R00"')}
-  ${field("Material / especificação","material_spec","text",p?p.material_spec||"":"")}
-  ${field("Unidade de medida","unit","text",p?p.unit||"un":"un","required")}
+  <div class="field"><label>Especificação técnica</label>
+    <input name="material_spec" value="${esc(p?p.material_spec||"":"")}" placeholder="Ex.: SAE 1045 · tratamento · norma do desenho">
+    <span class="muted">Só norma, tratamento e informação de desenho. O material de fabricação mora na Estrutura, puxado da lista mestra.</span></div>
+  ${engUnitFieldHtml("Unidade primária","unit",p?p.unit||"un":"un")}
+  ${engUnitFieldHtml("Unidade secundária (opcional)","secondary_unit",p?p.secondary_unit||"":"","— sem unidade secundária —")}
+  <div class="field"><label>Conversão: 1 unidade primária = quantas secundárias?</label>
+    <input name="unit_conversion" inputmode="decimal" placeholder="Ex.: 1 barra = 6 m → informe 6"
+      value="${p&&p.unit_conversion!=null?esc(String(p.unit_conversion).replace(".",",")):""}"></div>
   ${field("Peso unitário (kg)","weight_kg","text",p&&p.weight_kg!=null?String(p.weight_kg).replace(".",","):"",'inputmode="decimal"')}
   ${field("Embalagem padrão","packaging","text",p?p.packaging||"":"",'placeholder="Ex.: CX/AB"')}
   ${field("Aquisição padrão na LF","acquisition_default","select",
     options([["","— definir na LF —"],["F","F — Fabricação"],["C","C — Compra"],["I","I — Importação"],["E","E — Estoque"]],p?p.acquisition_default||"":""))}
+  </div>
+  <div id="engServiceLinkFields" style="display:${p&&engIsServiceType(p.product_type)?"block":"none"}">
+    <div class="grid2">
+    <div class="field"><label>Processo deste serviço</label>
+      <select name="service_process_id">
+        <option value="">— sem processo ligado —</option>
+        ${processes.map(pr=>`<option value="${pr.id}" ${p&&p.service_process_id===pr.id?"selected":""}>${esc(pr.name)}${pr.active===false?" (inativo)":""}</option>`).join("")}
+      </select>
+      <span class="muted">É o que filtra o serviço na operação: serviço sem processo ligado não aparece em operação nenhuma.</span></div>
+    <div class="field"><label>Parceiro deste serviço (se externo)</label>
+      <select name="service_partner_id">
+        <option value="">Interno / sem parceiro</option>
+        ${servicePartners.map(x=>`<option value="${x.id}" ${p&&p.service_partner_id===x.id?"selected":""}>${esc(partnerDisplayName(x))}</option>`).join("")}
+      </select>
+      <span class="muted">Serviço de parceiro só aparece na operação externa daquele parceiro. Parceiro se cadastra em Cadastros.</span></div>
+    </div>
   </div>
   <div class="field"><label>Ligação com o estoque (saldo no Almoxarifado)</label>
     <select name="material_link">
@@ -8473,7 +9391,7 @@ function engProductForm(id){
       <option value="__create__">Criar item em Partes e peças (código = desenho, rua Contêiner)</option>
       ${materials.map(m=>`<option value="${m.id}" ${m.id===linkValue?"selected":""}>${esc(m.code||"-")} — ${esc(m.description)} · saldo ${engQty(m.quantity)} ${esc(m.unit||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</option>`).join("")}
     </select>
-    <p class="muted">Serviço não tem saldo. Se já existir item de estoque com o mesmo desenho, ele é ligado em vez de duplicado.</p>
+    <p class="muted">Serviço/terceirização não tem saldo. Se já existir item de estoque com o mesmo desenho, ele é ligado em vez de duplicado.</p>
   </div>
   ${canSeePrices()?`<div class="field"><label>Valor do serviço (R$) — só serviço, só Administrador/autorizado</label>
     <input name="service_unit_value" inputmode="decimal" placeholder="Sem valor = deixar em branco"
@@ -8481,7 +9399,7 @@ function engProductForm(id){
     <p class="muted">Opcional e sem inventar valor: em branco continua sem valor. Usado ao gerar os serviços do roteiro liberado.</p></div>`:""}
   ${field("Observações","notes","textarea",p?p.notes||"":"")}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn">Salvar produto</button>
+    <button class="btn">Salvar item</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
   $("engProductF").onsubmit=e=>{e.preventDefault();engProductSave(id,e.target)};
@@ -8498,11 +9416,37 @@ async function engProductSave(id,form){
   if(!revision){toast("Informe a revisão do produto (ex.: R00). O campo Revisão é obrigatório para salvar.");
     const rf=form.querySelector('[name="revision"]');if(rf)rf.focus();return}
   const dup=engProducts().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
-  if(dup){toast("Já existe produto com o desenho "+dup.code+": "+dup.description+".");return}
+  if(dup){toast("Já existe item com o código "+dup.code+": "+dup.description+".");return}
   const weight=o.weight_kg===""?null:parseBRNumber(o.weight_kg);
   if(o.weight_kg!==""&&(weight==null||weight<0)){toast("Peso inválido.");return}
-  if(o.product_type==="Serviço"&&o.material_link){
-    toast("Serviço não tem saldo nem ligação com estoque.");return;
+  const service=engIsServiceType(o.product_type);
+  if(service&&o.material_link){
+    toast("Serviço/terceirização não tem saldo nem ligação com estoque.");return;
+  }
+  if(!service&&o.product_type!=="Processo"&&!o.warehouse){
+    toast("Informe o almoxarifado do item: fábrica ou Service.");return;
+  }
+  const unit=String(o.unit||"un").trim()||"un";
+  const secondaryUnit=String(o.secondary_unit||"").trim();
+  const conversion=o.unit_conversion===""||o.unit_conversion==null
+    ?null:parseBRNumber(o.unit_conversion);
+  if(secondaryUnit&&engNormCode(secondaryUnit)===engNormCode(unit)){
+    toast("Unidade secundária igual à primária: escolha outra ou deixe em branco.");return;
+  }
+  if(secondaryUnit&&!(conversion>0)){
+    toast("Informe a conversão: 1 "+unit+" = quantas "+secondaryUnit+"?");return;
+  }
+  if(!secondaryUnit&&conversion!=null){
+    toast("Conversão informada sem unidade secundária: escolha a secundária ou apague a conversão.");return;
+  }
+  const before=id?engProductById(id):null;
+  if(before&&before.status!=="Obsoleto"&&o.status==="Obsoleto"){
+    // Obsoletar pela edição também mostra onde o item é usado.
+    const rows=engWhereUsedRows(id);
+    if(rows.length&&!await appConfirm("Obsoletar "+code+"?\n\nEle é usado em "+rows.length+" estrutura(s):\n"
+        +rows.map(r=>"- "+r.parent_code+" — "+r.parent_description+" (rev. "+r.revision+", "+r.status+")").join("\n")
+        +"\n\nAs estruturas existentes não são apagadas; o item só deixa de entrar em uso novo. Dá para reativar depois."))
+      return;
   }
   showSavingOverlay("Salvando, aguarde...");
   try{
@@ -8515,7 +9459,7 @@ async function engProductSave(id,form){
         materialId=existing.id;
       }else{
         const {data,error}=await sb.from("materials").insert({
-          code,description,category:PART_CATEGORY,unit:o.unit||"un",
+          code,description,category:PART_CATEGORY,unit,
           quantity:0,min_stock:0,location:"Contêiner",
           notes:"Produto de Engenharia "+code+(o.material_spec?" · "+o.material_spec:"")
         }).select().single();
@@ -8529,42 +9473,53 @@ async function engProductSave(id,form){
       if(mat){
         const warns=[];
         if(!isPartMaterial(mat))warns.push("categoria do item é "+(mat.category||"sem categoria")+" (não é Partes e peças)");
-        if(engNormCode(mat.unit||"un")!==engNormCode(o.unit||"un"))
-          warns.push("unidade do estoque é "+(mat.unit||"un")+" e a do produto é "+(o.unit||"un"));
+        if(engNormCode(mat.unit||"un")!==engNormCode(unit))
+          warns.push("unidade do estoque é "+(mat.unit||"un")+" e a primária do item é "+unit);
         if(warns.length&&!await appConfirm("Confira a ligação com o estoque:\n\n- "
           +warns.join("\n- ")+"\n\nLigar mesmo assim?"))return;
       }
       materialId=o.material_link;
     }
     const obj={code,description,product_type:o.product_type,revision,
-      material_spec:o.material_spec||null,unit:o.unit||"un",weight_kg:weight,
+      material_spec:o.material_spec||null,unit,weight_kg:weight,
       packaging:o.packaging||null,status:o.status,
       acquisition_default:o.acquisition_default||null,material_id:materialId,
-      notes:o.notes||null};
-    let res;
-    if(id)res=await sb.from("engineering_products").update(obj).eq("id",id).select().single();
-    else res=await sb.from("engineering_products")
-      .insert({...obj,created_by:currentUser.id}).select().single();
+      notes:o.notes||null,
+      warehouse:o.warehouse||null,
+      secondary_unit:secondaryUnit||null,
+      unit_conversion:secondaryUnit?conversion:null,
+      service_process_id:service?(o.service_process_id||null):null,
+      service_partner_id:service?(o.service_partner_id||null):null};
+    const {res,stripped}=await cadSaveWithStrip("engineering_products",
+      id?obj:{...obj,created_by:currentUser.id},id,
+      ["warehouse","secondary_unit","unit_conversion",
+       "service_process_id","service_partner_id"]);
     if(res.error)throw new Error(res.error.message);
-    await audit(id?"editar_engenharia_produto":"criar_engenharia_produto",
+    const reactivated=before&&before.status==="Obsoleto"&&o.status!=="Obsoleto";
+    await audit(reactivated?"reativar_engenharia_produto"
+        :id?"editar_engenharia_produto":"criar_engenharia_produto",
       "engineering_products",res.data.id,
       {codigo:code,descricao:description,tipo:o.product_type,status:o.status,
+       almoxarifado:o.warehouse||null,unidade:unit,
+       unidade_secundaria:secondaryUnit||null,conversao:conversion,
        item_estoque:materialId?"ligado":"sem ligação"});
     if(canSeePrices()){
       const raw=o.service_unit_value;
-      const value=o.product_type==="Serviço"
+      const value=service
         ?(raw===""||raw==null?null:parseBRNumber(raw)):null;
-      if(o.product_type==="Serviço"&&raw!==""&&raw!=null&&(value==null||value<0)){
-        toast("Produto salvo, mas o valor do serviço é inválido e não foi gravado.");
+      if(service&&raw!==""&&raw!=null&&(value==null||value<0)){
+        toast("Item salvo, mas o valor do serviço é inválido e não foi gravado.");
       }else await engSaveServicePrice(res.data.id,value);
     }
     const back=engReturnRoutingOp;engReturnRoutingOp=null;
     closeModal();await loadAll();
-    toast("Produto salvo: "+code+" — "+description+" ("+o.product_type+", "+o.status+"). A lista já está atualizada.");
-    if(back&&o.product_type==="Serviço")
+    toast("Item salvo: "+code+" — "+description+" ("+o.product_type+", "+o.status+"). A lista mestra já está atualizada."
+      +(stripped.length?" Atenção: "+stripped.join(", ")
+        +" ainda não grava — rode o cadastros-v198-schema.sql no Supabase e salve de novo.":""));
+    if(back&&service)
       engRoutingOpForm(back.versionId,back.opId,
         {...(back.draft?{draft:back.draft}:{}),service_product_id:res.data.id});
-  }catch(e){toast("Erro ao salvar produto: "+e.message)}
+  }catch(e){toast("Erro ao salvar item: "+e.message)}
   finally{hideSavingOverlay()}
 }
 function engProductUsage(id){
@@ -8593,15 +9548,10 @@ async function engProductDelete(id){
 }
 function engWhereUsedModal(productId){
   const p=engProductById(productId);if(!p)return;
-  const rows=engWhereUsed(productId,D.engineering_bom_versions,
-    D.engineering_bom_items,engProducts());
+  const rows=engWhereUsedRows(productId);
   openModal(`<h2>Onde é usado — ${esc(p.code)}</h2>
-  <p class="muted">${esc(p.description)}</p>
-  ${rows.length?`<table><thead><tr><th>Produto pai</th><th>Revisão</th><th>Status</th><th>Posição</th><th>Qtd por unidade</th><th>Perda</th></tr></thead>
-  <tbody>${rows.map(r=>`<tr><td><b>${esc(r.parent_code)}</b> — ${esc(r.parent_description)}</td>
-    <td>${esc(r.revision)}</td><td>${engStatusBadge(r.status)}</td><td>${esc(r.position)}</td>
-    <td>${engQty(r.quantity_per)} ${esc(r.unit)}</td><td>${engQty(r.loss_pct)}%</td></tr>`).join("")}</tbody></table>`
-  :'<p class="muted">Este produto ainda não entra em nenhuma estrutura.</p>'}
+  <p class="muted">${esc(p.description)} · ${esc(p.product_type)}${p.warehouse?" · almoxarifado "+esc(p.warehouse):""}</p>
+  ${engWhereUsedTableHtml(rows)}
   <div class="modal-actions"><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
 
@@ -8610,6 +9560,7 @@ function engVersionTableHtml(kind,productId,selectedId){
   const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
   if(!versions.length)return '<p class="muted">Nenhuma revisão ainda. Crie a primeira revisão em rascunho.</p>';
   const pick=kind==="bom"?"engBomVersionId":"engRoutingVersionId";
+  const allVersions=kind==="bom"?D.engineering_bom_versions:D.engineering_routing_versions;
   return `<table><thead><tr><th>Revisão</th><th>Status</th><th>Vigência</th><th>Liberada em</th><th>Ações</th></tr></thead>
   <tbody>${versions.map(v=>`<tr>
     <td><b>${esc(v.revision)}</b>${v.id===selectedId?' <span class="badge ok">aberta</span>':""}</td>
@@ -8617,12 +9568,16 @@ function engVersionTableHtml(kind,productId,selectedId){
     <td>${fmtD(v.valid_from)} → ${v.valid_to?fmtD(v.valid_to):"sem fim"}</td>
     <td>${v.released_at?fmtDT(v.released_at):"-"}</td>
     <td style="white-space:nowrap">
-      <button class="btn sec small" onclick="${pick}='${v.id}';render()">Abrir</button>
+      ${v.id===selectedId?"":`<button class="btn sec small" onclick="${pick}='${v.id}';render()">Abrir</button>`}
       ${canWriteEng()&&v.status==="Rascunho"?`<button class="btn sec small" onclick="engVersionForm('${kind}','${productId}','${v.id}')">Editar revisão</button>
       <button class="btn small" onclick="engVersionRelease('${kind}','${v.id}')">Liberar</button>`:""}
-      ${canWriteEng()&&v.status!=="Obsoleta"?`<button class="btn sec small" onclick="engVersionObsolete('${kind}','${v.id}')">Obsoletar</button>`:""}
+      ${canWriteEng()&&engVersionCanObsolete(v,allVersions)
+        ?`<button class="btn sec small" onclick="engVersionObsolete('${kind}','${v.id}')">Obsoletar</button>`:""}
+      ${canWriteEng()&&v.status==="Obsoleta"
+        ?`<button class="btn sec small" onclick="engVersionReactivate('${kind}','${v.id}')">Reativar</button>`:""}
       ${isAdmin()&&!engSchemaMissing&&v.status==="Rascunho"?`<button class="btn danger small" onclick="engVersionDelete('${kind}','${v.id}')">Excluir rascunho</button>`:""}
-    </td></tr>`).join("")}</tbody></table>`;
+    </td></tr>`).join("")}</tbody></table>
+  <p class="muted">A revisão liberada vigente é a ativa/em uso: ela não tem botão Obsoletar. Ao liberar uma revisão nova, a antiga é obsoletada automaticamente na troca. Revisão obsoleta pode ser reativada, com registro.</p>`;
 }
 function engNextRevision(versions){
   let max=-1;
@@ -8635,10 +9590,13 @@ function engNextRevision(versions){
 function engVersionForm(kind,productId,versionId){
   if(!canWriteEng()){toast(readOnlyMsg());return}
   const product=engProductById(productId);if(!product)return;
-  if(!versionId&&(product.product_type==="Serviço"||product.status==="Obsoleto")){
-    toast(product.product_type==="Serviço"
-      ?"Serviço não tem Estrutura/Roteiro próprio: ele entra como serviço consumido na operação do roteiro."
-      :"Produto obsoleto não cria revisão nova de Estrutura/Roteiro.");
+  if(!versionId&&(engIsServiceType(product.product_type)
+      ||product.product_type==="Processo"||product.status==="Obsoleto")){
+    toast(engIsServiceType(product.product_type)
+      ?"Serviço/terceirização não tem Estrutura/Roteiro próprio: ele entra como serviço consumido na operação do roteiro."
+      :product.product_type==="Processo"
+        ?"Processo não tem Estrutura/Roteiro próprio: ele é usado na operação do roteiro."
+        :"Item obsoleto não cria revisão nova de Estrutura/Roteiro. Reative o item na lista mestra antes.");
     return;
   }
   const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
@@ -8669,8 +9627,9 @@ function engVersionForm(kind,productId,versionId){
 async function engVersionSave(kind,productId,versionId,form){
   if(!canWriteEng()){toast(readOnlyMsg());return}
   const _prod=engProductById(productId);
-  if(!versionId&&_prod&&(_prod.product_type==="Serviço"||_prod.status==="Obsoleto")){
-    toast("Serviço/Obsoleto não cria Estrutura/Roteiro.");return;
+  if(!versionId&&_prod&&(engIsServiceType(_prod.product_type)
+      ||_prod.product_type==="Processo"||_prod.status==="Obsoleto")){
+    toast("Serviço/Processo/Obsoleto não cria Estrutura/Roteiro.");return;
   }
   const o=formData(form);
   const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
@@ -8766,11 +9725,23 @@ async function engVersionRelease(kind,versionId){
         if(!partner||partner.active===false){
           toast("Operação "+op.sequence+" com parceiro inativo/inexistente.");return;
         }
+        if(op.process_id&&!cadPartnerProcessIds(partner,D.engineering_processes)
+            .includes(op.process_id)){
+          toast("Operação "+op.sequence+": o parceiro "+partnerDisplayName(partner)
+            +" não executa o processo "+((engProcessById(op.process_id)||{}).name||"")
+            +". Ligue o processo a ele em Cadastros antes de liberar.");return;
+        }
       }
       if(op.service_product_id){
         const svc=engProductById(op.service_product_id);
-        if(!svc||svc.product_type!=="Serviço"||svc.status!=="Liberado"){
+        if(!svc||!engIsServiceType(svc.product_type)||svc.status!=="Liberado"){
           toast("Operação "+op.sequence+" consome serviço não liberado.");return;
+        }
+        if(!cadServicesForOperation([svc],op.process_id||null,
+            op.partner_id||null,!!op.partner_id,null).length){
+          toast("Operação "+op.sequence+": o serviço "+svc.code
+            +" não está ligado ao processo"+(op.partner_id?" e ao parceiro":"")
+            +" da operação. Ligue no cadastro do serviço (lista mestra) antes de liberar.");return;
         }
       }
     }
@@ -8782,7 +9753,7 @@ async function engVersionRelease(kind,versionId){
         &&engDateKey(v.valid_from)&&engDateKey(other.valid_from)
         &&engDateKey(v.valid_from)<engDateKey(other.valid_from)){
       toast("Vigência anterior à revisão liberada "+other.revision
-        +". Ajuste a vigência ou obsoletar a revisão atual antes.");
+        +". Ajuste a vigência da nova revisão para depois da atual.");
       return;
     }
   }
@@ -8815,10 +9786,16 @@ async function engVersionRelease(kind,versionId){
       }
     }
     if(pend.length)toast("Revisão liberada, mas ficou pendência: "+pend.join("; ")+". Obsolete manualmente.");
+    const obsoletedNow=future?[]:others
+      .filter(other=>engValidityOverlaps(v,other)).map(o=>o.revision);
     await audit("liberar_engenharia_revisao",table,versionId,
       {produto:product?product.code:"",tipo:kind==="bom"?"estrutura":"roteiro",
-       revisao:v.revision});
-    await loadAll();toast("Revisão "+v.revision+" liberada.");
+       revisao:v.revision,
+       obsoletadas_automaticamente:obsoletedNow});
+    await loadAll();
+    toast("Revisão "+v.revision+" liberada."
+      +(obsoletedNow.length?" A anterior ("+obsoletedNow.join(", ")
+        +") foi obsoletada automaticamente na troca.":""));
   }catch(e){toast("Erro ao liberar: "+e.message)}
 }
 async function engVersionObsolete(kind,versionId){
@@ -8827,7 +9804,11 @@ async function engVersionObsolete(kind,versionId){
   const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
   const v=versions.find(x=>x.id===versionId);
   if(!v||v.status==="Obsoleta")return;
-  if(!await appConfirm("Obsoletar a revisão "+v.revision+"? Ela deixa de valer para explosão, LF nova e geração de etapas."))return;
+  if(!engVersionCanObsolete(v,versions)){
+    toast("A revisão "+v.revision+" é a ativa/em uso e não pode ser obsoletada: o produto ficaria sem revisão válida. Crie e libere uma revisão nova — ao liberar, esta é obsoletada automaticamente na troca.");
+    return;
+  }
+  if(!await appConfirm("Obsoletar a revisão "+v.revision+"? Ela deixa de valer para explosão, LF nova e geração de etapas. Dá para reativar depois, com registro."))return;
   const patch={status:"Obsoleta"};
   if(v.status==="Liberada"&&!v.valid_to)patch.valid_to=today();
   const {error}=await sb.from(table).update(patch).eq("id",versionId);
@@ -8835,7 +9816,49 @@ async function engVersionObsolete(kind,versionId){
   await audit("obsoletar_engenharia_revisao",table,versionId,
     {produto:(engProductById(v.product_id)||{}).code||"",
      tipo:kind==="bom"?"estrutura":"roteiro",revisao:v.revision});
-  await loadAll();toast("Revisão obsoletada.");
+  await loadAll();toast("Revisão obsoletada. Para voltar a usar, botão Reativar.");
+}
+async function engVersionReactivate(kind,versionId){
+  // Obsoleto não é para sempre: reativar com registro/auditoria.
+  // Sem revisão vigente volta Liberada; com vigente volta como
+  // Rascunho (liberar faz a troca automática).
+  if(!canWriteEng()){toast(readOnlyMsg());return}
+  const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
+  const versions=kind==="bom"?(D.engineering_bom_versions||[]):(D.engineering_routing_versions||[]);
+  const v=versions.find(x=>x.id===versionId);
+  if(!v||v.status!=="Obsoleta")return;
+  const product=engProductById(v.product_id);
+  if(product&&product.status==="Obsoleto"){
+    toast("O item "+product.code+" está Obsoleto: reative o item na lista mestra antes de reativar a revisão.");
+    return;
+  }
+  const target=engVersionReactivateStatus(v,versions);
+  const label=kind==="bom"?"estrutura":"roteiro";
+  if(!await appConfirm("Reativar a revisão "+v.revision+" de "+label
+      +" do produto "+(product?product.code:"")+"?\n\n"
+      +(target==="Liberada"
+        ?"Não há revisão vigente, então ela volta como Liberada e passa a valer de novo."
+        :"Já existe revisão vigente, então ela volta como Rascunho: revise e libere quando quiser — ao liberar, a atual é obsoletada automaticamente.")
+      +"\n\nA reativação fica registrada na auditoria."))return;
+  const patch={status:target,valid_to:null};
+  if(target==="Liberada"){
+    patch.released_by=currentUser.id;
+    patch.released_at=new Date().toISOString();
+    if(!v.valid_from||engDateKey(v.valid_from)>today())
+      patch.valid_from=today();
+  }
+  showSavingOverlay("Salvando, aguarde...");
+  try{
+    const {error}=await sb.from(table).update(patch).eq("id",versionId);
+    if(error){toast("Erro: "+error.message);return}
+    await audit("reativar_engenharia_revisao",table,versionId,
+      {produto:product?product.code:"",tipo:label,revisao:v.revision,
+       de:"Obsoleta",para:target});
+    if(kind==="bom")engBomVersionId=versionId;
+    else engRoutingVersionId=versionId;
+    await loadAll();
+    toast("Revisão "+v.revision+" reativada como "+target+".");
+  }finally{hideSavingOverlay()}
 }
 async function engVersionDelete(kind,versionId){
   if(!isAdmin()||engSchemaMissing){toast("Somente o Administrador exclui rascunho.");return}
@@ -8863,19 +9886,19 @@ function engSelectedBomVersion(productId){
     ||versions[0]||null;
 }
 function engEstruturaHtml(){
-  const parents=engProducts().filter(p=>p.product_type!=="Serviço");
+  const parents=engProducts().filter(p=>!engIsServiceType(p.product_type)&&p.product_type!=="Processo");
   if(!engBomProductId||!parents.some(p=>p.id===engBomProductId))
     engBomProductId=engDefaultProductId(engRoutingProductId,parents);
   const product=engProductById(engBomProductId);
   const version=product?engSelectedBomVersion(product.id):null;
   if(version)engBomVersionId=version.id;
   let h=`<div class="panel"><h2>Estrutura — do que o produto é feito</h2>
-  <p class="muted">Itens somente do cadastro de Produtos, com revisão e vigência. Item fabricado dentro da estrutura pode ter a própria estrutura (multinível).</p>
+  <p class="muted">Itens somente da lista mestra (Produtos), buscados pelo código/descrição e ligados a almoxarifado/estoque, com revisão e vigência. Item fabricado dentro da estrutura pode ter a própria estrutura (multinível).</p>
   <div class="toolbar">
     <select onchange="engBomProductId=this.value;engRoutingProductId=this.value;engBomVersionId='';engRoutingVersionId='';engExplosion=null;render()">
-      ${engProductOptions(engBomProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
+      ${engProductOptions(engBomProductId,p=>!engIsServiceType(p.product_type)&&p.product_type!=="Processo","Selecione o produto...")}
     </select>
-    ${product&&canWriteEng()&&product.product_type!=="Serviço"&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('bom','${product.id}',null)">+ Nova revisão</button>`:""}
+    ${product&&canWriteEng()&&!engIsServiceType(product.product_type)&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('bom','${product.id}',null)">+ Nova revisão</button>`:""}
     ${product?`<button class="btn sec" onclick="engWhereUsedModal('${product.id}')">Onde é usado</button>`:""}
   </div>`;
   if(!product){
@@ -8935,6 +9958,53 @@ function engBomTreeHtml(productId,versionId){
   const tree=renderLevel(productId,versionId,0,[productId]);
   return tree||'<p class="muted">Sem itens para mostrar na árvore.</p>';
 }
+function engBomCandidates(version){
+  // Só item existente da lista mestra entra na Estrutura.
+  const ancestors=engAncestorIds(version.product_id,
+    D.engineering_bom_versions,D.engineering_bom_items);
+  return engProducts()
+    .filter(p=>!engBomComponentBlock(p,version.product_id,ancestors))
+    .slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),"pt-BR",{numeric:true}));
+}
+function engBomResolveComponent(text){
+  // Resolve o texto digitado para um item da lista mestra pelo
+  // código exato (a busca sugere "CÓDIGO — descrição"). Texto que
+  // não é código de item existente não resolve: é recusado.
+  const raw=String(text||"").trim();
+  if(!raw)return null;
+  const codePart=raw.split("—")[0].trim();
+  return engProductByCode(codePart)||engProductByCode(raw);
+}
+function engBomComponentChanged(){
+  const form=$("engBomItemF");if(!form)return;
+  const input=form.querySelector('[name="component_search"]');
+  const info=$("engBomComponentInfo");
+  const component=engBomResolveComponent(input?input.value:"");
+  if(info){
+    if(component){
+      const m=component.material_id?matById(component.material_id):null;
+      info.innerHTML="<b>"+esc(component.code)+"</b> — "+esc(component.description)
+        +" · "+esc(component.product_type)
+        +" · almoxarifado: "+esc(component.warehouse||"sem almoxarifado cadastrado")
+        +" · estoque: "+(m?engQty(m.quantity)+" "+esc(m.unit||"")
+          +" (rua "+esc(ruaOf(m)||"Sem rua")+")":"sem ligação de saldo")
+        +" · unidade primária: "+esc(component.unit||"un")
+        +(component.secondary_unit
+          ?" · secundária: "+esc(component.secondary_unit)
+            +" (1 "+esc(component.unit||"un")+" = "
+            +engQty(component.unit_conversion)+" "+esc(component.secondary_unit)+")"
+          :"");
+    }else{
+      info.textContent=input&&input.value.trim()
+        ?"Item não encontrado na lista mestra: escolha uma sugestão da busca. Material digitado livre não é aceito."
+        :"Digite código ou descrição e escolha um item existente da lista mestra.";
+    }
+  }
+  if(component){
+    const unitEl=form.querySelector('[name="unit"]');
+    if(unitEl&&!unitEl.dataset.touched)unitEl.value=component.unit||"un";
+  }
+}
 function engBomItemForm(versionId,itemId){
   if(!canWriteEng()){toast(readOnlyMsg());return}
   const version=(D.engineering_bom_versions||[]).find(v=>v.id===versionId);
@@ -8944,28 +10014,35 @@ function engBomItemForm(versionId,itemId){
   const item=itemId?(D.engineering_bom_items||[]).find(i=>i.id===itemId):null;
   const items=engBomItemsOf(versionId);
   const nextPos=items.length?Math.max(...items.map(i=>num(i.position)||0))+1:1;
+  const current=item?engProductById(item.component_product_id):null;
+  const candidates=engBomCandidates(version);
   openModal(`<h2>${item?"Editar":"Adicionar"} item da estrutura</h2>
   <form id="engBomItemF"><div class="grid2">
-  <div class="field"><label>Produto componente</label>
-    <select name="component_product_id" required>
-      ${engProductOptions(item?item.component_product_id:"",
-        p=>p.id!==version.product_id&&p.product_type!=="Serviço"&&p.status!=="Obsoleto"
-          &&!engAncestorIds(version.product_id,D.engineering_bom_versions,D.engineering_bom_items).has(p.id),
-        "Selecione do cadastro de Produtos...")}
-    </select></div>
+  <div class="field"><label>Item da lista mestra (digite para buscar)</label>
+    <input name="component_search" list="engBomCandidates" autocomplete="off"
+      value="${current?esc(current.code+" — "+current.description):""}"
+      placeholder="Digite código ou descrição e escolha da lista..."
+      oninput="engBomComponentChanged()" required>
+    <datalist id="engBomCandidates">
+      ${candidates.map(p=>`<option value="${esc(p.code+" — "+p.description)}">${esc(p.product_type)}${p.warehouse?" · almoxarifado "+esc(p.warehouse):""}</option>`).join("")}
+    </datalist>
+    <span class="muted" id="engBomComponentInfo"></span></div>
   ${field("Posição","position","number",item?item.position:nextPos,'min="1" step="1" required')}
   ${field("Quantidade por unidade do pai","quantity_per","text",
     item?String(item.quantity_per).replace(".",","):"",'inputmode="decimal" required')}
-  ${field("Unidade","unit","text",item?item.unit||"un":"un","required")}
+  <div class="field"><label>Unidade (primária ou secundária do item)</label>
+    <input name="unit" value="${esc(item?item.unit||"un":"un")}" required
+      oninput="this.dataset.touched='1'"></div>
   ${field("Percentual de perda (%)","loss_pct","text",
     item?String(item.loss_pct??0).replace(".",","):"0",'inputmode="decimal"')}
   </div>
   ${field("Observações","notes","textarea",item?item.notes||"":"")}
-  <p class="muted">Produto pai/ancestral não aparece na lista: isso criaria ciclo na estrutura. Componente obsoleto não entra em estrutura nova. Unidade diferente da do produto gera aviso e o saldo não é abatido na explosão até a conversão de unidades.</p>
+  <p class="muted">Só entra item existente na lista mestra (Produtos), ligado a almoxarifado/estoque: material digitado livre é recusado. Produto pai/ancestral e item obsoleto não aparecem na busca. Quantidade na unidade secundária é convertida para a primária na explosão, pela conversão do cadastro do item.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar item</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
+  engBomComponentChanged();
   $("engBomItemF").onsubmit=e=>{
     e.preventDefault();engBomItemSave(versionId,itemId,e.target);
   };
@@ -8977,19 +10054,33 @@ async function engBomItemSave(versionId,itemId,form){
     toast("Revisão liberada/obsoleta não é editada.");return;
   }
   const o=formData(form);
-  const component=engProductById(o.component_product_id);
-  if(!component){toast("Selecione um produto do cadastro.");return}
-  if(component.status==="Obsoleto"){
-    toast("Produto obsoleto não entra em estrutura nova.");return;
-  }
-  if(component.product_type==="Serviço"){
-    toast("Serviço entra no Roteiro, não na Estrutura.");return;
-  }
+  const component=engBomResolveComponent(o.component_search);
+  const ancestors=engAncestorIds(version.product_id,
+    D.engineering_bom_versions,D.engineering_bom_items);
+  const block=engBomComponentBlock(component,version.product_id,ancestors);
+  if(block){toast(block);return}
   const position=Number(o.position),quantity=parseBRNumber(o.quantity_per),
     loss=o.loss_pct===""?0:parseBRNumber(o.loss_pct);
   if(!Number.isInteger(position)||position<=0){toast("Posição inválida.");return}
   if(quantity==null||quantity<=0){toast("Quantidade por unidade deve ser maior que zero.");return}
   if(loss==null||loss<0||loss>100){toast("Perda deve ficar entre 0% e 100%.");return}
+  const unit=String(o.unit||component.unit||"un").trim();
+  const unitOk=engNormCode(unit)===engNormCode(component.unit||"un")
+    ||(component.secondary_unit
+      &&engNormCode(unit)===engNormCode(component.secondary_unit)
+      &&Number(component.unit_conversion)>0);
+  const legacyItem=itemId?(D.engineering_bom_items||[])
+    .find(i=>i.id===itemId):null;
+  if(!unitOk&&!(legacyItem&&engNormCode(legacyItem.unit||"")===engNormCode(unit)
+      &&legacyItem.component_product_id===component.id)){
+    toast("Unidade "+unit+" não é a primária ("+(component.unit||"un")+")"
+      +(component.secondary_unit?" nem a secundária ("+component.secondary_unit+")":"")
+      +" do item "+component.code+". Use uma das duas, ou defina a secundária/conversão no cadastro do item.");
+    return;
+  }
+  if(!component.warehouse&&!component.material_id
+      &&!await appConfirm("O item "+component.code+" ainda não tem almoxarifado nem ligação de estoque no cadastro.\n\nEle entra na estrutura mesmo assim, mas complete o cadastro dele na lista mestra (almoxarifado fábrica ou Service) para o estoque funcionar. Continuar?"))
+    return;
   const items=engBomItemsOf(versionId);
   if(items.some(i=>i.id!==itemId&&num(i.position)===position)){
     toast("Posição "+position+" já usada nesta revisão.");return;
@@ -9000,19 +10091,22 @@ async function engBomItemSave(versionId,itemId,form){
       +" já usa, direta ou indiretamente, o produto pai.");return;
   }
   const obj={bom_version_id:versionId,component_product_id:component.id,
-    position,quantity_per:quantity,unit:o.unit||component.unit||"un",
+    position,quantity_per:quantity,unit,
     loss_pct:loss,notes:o.notes||null};
-  let res;
-  if(itemId)res=await sb.from("engineering_bom_items").update(obj)
-    .eq("id",itemId).select().single();
-  else res=await sb.from("engineering_bom_items").insert(obj).select().single();
-  if(res.error){toast("Erro: "+res.error.message);return}
-  await audit(itemId?"editar_engenharia_estrutura":"criar_engenharia_estrutura",
-    "engineering_bom_items",res.data.id,
-    {produto:(engProductById(version.product_id)||{}).code||"",
-     revisao:version.revision,componente:component.code,
-     quantidade_por_unidade:quantity,perda_pct:loss});
-  closeModal();await loadAll();toast("Item da estrutura salvo.");
+  showSavingOverlay("Salvando, aguarde...");
+  try{
+    let res;
+    if(itemId)res=await sb.from("engineering_bom_items").update(obj)
+      .eq("id",itemId).select().single();
+    else res=await sb.from("engineering_bom_items").insert(obj).select().single();
+    if(res.error){toast("Erro: "+res.error.message);return}
+    await audit(itemId?"editar_engenharia_estrutura":"criar_engenharia_estrutura",
+      "engineering_bom_items",res.data.id,
+      {produto:(engProductById(version.product_id)||{}).code||"",
+       revisao:version.revision,componente:component.code,
+       quantidade_por_unidade:quantity,unidade:unit,perda_pct:loss});
+    closeModal();await loadAll();toast("Item da estrutura salvo.");
+  }finally{hideSavingOverlay()}
 }
 async function engBomItemDelete(itemId){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -9043,9 +10137,11 @@ function engExplosionCollectGen(){
   const v=id=>{const el=$(id);return el?el.value.trim():null};
   const c=id=>{const el=$(id);return el?el.checked:null};
   const cc=v("engExpCostCenter"),cl=v("engExpClient"),
+    cp=v("engExpClientPartner"),
     sv=v("engExpService"),nd=v("engExpNeeded");
   if(cc!==null)engExplosionGen.cost_center=cc;
   if(cl!==null)engExplosionGen.client=cl;
+  if(cp!==null)engExplosionGen.client_partner_id=cp;
   if(sv!==null)engExplosionGen.service_name=sv;
   if(nd!==null)engExplosionGen.needed_date=nd;
   const sep=c("engExpSep"),buy=c("engExpBuy"),lf=c("engExpLF");
@@ -9053,6 +10149,14 @@ function engExplosionCollectGen(){
   if(buy!==null)engExplosionGen.purchase=buy;
   if(lf!==null)engExplosionGen.lf=lf;
   return {...engExplosionGen};
+}
+function engExpClientPartnerChanged(){
+  const sel=$("engExpClientPartner"),nameEl=$("engExpClient");
+  if(sel&&nameEl&&sel.value){
+    const client=partnerById(sel.value);
+    if(client)nameEl.value=partnerDisplayName(client);
+  }
+  engExplosionCollectGen();
 }
 function engExplosionQtyEdited(productId,versionId){
   // Recalcula sozinha: pequena espera ao digitar, imediato ao sair
@@ -9119,6 +10223,11 @@ function engExplosionHtml(product,version){
     h+=`<div class="grid3" style="margin-top:12px">
       <div class="field"><label>Centro de custo / obra</label><input id="engExpCostCenter" type="text" value="${esc(g.cost_center)}" oninput="engExplosionCollectGen()"></div>
       <div class="field"><label>Cliente</label><input id="engExpClient" type="text" value="${esc(g.client)}" oninput="engExplosionCollectGen()"></div>
+      <div class="field"><label>Cliente do Cadastros (papel cliente)</label>
+        <select id="engExpClientPartner" onchange="engExpClientPartnerChanged()">
+          <option value="">— sem ligação —</option>
+          ${cadClients().map(c=>`<option value="${c.id}" ${g.client_partner_id===c.id?"selected":""}>${esc(partnerDisplayName(c))}</option>`).join("")}
+        </select></div>
       <div class="field"><label>Local da obra / service</label><input id="engExpService" type="text" value="${esc(g.service_name)}" oninput="engExplosionCollectGen()"></div>
       <div class="field"><label>Data necessária</label><input id="engExpNeeded" type="date" lang="pt-BR" value="${esc(g.needed_date)}" oninput="engExplosionCollectGen()"></div>
     </div>
@@ -9392,7 +10501,9 @@ async function engExplosionGenerateConfirmInner(){
       if(!order){
         const payload={reference:meta.cost_center||null,
           cost_center:meta.cost_center||null,sub_number:null,
-          client:meta.client||null,equipment:product.description,
+          client:meta.client||null,
+          client_partner_id:meta.client_partner_id||null,
+          equipment:product.description,
           detail:"Engenharia · estrutura revisão "+version.revision,
           drawing_number:product.code,revision:product.revision||version.revision,
           order_date:today(),
@@ -9502,14 +10613,14 @@ function engSelectedRoutingVersion(productId){
     ||versions[0]||null;
 }
 function engDefaultProductId(preferredId,products){
-  const list=(products||[]).filter(p=>p.product_type!=="Serviço");
+  const list=(products||[]).filter(p=>!engIsServiceType(p.product_type)&&p.product_type!=="Processo");
   const preferred=list.find(p=>p.id===preferredId);
   if(preferred&&preferred.status!=="Obsoleto")return preferred.id;
   const first=list.find(p=>p.status!=="Obsoleto");
   return first?first.id:(preferred?preferred.id:(list[0]?list[0].id:""));
 }
 function engRoteiroHtml(){
-  const parents=engProducts().filter(p=>p.product_type!=="Serviço");
+  const parents=engProducts().filter(p=>!engIsServiceType(p.product_type)&&p.product_type!=="Processo");
   // Abre no produto selecionado na Estrutura; padrão nunca obsoleto.
   if(!engRoutingProductId||!parents.some(p=>p.id===engRoutingProductId)
       ||(engProductById(engRoutingProductId)||{}).status==="Obsoleto"
@@ -9522,9 +10633,9 @@ function engRoteiroHtml(){
   <p class="muted">Operações em sequência, com processo, centro de trabalho ou parceiro terceirizado, serviço cadastrado, tempos e instruções. O roteiro liberado gera as etapas do PCP do item de LF ligado ao produto.</p>
   <div class="toolbar">
     <select onchange="engRoutingProductId=this.value;engBomProductId=this.value;engRoutingVersionId='';engBomVersionId='';engExplosion=null;render()">
-      ${engProductOptions(engRoutingProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
+      ${engProductOptions(engRoutingProductId,p=>!engIsServiceType(p.product_type)&&p.product_type!=="Processo","Selecione o produto...")}
     </select>
-    ${product&&canWriteEng()&&product.product_type!=="Serviço"&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
+    ${product&&canWriteEng()&&!engIsServiceType(product.product_type)&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
   </div>`;
   if(!product){
     h+='<p class="muted">Cadastre um produto na área Produtos para montar o roteiro.</p></div>';
@@ -9573,12 +10684,21 @@ function engProcessesHtml(){
   return `<div class="panel"><h2>Processos</h2>
   <p class="muted">Catálogo usado no roteiro. Quem define os processos é quem cadastra: nenhum processo é padrão do sistema. Processo não usado pode ser excluído; em uso em roteiro, a exclusão trava avisando o motivo.</p>
   ${canWriteEng()?`<div class="toolbar"><button class="btn" onclick="engProcessForm(null)">+ Novo processo</button></div>`:""}
-  ${list.length?`<table><thead><tr><th>Processo</th><th>Situação</th><th>Ações</th></tr></thead>
-  <tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td>
+  ${list.length?`<table><thead><tr><th>Processo</th><th>Situação</th><th>Parceiros que executam</th><th>Serviços ligados</th><th>Ações</th></tr></thead>
+  <tbody>${list.map(p=>{
+    const partners=(D.outsourcing_partners||[]).filter(x=>x.active!==false
+      &&cadPartnerProcessIds(x,D.engineering_processes).includes(p.id));
+    const services=engProducts().filter(x=>engIsServiceType(x.product_type)
+      &&x.service_process_id===p.id&&x.status!=="Obsoleto");
+    return `<tr><td><b>${esc(p.name)}</b></td>
     <td>${p.active===false?'<span class="badge out">Inativo</span>':'<span class="badge ok">Ativo</span>'}</td>
+    <td>${partners.length?esc(partners.map(x=>partnerDisplayName(x)).join(", "))
+      :'<span class="muted">nenhum — operação externa deste processo mostra lista vazia</span>'}</td>
+    <td>${services.length?esc(services.map(x=>x.code).join(", "))
+      :'<span class="muted">nenhum serviço ligado</span>'}</td>
     <td style="white-space:nowrap">${canWriteEng()?`<button class="btn sec small" onclick="engProcessForm('${p.id}')">Editar</button>
       <button class="btn sec small" onclick="engProcessToggle('${p.id}')">${p.active===false?"Reativar":"Inativar"}</button>`:""}
-      ${canWriteEng()?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`).join("")}
+      ${canWriteEng()?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`}).join("")}
   </tbody></table>`:'<p class="muted">Nenhum processo cadastrado.</p>'}
   </div>`;
 }
@@ -9647,11 +10767,85 @@ async function engProcessDelete(id){
     {processo:p.name});
   await loadAll();toast("Processo excluído.");
 }
+function engOpDraft(form){
+  // Rascunho completo da operação, inclusive campo desabilitado
+  // (parceiro quando interno), para o cadastro rápido voltar
+  // exatamente como estava.
+  const draft={};
+  if(!form)return draft;
+  form.querySelectorAll("[name]").forEach(el=>{
+    draft[el.name]=el.type==="checkbox"?el.checked:el.value;
+  });
+  return draft;
+}
 function engQuickCreateFromOp(versionId,opId,kind){
   const form=$("engRoutingOpF");
-  const draft=form?formData(form):null;
+  const draft=form?engOpDraft(form):null;
   engReturnRoutingOp={versionId,opId,draft};
-  if(kind==="process")engProcessForm(null);else engServiceProductForm();
+  if(kind==="process")engProcessForm(null);
+  else if(kind==="partner")
+    partnerForm(null,{processId:draft&&draft.process_id?draft.process_id:null,
+      roles:["terceirizado"]});
+  else engServiceProductForm({
+    process_id:draft&&draft.process_id?draft.process_id:null,
+    partner_id:draft&&draft.execution_type==="Externo"&&draft.partner_id
+      ?draft.partner_id:null});
+}
+function engOpPartnerOptionsHtml(processId,partnerId,keepSelected){
+  const list=cadPartnersForProcess(D.outsourcing_partners,processId,
+    D.engineering_processes,keepSelected?partnerId:null);
+  return `<option value="">Interno / sem parceiro</option>`
+    +list.map(p=>{
+      const linked=processId&&cadPartnerProcessIds(p,D.engineering_processes)
+        .includes(processId);
+      return `<option value="${p.id}" ${p.id===partnerId?"selected":""}>${esc(partnerDisplayName(p))}${p.active===false?" (inativo)":""}${linked?"":" (fora do filtro — conferir o vínculo em Cadastros)"}</option>`;
+    }).join("");
+}
+function engOpServiceOptionsHtml(processId,partnerId,external,serviceId,keepSelected){
+  const list=cadServicesForOperation(engProducts(),processId,partnerId,
+    external,keepSelected?serviceId:null);
+  return `<option value="">Nenhum serviço</option>`
+    +list.map(p=>{
+      const ok=cadServicesForOperation([p],processId,partnerId,external,null)
+        .length>0;
+      return `<option value="${p.id}" ${p.id===serviceId?"selected":""}>${esc(p.code)} — ${esc(p.description)}${ok?"":" (fora do filtro — conferir processo/parceiro do serviço)"}</option>`;
+    }).join("");
+}
+function engOpHintsHtml(processId,partnerId,external){
+  const process=engProcessById(processId);
+  const partners=cadPartnersForProcess(D.outsourcing_partners,processId,
+    D.engineering_processes,null);
+  const services=cadServicesForOperation(engProducts(),processId,partnerId,
+    external,null);
+  const hints=[];
+  if(!processId)
+    hints.push("Escolha o processo para filtrar parceiros e serviços desta operação.");
+  else if(external&&!partners.length)
+    hints.push("Nenhum parceiro terceirizado executa "+process.name
+      +": a lista vem vazia, só interno/sem parceiro. Use + Novo parceiro aqui mesmo, já ligado a este processo, ou ligue um parceiro existente em Cadastros.");
+  if(processId&&!services.length)
+    hints.push("Nenhum serviço compatível com "+(process?process.name:"este processo")
+      +(external?" e o parceiro escolhido":" (interno)")
+      +": a lista vem vazia de propósito, nunca a lista inteira. Cadastre o serviço aqui (+ Cadastrar serviço, já ligado) ou ligue processo/parceiro num serviço existente da lista mestra.");
+  return hints.map(h=>`<span class="muted" style="display:block;margin-top:4px">${esc(h)}</span>`).join("");
+}
+function engOpFiltersChanged(){
+  const form=$("engRoutingOpF");if(!form)return;
+  const processId=form.querySelector('[name="process_id"]').value||null;
+  const external=form.querySelector('[name="execution_type"]').value==="Externo";
+  const partnerSel=form.querySelector('[name="partner_id"]');
+  const serviceSel=form.querySelector('[name="service_product_id"]');
+  const partnerId=partnerSel.value||null;
+  const serviceId=serviceSel.value||null;
+  partnerSel.innerHTML=engOpPartnerOptionsHtml(processId,partnerId,false);
+  if(partnerId&&partnerSel.value!==partnerId)partnerSel.value="";
+  const newPartnerId=partnerSel.value||null;
+  serviceSel.innerHTML=engOpServiceOptionsHtml(processId,newPartnerId,
+    external,serviceId,false);
+  if(serviceId&&serviceSel.value!==serviceId)serviceSel.value="";
+  const hints=$("engOpHints");
+  if(hints)hints.innerHTML=engOpHintsHtml(processId,newPartnerId,external);
+  engOpExecutionChanged();
 }
 function engRoutingOpForm(versionId,opId,preset){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -9660,64 +10854,62 @@ function engRoutingOpForm(versionId,opId,preset){
     toast("Revisão liberada/obsoleta não é editada. Crie uma nova revisão.");return;
   }
   const op=opId?(D.engineering_routing_operations||[]).find(o=>o.id===opId):null;
+  const draft=(preset&&preset.draft)||null;
   const ops=engRoutingOpsOf(versionId);
   const nextSeq=ops.length?Math.max(...ops.map(o=>num(o.sequence)||0))+1:1;
   const processes=(D.engineering_processes||[])
     .filter(p=>p.active!==false||(op&&p.id===op.process_id))
     .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
-  const partners=(D.outsourcing_partners||[])
-    .filter(p=>(p.active!==false||(op&&p.id===op.partner_id))
-      &&p.service_type!=="Embalagens")
-    .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
+  const val=(key,fallback)=>draft&&draft[key]!=null&&draft[key]!==""
+    ?draft[key]:fallback;
+  const processId=(preset&&preset.process_id)
+    ||val("process_id",op?op.process_id:"")||null;
+  const partnerId=(preset&&preset.partner_id)
+    ||val("partner_id",op?op.partner_id:"")||null;
+  const serviceId=(preset&&preset.service_product_id)
+    ||val("service_product_id",op?op.service_product_id:"")||null;
+  const execution=(preset&&preset.execution_type)
+    ||val("execution_type",partnerId?"Externo":"Interno");
+  const external=execution==="Externo";
   openModal(`<h2>${op?"Editar":"Adicionar"} operação do roteiro</h2>
   <form id="engRoutingOpF"><div class="grid2">
-  ${field("Ordem","sequence","number",op?op.sequence:nextSeq,'min="1" step="1" required')}
-  ${field("Descrição da operação","description","text",op?op.description:"","required")}
-  <div class="field"><label>Processo</label><select name="process_id">
+  ${field("Ordem","sequence","number",val("sequence",op?op.sequence:nextSeq),'min="1" step="1" required')}
+  ${field("Descrição da operação","description","text",val("description",op?op.description:""),"required")}
+  <div class="field"><label>Processo</label><select name="process_id" onchange="engOpFiltersChanged()">
     <option value="">— sem processo —</option>
-    ${processes.map(p=>`<option value="${p.id}" ${(preset&&preset.process_id===p.id)||(!preset&&op&&op.process_id===p.id)?"selected":""}>${esc(engProcessName(p.name))}${p.active===false?" (inativo)":""}</option>`).join("")}
+    ${processes.map(p=>`<option value="${p.id}" ${p.id===processId?"selected":""}>${esc(engProcessName(p.name))}${p.active===false?" (inativo)":""}</option>`).join("")}
   </select>
   <button type="button" class="btn sec small" onclick="engQuickCreateFromOp('${versionId}',${opId?`'${opId}'`:"null"},'process')">+ Novo processo</button></div>
-  <div class="field"><label>Execução</label><select name="execution_type" id="engOpExecution" onchange="engOpExecutionChanged()">
-    <option value="Interno" ${!(op&&op.partner_id)?"selected":""}>Interno</option>
-    <option value="Externo" ${op&&op.partner_id?"selected":""}>Externo (terceirizado)</option>
+  <div class="field"><label>Execução</label><select name="execution_type" id="engOpExecution" onchange="engOpFiltersChanged()">
+    <option value="Interno" ${!external?"selected":""}>Interno</option>
+    <option value="Externo" ${external?"selected":""}>Externo (terceirizado)</option>
   </select><span class="muted">Interno ou externo é da operação, não do cadastro do processo.</span></div>
-  ${field("Centro de trabalho (interno, opcional)","work_center","text",op?op.work_center||"":"",'placeholder="Ex.: Torno CNC 1"')}
-  <div class="field"><label>Parceiro terceirizado</label><select name="partner_id">
-    <option value="">Interno / sem parceiro</option>
-    ${partners.map(p=>`<option value="${p.id}" ${op&&op.partner_id===p.id?"selected":""}>${esc(partnerDisplayName(p))} · ${esc(p.service_type||"Outro")}${p.active===false?" (inativo)":""}</option>`).join("")}
-  </select></div>
-  <div class="field"><label>Serviço cadastrado consumido</label><select name="service_product_id">
-    ${engProductOptions(preset&&preset.service_product_id?preset.service_product_id:(op?op.service_product_id:""),
-      p=>p.product_type==="Serviço"&&p.status!=="Obsoleto","Nenhum serviço")}
+  ${field("Centro de trabalho (interno, opcional)","work_center","text",val("work_center",op?op.work_center||"":""),'placeholder="Ex.: Torno CNC 1"')}
+  <div class="field"><label>Parceiro terceirizado (só quem executa o processo)</label>
+    <select name="partner_id" onchange="engOpFiltersChanged()">
+    ${engOpPartnerOptionsHtml(processId,partnerId,true)}
+  </select>
+  <button type="button" class="btn sec small" onclick="engQuickCreateFromOp('${versionId}',${opId?`'${opId}'`:"null"},'partner')">+ Novo parceiro</button></div>
+  <div class="field"><label>Serviço cadastrado consumido (filtrado por processo${external?" e parceiro":""})</label>
+    <select name="service_product_id">
+    ${engOpServiceOptionsHtml(processId,partnerId,external,serviceId,true)}
   </select>
   <button type="button" class="btn sec small" onclick="engQuickCreateFromOp('${versionId}',${opId?`'${opId}'`:"null"},'service')">+ Cadastrar serviço</button>
-  ${engProducts().some(p=>p.product_type==="Serviço"&&p.status!=="Obsoleto")?""
-    :'<span class="muted">Nenhum serviço cadastrado ainda: use + Cadastrar serviço aqui ou Engenharia &gt; Produtos &gt; + Novo serviço; ele aparece neste seletor na hora.</span>'}
   </div>
   ${field("Tempo de preparação — setup (min)","setup_minutes","text",
-    op?String(op.setup_minutes??0).replace(".",","):"0",'inputmode="decimal"')}
+    val("setup_minutes",op?String(op.setup_minutes??0).replace(".",","):"0"),'inputmode="decimal"')}
   ${field("Tempo por peça (min)","minutes_per_unit","text",
-    op?String(op.minutes_per_unit??0).replace(".",","):"0",'inputmode="decimal"')}
+    val("minutes_per_unit",op?String(op.minutes_per_unit??0).replace(".",","):"0"),'inputmode="decimal"')}
   ${field("Lead time do terceirizado (dias)","lead_time_days","text",
-    op?String(op.lead_time_days??0).replace(".",","):"0",'inputmode="decimal"')}
+    val("lead_time_days",op?String(op.lead_time_days??0).replace(".",","):"0"),'inputmode="decimal"')}
   </div>
-  ${field("Instruções","instructions","textarea",op?op.instructions||"":"")}
-  <p class="muted" id="engOpExecutionHint">Operação externa exige parceiro terceirizado escolhido acima. Operação interna pode ter centro de trabalho, sem obrigar. A previsão de retorno da etapa do PCP nasce do lead time.</p>
+  <div id="engOpHints">${engOpHintsHtml(processId,partnerId,external)}</div>
+  ${field("Instruções","instructions","textarea",val("instructions",op?op.instructions||"":""))}
+  <p class="muted" id="engOpExecutionHint">Operação externa exige parceiro terceirizado que execute o processo. Operação interna pode ter centro de trabalho, sem obrigar. A previsão de retorno da etapa do PCP nasce do lead time.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar operação</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
-  if(preset&&preset.draft){
-    const f=$("engRoutingOpF");
-    Object.entries(preset.draft).forEach(([k,v])=>{
-      const el=f.querySelector('[name="'+k+'"]');
-      if(el&&v!=null)el.value=v;
-    });
-    if(preset.process_id)f.querySelector('[name="process_id"]').value=preset.process_id;
-    if(preset.service_product_id)
-      f.querySelector('[name="service_product_id"]').value=preset.service_product_id;
-  }
   engOpExecutionChanged();
   $("engRoutingOpF").onsubmit=e=>{
     e.preventDefault();engRoutingOpSave(versionId,opId,e.target);
@@ -9752,12 +10944,31 @@ async function engRoutingOpSave(versionId,opId,form){
   }
   const external=o.execution_type==="Externo";
   if(external&&!o.partner_id){
-    toast("Operação externa exige parceiro terceirizado escolhido.");return;
+    toast("Operação externa exige parceiro terceirizado escolhido. Se a lista veio vazia, nenhum parceiro executa este processo: use + Novo parceiro ou ligue um em Cadastros.");return;
+  }
+  const existingOp=opId?(D.engineering_routing_operations||[])
+    .find(x=>x.id===opId):null;
+  if(external&&o.partner_id
+      &&!(existingOp&&existingOp.partner_id===o.partner_id
+        &&existingOp.process_id===(o.process_id||null))
+      &&!cadPartnersForProcess(D.outsourcing_partners,o.process_id||null,
+        D.engineering_processes,null).some(p=>p.id===o.partner_id)){
+    toast("Este parceiro não executa o processo da operação. Ligue o processo a ele em Cadastros ou escolha outro parceiro.");return;
   }
   if(o.service_product_id){
     const svc=engProductById(o.service_product_id);
-    if(!svc||svc.product_type!=="Serviço"){
+    if(!svc||!engIsServiceType(svc.product_type)){
       toast("Serviço consumido precisa ser produto do tipo Serviço.");return;
+    }
+    if(!(existingOp&&existingOp.service_product_id===o.service_product_id
+        &&existingOp.process_id===(o.process_id||null)
+        &&(existingOp.partner_id||null)===(external?o.partner_id:null))
+      &&!cadServicesForOperation(engProducts(),o.process_id||null,
+        external?o.partner_id:null,external,null)
+        .some(p=>p.id===o.service_product_id)){
+      toast("Este serviço não é do processo"+(external?" e do parceiro":"")
+        +" da operação. Ligue processo"+(external?"/parceiro":"")
+        +" no cadastro do serviço (lista mestra) ou escolha outro serviço.");return;
     }
   }
   const obj={routing_version_id:versionId,sequence,description:o.description,
