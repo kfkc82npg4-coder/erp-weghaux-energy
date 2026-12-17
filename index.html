@@ -300,6 +300,10 @@ canvas#sig{border-radius:12px}
 .modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 22px 22px}
 .modal-actions{position:sticky;bottom:-22px;z-index:4;display:flex;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 0 4px;margin-top:14px}
 .modal-actions .btn{min-height:46px;flex:1 1 140px}
+#savingWrap{display:none;position:fixed;inset:0;background:rgba(6,22,42,.45);z-index:85;align-items:center;justify-content:center;padding:16px}
+.saving-box{background:#fff;border-radius:16px;padding:22px 28px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:14px;font-weight:750}
+.saving-spin{width:26px;height:26px;border-radius:50%;border:4px solid #dbeafe;border-top-color:var(--sky,#0284c7);animation:savingSpin .8s linear infinite}
+@keyframes savingSpin{to{transform:rotate(360deg)}}
 #confirmWrap{display:none;position:fixed;inset:0;background:rgba(6,22,42,.62);z-index:90;align-items:center;justify-content:center;padding:16px}
 .confirm-box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:440px;box-shadow:var(--shadow-lg)}
 .confirm-box .btn{min-height:46px;flex:1 1 150px}
@@ -1101,9 +1105,16 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.6";
-const APP_BUILD_DATE="15/12/2026";
+const APP_VERSION="1.9.7";
+const APP_BUILD_DATE="16/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.7",date:"16/12/2026",title:"Engenharia: composição consolidada completa, processos sem padrão e aba Processo",items:[
+    "Conferência da LF: a composição consolidada que será gravada soma todos os itens lidos, com proporção por conjunto e total de cada item (inclui guias de alinhamento e o item 02). Divergência entre documento e estrutura liberada só aparece se for real e diz exatamente qual peça difere; escolher a opção documento com peça faltando pede confirmação consciente, nunca grava incompleto em silêncio.",
+    "Revisar ordem propõe o tratamento (ex.: NÃO PINTAR) preenchido e editável, com a fonte citada, inclusive quando ele está gravado em outra ordem da mesma LF/desenho lida do PDF. Nada é aplicado sem confirmar e cada correção fica na auditoria. Status sugerido explica que o progresso conta só etapas concluídas.",
+    "Processos sem padronização do sistema: saiu o botão de processos padrão; quem cadastra define os processos. Qualquer processo não usado pode ser excluído (trava só se estiver em uso em roteiro, com o motivo). Renomear para Corte Laser salva e persiste com esse nome, sem conversão silenciosa para Corte e Dobra.",
+    "Engenharia com quatro abas: Produtos, Estrutura, Roteiro e Processo. Roteiro trata só do roteiro; o catálogo de processos mora na aba Processo. Na operação, interno ou externo é escolhido na operação: externo exige parceiro terceirizado, interno tem centro de trabalho opcional. Criar processo ou serviço sem sair da operação mantém o que já estava preenchido e já seleciona o item criado.",
+    "Detalhes: busca de itens de LF sem produto encontra também pela quantidade; Criar produto traz a revisão do cabeçalho/documento da LF e sugere tipo coerente com o item (item CJ entra como Produto acabado)."
+  ]},
   {version:"1.9.6",date:"15/12/2026",title:"Engenharia: sugestões da ordem antiga e selo de geração sem silêncio",items:[
     "Revisar ordem da LF antiga agora encontra o produto correspondente de verdade (ex.: conjunto 164.177.000 pela descrição do item e pela estrutura liberada, mesmo com componentes de nome parecido no cadastro): desenho, ligação do item ao produto, composição da estrutura liberada e revisão aparecem como sugestão preenchida com a fonte, para confirmação item a item. Desenho vazio da ordem sempre entra na lista.",
     "Tratamento sem fonte no sistema não é inventado: a revisão mostra campo editável com opções comuns (NÃO PINTAR, PINTAR, JATEAR E PINTAR, GALVANIZAR) para você informar e confirmar — vazio não grava nada.",
@@ -1420,6 +1431,22 @@ function beginSave(key,btn){
   let old=null;
   if(btn){old=btn.textContent;btn.disabled=true;btn.textContent="Salvando…"}
   return ()=>{savingLocks.delete(key);if(btn&&document.contains(btn)){btn.disabled=false;if(old!=null)btn.textContent=old}};
+}
+/* v1.9.7: aviso bloqueante durante salvamento que fecha o pop-up e
+   reabre depois (cadastro rápido da operação): sem ele, clique no
+   intervalo fazia o pop-up não voltar. Contador p/ aninhamento. */
+let savingOverlayCount=0;
+function showSavingOverlay(msg){
+  savingOverlayCount++;
+  let w=$("savingWrap");
+  if(!w){w=document.createElement("div");w.id="savingWrap";document.body.appendChild(w)}
+  w.innerHTML=`<div class="saving-box" role="alert" aria-live="assertive"><div class="saving-spin"></div><span>${esc(msg||"Salvando, aguarde...")}</span></div>`;
+  w.style.display="flex";
+}
+function hideSavingOverlay(){
+  savingOverlayCount=Math.max(0,savingOverlayCount-1);
+  if(savingOverlayCount>0)return;
+  const w=$("savingWrap");if(w){w.style.display="none";w.innerHTML=""}
 }
 let materialPricesSchemaMissing=false;
 const MATERIAL_COLUMNS="id,code,description,category,unit,quantity,min_stock,location,supplier,brand,notes,photo_url,ca,manufacturer,size,ca_validity,product_validity,created_at,updated_at";
@@ -2231,7 +2258,7 @@ function render(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
   const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura e roteiro de fabricação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura, roteiro e processo de fabricação",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
@@ -3026,8 +3053,21 @@ function closeModal(){
   $("modalWrap").style.display="none";$("modalBox").innerHTML="";$("modalBox").style.maxWidth="";
   document.body.style.overflow="";
   modalSnapshot=null;modalDirtyFlag=false;
+  /* Cadastro rápido aberto da operação do roteiro (+ Novo processo /
+     + Cadastrar serviço): salvar limpa engReturnRoutingOp antes de
+     fechar e reabre a operação com o item criado. Se ele ainda está
+     preenchido aqui, o fechamento foi cancelamento (Cancelar, X,
+     Voltar, fundo escuro ou Escape): volta à operação restaurando o
+     rascunho, sem item novo selecionado. Fora da operação o retorno
+     é null e o fechamento segue normal. */
+  if(engReturnRoutingOp){
+    const back=engReturnRoutingOp;engReturnRoutingOp=null;
+    engRoutingOpForm(back.versionId,back.opId,
+      back.draft?{draft:back.draft}:null);
+  }
 }
 function requestCloseModal(){
+  if(savingOverlayCount>0)return; /* salvando: nao fecha nem cancela */
   if($("modalWrap").style.display!=="flex")return;
   if(modalIsDirty()){showDiscardConfirm();return}
   closeModal();
@@ -5570,6 +5610,7 @@ function lfExtractDates(lines,flat){
    perdiam na importação. Leitura por padrão geral, sem inventar. */
 function lfExtractComposition(lines){
   const cleanName=n=>String(n||"").replace(/\|/g," ")
+    .replace(/^\s*(P[CÇ]|PC|UN|CJ)(?=\s|$)\s*/i," ")
     .replace(/\b(PE[CÇ]AS?|UNIDADES?|CONJUNTOS?)\b/gi," ")
     .replace(/\s+/g," ").replace(/^[\s\-–—:;,/]+|[\s\-–—:;,/.]+$/g,"").trim();
   const parseChunk=chunk=>{
@@ -5581,7 +5622,7 @@ function lfExtractComposition(lines){
       if(!m)continue;
       const qty=parseBRNumber(m[1].match(/^\d/)?m[1]:m[2]);
       const name=cleanName(m[1].match(/^\d/)?m[2]:m[1]);
-      if(qty==null||qty<=0||qty>999||name.length<3)continue;
+      if(qty==null||qty<=0||qty>999999||name.length<3)continue;
       if(/^(COMPOSI|CONJUNTO|ITEM|QUANT|DESCRI|PESO|TRATAMENTO|OBS)/i.test(lfNorm(name)))continue;
       if(!out.some(x=>lfNorm(x.name)===lfNorm(name)))out.push({qty,name});
     }
@@ -5725,16 +5766,57 @@ function lfCompositionConsolidated(items,order,ctx,choice){
     ?order.doc_composition:order.composition)||"";
   const docRows=lfCompositionPerSet(lfParseCompositionText(docTextRaw),firstQty)
     .map(r=>({name:r.name,per_set:r.qty}));
-  const docText=docRows.length?lfCompositionText(docRows):String(docTextRaw||"").trim();
-  const structComp=list.map(i=>lfItemComposition(i,order,data))
-    .find(c=>c.complete&&c.rows.length);
-  const structText=structComp?lfCompositionText(structComp.rows):"";
-  const divergent=!!(docText&&structText
-    &&lfCompositionKey(docRows)!==lfCompositionKey(structComp.rows));
+  const itemComps=list.map(i=>lfItemComposition(i,order,data));
+  const fmtQty=v=>String(Math.round(num(v)*1000000)/1000000).replace(".",",");
+  const grouped=rowsForItem=>{
+    const parts=[];
+    list.forEach((i,idx)=>{
+      const rows=rowsForItem(i,idx)||[];
+      if(!rows.length)return;
+      const qty=num(i.quantity);
+      parts.push("Item "+(i.item_code||String(idx+1).padStart(2,"0"))
+        +" ("+fmtQty(qty)+" "+(i.unit||"un")+"): "
+        +rows.map(r=>fmtQty(r.per_set)+"× "+r.name
+          +" (total "+fmtQty(r.total!=null?r.total:r.per_set*qty)+")").join("; "));
+    });
+    return parts.join(" | ");
+  };
+  // Documento: proporção por conjunto lida da LF aplicada a cada item.
+  const docText=docRows.length?grouped(()=>docRows)
+    :String(docTextRaw||"").trim();
+  // Estrutura: composição liberada de cada item, somando todos.
+  const structComplete=itemComps.length>0
+    &&itemComps.every(c=>c.complete&&c.rows.length);
+  const structText=itemComps.some(c=>c.complete&&c.rows.length)
+    ?grouped((i,idx)=>itemComps[idx].complete?itemComps[idx].rows:[]):"";
+  const structComp=itemComps.find(c=>c.complete&&c.rows.length);
+  // Divergência real, peça a peça (proporção por conjunto).
+  const keyOf=r=>lfNorm(String(r.name||"").replace(/\[[^\]]*\]/g,"")
+    .replace(/^\s*(P[CÇ]|PC|UN|CJ)(?=\s|$)\s*/i," "))
+    .split(" ").map(w=>w.length>3&&w.endsWith("S")?w.slice(0,-1):w).join(" ");
+  const diffs=[];
+  if(docRows.length&&structComp){
+    const docByKey={},structByKey={};
+    docRows.forEach(r=>{docByKey[keyOf(r)]=r});
+    structComp.rows.forEach(r=>{structByKey[keyOf(r)]=r});
+    Object.keys(structByKey).forEach(k=>{
+      const sr=structByKey[k],dr=docByKey[k];
+      if(!dr)diffs.push("falta no documento: "+fmtQty(sr.per_set)+"× "+sr.name+" por conjunto");
+      else if(num(dr.per_set)!==num(sr.per_set))
+        diffs.push(sr.name+": documento "+fmtQty(dr.per_set)+"× por conjunto, estrutura "+fmtQty(sr.per_set)+"×");
+    });
+    Object.keys(docByKey).forEach(k=>{
+      if(!structByKey[k])
+        diffs.push("só no documento: "+fmtQty(docByKey[k].per_set)+"× "+docByKey[k].name+" por conjunto");
+    });
+  }
+  const divergent=diffs.length>0;
   const source=choice==="documento"&&docText?"documento"
-    :structText?"estrutura":docText?"documento":"";
+    :structText&&structComplete?"estrutura":docText?"documento":structText?"estrutura":"";
   return {text:source==="estrutura"?structText:docText,source,docText,structText,
-    divergent,product:structComp?structComp.product:null};
+    divergent,divergenceDetail:diffs.join("; "),
+    missingInDoc:diffs.filter(d=>d.startsWith("falta no documento")),
+    structComplete,product:structComp?structComp.product:null};
 }
 function lfCompositionSync(imp,ctx){
   if(!imp||!imp.order)return null;
@@ -5764,7 +5846,7 @@ function lfCompositionHtml(){
     <b>Composição consolidada que será gravada na ordem</b>
     ${cons.text?`<p style="margin:6px 0"><b>${esc(cons.text)}</b> <span class="muted">(fonte: ${cons.source==="estrutura"?"estrutura liberada do produto "+esc(cons.product?cons.product.code:""):"documento"})</span></p>`
       :'<p class="muted" style="margin:6px 0">Ainda sem composição: complete a composição do documento abaixo ou ligue o item a um produto com estrutura liberada.</p>'}
-    ${cons.divergent?`<div class="alert"><b>Composição do documento x estrutura liberada divergem.</b> Confira as duas e escolha qual grava na ordem:
+    ${cons.divergent?`<div class="alert"><b>Composição do documento x estrutura liberada divergem:</b> ${esc(cons.divergenceDetail)}. Confira as duas e escolha qual grava na ordem:
       <label style="font-weight:400;display:block;margin-top:6px"><input type="radio" name="lfCompSource" value="estrutura" ${cons.source==="estrutura"?"checked":""} onchange="lfCompositionSourceChanged(this.value)" style="width:auto"> <b>Estrutura liberada</b>${cons.product?" do produto "+esc(cons.product.code):""}: ${esc(cons.structText)}</label>
       <label style="font-weight:400;display:block"><input type="radio" name="lfCompSource" value="documento" ${cons.source==="documento"?"checked":""} onchange="lfCompositionSourceChanged(this.value)" style="width:auto"> <b>Documento</b>: ${esc(cons.docText)}</label>
     </div>`:""}
@@ -6337,7 +6419,7 @@ function lfRevisionFromKnown(order,item){
   if(fromOrder)return {revision:fromOrder,source:"cabeçalho da LF"};
   const texts=[order&&order.source_file_name,order&&order.notes,
     item&&item.notes].filter(Boolean).join(" ");
-  const m=String(texts).match(/\bR(\d{1,3})\b/i);
+  const m=String(texts).match(/(?:^|[^A-Z0-9])R(\d{1,3})(?=[^0-9]|$)/i);
   if(m)return {revision:lfRevisionNorm(m[1]),source:"documento da LF"};
   return {revision:"",source:""};
 }
@@ -6370,13 +6452,21 @@ function lfRevisionSuggestion(order,item,ctx){
   return {revision:"R00",
     source:"padrão R00 — sugestão editável, confira na LF antes de salvar"};
 }
+function engSuggestedProductType(item){
+  const unit=engNormCode(item&&item.unit||"");
+  if(unit==="CJ")return "Produto acabado";
+  if(["C","I"].includes(String(item&&item.acquisition||"").toUpperCase()))
+    return "Item comprado";
+  if(unit==="KG"||unit==="M"||unit==="M2"||unit==="LT")return "Matéria-prima";
+  return "Componente";
+}
 function engProductFromLFItem(idx){
   collectLF();
   const i=(pcpImport.items||[])[idx];if(!i)return;
   const rev=lfRevisionSuggestion(pcpImport.order,i);
   const code=String(i.drawing_number||pcpImport.order.drawing_number||"").trim().split(/\s+/)[0];
   engProductPrefill={fromLF:true,noDrawing:!code,lfRevisionSource:rev.source,
-    code,
+    code,product_type:engSuggestedProductType(i),
     description:i.description||"",revision:rev.revision||pcpImport.order.revision||"",
     material_spec:i.drawing_spec||"",
     unit:i.unit||"un",
@@ -6409,6 +6499,11 @@ async function lfSaveInner(){
   if(badWeight.length||(o.total_weight!=null&&num(o.total_weight)<0)){
     toast("Peso negativo não é aceito. Corrija o peso do item/total.");return;
   }
+  const consSave=lfCompositionSync(pcpImport);
+  if(consSave&&consSave.source==="documento"&&consSave.missingInDoc.length
+      &&!await appConfirm("A composição do documento está incompleta:\n\n- "
+        +consSave.missingInDoc.join("\n- ")
+        +"\n\nGravar mesmo assim, faltando peça? Para gravar completa, cancele e escolha a estrutura liberada na conferência."))return;
   const lfWarns=[];
   if(!o.client)lfWarns.push("cliente em branco");
   if(!(o.cost_center||o.reference))lfWarns.push("centro de custo em branco");
@@ -7214,7 +7309,9 @@ async function serviceGenerateConfirm(orderId){
   toast(rows.length+" serviço(s) de "+process+" gerado(s) a partir dos itens da LF.");
 }
 function engProcessName(name){
-  return /corte\s*laser/i.test(String(name||""))?"Corte e Dobra":String(name||"");
+  // Sem sinônimo: o nome cadastrado é o nome exibido e gravado
+  // (Corte Laser não vira Corte e Dobra em silêncio).
+  return String(name||"");
 }
 async function serviceGenerateRoutingConfirm(orderId){
   if(!canWrite())return;
@@ -7404,7 +7501,7 @@ function pcpOrderReviewIssues(order,items,steps,ctx){
   const pct=sts.length?Math.round(concluded.length/sts.length*100):0;
   if(order.status==="Planejada"&&started.length)
     add("status-em-producao","Status da ordem desencontrado",
-      "Ordem Planejada, mas "+started.length+" etapa(s) já começaram/concluíram (progresso "+pct+"%).",
+      "Ordem Planejada, mas "+started.length+" etapa(s) já começaram/concluíram. O progresso está em "+pct+"% porque ele conta só etapas concluídas ("+concluded.length+" de "+sts.length+"); etapa em andamento não entra no percentual, mas já é produção começada.",
       {type:"order_status",status:"Em produção",
        label:"Mudar status da ordem para Em produção"});
   if(sts.length&&concluded.length===sts.length
@@ -7498,12 +7595,30 @@ function pcpOrderReviewIssues(order,items,steps,ctx){
       ...routingOps.flatMap(op=>[op.description,op.instructions]),
       ...its.flatMap(i=>[i.notes,i.description,i.drawing_spec])]
       .filter(Boolean).join(" · ");
-    const treat=lfExtractTreatment(knownTexts.split(/\n|·/));
+    let treat=lfExtractTreatment(knownTexts.split(/\n|·/));
+    let treatSource="leitura conhecida da LF/produto correspondente";
+    if(!treat){
+      // Ordem antiga sem tratamento gravado: outra ordem da mesma
+      // LF (centro+SUB) ou do mesmo desenho, lida do PDF, pode já
+      // trazer o tratamento (ex.: NÃO PINTAR). Fonte citada, nunca
+      // inventado.
+      const drawing=String(order.drawing_number
+        ||(its[0]&&its[0].drawing_number)||"").trim().split(/\s+/)[0];
+      const sibling=(data.production_orders||[]).find(x=>x.id!==order.id
+        &&x.treatment&&(((x.cost_center||x.reference)
+            &&(x.cost_center||x.reference)===(order.cost_center||order.reference)
+            &&String(x.sub_number||"")===String(order.sub_number||""))
+          ||(drawing&&String(x.drawing_number||"").trim().split(/\s+/)[0]===drawing)));
+      if(sibling){treat=String(sibling.treatment).trim().toUpperCase();
+        treatSource="PDF da LF (tratamento gravado na ordem da mesma LF/desenho)";}
+    }
     if(treat)
       add("tratamento-branco","Tratamento em branco",
-        "Sugestão: "+treat+" (fonte: leitura conhecida da LF/produto correspondente). Nada é aplicado sem a sua confirmação.",
-        {type:"order_field",field:"treatment",value:treat,
-         source:"leitura conhecida da LF/produto correspondente",
+        "Sugestão: "+treat+" (fonte: "+treatSource+"). Confira na LF: o campo abaixo já vem preenchido e editável. Nada é aplicado sem a sua confirmação.",
+        {type:"order_field",field:"treatment",value:treat,editable:true,
+         input_id:"pcpReviewTreatment",
+         options:["NÃO PINTAR","PINTAR","JATEAR E PINTAR","GALVANIZAR","JATEAR","SEM TRATAMENTO"],
+         source:treatSource,
          label:"Preencher tratamento com "+treat});
     else
       add("tratamento-branco","Tratamento em branco",
@@ -7583,7 +7698,7 @@ function pcpReviewOrder(orderId){
     <p class="muted" style="margin:6px 0">${esc(i.detail)}</p>
     ${i.fix&&i.fix.source?`<p class="muted" style="margin:6px 0">Fonte da sugestão: <b>${esc(i.fix.source)}</b></p>`:""}
     ${i.fix&&i.fix.editable&&canWrite()?`<div class="field"><label>Tratamento (confira a LF)</label>
-      <input id="${esc(i.fix.input_id)}" list="pcpReviewTreatmentOptions" type="text" value="" placeholder="Ex.: NÃO PINTAR">
+      <input id="${esc(i.fix.input_id)}" list="pcpReviewTreatmentOptions" type="text" value="${esc(i.fix.value||"")}" placeholder="Ex.: NÃO PINTAR">
       <datalist id="pcpReviewTreatmentOptions">${(i.fix.options||[]).map(o=>`<option value="${esc(o)}">`).join("")}</datalist></div>`:""}
     ${i.fix?(canWrite()
       ?`<label style="font-weight:400"><input type="checkbox" class="pcp-review-fix" value="${esc(i.id)}" checked style="width:auto"> ${esc(i.fix.label)}</label>
@@ -7846,7 +7961,6 @@ let engExplosionStale=false;
 let engExplosionAutoTimer=null;
 let engProductPrefill=null;
 let engReturnRoutingOp=null; /* voltar à operação após cadastrar processo/serviço */
-const ENG_STANDARD_PROCESSES=["Usinagem","Corte e Dobra","Pintura e Jateamento"];
 const ENG_PRODUCT_TYPES=["Produto acabado","Subconjunto","Componente","Matéria-prima","Item comprado","Serviço"];
 const ENG_PRODUCT_STATUS=["Em desenvolvimento","Liberado","Obsoleto"];
 const ENG_VERSION_STATUS=["Rascunho","Liberada","Obsoleta"];
@@ -8133,12 +8247,13 @@ function renderEngenharia(){
   if(engSchemaMissing)h+=engSchemaAlertHtml();
   if(offlineMode)
     h+=`<div class="alert"><b>Consulta offline:</b> produtos, estrutura e roteiro <b>liberados</b> deste aparelho. Criar, editar, liberar e gerar voltam quando a internet voltar.</div>`;
-  const tabs=[["produtos","Produtos"],["estrutura","Estrutura"],["roteiro","Roteiro"]];
+  const tabs=[["produtos","Produtos"],["estrutura","Estrutura"],["roteiro","Roteiro"],["processo","Processo"]];
   h+=`<div class="panel"><div class="chip-group" role="tablist" aria-label="Engenharia">
     ${tabs.map(([k,l])=>`<button type="button" class="chip ${engSection===k?"active":""}" onclick="engSection='${k}';render()">${l}</button>`).join("")}
   </div></div>`;
   if(engSection==="estrutura")h+=engEstruturaHtml();
   else if(engSection==="roteiro")h+=engRoteiroHtml();
+  else if(engSection==="processo")h+=engProcessesHtml();
   else h+=engProdutosHtml();
   $("view").innerHTML=h;
 }
@@ -8169,7 +8284,7 @@ function engProdutosHtml(){
   if(unlinked.length&&canWriteEng()){
     h+=`<div class="panel"><h2>Itens de LF ainda sem produto de Engenharia (${unlinked.length})</h2>
     <p class="muted">Estes itens vieram de LF e não têm produto ligado. Crie o produto já preenchido pelo desenho/revisão da LF ou ligue ao produto existente; na próxima LF, a ligação é automática pelo desenho.</p>
-    <div class="toolbar"><input placeholder="Buscar por desenho, descrição, centro de custo ou cliente..." value="${esc(engUnlinkedSearch)}" oninput="engUnlinkedSearch=this.value;renderEngUnlinkedOnly()" id="engUnlinkedSearchInput"></div>
+    <div class="toolbar"><input placeholder="Buscar por desenho, descrição, quantidade, centro de custo ou cliente..." value="${esc(engUnlinkedSearch)}" oninput="engUnlinkedSearch=this.value;renderEngUnlinkedOnly()" id="engUnlinkedSearchInput"></div>
     <div id="engUnlinkedList">${engUnlinkedHtml(unlinked)}</div></div>`;
   }
   return h;
@@ -8180,9 +8295,12 @@ function engUnlinkedFilter(unlinked,orders,query){
   const qAlnum=q.replace(/[^A-Z0-9]/g,"");
   return (unlinked||[]).filter(i=>{
     const order=(orders||[]).find(o=>o.id===i.order_id);
+    const qty=num(i.quantity);
     const hay=engNormCode([i.drawing_number,i.description,
       order&&costCenterOf(order),order&&order.sub_number,
-      order&&order.client].join(" "));
+      order&&order.client,i.item_code,i.unit,
+      qty?String(qty):"",qty?String(qty).replace(".",","):"",
+      qty?qty+" "+(i.unit||""):"",lfQtyLabel(i)].join(" "));
     return hay.includes(q)
       ||(qAlnum&&hay.replace(/[^A-Z0-9]/g,"").includes(qAlnum));
   });
@@ -8233,22 +8351,6 @@ async function engSaveServicePrice(productId,value){
   if(res.error){toast("Produto salvo, mas o valor do serviço não gravou: "+res.error.message);return false}
   return true;
 }
-function engMissingStandardProcesses(processes){
-  const have=new Set((processes||[]).map(p=>engNormCode(engProcessName(p.name))));
-  return ENG_STANDARD_PROCESSES.filter(n=>!have.has(engNormCode(n)));
-}
-async function engAddStandardProcesses(){
-  if(!canWriteEng()){toast(readOnlyMsg());return}
-  const missing=engMissingStandardProcesses(D.engineering_processes);
-  if(!missing.length){toast("Processos padrão já estão no catálogo.");return}
-  const {error}=await sb.from("engineering_processes")
-    .insert(missing.map(name=>({name,active:true,created_by:currentUser.id})));
-  if(error){toast("Erro ao cadastrar processos padrão: "+error.message);return}
-  await audit("criar_engenharia_processo","engineering_processes",null,
-    {processos_padrao:missing});
-  await loadAll();
-  toast("Processo(s) padrão cadastrado(s): "+missing.join(", ")+". Já aparecem no roteiro.");
-}
 function engServiceProductForm(){
   engProductPrefill={code:"",description:"",product_type:"Serviço",status:"Liberado",unit:"un"};
   engProductForm(null);
@@ -8263,7 +8365,7 @@ function engProductFromOrderItem(itemId){
   const rev=lfRevisionSuggestion(order,i);
   const code=String(i.drawing_number||(order&&order.drawing_number)||"").trim().split(/\s+/)[0];
   engProductPrefill={fromLF:true,noDrawing:!code,lfRevisionSource:rev.source,
-    code,
+    code,product_type:engSuggestedProductType(i),
     description:i.description||"",
     revision:rev.revision||(order?order.revision||"":""),
     material_spec:i.drawing_spec||"",unit:i.unit||"un",
@@ -8357,7 +8459,7 @@ function engProductForm(id){
   ${field("Descrição","description","text",p?p.description:"","required")}
   ${field("Tipo","product_type","select",options(ENG_PRODUCT_TYPES,p?p.product_type:"Componente"))}
   ${field("Status","status","select",options(ENG_PRODUCT_STATUS,p?p.status:"Em desenvolvimento"))}
-  ${field("Revisão","revision","text",p?p.revision||"":"",'placeholder="Ex.: R00"')}
+  ${field("Revisão *","revision","text",p?p.revision||"":"",'required placeholder="Ex.: R00"')}
   ${field("Material / especificação","material_spec","text",p?p.material_spec||"":"")}
   ${field("Unidade de medida","unit","text",p?p.unit||"un":"un","required")}
   ${field("Peso unitário (kg)","weight_kg","text",p&&p.weight_kg!=null?String(p.weight_kg).replace(".",","):"",'inputmode="decimal"')}
@@ -8392,6 +8494,9 @@ async function engProductSave(id,form){
     ?"Informe o código (número do desenho): o documento não traz desenho para este item e o código é obrigatório para salvar."
     :"Informe código/desenho e descrição.");return}
   if(!description){toast("Informe código/desenho e descrição.");return}
+  const revision=String(o.revision||"").trim();
+  if(!revision){toast("Informe a revisão do produto (ex.: R00). O campo Revisão é obrigatório para salvar.");
+    const rf=form.querySelector('[name="revision"]');if(rf)rf.focus();return}
   const dup=engProducts().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
   if(dup){toast("Já existe produto com o desenho "+dup.code+": "+dup.description+".");return}
   const weight=o.weight_kg===""?null:parseBRNumber(o.weight_kg);
@@ -8399,6 +8504,7 @@ async function engProductSave(id,form){
   if(o.product_type==="Serviço"&&o.material_link){
     toast("Serviço não tem saldo nem ligação com estoque.");return;
   }
+  showSavingOverlay("Salvando, aguarde...");
   try{
     let materialId=null;
     if(o.material_link==="__create__"){
@@ -8430,7 +8536,7 @@ async function engProductSave(id,form){
       }
       materialId=o.material_link;
     }
-    const obj={code,description,product_type:o.product_type,revision:o.revision||null,
+    const obj={code,description,product_type:o.product_type,revision,
       material_spec:o.material_spec||null,unit:o.unit||"un",weight_kg:weight,
       packaging:o.packaging||null,status:o.status,
       acquisition_default:o.acquisition_default||null,material_id:materialId,
@@ -8456,8 +8562,10 @@ async function engProductSave(id,form){
     closeModal();await loadAll();
     toast("Produto salvo: "+code+" — "+description+" ("+o.product_type+", "+o.status+"). A lista já está atualizada.");
     if(back&&o.product_type==="Serviço")
-      engRoutingOpForm(back.versionId,back.opId,{service_product_id:res.data.id});
+      engRoutingOpForm(back.versionId,back.opId,
+        {...(back.draft?{draft:back.draft}:{}),service_product_id:res.data.id});
   }catch(e){toast("Erro ao salvar produto: "+e.message)}
+  finally{hideSavingOverlay()}
 }
 function engProductUsage(id){
   const uses=[];
@@ -9417,19 +9525,17 @@ function engRoteiroHtml(){
       ${engProductOptions(engRoutingProductId,p=>p.product_type!=="Serviço","Selecione o produto...")}
     </select>
     ${product&&canWriteEng()&&product.product_type!=="Serviço"&&product.status!=="Obsoleto"?`<button class="btn" onclick="engVersionForm('roteiro','${product.id}',null)">+ Nova revisão</button>`:""}
-    ${canWriteEng()?`<button class="btn sec" onclick="engProcessForm(null)">+ Novo processo</button>`:""}
-    ${canWriteEng()&&engMissingStandardProcesses(D.engineering_processes).length?`<button class="btn sec" onclick="engAddStandardProcesses()">Adicionar processos padrão (${engMissingStandardProcesses(D.engineering_processes).join(", ")})</button>`:""}
   </div>`;
   if(!product){
     h+='<p class="muted">Cadastre um produto na área Produtos para montar o roteiro.</p></div>';
-    return h+engProcessesHtml();
+    return h;
   }
   if(product.status!=="Liberado")
     h+=`<div class="alert"><b>Status desencontrado:</b> o produto está <b>${esc(product.status)}</b>. Para liberar uma revisão do roteiro, mude o status do produto para <b>Liberado</b> em Produtos.</div>`;
   h+=engVersionTableHtml("roteiro",product.id,version?version.id:"");
   if(!version){
     h+='<p class="muted">Crie a primeira revisão para adicionar as operações.</p></div>';
-    return h+engProcessesHtml();
+    return h;
   }
   const ops=engRoutingOpsOf(version.id);
   const draft=version.status==="Rascunho";
@@ -9446,8 +9552,8 @@ function engRoteiroHtml(){
     return `<tr><td>${esc(op.sequence)}</td>
     <td><b>${esc(op.description)}</b>${op.instructions?`<br><span class="muted">${esc(op.instructions)}</span>`:""}</td>
     <td>${esc(process?process.name:"-")}</td>
-    <td>${partner?`<b>${esc(partnerDisplayName(partner))}</b><br><span class="muted">terceirizado</span>`
-      :esc(op.work_center||"-")}</td>
+    <td>${partner?`<b>${esc(partnerDisplayName(partner))}</b><br><span class="muted">externo · terceirizado</span>`
+      :esc(op.work_center||"interno")+(op.work_center?'<br><span class="muted">interno</span>':"")}</td>
     <td>${svc?esc(svc.code+" — "+svc.description):"-"}</td>
     <td>${engQty(op.setup_minutes)}</td><td>${engQty(op.minutes_per_unit)}</td>
     <td>${engQty(op.lead_time_days)}</td>
@@ -9459,21 +9565,20 @@ function engRoteiroHtml(){
   }).join("")}</tbody></table>`
   :'<p class="muted">Nenhuma operação nesta revisão ainda.</p>';
   h+="</div>";
-  return h+engProcessesHtml();
+  return h;
 }
 function engProcessesHtml(){
   const list=(D.engineering_processes||[]).slice()
     .sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
   return `<div class="panel"><h2>Processos</h2>
-  <p class="muted">Catálogo usado no roteiro. Nasce com Usinagem, Corte e Dobra e Pintura e Jateamento; novos processos entram aqui sem mexer em código.</p>
-  ${canWriteEng()?`<div class="toolbar"><button class="btn" onclick="engProcessForm(null)">+ Novo processo</button>
-  ${engMissingStandardProcesses(list).length?`<button class="btn sec" onclick="engAddStandardProcesses()">Adicionar processos padrão (${engMissingStandardProcesses(list).join(", ")})</button>`:""}</div>`:""}
+  <p class="muted">Catálogo usado no roteiro. Quem define os processos é quem cadastra: nenhum processo é padrão do sistema. Processo não usado pode ser excluído; em uso em roteiro, a exclusão trava avisando o motivo.</p>
+  ${canWriteEng()?`<div class="toolbar"><button class="btn" onclick="engProcessForm(null)">+ Novo processo</button></div>`:""}
   ${list.length?`<table><thead><tr><th>Processo</th><th>Situação</th><th>Ações</th></tr></thead>
   <tbody>${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td>
     <td>${p.active===false?'<span class="badge out">Inativo</span>':'<span class="badge ok">Ativo</span>'}</td>
     <td style="white-space:nowrap">${canWriteEng()?`<button class="btn sec small" onclick="engProcessForm('${p.id}')">Editar</button>
       <button class="btn sec small" onclick="engProcessToggle('${p.id}')">${p.active===false?"Reativar":"Inativar"}</button>`:""}
-      ${isAdmin()&&!engSchemaMissing?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`).join("")}
+      ${canWriteEng()?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`).join("")}
   </tbody></table>`:'<p class="muted">Nenhum processo cadastrado.</p>'}
   </div>`;
 }
@@ -9492,23 +9597,29 @@ function engProcessForm(id){
   $("engProcessF").onsubmit=async e=>{
     e.preventDefault();
     const o=formData(e.target);
-    o.name=engProcessName(String(o.name||"").replace(/\s+/g," ").trim());
+    o.name=String(o.name||"").replace(/\s+/g," ").trim();
     if(!o.name){toast("Informe o nome do processo.");return}
     const dup=(D.engineering_processes||[])
-      .find(x=>x.id!==id&&engNormCode(engProcessName(x.name))===engNormCode(o.name));
+      .find(x=>x.id!==id&&engNormCode(x.name)===engNormCode(o.name));
     if(dup){toast("Processo já cadastrado: "+dup.name+".");return}
     const obj={name:o.name,active:!!e.target.querySelector('input[name="active"]').checked};
-    let res;
-    if(id)res=await sb.from("engineering_processes").update(obj).eq("id",id).select().single();
-    else res=await sb.from("engineering_processes")
-      .insert({...obj,created_by:currentUser.id}).select().single();
-    if(res.error){toast("Erro: "+res.error.message);return}
-    await audit(id?"editar_engenharia_processo":"criar_engenharia_processo",
-      "engineering_processes",res.data.id,{processo:o.name,ativo:obj.active});
-    const back=engReturnRoutingOp;engReturnRoutingOp=null;
-    closeModal();await loadAll();
-    toast("Processo salvo: "+o.name+". Já aparece no seletor do roteiro.");
-    if(back)engRoutingOpForm(back.versionId,back.opId,{process_id:res.data.id});
+    showSavingOverlay("Salvando, aguarde...");
+    try{
+      let res;
+      if(id)res=await sb.from("engineering_processes").update(obj).eq("id",id).select().single();
+      else res=await sb.from("engineering_processes")
+        .insert({...obj,created_by:currentUser.id}).select().single();
+      if(res.error){toast("Erro: "+res.error.message);return}
+      await audit(id?"editar_engenharia_processo":"criar_engenharia_processo",
+        "engineering_processes",res.data.id,{processo:o.name,ativo:obj.active});
+      const back=engReturnRoutingOp;engReturnRoutingOp=null;
+      closeModal();await loadAll();
+      toast("Processo salvo: "+o.name+(obj.active
+        ?". Já aparece no seletor do roteiro."
+        :". Está inativo, por isso não aparece no seletor do roteiro."));
+      if(back)engRoutingOpForm(back.versionId,back.opId,
+        {...(back.draft?{draft:back.draft}:{}),process_id:res.data.id});
+    }finally{hideSavingOverlay()}
   };
 }
 async function engProcessToggle(id){
@@ -9523,10 +9634,11 @@ async function engProcessToggle(id){
   await loadAll();toast(p.active===false?"Processo reativado.":"Processo inativado.");
 }
 async function engProcessDelete(id){
-  if(!isAdmin()||engSchemaMissing){toast("Somente o Administrador exclui processo.");return}
+  if(!canWriteEng()){toast(readOnlyMsg());return}
   const p=engProcessById(id);if(!p)return;
-  if((D.engineering_routing_operations||[]).some(o=>o.process_id===id)){
-    toast("Processo usado em roteiro: inative em vez de excluir.");return;
+  const usedIn=(D.engineering_routing_operations||[]).filter(o=>o.process_id===id).length;
+  if(usedIn){
+    toast("Processo em uso em "+usedIn+" operação(ões) de roteiro: não exclui. Tire das operações ou inative.");return;
   }
   if(!await appConfirm("Excluir o processo "+p.name+"?"))return;
   const {error}=await sb.from("engineering_processes").delete().eq("id",id);
@@ -9534,6 +9646,12 @@ async function engProcessDelete(id){
   await audit("excluir_engenharia_processo","engineering_processes",id,
     {processo:p.name});
   await loadAll();toast("Processo excluído.");
+}
+function engQuickCreateFromOp(versionId,opId,kind){
+  const form=$("engRoutingOpF");
+  const draft=form?formData(form):null;
+  engReturnRoutingOp={versionId,opId,draft};
+  if(kind==="process")engProcessForm(null);else engServiceProductForm();
 }
 function engRoutingOpForm(versionId,opId,preset){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -9559,8 +9677,12 @@ function engRoutingOpForm(versionId,opId,preset){
     <option value="">— sem processo —</option>
     ${processes.map(p=>`<option value="${p.id}" ${(preset&&preset.process_id===p.id)||(!preset&&op&&op.process_id===p.id)?"selected":""}>${esc(engProcessName(p.name))}${p.active===false?" (inativo)":""}</option>`).join("")}
   </select>
-  <button type="button" class="btn sec small" onclick="engReturnRoutingOp={versionId:'${versionId}',opId:${opId?`'${opId}'`:"null"}};engProcessForm(null)">+ Novo processo</button></div>
-  ${field("Centro de trabalho (interno)","work_center","text",op?op.work_center||"":"",'placeholder="Ex.: Torno CNC 1"')}
+  <button type="button" class="btn sec small" onclick="engQuickCreateFromOp('${versionId}',${opId?`'${opId}'`:"null"},'process')">+ Novo processo</button></div>
+  <div class="field"><label>Execução</label><select name="execution_type" id="engOpExecution" onchange="engOpExecutionChanged()">
+    <option value="Interno" ${!(op&&op.partner_id)?"selected":""}>Interno</option>
+    <option value="Externo" ${op&&op.partner_id?"selected":""}>Externo (terceirizado)</option>
+  </select><span class="muted">Interno ou externo é da operação, não do cadastro do processo.</span></div>
+  ${field("Centro de trabalho (interno, opcional)","work_center","text",op?op.work_center||"":"",'placeholder="Ex.: Torno CNC 1"')}
   <div class="field"><label>Parceiro terceirizado</label><select name="partner_id">
     <option value="">Interno / sem parceiro</option>
     ${partners.map(p=>`<option value="${p.id}" ${op&&op.partner_id===p.id?"selected":""}>${esc(partnerDisplayName(p))} · ${esc(p.service_type||"Outro")}${p.active===false?" (inativo)":""}</option>`).join("")}
@@ -9569,7 +9691,7 @@ function engRoutingOpForm(versionId,opId,preset){
     ${engProductOptions(preset&&preset.service_product_id?preset.service_product_id:(op?op.service_product_id:""),
       p=>p.product_type==="Serviço"&&p.status!=="Obsoleto","Nenhum serviço")}
   </select>
-  <button type="button" class="btn sec small" onclick="engReturnRoutingOp={versionId:'${versionId}',opId:${opId?`'${opId}'`:"null"}};engServiceProductForm()">+ Cadastrar serviço</button>
+  <button type="button" class="btn sec small" onclick="engQuickCreateFromOp('${versionId}',${opId?`'${opId}'`:"null"},'service')">+ Cadastrar serviço</button>
   ${engProducts().some(p=>p.product_type==="Serviço"&&p.status!=="Obsoleto")?""
     :'<span class="muted">Nenhum serviço cadastrado ainda: use + Cadastrar serviço aqui ou Engenharia &gt; Produtos &gt; + Novo serviço; ele aparece neste seletor na hora.</span>'}
   </div>
@@ -9581,14 +9703,33 @@ function engRoutingOpForm(versionId,opId,preset){
     op?String(op.lead_time_days??0).replace(".",","):"0",'inputmode="decimal"')}
   </div>
   ${field("Instruções","instructions","textarea",op?op.instructions||"":"")}
-  <p class="muted">Informe centro de trabalho interno ou parceiro terceirizado. A previsão de retorno da etapa do PCP nasce do lead time.</p>
+  <p class="muted" id="engOpExecutionHint">Operação externa exige parceiro terceirizado escolhido acima. Operação interna pode ter centro de trabalho, sem obrigar. A previsão de retorno da etapa do PCP nasce do lead time.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar operação</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
+  if(preset&&preset.draft){
+    const f=$("engRoutingOpF");
+    Object.entries(preset.draft).forEach(([k,v])=>{
+      const el=f.querySelector('[name="'+k+'"]');
+      if(el&&v!=null)el.value=v;
+    });
+    if(preset.process_id)f.querySelector('[name="process_id"]').value=preset.process_id;
+    if(preset.service_product_id)
+      f.querySelector('[name="service_product_id"]').value=preset.service_product_id;
+  }
+  engOpExecutionChanged();
   $("engRoutingOpF").onsubmit=e=>{
     e.preventDefault();engRoutingOpSave(versionId,opId,e.target);
   };
+}
+function engOpExecutionChanged(){
+  const sel=$("engOpExecution");if(!sel)return;
+  const external=sel.value==="Externo";
+  const partner=document.querySelector('#engRoutingOpF [name="partner_id"]');
+  const center=document.querySelector('#engRoutingOpF [name="work_center"]');
+  if(partner)partner.disabled=!external;
+  if(center)center.disabled=external;
 }
 async function engRoutingOpSave(versionId,opId,form){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -9609,8 +9750,9 @@ async function engRoutingOpSave(versionId,opId,form){
   if([setup,perUnit,lead].some(v=>v==null||v<0)){
     toast("Tempos e lead time não podem ser negativos.");return;
   }
-  if(!o.partner_id&&!o.work_center){
-    toast("Informe o centro de trabalho ou o parceiro terceirizado.");return;
+  const external=o.execution_type==="Externo";
+  if(external&&!o.partner_id){
+    toast("Operação externa exige parceiro terceirizado escolhido.");return;
   }
   if(o.service_product_id){
     const svc=engProductById(o.service_product_id);
@@ -9619,8 +9761,9 @@ async function engRoutingOpSave(versionId,opId,form){
     }
   }
   const obj={routing_version_id:versionId,sequence,description:o.description,
-    process_id:o.process_id||null,work_center:o.work_center||null,
-    partner_id:o.partner_id||null,
+    process_id:o.process_id||null,
+    work_center:external?null:(o.work_center||null),
+    partner_id:external?o.partner_id:null,
     service_product_id:o.service_product_id||null,
     setup_minutes:setup,minutes_per_unit:perUnit,lead_time_days:lead,
     instructions:o.instructions||null};
@@ -9635,7 +9778,8 @@ async function engRoutingOpSave(versionId,opId,form){
     {produto:(engProductById(version.product_id)||{}).code||"",
      revisao:version.revision,ordem:sequence,operacao:o.description,
      processo:(engProcessById(o.process_id)||{}).name||"",
-     parceiro:o.partner_id?(partnerById(o.partner_id)||{}).name||"":""});
+     execucao:external?"Externo":"Interno",
+     parceiro:external?(partnerById(o.partner_id)||{}).name||"":""});
   closeModal();await loadAll();toast("Operação salva.");
 }
 async function engRoutingOpDelete(opId){
