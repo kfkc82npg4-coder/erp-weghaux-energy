@@ -825,10 +825,36 @@ table.employees-table tr.emp-inactive td{opacity:.55}
 .attention-item b{color:var(--navy)}
 .attention-item .muted{display:block;margin-top:2px}
 .day-summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.55}
-.exp-labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.exp-label{border:2px solid #33475e;border-radius:14px;padding:18px;background:#fff;break-inside:avoid}
-.exp-label .vol{font-size:34px;font-weight:900;color:var(--navy);line-height:1.05}
-.exp-label .code{font-size:20px;font-weight:800;letter-spacing:.4px;overflow-wrap:anywhere}
+/* Etiqueta de volume 100x150mm (modelo Weghaux_Etiqueta_100x150) */
+.exp-labels{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.exp-label{width:100mm;height:150mm;box-sizing:border-box;padding:7mm 7mm 5mm;background:#fff;color:#17212b;border:1px solid #b9c9da;overflow:hidden;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;break-inside:avoid;page-break-inside:avoid}
+.exp-label .brand{color:#173f6d;font-weight:900;font-size:30pt;line-height:.95;letter-spacing:-.5px}
+.exp-label .brand small{font-size:13pt;font-style:italic;letter-spacing:.5px}
+.exp-label .addr{font-size:8.5pt;color:#43586e;line-height:1.35;margin:2mm 0 3mm;text-transform:uppercase}
+.exp-label .band{background:#173f6d;color:#fff;text-align:center;font-weight:800;font-size:13pt;letter-spacing:.4px;padding:3mm 1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.exp-label .lab{font-size:8pt;font-weight:700;color:#5b7186;letter-spacing:.6px;text-transform:uppercase;margin-top:3mm}
+.exp-label input{width:100%;box-sizing:border-box;border:0;border-bottom:1px dashed #c3d2e0;background:transparent;color:#17212b;font-family:inherit;padding:0;min-height:0}
+.exp-label input:focus{outline:2px solid #7fb3e0}
+.exp-label .item{font-size:17pt;font-weight:900;line-height:1.08;text-transform:uppercase}
+.exp-label .row{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:1px solid #9db4ca;margin-top:4mm;padding-top:1mm}
+.exp-label .big{font-size:20pt;font-weight:900;line-height:1.05}
+.exp-label .draw{font-size:24pt;font-weight:900;line-height:1.05;overflow-wrap:anywhere}
+.exp-label .mid{font-size:12pt;font-weight:800}
+.exp-label .vol{text-align:center;color:#173f6d;font-size:17pt;font-weight:900;margin-top:4mm;border-top:1px solid #9db4ca;padding-top:3mm}
+.exp-label .barcode{display:flex;align-items:stretch;justify-content:center;height:14mm;margin:2mm 2mm 1mm}
+.exp-label .barcode i{display:block;background:#111}
+.exp-label .track{text-align:center;font-size:8pt;color:#43586e;letter-spacing:.4px;overflow-wrap:anywhere}
+.exp-label .foot{margin-top:auto;text-align:center;font-size:7.5pt;font-weight:700;color:#5b7186;letter-spacing:.4px}
+@media print{
+  body.exp-label-print main{page:etiqueta100x150}
+  body.exp-label-print .print-head,body.exp-label-print .print-foot,body.exp-label-print .panel>.toolbar,body.exp-label-print .panel>h2,body.exp-label-print .exp-label-hint{display:none!important}
+  body.exp-label-print .panel{border:0;padding:0}
+  body.exp-label-print .exp-labels{display:block}
+  body.exp-label-print .exp-label{border:0;width:100mm;height:150mm;page-break-after:always}
+  body.exp-label-print .exp-label:last-child{page-break-after:auto}
+  .exp-label input{border-bottom:0}
+}
+@page etiqueta100x150{size:100mm 150mm;margin:0}
 .exp-check{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.96)}
 .exp-check label{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin:8px 0}
 .exp-check input[type=checkbox]{width:auto;margin-top:3px}
@@ -843,7 +869,7 @@ table.employees-table tr.emp-inactive td{opacity:.55}
 .pcp-quick .btn{min-height:46px;flex:1 1 130px}
 .access-presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:700px){.timeline-ev{grid-template-columns:86px 16px 1fr}.timeline-ev:before{left:93px}}
-@media print{.exp-labels{grid-template-columns:1fr 1fr}.attention-item{break-inside:avoid}}
+@media print{.attention-item{break-inside:avoid}}
 
 /* ---------- Expedição: conferência do romaneio (v1.8.11) ----------
    Tabela larga de edição com rolagem só nela: descrição e desenho
@@ -858,6 +884,105 @@ table.exp-items .exp-actions{white-space:nowrap}
 table.exp-items .exp-actions .btn{white-space:nowrap}
 @media(max-width:860px){
   .panel table.exp-items,table.exp-items{min-width:1320px;width:1320px}
+}
+/* v1.9.10: conferência no layout do romaneio (L.T.D.) */
+.exp-sheet{border:1px solid #b9c9da;border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
+.exp-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;background:#eef3f9;border-bottom:2px solid var(--navy);padding:12px 14px}
+.exp-sheet-head .ltd{font-weight:800;color:var(--navy);letter-spacing:.4px}
+.exp-sheet-head .doc{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:.3px;overflow-wrap:anywhere}
+.exp-sheet-head .meta{font-size:12.5px;color:#43586e;margin-top:2px}
+.exp-head-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;padding:12px 14px}
+.exp-head-grid .field{margin:0;min-width:0}
+.exp-head-grid .wide{grid-column:1/-1}
+.exp-head-grid label{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#43586e;font-weight:700}
+.exp-code-hint{font-size:11.5px;color:#5b7186;margin-top:3px}
+.panel table.exp-items,table.exp-items{min-width:1460px;width:1460px}
+table.exp-items th{position:sticky;top:0;z-index:1;border-bottom:2px solid var(--navy);padding:9px 8px}
+table.exp-items td{border-bottom:1px solid #e3ebf3;padding:6px}
+table.exp-items tbody tr:nth-child(even) td{background:#f7fafd}
+table.exp-items input,table.exp-items select{border:1px solid #d7e1ec;border-radius:6px;background:#fbfdff;padding:7px 8px}
+table.exp-items .exp-i-volume{background:#e8f3fd;color:var(--navy)}
+.exp-volumes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.exp-volume-card{border:1px solid #b9c9da;border-radius:10px;background:#fff;padding:12px 14px}
+.exp-volume-card h4{margin:0 0 8px;color:var(--navy);font-size:14px}
+.exp-volume-card .field{margin-bottom:10px}
+.exp-volume-card label{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#43586e;font-weight:700}
+.exp-volume-card input{width:100%;box-sizing:border-box}
+.exp-volume-weights{font-size:13px;color:#33475e;border-top:1px solid #e3ebf3;padding-top:8px}
+.exp-totals{display:flex;gap:18px;flex-wrap:wrap;background:#eef3f9;border:1px solid #b9c9da;border-radius:10px;padding:10px 14px;color:var(--navy)}
+/* v1.9.10: lista de romaneios responsiva, apresentável em qualquer
+   tela (PC, notebook e celular): cabe na largura disponível, sem
+   rolagem horizontal da página nem da tabela. Leitura sempre na
+   horizontal, um campo por linha (código/cliente nunca quebram a
+   palavra: encurtam com reticências e o completo fica no title).
+   Fonte e botões diminuem conforme a tela. As 4 ações (Abrir /
+   editar, Romaneio Excel, Etiqueta Word e Excluir) ficam embaixo,
+   no rodapé de cada item/cartão, em uma linha horizontal só, em
+   qualquer tela. No celular cada romaneio vira um cartão com os
+   campos lado a lado, rótulo em cima e valor em uma linha só. */
+.exp-list-wrap{overflow-x:clip;max-width:100%;border:1px solid #d7e1ec;border-radius:10px;background:#fff}
+.panel table.exp-list,table.exp-list{width:100%;min-width:0;table-layout:fixed;font-size:clamp(11px,.95vw,13.5px)}
+table.exp-list th,table.exp-list td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;padding:8px 7px;word-break:normal;overflow-wrap:normal}
+table.exp-list th{font-size:clamp(9.5px,.8vw,11.5px)}
+table.exp-list td.exp-list-code{font-weight:750;color:var(--navy);letter-spacing:-.2px}
+table.exp-list tr.exp-list-item td{border-bottom:0}
+table.exp-list tr.exp-list-footer td{padding:0 7px 8px;background:#f7fafd}
+.exp-list-actions{display:flex;flex-wrap:nowrap;gap:clamp(4px,.6vw,8px);width:100%;max-width:100%}
+.exp-list-actions .btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;padding:5px 8px;min-height:34px;font-size:clamp(10px,.9vw,12.5px);border-radius:8px;justify-content:center;text-align:center}
+.exp-list-actions .btn.exp-act-del{flex:.62 1 0}
+.exp-act-short{display:none}
+@media(max-width:1180px){
+  .panel table.exp-list,table.exp-list{font-size:10.8px}
+  table.exp-list col:nth-child(1){width:26%!important}
+  table.exp-list col:nth-child(2){width:17%!important}
+  table.exp-list col:nth-child(3){width:15%!important}
+  table.exp-list col:nth-child(4){width:9%!important}
+  table.exp-list col:nth-child(5){width:11%!important}
+  table.exp-list col:nth-child(6){width:9%!important}
+  table.exp-list col:nth-child(7){width:13%!important}
+  table.exp-list th,table.exp-list td{padding:7px 5px}
+  table.exp-list tr.exp-list-footer td{padding:0 5px 7px}
+  .exp-list-actions .btn{font-size:10.5px;padding:4px 6px;min-height:32px}
+}
+@media(max-width:760px){
+  .exp-list-wrap{overflow-x:clip;border:0;background:transparent}
+  .panel table.exp-list,table.exp-list{display:block;width:100%;font-size:13px}
+  table.exp-list colgroup,table.exp-list thead{display:none}
+  table.exp-list tbody{display:block}
+  table.exp-list tbody tr.exp-list-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;border:1px solid #d7e1ec;border-bottom:0;border-radius:12px 12px 0 0;padding:12px 14px 8px;background:#fff}
+  table.exp-list tbody tr.exp-list-footer{display:block;border:1px solid #d7e1ec;border-top:0;border-radius:0 0 12px 12px;padding:0 10px 10px;margin-bottom:10px;background:#f7fafd}
+  table.exp-list tbody tr.exp-list-footer td{display:block;padding:0;border-bottom:0;overflow:visible}
+  table.exp-list tbody tr.exp-list-footer td::before{display:none}
+  table.exp-list td{display:block;min-width:0;padding:0;border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.exp-list td::before{content:attr(data-label);display:block;font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;color:#7d93ab;margin-bottom:2px}
+  table.exp-list td.exp-list-code,table.exp-list td.exp-list-client{grid-column:1/-1;font-size:14.5px}
+  .exp-list-actions{gap:5px}
+  .exp-list-actions .btn{margin:0;min-height:42px;padding:7px 3px;font-size:11px}
+  .exp-act-full{display:none}
+  .exp-act-short{display:inline}
+}
+
+/* v1.9.10: 4 controles do topo da Expedição em uma linha só,
+   em qualquer tela (PC, notebook e celular), sem quebrar nem
+   rolar de lado; fonte/padding diminuem conforme a tela. */
+.toolbar.exp-top-controls{display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) minmax(0,1.5fr) minmax(0,1.18fr);gap:clamp(5px,.8vw,10px);flex-wrap:nowrap;max-width:100%}
+.toolbar.exp-top-controls .btn,.toolbar.exp-top-controls select{width:100%!important;min-width:0!important;max-width:100%;min-height:44px;margin:0;padding:8px clamp(5px,.8vw,12px);font-size:clamp(10.5px,1.05vw,14px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}
+.toolbar.exp-top-controls select{flex:none!important}
+.toolbar.exp-top-controls .exp-lbl-short{display:none}
+@media(max-width:760px){
+  .toolbar.exp-top-controls{gap:5px}
+  .toolbar.exp-top-controls .btn,.toolbar.exp-top-controls select{min-height:42px;padding:6px 4px;font-size:10px;border-radius:8px}
+  .toolbar.exp-top-controls .exp-lbl-full{display:none}
+  .toolbar.exp-top-controls .exp-lbl-short{display:inline}
+}
+@media(max-width:420px){
+  .toolbar.exp-top-controls{gap:4px}
+  .toolbar.exp-top-controls .btn,.toolbar.exp-top-controls select{padding:5px 2px;font-size:9.5px;letter-spacing:-.2px}
+}
+@media(max-width:860px){
+  .exp-head-grid{grid-template-columns:1fr}
+  .exp-volumes{grid-template-columns:1fr}
+  .panel table.exp-items,table.exp-items{min-width:1240px;width:1240px}
 }
 
 /* ---------- celular: regra geral das listas (v1.8.5) ----------
@@ -1233,9 +1358,16 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.9";
+const APP_VERSION="1.9.10";
 const APP_BUILD_DATE="18/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.10",date:"18/12/2026",title:"Expedição: código do romaneio por cliente, caixa manual por volume e conferência no layout da L.T.D.",items:[
+    "Código do documento no padrão dos romaneios manuais: sigla do cliente + sequência global única (ex.: CBA-WGX-000-LE-401018, CEN-WGX-000-LE-401022, UPS-WGX-000-LE-401024). A sigla sai das iniciais do cliente (Companhia Brasileira de Alumínio = CBA, Usina Pampa Sul = UPS; CENIBRA = CEN e BRASKEM = BRK mantidos), a sequência é uma só para todos os clientes, continua do maior romaneio salvo (nunca abaixo do último manual conhecido, 401024) e o código continua editável na conferência, com aviso se já existir outro romaneio com o mesmo código.",
+    "Peso e medida da caixa manuais por volume: abaixo da tabela de itens, cada volume ganha seu cartão com Peso da caixa / tara (kg) e Medida da caixa (Comp x Larg x Alt em cm, ex.: 120x80x60) para preencher à mão, mostrando peso líquido e bruto daquele volume. Sai no Excel na tara e no Dim. Volume da aba do volume, sem mudar o formato salvo (continua no JSON de itens do romaneio, sem SQL novo).",
+    "Etiqueta de volume 100 × 150 mm no modelo de identificação do material (WEGHAUX ENERGY, Alfredo Cogo 129 - Cintec, Santa Bárbara d'Oeste/SP, CEP 13459-622): item, SUB, quantidade, número do desenho, ordem de produção, data, VOLUME X/Y e código de barras de rastreabilidade, preenchidos do romaneio/volume/item e OP manual por volume no cartão do volume. Etiqueta e romaneio são arquivos separados: botão Romaneio Excel baixa a L.T.D. e botão Etiqueta Word (.docx) baixa a etiqueta 100×150 editável para a impressora térmica, uma por página.",
+    "Conferência da Expedição no layout do romaneio: cabeçalho L.T.D. com código do documento em destaque e campos do cabeçalho agrupados, tabela limpa nas colunas Pos., SUB, Item, Quant., Descrição, Desenho, Peso unit., P. líq., T.E., A.M., Volume e Nº NF, com cabeçalho fixo ao rolar e rolagem contida no celular.",
+    "Lista de romaneios responsiva para qualquer tela (PC, notebook e celular), sem rolagem horizontal: leitura sempre na horizontal, código, cliente, centro de custo e SUB em uma linha só, sem quebrar palavra, com fonte e botões diminuindo conforme a tela; as quatro ações (Abrir / editar, Romaneio Excel, Etiqueta Word e Excluir) ficam embaixo, no rodapé de cada item, em uma linha horizontal só em qualquer tela, inclusive celular (rótulos curtos no celular); no celular cada romaneio vira cartão com os campos lado a lado. Saiu o botão de imprimir etiqueta da lista e da conferência (a etiqueta é a Word .docx 100×150, separada do romaneio Excel). A sequência do código segue global: o primeiro romaneio lançado na versão oficial continua do último manual (401024 → 401025) e os seguintes continuam do maior código salvo. Os quatro controles do topo da Expedição (Soltar a LF, Romaneio manual, Escolher LF do PCP e Gerar romaneio) ficam em uma linha só em qualquer tela, inclusive celular, com fonte menor quando precisa."
+  ]},
   {version:"1.9.9",date:"18/12/2026",title:"Ajustes da validação da v1.9.8: lista mestra em linhas, Saldos e listas padronizadas",items:[
     "Tipos do item sem redundância: Item de fixação, Item comercial e Item comprado viraram um só (Item comprado); Serviço e Terceirização viraram um só (Serviço); Processo saiu da janela de cadastro do item. Cadastros antigos são exibidos já no tipo único e o SQL da v1.9.9 migra os registros sem perder nenhum.",
     "Unidade secundária obrigatória e peso sempre informado: conversão de unidade entra em unidade e cálculo automático de peso entra em peso; se o peso vier de conversão em KG, a entrada manual desativa; sem conversão de peso, o peso manual é obrigatório. Conversão fixa pode morar na unidade de medida (ex.: mm para cm, 1 para 10) e é aplicada automaticamente no item; conversão variável continua no item.",
@@ -2399,6 +2531,9 @@ function renderWaitingModules(){
 function render(){
   document.body.classList.remove("compact-print");
   document.body.classList.remove("epi-ficha-print");
+  // Etiqueta 100x150 é tela própria (printExpLabels não passa por
+  // render): ao navegar para qualquer aba, sai do modo etiqueta.
+  document.body.classList.remove("exp-label-print");
   updateOfflineBanner();
   // Guarda de rota: aba não liberada nunca renderiza, mesmo se o
   // estado interno apontar para ela. Sem aba nenhuma, tela de espera.
@@ -2771,7 +2906,13 @@ function expLabelData(rom){
     document_code:r.document_code||"",equipment:r.equipment||"",
     liquido:g.liquido,bruto:g.bruto,tara:g.tara,te:g.te||"",dimensoes:g.dimensoes||"",
     items:g.items.length,
-    desenhos:[...new Set(g.items.map(i=>i.desenho).filter(Boolean))]
+    item_names:[...new Set(g.items.map(i=>String(i.descricao||"").trim()).filter(Boolean))],
+    quantidade:g.items.reduce((a,i)=>a+(expParseNumber(i.quant)||0),0),
+    unidade:[...new Set(g.items.map(i=>String(i.item||i.unid||"").trim()).filter(Boolean))].join("/")||"UN.",
+    desenhos:[...new Set(g.items.map(i=>String(i.desenho||"").trim().split(/\s+/)[0]).filter(Boolean))],
+    dispatch_date:r.dispatch_date||"",
+    op:String(((g.items.find(i=>i.conferencia&&i.conferencia.op_etiqueta)||{}).conferencia||{}).op_etiqueta||""),
+    rastreabilidade:(r.document_code||r.cost_center||"WEGHAUX")+"-V"+String(idx+1).padStart(2,"0")+"/"+String(groups.length).padStart(2,"0")
   }));
 }
 function subLabel(sub){return sub?"SUB "+sub:"sem SUB"}
@@ -2944,22 +3085,47 @@ function epiExchangeModal(){
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
 }
+function expBarcodeHtml(code){
+  // Code 39 (sem biblioteca): barras pretas/brancas por caractere.
+  const P={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","/":"nwnwnwnnn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn"};
+  const clean=String(code||"WEGHAUX").toUpperCase().replace(/[^0-9A-Z\-.\/ +%]/g,"-");
+  const seq="*"+clean+"*";let bars="";
+  for(const ch of seq){const pat=P[ch]||P["-"];
+    for(let i=0;i<9;i++){const w=pat[i]==="w"?3:1;
+      bars+=`<i style="width:${w}px;${i%2?"background:#fff":""}"></i>`;}
+    bars+=`<i style="width:1px;background:#fff"></i>`;}
+  return `<div class="barcode" aria-label="Código de barras ${esc(clean)}">${bars}</div>`;
+}
 function printExpLabels(romInput){
   const rom=expNormalizeRomaneio(romInput);
   const labels=expLabelData(rom);
-  const body=`<p class="muted">Recorte e cole uma etiqueta em cada volume. Confira o volume X de N na coletagem.</p>
+  const pad2=n=>String(n).padStart(2,"0");
+  const body=`<p class="muted exp-label-hint">Etiqueta <b>100 × 150 mm</b> por volume, no modelo de identificação do material. Confira e complete à mão o que faltar (item, SUB, quantidade, desenho, OP e data são editáveis aqui) e imprima — na impressora, escolha papel/etiqueta 100×150 mm, margens nenhuma e escala 100%.</p>
   <div class="exp-labels">${labels.map(l=>`<div class="exp-label">
-    <div class="muted">WEGHAUX ENERGY · Expedição</div>
-    <div class="vol">Volume ${l.index} de ${l.total}</div>
-    <div class="code">${esc(l.document_code||("Centro de custo "+(l.cost_center||"-")))}</div>
-    <p><b>Cliente:</b> ${esc(l.client||"-")}<br>
-    <b>Centro de custo:</b> ${esc(l.cost_center||"-")} · <b>${esc(subLabel(l.sub_number))}</b><br>
-    ${l.equipment?`<b>Equipamento:</b> ${esc(l.equipment)}<br>`:""}
-    <b>Itens no volume:</b> ${l.items}${l.desenhos.length?" · desenho(s): "+esc(l.desenhos.join(", ")):""}<br>
-    <b>Peso líquido:</b> ${expFmtKg(l.liquido)} kg · <b>Peso bruto:</b> ${expFmtKg(l.bruto)} kg
-    ${l.te?`<br><b>Embalagem:</b> ${esc(l.te)}`:""}${l.dimensoes?` · <b>Dimensões:</b> ${esc(l.dimensoes)}`:""}</p>
+    <div class="brand">WEGHAUX <small>ENERGY</small></div>
+    <div class="addr">Alfredo Cogo, 129 - Cintec<br>Santa Bárbara d'Oeste - SP | CEP 13459-622</div>
+    <div class="band">IDENTIFICAÇÃO DO MATERIAL</div>
+    <div class="lab">Item</div>
+    <input class="item" value="${esc(l.item_names.join(" + ")||"")}" placeholder="Nome do item">
+    <div class="row">
+      <div><div class="lab">SUB</div><input class="big" value="${esc(l.sub_number||"")}" placeholder="___"></div>
+      <div><div class="lab">Quantidade</div><input class="big" value="${esc((l.quantidade?pad2(Math.round(l.quantidade)):"")+" "+(l.unidade||"UN."))}" placeholder="02 UN."></div>
+    </div>
+    <div style="border-top:1px solid #9db4ca;margin-top:4mm;padding-top:1mm">
+      <div class="lab">Número do desenho</div>
+      <input class="draw" value="${esc(l.desenhos.join(" / ")||"")}" placeholder="000.000.000">
+    </div>
+    <div class="row">
+      <div><div class="lab">Ordem de produção</div><input class="mid" value="${esc(l.op?("OP: "+l.op):"OP: ")}" placeholder="OP: __________"></div>
+      <div><div class="lab">Data</div><input class="mid" value="${esc(fmtD(l.dispatch_date)||"")}" placeholder="dd/mm/aaaa"></div>
+    </div>
+    <div class="vol">VOLUME ${pad2(l.index)}/${pad2(l.total)}</div>
+    ${expBarcodeHtml(l.rastreabilidade)}
+    <div class="track">CÓDIGO DE RASTREABILIDADE<br><b>${esc(l.rastreabilidade)}</b>${l.client?`<br>${esc(l.client)} · CC ${esc(l.cost_center||"-")}`:""}</div>
+    <div class="foot">WEGHAUX ENERGY • IDENTIFICAÇÃO DE MATERIAL</div>
   </div>`).join("")}</div>`;
-  $("view").innerHTML=printPanelHtml("Etiquetas dos volumes — "+expRomaneioLabel(rom),body,"expedicao");
+  document.body.classList.add("exp-label-print");
+  $("view").innerHTML=printPanelHtml("Etiquetas dos volumes 100×150 — "+expRomaneioLabel(rom),body,"expedicao");
 }
 function printExpLabelsCurrent(){
   const rom=expCollect()||expEdit;
@@ -2970,6 +3136,93 @@ function printExpLabelsSaved(id){
   if(!row){toast("Romaneio não encontrado.");return}
   printExpLabels(expRomaneioFromRow(row));
 }
+
+/* Etiqueta Word .docx 100x150 (separada do romaneio Excel):
+   OOXML montado no navegador, sem biblioteca — zip "stored". */
+function expCrc32(bytes){let table=expCrc32.t;if(!table){table=expCrc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}}
+  let crc=0xFFFFFFFF;for(const b of bytes)crc=table[(crc^b)&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0}
+function expZipStored(files){
+  const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  for(const f of files){
+    const name=enc.encode(f.name),data=enc.encode(f.content),crc=expCrc32(data);
+    const local=[...u32(0x04034b50),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+    chunks.push(new Uint8Array(local),name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset)]),name);
+    offset+=local.length+name.length+data.length;
+  }
+  const centralSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),...u16(0)]);
+  return new Blob([...chunks,...central,end],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function expXmlEsc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function expDocxPara(text,size,bold,color,align,before){
+  return `<w:p><w:pPr>${align?`<w:jc w:val="${align}"/>`:""}<w:spacing w:before="${before||0}" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>`+
+  String(text).split("\n").map((part,i)=>`${i?'<w:r><w:br/></w:r>':""}<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${bold?"<w:b/>":""}<w:sz w:val="${size*2}"/>${color?`<w:color w:val="${color}"/>`:""}</w:rPr><w:t xml:space="preserve">${expXmlEsc(part)}</w:t></w:r>`).join("")+"</w:p>";
+}
+function expDocxPair(l1,v1,l2,v2){
+  const cell=(l,v)=>`<w:tc><w:tcPr><w:tcW w:w="2550" w:type="dxa"/></w:tcPr>${expDocxPara(l,8,true,"5B7186","",120)}${expDocxPara(v,15,true,"17212B")}</w:tc>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="5100" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tr>${cell(l1,v1)}${cell(l2,v2)}</w:tr></w:tbl>`;
+}
+function expDocxBarcode(code){
+  const P={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","/":"nwnwnwnnn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn"};
+  const clean=String(code||"WEGHAUX").toUpperCase().replace(/[^0-9A-Z\-.\/ +%]/g,"-");
+  const units=[];
+  for(const ch of "*"+clean+"*"){const pat=P[ch]||P["-"];for(let i=0;i<9;i++)units.push([pat[i]==="w"?3:1,i%2===0]);units.push([1,false])}
+  const total=units.reduce((a,u)=>a+u[0],0);
+  const cells=units.map(([u,black])=>`<w:tc><w:tcPr><w:tcW w:w="${Math.max(1,Math.round(4870*u/total))}" w:type="dxa"/>${black?'<w:shd w:val="clear" w:fill="111111"/>':""}<w:tcMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tcMar></w:tcPr>${expDocxPara(" ",18,false)}</w:tc>`).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="4870" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:jc w:val="center"/></w:tblPr><w:tr>${cells}</w:tr></w:tbl>`;
+}
+function expLabelDocxBlob(romInput){
+  const rom=expNormalizeRomaneio(romInput),labels=expLabelData(rom),pad2=n=>String(n).padStart(2,"0");
+  const body=labels.map((l,idx)=>{
+    let x="";
+    x+=expDocxPara("WEGHAUX  ENERGY",26,true,"173F6D");
+    x+=expDocxPara("ALFREDO COGO, 129 - CINTEC\nSANTA BÁRBARA D'OESTE-SP | CEP 13459-622",8,false,"43586E","",60);
+    x+=`<w:tbl><w:tblPr><w:tblW w:w="5100" w:type="dxa"/></w:tblPr><w:tr><w:tc><w:tcPr><w:shd w:val="clear" w:fill="173F6D"/></w:tcPr>${expDocxPara("IDENTIFICAÇÃO DO MATERIAL",12,true,"FFFFFF","center",80)}</w:tc></w:tr></w:tbl>`;
+    x+=expDocxPara("ITEM",8,true,"5B7186","",140);
+    x+=expDocxPara((l.item_names.join(" + ")||"").toUpperCase(),15,true,"17212B");
+    x+=expDocxPair("SUB",l.sub_number||"___","QUANTIDADE",(l.quantidade?pad2(Math.round(l.quantidade)):"")+" "+(l.unidade||"UN."));
+    x+=expDocxPara("NÚMERO DO DESENHO",8,true,"5B7186","",140);
+    x+=expDocxPara(l.desenhos.join(" / ")||"000.000.000",16,true,"17212B");
+    x+=expDocxPair("CLIENTE",l.client||"-","REF.",l.cost_center||"-");
+    x+=expDocxPara("ROMANEIO",8,true,"5B7186","",140);
+    x+=expDocxPara(l.document_code||"-",13,true,"17212B");
+    x+=expDocxPair("ORDEM DE PRODUÇÃO","OP: "+(l.op||"__________"),"DATA",fmtD(l.dispatch_date)||"");
+    x+=expDocxPara(`VOLUME ${pad2(l.index)}/${pad2(l.total)}`,17,true,"173F6D","center",160);
+    x+=expDocxBarcode(l.rastreabilidade);
+    x+=expDocxPara("CÓDIGO DE RASTREABILIDADE",8,false,"43586E","center",60);
+    x+=expDocxPara(l.rastreabilidade,9,true,"17212B","center");
+    x+=expDocxPara("WEGHAUX ENERGY • IDENTIFICAÇÃO DE MATERIAL",7,true,"5B7186","center",160);
+    if(idx<labels.length-1)x+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    return x;
+  }).join("");
+  const documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="5669" w:h="8504"/><w:pgMar w:top="227" w:right="283" w:bottom="170" w:left="283" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return expZipStored([
+    {name:"[Content_Types].xml",content:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`},
+    {name:"_rels/.rels",content:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+    {name:"word/document.xml",content:documentXml}
+  ]);
+}
+function expLabelDocxFileName(rom){
+  const base=String(rom.document_code||rom.cost_center||"romaneio").replace(/[^\w.-]+/g,"-");
+  return base+"-etiqueta-100x150.docx";
+}
+function downloadExpLabelsDocx(romInput){
+  const rom=expNormalizeRomaneio(romInput);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(expLabelDocxBlob(rom));
+  a.download=expLabelDocxFileName(rom);a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Etiqueta Word baixada (arquivo separado do romaneio): "+a.download);
+}
+function downloadExpLabelsDocxCurrent(){const rom=expCollect()||expEdit;if(rom)downloadExpLabelsDocx(rom)}
+function downloadExpLabelsDocxSaved(id){
+  const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
+  if(!row){toast("Romaneio não encontrado.");return}
+  downloadExpLabelsDocx(expRomaneioFromRow(row));
+}
+
 function expChecklistOf(rom,volume){
   const item=(rom.items||[]).find(i=>Math.max(1,Math.floor(num(i.volume))||1)===volume&&i.conferencia);
   return item?item.conferencia:{};
@@ -13288,6 +13541,7 @@ function signatureLinesHtml(leftLabel,rightLabel,compact){
 function printPanelHtml(title,bodyHtml,backView,compact){
   document.body.classList.toggle("compact-print",!!compact);
   document.body.classList.remove("epi-ficha-print");
+  if(!String(title||"").startsWith("Etiquetas dos volumes"))document.body.classList.remove("exp-label-print");
   return `<div class="panel${compact?" compact-report":""}"><div class="toolbar">
     <button class="btn sec" onclick="go('${backView||view}')">← Voltar</button>
     <button class="btn" onclick="window.print()">Imprimir / PDF</button></div>
@@ -15202,14 +15456,27 @@ function expParseNumber(v){
   return n==null||!isFinite(n)?null:n;
 }
 function expClientPrefix(client){
+  // Sigla do cliente como nos romaneios manuais: CBA (Companhia
+  // Brasileira de Alumínio), CEN (CENIBRA), UPS (Usina Pampa Sul).
   const c=stripAccents(client).toUpperCase();
   if(c.includes("CENIBRA"))return "CEN";
   if(c.includes("BRASKEM"))return "BRK";
-  const letters=c.replace(/[^A-Z]/g,"");
-  return letters.length>=3?letters.slice(0,3):"XXX";
+  if(c.includes("PAMPA SUL"))return "UPS";
+  if(c.includes("BRASILEIRA DE ALUMINIO")||/(^|[^A-Z])CBA([^A-Z]|$)/.test(c))return "CBA";
+  const stop=new Set(["DE","DA","DO","DAS","DOS","E","SA","S","A","LTDA","ME","EPP","EIRELI"]);
+  const words=c.split(/[^A-Z0-9]+/).filter(w=>w&&!stop.has(w));
+  if(!words.length)return "XXX";
+  if(words.length===1)return (words[0]+"XXX").slice(0,3);
+  if(words.length===2)return (words[0][0]+words[1].slice(0,2)).slice(0,3);
+  return words.slice(0,3).map(w=>w[0]).join("");
 }
 function expNextDocumentSequence(){
-  let max=401021;
+  // Sequência GLOBAL única (não é por cliente): 401018 CBA,
+  // 401022 CEN, 401024 UPS. O primeiro romaneio lançado na versão
+  // oficial segue a sequência a partir do último manual conhecido
+  // (401024 → próximo 401025); depois de lançado/salvo, manda o
+  // maior código já salvo, de qualquer sigla (401025 salvo → 401026).
+  let max=401024;
   const rows=(typeof D!=="undefined"&&D&&D.expedicao_romaneios)||[];
   for(const r of rows){
     const m=String((r&&r.document_code)||"").match(/-LE-(\d+)\s*$/i);
@@ -15372,11 +15639,16 @@ function expNormalizeRomaneio(rom){
     .map((i,idx)=>expNormalizeItem(i,idx));
   // Tara é do volume: só a primeira preenchida conta (não soma a
   // mesma caixa repetida em várias linhas do mesmo volume).
-  const taraSeen=new Set();
+  const taraSeen=new Set(),dimSeen=new Set();
   out.items.forEach(i=>{
     if(i.tara!=null){
       if(taraSeen.has(i.volume))i.tara=null;
       else taraSeen.add(i.volume);
+    }
+    // Medida da caixa também é do volume: só a primeira preenchida.
+    if(i.dimensoes){
+      if(dimSeen.has(i.volume))i.dimensoes="";
+      else dimSeen.add(i.volume);
     }
   });
   return out;
@@ -15754,17 +16026,21 @@ function expListHtml(){
     return '<p class="muted">A tabela de romaneios ainda não existe no banco (rode o <b>expedicao-schema.sql</b>). Você já pode criar e baixar o Excel; salvar na lista fica disponível depois do schema.</p>';
   if(!rows.length)
     return '<p class="muted">'+(q?"Nenhum romaneio encontrado para a busca.":"Nenhum romaneio salvo ainda. Crie o primeiro a partir da LF, do PCP ou manual.")+"</p>";
-  return `<div style="overflow-x:auto"><table><tr><th>Código</th><th>Cliente</th><th>Centro de custo</th><th>SUB</th><th>Despacho</th><th>Itens</th><th>Peso bruto (kg)</th><th>Ações</th></tr>
-  ${rows.map(r=>{const t=expRomaneioTotals(r.items);return `<tr>
-    <td>${esc(r.document_code||"-")}</td><td>${esc(r.client||"-")}</td>
-    <td>${esc(r.cost_center||"-")}</td><td>${esc(subLabel(r.sub_number))}</td>
-    <td>${fmtD(r.dispatch_date)}</td><td>${r.items.length} · ${expVolumeGroups(r.items).length} vol.</td><td>${expFmtKg(t.bruto)}</td>
-    <td style="white-space:nowrap">
-      <button class="btn sec small" onclick="expOpen('${r.id}')">${canWrite()?"Abrir / editar":"Ver"}</button>
-      <button class="btn sec small" onclick="expDownloadSaved('${r.id}')">⬇ Excel</button>
-      <button class="btn sec small" onclick="printExpLabelsSaved('${r.id}')">Etiquetas</button>
-      ${isAdmin()?`<button class="btn danger small" onclick="expDelete('${r.id}')">Excluir</button>`:""}
-    </td></tr>`}).join("")}</table></div>`;
+  return `<div class="exp-list-wrap"><table class="exp-list">
+  <colgroup><col style="width:24%"><col style="width:17%"><col style="width:15%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:14%"></colgroup>
+  <thead><tr><th>Código</th><th>Cliente</th><th>Centro de custo</th><th>SUB</th><th>Despacho</th><th>Itens</th><th>Peso bruto (kg)</th></tr></thead>
+  <tbody>${rows.map(r=>{const t=expRomaneioTotals(r.items);return `<tr class="exp-list-item">
+    <td class="exp-list-code" data-label="Código" title="${esc(r.document_code||"-")}">${esc(r.document_code||"-")}</td>
+    <td class="exp-list-client" data-label="Cliente" title="${esc(r.client||"-")}">${esc(r.client||"-")}</td>
+    <td data-label="Centro de custo" title="${esc(r.cost_center||"-")}">${esc(r.cost_center||"-")}</td>
+    <td data-label="SUB" title="${esc(subLabel(r.sub_number))}">${esc(subLabel(r.sub_number))}</td>
+    <td data-label="Despacho">${fmtD(r.dispatch_date)}</td><td data-label="Itens">${r.items.length} · ${expVolumeGroups(r.items).length} vol.</td><td data-label="Peso bruto (kg)">${expFmtKg(t.bruto)}</td>
+  </tr><tr class="exp-list-footer"><td colspan="7"><div class="exp-list-actions">
+      <button class="btn sec small" title="${canWrite()?"Abrir / editar":"Ver"}" onclick="expOpen('${r.id}')"><span class="exp-act-full">${canWrite()?"Abrir / editar":"Ver"}</span><span class="exp-act-short">${canWrite()?"Abrir":"Ver"}</span></button>
+      <button class="btn sec small" title="Baixar Romaneio Excel" onclick="expDownloadSaved('${r.id}')"><span class="exp-act-full">⬇ Romaneio Excel</span><span class="exp-act-short">⬇ Romaneio</span></button>
+      <button class="btn sec small" title="Baixar Etiqueta Word (.docx)" onclick="downloadExpLabelsDocxSaved('${r.id}')"><span class="exp-act-full">⬇ Etiqueta Word (.docx)</span><span class="exp-act-short">⬇ Etiqueta</span></button>
+      ${isAdmin()?`<button class="btn danger small exp-act-del" title="Excluir" onclick="expDelete('${r.id}')">Excluir</button>`:""}
+  </div></td></tr>`}).join("")}</tbody></table></div>`;
 }
 function renderExpedicao(){
   if(expEdit)return renderExpedicaoEditor();
@@ -15777,17 +16053,15 @@ function renderExpedicao(){
   if(offlineMode)
     h+=`<div class="alert"><b>Consulta offline:</b> romaneios salvos podem ser consultados e o Excel pode ser baixado com os dados deste aparelho. Criar, editar e excluir voltam quando a internet voltar.</div>`;
   if(canWrite()){
-    h+=`<div class="toolbar">
-      <button class="btn" onclick="document.getElementById('expLfFile').click()">Soltar a LF (PDF/foto)</button>
+    h+=`<div class="toolbar exp-top-controls">
+      <button class="btn" title="Soltar a LF (PDF/foto)" onclick="document.getElementById('expLfFile').click()"><span class="exp-lbl-full">Soltar a LF (PDF/foto)</span><span class="exp-lbl-short">Soltar LF</span></button>
       <input type="file" id="expLfFile" accept=".pdf,application/pdf,image/*" style="display:none" onchange="expImportLF(this)">
-      <button class="btn sec" onclick="expNew()">＋ Romaneio manual</button>
-    </div>
-    <div class="toolbar">
-      <select id="expPcpOrder">
-        <option value="">Escolher LF já lançada no PCP...</option>
+      <button class="btn sec" title="Romaneio manual" onclick="expNew()"><span class="exp-lbl-full">＋ Romaneio manual</span><span class="exp-lbl-short">＋ Manual</span></button>
+      <select id="expPcpOrder" title="Escolher LF já lançada no PCP">
+        <option value="">Escolher LF do PCP...</option>
         ${orders.map(o=>`<option value="${o.id}">${esc(costCenterOf(o)||"-")} · ${esc(subLabel(o.sub_number))} · ${esc(o.client||"")} · ${esc(o.equipment||"")}</option>`).join("")}
       </select>
-      <button class="btn sec" onclick="expFromPCP()">Gerar romaneio dessa LF</button>
+      <button class="btn sec" title="Gerar romaneio dessa LF" onclick="expFromPCP()"><span class="exp-lbl-full">Gerar romaneio dessa LF</span><span class="exp-lbl-short">Gerar romaneio</span></button>
     </div>`;
   }else if(!offlineMode){
     h+=`<p class="muted">${readOnlyMsg()} Você pode consultar os romaneios e baixar o Excel.</p>`;
@@ -15806,6 +16080,30 @@ function expVolumeSummaryHtml(items){
     " · líq. "+expFmtKg(g.liquido)+" kg · bruto "+expFmtKg(g.bruto)+" kg");
   return "<b>"+groups.length+(groups.length===1?" volume":" volumes")+"</b> — "+parts.join(" &nbsp;|&nbsp; ");
 }
+function expVolumesEditorHtml(items,ro){
+  // Peso e medida da caixa são do VOLUME (manual, como no romaneio):
+  // Qtde de Volumes, Tara e Dim. Volume ficam juntos no cartão do
+  // volume e gravam no primeiro item dele (tara/dimensoes), que é
+  // onde o Excel já lê — sem schema novo.
+  const groups=expVolumeGroups(items);
+  const dis=ro?"disabled":"";
+  return `<h3 style="margin:16px 0 4px;color:var(--navy)">Volumes — peso e medida da caixa (manual)</h3>
+  <p class="muted" style="margin:0 0 6px">Preencha à mão o <b>peso da caixa (tara)</b> e a <b>medida da caixa</b> de cada volume. Saem no Excel na Tara e no Dim. Volume da aba do volume; o peso bruto soma sozinho (líquido + tara).</p>
+  <div class="exp-volumes">${groups.map((g,idx)=>`
+    <div class="exp-volume-card" data-exp-volume-card="${g.volume}">
+      <h4>Volume ${idx+1} de ${groups.length} <span class="muted" style="font-weight:600">· ${g.items.length} ${g.items.length===1?"item":"itens"}</span></h4>
+      <div class="field"><label>Qtde de volumes</label>
+        <input type="text" value="${idx+1} de ${groups.length}" disabled title="Gerado pela numeração dos volumes na tabela de itens"></div>
+      <div class="field"><label>Tara — peso da caixa (kg)</label>
+        <input type="text" inputmode="decimal" data-exp-volume-tara="${g.volume}" value="${esc(expQtyText(g.tara))}" placeholder="Ex.: 60" ${dis} oninput="expDirty=true;expRecalc()"></div>
+      <div class="field"><label>Dim. Volume — medida da caixa (cm)</label>
+        <input type="text" data-exp-volume-dimensoes="${g.volume}" value="${esc(g.dimensoes||"")}" placeholder="Comp x Larg x Alt — ex.: 120x80x60" ${dis} oninput="expDirty=true"></div>
+      <div class="field"><label>OP — ordem de produção (etiqueta, manual)</label>
+        <input type="text" data-exp-volume-op="${g.volume}" value="${esc(String(((g.items.find(i=>i.conferencia&&i.conferencia.op_etiqueta)||{}).conferencia||{}).op_etiqueta||""))}" placeholder="Ex.: 000001-01" ${dis} oninput="expDirty=true"></div>
+      <div class="exp-volume-weights">Peso líquido: <b data-exp-volume-liquido="${g.volume}">${expFmtKg(g.liquido)}</b> kg ·
+        Peso bruto: <b data-exp-volume-bruto="${g.volume}">${expFmtKg(g.bruto)}</b> kg</div>
+    </div>`).join("")}</div>`;
+}
 function renderExpedicaoEditor(){
   const rom=expNormalizeRomaneio(expEdit);
   expEdit=rom;
@@ -15817,20 +16115,17 @@ function renderExpedicaoEditor(){
     const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()">`;
     const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true"><option value="">-</option>${options(opts,val)}</select>`;
     return `<tr class="exp-item-row">
-      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center"></td>
+      <td>${inp("exp-i-pos",i.pos)}<input type="hidden" class="exp-i-unid" value="${esc(i.unid)}"></td>
       <td>${inp("exp-i-sub",i.sub)}</td>
-      <td><input class="exp-i-unid" type="text" value="${esc(i.unid)}" placeholder="—" title="UNID. fica em branco no modelo manual; a unidade (CJ) sai na coluna Item" ${dis} oninput="expDirty=true;expRecalc()"></td>
-      <td>${inp("exp-i-pos",i.pos)}</td>
       <td>${inp("exp-i-item",i.item)}</td>
       <td><input class="exp-i-quant" type="text" inputmode="decimal" value="${esc(expQtyText(i.quant))}" ${dis} oninput="expDirty=true;expRecalc()" style="text-align:center"></td>
       <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" title="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
       <td><input class="exp-i-desenho" type="text" value="${esc(i.desenho)}" title="${esc(i.desenho)}" ${dis} oninput="expDirty=true;expRecalc()"></td>
       <td><input class="exp-i-peso" type="text" inputmode="decimal" value="${esc(expQtyText(i.peso_unit))}" ${dis} oninput="expDirty=true;expRecalc()">${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
-      <td class="exp-i-pliq" style="white-space:nowrap">${pliq==null?"-":expFmtKg(pliq)}</td>
-      <td><input class="exp-i-tara" type="text" inputmode="decimal" value="${esc(expQtyText(i.tara))}" ${dis} oninput="expDirty=true;expRecalc()"></td>
+      <td class="exp-i-pliq" style="white-space:nowrap;text-align:right">${pliq==null?"-":expFmtKg(pliq)}</td>
       <td>${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
       <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
-      <td>${inp("exp-i-dimensoes",i.dimensoes)}</td>
+      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center" title="Mesmo número = mesma caixa/aba do Excel"></td>
       <td>${inp("exp-i-nf",i.nf)}</td>
       <td class="exp-actions">${ro?"":`<button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button> <button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
     </tr>`;
@@ -15839,41 +16134,49 @@ function renderExpedicaoEditor(){
   <h2>${rom.id?"Romaneio":"Novo romaneio"} — conferência</h2>
   <p class="muted">Origem: ${esc(rom.source||"Manual")}${rom._sourceFile?" · "+esc(rom._sourceFile):""}. Confira o cabeçalho e os itens, complete o que é da expedição e baixe o Excel da L.T.D.${ro?" (somente consulta)":""}</p>
   ${expSchemaMissing?`<div class="alert"><b>Tabela da Expedição ainda não criada no banco</b> (rode o <b>expedicao-schema.sql</b>). O Excel baixa normalmente; salvar na lista só depois do schema.</div>`:""}
-  <div class="grid3">
-    ${expField("Título","exp_title",rom.title,"text",ro)}
-    ${expField("Nossa REF. / centro de custo","exp_cost_center",rom.cost_center,"text",ro)}
-    ${expField("SUB","exp_sub_number",rom.sub_number,"text",ro)}
-    ${expField("Código do documento","exp_document_code",rom.document_code,"text",ro)}
-    ${expField("Pedido de compra","exp_purchase_order",rom.purchase_order,"text",ro)}
-    ${expField("Revisão","exp_revision",rom.revision,"text",ro)}
-    <div class="field"><label>Cliente</label><input id="exp_client" type="text" value="${esc(rom.client)}" ${dis} oninput="expDirty=true" onchange="expClientChanged()"></div>
-    ${expField("Data do despacho","exp_dispatch_date",rom.dispatch_date,"date",ro)}
-    ${expField("Projeto","exp_project",rom.project,"text",ro)}
+  <div class="exp-sheet">
+    <div class="exp-sheet-head">
+      <div><div class="ltd">L.T.D. — LISTA TÉCNICA DE DESPACHO</div>
+      <div class="meta">${esc(rom.client||"Cliente")} · Nossa REF. ${esc(rom.cost_center||"-")} · ${esc(subLabel(rom.sub_number))} · ${fmtD(rom.dispatch_date)}</div></div>
+      <div class="doc">${esc(rom.document_code||"")}</div>
+    </div>
+    <div class="exp-head-grid">
+      ${expField("Título","exp_title",rom.title,"text",ro)}
+      ${expField("Nossa REF. / centro de custo","exp_cost_center",rom.cost_center,"text",ro)}
+      ${expField("SUB","exp_sub_number",rom.sub_number,"text",ro)}
+      <div class="field"><label>Código do documento</label><input id="exp_document_code" type="text" value="${esc(rom.document_code)}" ${dis} oninput="expDirty=true">
+        <div class="exp-code-hint">Sigla do cliente + sequência global única (ex.: CBA/CEN/UPS-WGX-000-LE-4010xx). Editável.</div></div>
+      ${expField("Pedido de compra","exp_purchase_order",rom.purchase_order,"text",ro)}
+      ${expField("Revisão","exp_revision",rom.revision,"text",ro)}
+      <div class="field"><label>Cliente</label><input id="exp_client" type="text" value="${esc(rom.client)}" ${dis} oninput="expDirty=true" onchange="expClientChanged()"></div>
+      ${expField("Data do despacho","exp_dispatch_date",rom.dispatch_date,"date",ro)}
+      ${expField("Projeto","exp_project",rom.project,"text",ro)}
+      <div class="field wide"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
+    </div>
   </div>
-  <div class="field"><label>Equipamento</label><input id="exp_equipment" type="text" value="${esc(rom.equipment)}" ${dis} oninput="expDirty=true"></div>
-  <p class="muted" style="margin:12px 0 6px"><b>Volume:</b> cada aba do Excel é um volume. Itens com o <b>mesmo número de volume</b> vão juntos na mesma caixa/aba — repita o número para agrupar. Só a primeira linha do volume leva T.E., A.M., dimensões e tara no Excel. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. O código do documento já vem no padrão do modelo e continua editável; pedido de compra, tara, dimensões e NF são manuais.</p>
+  <p class="muted" style="margin:12px 0 6px"><b>Itens do romaneio:</b> todos os campos são editáveis. <b>Volume:</b> cada aba do Excel é um volume — itens com o <b>mesmo número</b> vão juntos na mesma caixa. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. Peso e medida da caixa ficam nos cartões de volume, abaixo da tabela.</p>
   <div class="exp-table-wrap"><table class="exp-items">
-    <colgroup><col style="width:72px"><col style="width:72px"><col style="width:72px"><col style="width:64px"><col style="width:72px"><col style="width:84px"><col style="width:300px"><col style="width:260px"><col style="width:150px"><col style="width:110px"><col style="width:100px"><col style="width:150px"><col style="width:190px"><col style="width:170px"><col style="width:110px"><col style="width:184px"></colgroup>
-    <tr><th>Volume</th><th>SUB</th><th>Unid.</th><th>Pos.</th><th>Item (unid.)</th><th>Quant.</th><th>Descrição</th><th>Desenho</th>
-    <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>Tara (kg)</th><th>T.E.</th><th>A.M.</th>
-    <th>Dim. volume (cm)</th><th>Nº NF</th><th></th></tr>
-    ${itemRows}
+    <colgroup><col style="width:64px"><col style="width:72px"><col style="width:76px"><col style="width:84px"><col style="width:300px"><col style="width:270px"><col style="width:130px"><col style="width:110px"><col style="width:140px"><col style="width:180px"><col style="width:84px"><col style="width:110px"><col style="width:184px"></colgroup>
+    <thead><tr><th>Pos.</th><th>SUB</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho / especificação</th>
+    <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>T.E.</th><th>A.M.</th><th>Volume</th><th>Nº NF</th><th></th></tr></thead>
+    <tbody>${itemRows}</tbody>
   </table></div>
   ${ro?"":`<div class="toolbar" style="margin-top:10px">
     <button class="btn sec" onclick="expAddItem()">＋ Adicionar item</button>
     <button class="btn sec" onclick="expVolumesSequential()">1 volume por item</button>
     <button class="btn sec" onclick="expVolumesAllOne()">1 volume para todos</button>
   </div>`}
+  ${expVolumesEditorHtml(rom.items,ro)}
   <p id="expVolumeSummary">${expVolumeSummaryHtml(rom.items)}</p>
-  <p><b>Peso líquido:</b> <span id="expPesoLiquido">${expFmtKg(totals.liquido)}</span> kg ·
-     <b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg
-     <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara)</span></p>
+  <div class="exp-totals"><span><b>Peso líquido:</b> <span id="expPesoLiquido">${expFmtKg(totals.liquido)}</span> kg</span>
+     <span><b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg</span>
+     <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara das caixas)</span></div>
   ${expChecklistHtml(rom,ro)}
   <div class="field"><label>Observações (saem no bloco final do romaneio)</label>
     <textarea id="exp_notes" rows="3" ${dis} oninput="expDirty=true">${esc(rom.notes)}</textarea></div>
   <div class="toolbar">
-    <button class="btn" onclick="expDownloadCurrent()">⬇ Baixar Excel (L.T.D.)</button>
-    <button class="btn sec" onclick="printExpLabelsCurrent()">Etiquetas dos volumes</button>
+    <button class="btn" onclick="expDownloadCurrent()">⬇ Romaneio Excel (L.T.D.)</button>
+    <button class="btn sec" onclick="downloadExpLabelsDocxCurrent()">⬇ Etiqueta Word (.docx) 100×150</button>
     ${ro?"":`<button class="btn sec" onclick="expSave(false)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar romaneio</button>
     <button class="btn sec" onclick="expSave(true)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar e baixar Excel</button>`}
     <button class="btn sec" onclick="expClose()">← Voltar para a lista</button>
@@ -15903,10 +16206,29 @@ function expCollect(){
       return {_splitGroup:prev._splitGroup||null,_splitOriginal:prev._splitOriginal??null,
         sub:g("exp-i-sub"),unid:g("exp-i-unid"),pos:g("exp-i-pos"),item:g("exp-i-item"),
         quant:parseBRNumber(g("exp-i-quant")),descricao:g("exp-i-descricao"),desenho:g("exp-i-desenho"),
-        peso_unit:parseBRNumber(g("exp-i-peso")),tara:parseBRNumber(g("exp-i-tara")),
+        peso_unit:parseBRNumber(g("exp-i-peso")),tara:null,
         te:g("exp-i-te"),am:g("exp-i-am"),volume:parseBRNumber(g("exp-i-volume")),
-        dimensoes:g("exp-i-dimensoes"),nf:g("exp-i-nf"),
+        dimensoes:"",nf:g("exp-i-nf"),
         peso_conferir:g("exp-i-peso-conferir")==="1"};
+    });
+  }
+  // Tara/medida manuais do cartão do volume gravam no primeiro
+  // item de cada volume (formato já usado pelo Excel/salvamento).
+  if(rows.length){
+    const taraByVol={},dimByVol={};
+    document.querySelectorAll("[data-exp-volume-tara]").forEach(el=>{
+      taraByVol[Math.max(1,Math.floor(num(el.dataset.expVolumeTara))||1)]=parseBRNumber(el.value);
+    });
+    document.querySelectorAll("[data-exp-volume-dimensoes]").forEach(el=>{
+      dimByVol[Math.max(1,Math.floor(num(el.dataset.expVolumeDimensoes))||1)]=el.value.trim();
+    });
+    const seenVol=new Set();
+    rom.items.forEach(i=>{
+      const vol=Math.max(1,Math.floor(expParseNumber(i.volume)||1));
+      if(seenVol.has(vol))return;
+      seenVol.add(vol);
+      if(vol in taraByVol)i.tara=taraByVol[vol];
+      if(vol in dimByVol)i.dimensoes=dimByVol[vol];
     });
   }
   expEdit=expNormalizeRomaneio(rom);
@@ -15916,6 +16238,11 @@ function expCollect(){
   });
   // Checklist do volume (v1.8.4): viaja no JSON de itens do romaneio,
   // no primeiro item de cada volume, sem schema novo.
+  document.querySelectorAll("[data-exp-volume-op]").forEach(el=>{
+    const vol=Math.max(1,Math.floor(num(el.dataset.expVolumeOp))||1);
+    const first=expEdit.items.find(i=>Math.max(1,Math.floor(num(i.volume))||1)===vol);
+    if(first&&el.value.trim())first.conferencia={...(first.conferencia||{}),op_etiqueta:el.value.trim()};
+  });
   document.querySelectorAll("[data-exp-check-volume]").forEach(box=>{
     const vol=Math.max(1,Math.floor(num(box.dataset.expCheckVolume))||1);
     const first=expEdit.items.find(i=>Math.max(1,Math.floor(num(i.volume))||1)===vol);
@@ -15930,7 +16257,8 @@ function expCollect(){
       foto_obs:foto?foto.value.trim():""
     };
     if(prev.foto)conf.foto=prev.foto;
-    if(conf.desenho_quantidade||conf.caixa_fechada||conf.foto_obs||conf.foto){
+    if(prev.op_etiqueta)conf.op_etiqueta=prev.op_etiqueta;
+    if(conf.desenho_quantidade||conf.caixa_fechada||conf.foto_obs||conf.foto||conf.op_etiqueta){
       conf.conferido_por=prev.conferido_por||(profile?profile.name||"":"");
       conf.conferido_em=prev.conferido_em||new Date().toISOString();
       first.conferencia=conf;
@@ -15945,8 +16273,23 @@ function expRecalc(){
     const quant=parseBRNumber(g("exp-i-quant")),peso=parseBRNumber(g("exp-i-peso"));
     const cell=r.querySelector(".exp-i-pliq");
     if(cell)cell.textContent=(quant==null||peso==null)?"-":expFmtKg(quant*peso);
-    return {quant,peso_unit:peso,tara:parseBRNumber(g("exp-i-tara")),
+    return {quant,peso_unit:peso,tara:null,
       volume:parseBRNumber(g("exp-i-volume"))};
+  });
+  const seenVol=new Set();
+  items.forEach(i=>{
+    const vol=Math.max(1,Math.floor(expParseNumber(i.volume)||1));
+    i.volume=vol;
+    if(seenVol.has(vol))return;
+    seenVol.add(vol);
+    const el=document.querySelector('[data-exp-volume-tara="'+vol+'"]');
+    if(el)i.tara=parseBRNumber(el.value);
+  });
+  expVolumeGroups(items).forEach(g=>{
+    const l=document.querySelector('[data-exp-volume-liquido="'+g.volume+'"]');
+    const b=document.querySelector('[data-exp-volume-bruto="'+g.volume+'"]');
+    if(l)l.textContent=expFmtKg(g.liquido);
+    if(b)b.textContent=expFmtKg(g.bruto);
   });
   const totals=expRomaneioTotals(items);
   if($("expPesoLiquido"))$("expPesoLiquido").textContent=expFmtKg(totals.liquido);
@@ -16053,6 +16396,12 @@ function expValidateRomaneio(rom){
     if(Math.abs(g.sum-g.original)>0.001)
       warnings.push("Divisão de "+g.desc+": soma "+expQtyText(g.sum)
         +" diferente do original "+expQtyText(g.original)+".");
+  });
+  expVolumeGroups(items).forEach(g=>{
+    if(g.dimensoes&&!/^\d+(?:[.,]\d+)?\s*[xX]\s*\d+(?:[.,]\d+)?\s*[xX]\s*\d+(?:[.,]\d+)?$/.test(g.dimensoes.trim()))
+      warnings.push("Volume "+g.volume+": medida da caixa fora do padrão Comp x Larg x Alt (cm): "+g.dimensoes+".");
+    if(g.tara==null)warnings.push("Volume "+g.volume+": peso da caixa (tara) em branco.");
+    if(!g.dimensoes)warnings.push("Volume "+g.volume+": medida da caixa em branco.");
   });
   if(!rom.dispatch_date)warnings.push("Data do despacho em branco.");
   if(!String(rom.client||"").trim())warnings.push("Cliente em branco.");
