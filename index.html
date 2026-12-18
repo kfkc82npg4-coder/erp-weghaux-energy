@@ -28,14 +28,32 @@ input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);b
 .partner-process-combo::after{content:"\25BE";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--navy);font-size:14px;pointer-events:none}
 .partner-process-input{padding-right:34px}
 .partner-process-input:focus{outline:2px solid rgba(29,111,184,.35);border-color:var(--blue)}
-.partner-process-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 28px rgba(11,42,74,.18);max-height:244px;overflow:auto;padding:4px}
+.partner-process-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:1000;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 28px rgba(11,42,74,.18);max-height:244px;overflow-x:hidden;overflow-y:auto;padding:4px;width:max-content;min-width:100%;max-width:min(960px,calc(100vw - 16px))}
 .partner-process-menu.open{display:block}
-.partner-process-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;color:var(--txt);font:inherit}
+.partner-process-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;color:var(--txt);font:inherit;white-space:nowrap}
+.partner-process-option>span:first-child,.erp-combo-option>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .partner-process-option:hover{background:#eef3f9}
 .partner-process-option.active{background:var(--blue);color:#fff}
 .partner-process-option .pp-note{color:var(--mut);font-size:12px;white-space:nowrap}
 .partner-process-option.active .pp-note{color:#dbeafe}
 .partner-process-empty{padding:9px 10px;color:var(--mut);font-size:14px}
+/* v1.9.9: lista suspensa padronizada do ERP (todas) */
+.erp-combo{position:relative;min-width:0}
+.erp-combo::after{content:"\25BE";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--navy);font-size:14px;pointer-events:none}
+.erp-combo-input{padding-right:34px}
+.erp-combo-input:focus{outline:2px solid rgba(29,111,184,.35);border-color:var(--blue)}
+.erp-combo-menu{position:absolute;left:0;top:calc(100% + 4px);z-index:1000;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 28px rgba(11,42,74,.18);max-height:264px;overflow-x:hidden;overflow-y:auto;padding:4px;width:max-content;min-width:100%;max-width:min(960px,calc(100vw - 16px))}
+.erp-combo-menu.open{display:block}
+.erp-combo-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;color:var(--txt);font:inherit;white-space:nowrap}
+.erp-combo-option:hover{background:#eef3f9}
+.erp-combo-option.active{background:var(--blue);color:#fff}
+.erp-combo-option .pp-note{color:var(--mut);font-size:12px;white-space:nowrap}
+.erp-combo-option.active .pp-note{color:#dbeafe}
+.erp-combo-empty{padding:9px 10px;color:var(--mut);font-size:14px}
+.saldos-kv{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin:8px 0;font-size:15px}
+.saldos-kv b{font-size:17px}.saldos-kv small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.saldos-kv.disp{background:#f0fdf4;border-color:#bbf7d0}.saldos-kv.prev{background:#eff6ff;border-color:#bfdbfe}
+.saldos-neg{color:var(--bad)}
 label{font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:4px}
 .field{margin-bottom:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 @media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
@@ -478,6 +496,77 @@ table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowr
   table.epi-items tr{break-inside:avoid}
   .epi-sigs{break-inside:avoid}
   .epi-sheet{break-inside:auto}
+}
+
+
+/* ---------- ordem de produção para imprimir (v1.9.9) ---------- */
+.op-sheet{background:#fff;border:1px solid #cfdae6;border-radius:10px;padding:22px 24px;max-width:1080px;margin:0 auto;color:#17212b}
+.op-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:3px solid var(--navy)}
+.op-sheet-head .brand-logo{width:210px;height:58px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.op-sheet-meta{text-align:right;color:#46617e;font-size:12.5px;line-height:1.55}
+.op-sheet-meta b{color:var(--navy);font-size:15px;letter-spacing:.4px}
+.op-sheet h2{text-align:center;font-size:21px;margin:12px 0 2px;color:var(--navy);letter-spacing:.5px;text-transform:uppercase}
+.op-sheet-sub{text-align:center;color:#46617e;font-size:12.5px;margin:0 0 10px}
+.op-number{text-align:center;font-size:24px;font-weight:800;color:var(--navy);letter-spacing:3px;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.op-sheet h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid #d7dee6}
+.op-fields{display:grid;grid-template-columns:1.15fr 1.15fr .85fr;gap:6px 24px;font-size:13px;line-height:1.5}
+.op-fields .op-col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.op-fields .op-col>div{overflow-wrap:anywhere}
+.op-fields span{color:#5b7186}
+.op-treatment{margin-top:10px;border:2px solid var(--navy);border-radius:8px;padding:8px 12px;font-size:15px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.op-table{width:100%;border-collapse:collapse;font-size:12px}
+table.op-table th{white-space:normal;background:#eef3f9;color:var(--navy);text-align:left;padding:6px 7px;border:1px solid #d7dee6;font-size:11px;text-transform:uppercase;letter-spacing:.3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.op-table td{padding:6px 7px;border:1px solid #d7dee6;vertical-align:top}
+table.op-table td.num,table.op-table th.num{text-align:center;white-space:nowrap}
+table.op-table td.blank{min-width:74px;height:30px}
+.op-sigs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;margin-top:76px}
+.op-fields .op-col-right>div{background:#eef3f9;border-radius:8px;padding:6px 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.op-big{font-size:17px;color:var(--navy)}
+.op-sheet+.op-sheet{margin-top:18px}
+.op-sig-line{border-top:1.5px solid #33475e;padding-top:7px;font-size:12.5px;line-height:1.5}
+.op-sig-line b{color:var(--navy)}
+.op-sheet-foot{margin-top:20px;padding-top:8px;border-top:1px solid #cfdae6;color:#7d93ab;font-size:10.5px;text-align:center}
+@media(max-width:700px){.op-sheet{padding:16px 12px}.op-fields{grid-template-columns:1fr 1fr}.op-number{font-size:19px;letter-spacing:2px}.op-sheet-head{flex-direction:column;align-items:flex-start}.op-sheet-meta{text-align:left}}
+@media print{
+  /* folha da OP em A4 RETRATO, 1 folha: impressao em janela dedicada so com a folha (printOpSheet), @page sem nome */
+  body.op-print .print-head,body.op-print .print-foot{display:none!important}
+  body.op-print #modalWrap{padding:0!important;margin:0!important}
+  body.op-print #modalBox{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+  .op-sheet{border:0;border-radius:0;padding:0;width:100%;max-width:100%;box-sizing:border-box;font-size:9.5px;line-height:1.25}
+  .op-sheet-head{padding-bottom:5px;border-bottom-width:2px;gap:10px}
+  .op-sheet-head .brand-logo{width:128px;height:35px}
+  .op-sheet-meta{font-size:9.5px;line-height:1.35}
+  .op-sheet-meta b{font-size:12px}
+  .op-sheet h2{font-size:16px;margin:5px 0 0}
+  .op-sheet-sub{font-size:9px;margin:0 0 5px}
+  .op-number{font-size:17px;letter-spacing:2.5px;margin:1px 0 2px}
+  .op-sheet h3{font-size:10px;margin:7px 0 3px;padding-bottom:2px;break-after:avoid}
+  .op-sheet p{font-size:9.5px!important;margin:0!important;line-height:1.3}
+  .op-fields{font-size:9.5px;line-height:1.3;gap:2px 14px}
+  .op-fields .op-col{gap:3px}
+  .op-treatment{font-size:11.5px;padding:4px 8px;margin-top:5px;border-width:1.5px;border-radius:5px;break-inside:avoid}
+  table.op-table{width:100%;max-width:100%;table-layout:fixed;font-size:9px;line-height:1.25}
+  table.op-table th,table.op-table td{padding:2.5px 4px;overflow-wrap:anywhere;word-break:break-word}
+  table.op-table th{font-size:8.5px;letter-spacing:.1px;white-space:normal;line-height:1.2}
+  table.op-table td.blank{min-width:0;height:16px}
+  table.op-table thead{display:table-header-group}
+  table.op-table tfoot{display:table-footer-group}
+  table.op-table tr{break-inside:avoid}
+  table.op-comp th:nth-child(1){width:30%}table.op-comp th:nth-child(2){width:45%}
+  table.op-comp th:nth-child(3){width:25%}
+  table.op-cons th:nth-child(1){width:24%}table.op-cons th:nth-child(2){width:36%}
+  table.op-cons th:nth-child(3){width:16%}table.op-cons th:nth-child(4){width:24%}
+  table.op-route th:nth-child(1){width:4%}table.op-route th:nth-child(2){width:22%}
+  table.op-route th:nth-child(3){width:19%}table.op-route th:nth-child(4){width:13%}
+  table.op-route th:nth-child(5),table.op-route th:nth-child(6){width:8%}
+  table.op-route th:nth-child(7){width:11%}table.op-route th:nth-child(8){width:8%}
+  table.op-route th:nth-child(9){width:7%}
+  .op-sigs{break-inside:avoid;margin-top:38px;gap:24px}
+  .op-big{font-size:12.5px}
+  .op-fields .op-col-right>div{padding:3px 7px;border-radius:5px}
+  .op-sheet+.op-sheet{break-before:page;margin-top:0}
+  .op-sig-line{font-size:9.5px;line-height:1.35;padding-top:4px}
+  .op-sheet-foot{margin-top:7px;padding-top:4px;font-size:8.5px}
 }
 
 /* ---------- importação automática universal ---------- */
@@ -1019,6 +1108,32 @@ body::before{
 /* ---------- Engenharia (v1.9.0) ---------- */
 .eng-tree{margin:4px 0}
 @media(max-width:700px){.eng-tree ul{margin-left:6px!important}}
+
+/* ---------- ajustes 18/12 (validação v1.9.9, pontos 1-3 aprovados) ----------
+   1) Barra lateral ocultável também no computador: o logo "W" ao lado
+      do título da aba mostra/oculta a barra, igual ao celular, e o
+      conteúdo ganha a largura toda. A preferência fica no aparelho.
+   2) Lista mestra: Especificação técnica em coluna própria e cabeçalhos
+      abreviados (Un 1/Un 2 etc.), linhas sem quebra de texto no PC. */
+#menuBtn{display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-style:italic;letter-spacing:-1px;color:#fff;
+  background:linear-gradient(145deg,var(--navy3),var(--navy));
+  border:1px solid rgba(147,197,253,.45);border-radius:12px;
+  box-shadow:0 6px 16px rgba(10,39,72,.28);cursor:pointer}
+#menuBtn:hover{filter:brightness(1.14)}
+#menuBtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(min-width:861px){
+  aside{transition:transform .22s ease}
+  main{transition:margin-left .22s ease}
+  body.sidebar-hidden aside{transform:translateX(-105%)}
+  body.sidebar-hidden main{margin-left:0;max-width:none}
+  table.master-list th,table.master-list td{white-space:nowrap;vertical-align:middle}
+  table.master-list td.ml-desc,table.master-list td.ml-spec{
+    max-width:300px;overflow:hidden;text-overflow:ellipsis}
+  table.master-list td.ml-spec{max-width:230px;color:var(--mut)}
+  table.master-list td.ml-conv .muted{font-size:11.5px}
+}
+@media print{#menuBtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -1096,7 +1211,7 @@ body::before{
     </div>
     <header class="top">
       <div style="display:flex;gap:10px;align-items:center">
-        <button id="menuBtn" class="btn sec" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSidebar()">☰</button>
+        <button id="menuBtn" type="button" aria-label="Ocultar barra lateral" aria-expanded="true" title="Mostrar/ocultar barra lateral" onclick="toggleSidebar()">W</button>
         <div><h1 id="pageTitle">Painel</h1><div class="muted" id="pageContext">WEGHAUX ENERGY · Máquinas, Equipamentos e Soluções Industriais</div></div>
       </div>
       <button class="btn sec" onclick="refreshData()">↻ Atualizar</button>
@@ -1118,9 +1233,18 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.8";
-const APP_BUILD_DATE="17/12/2026";
+const APP_VERSION="1.9.9";
+const APP_BUILD_DATE="18/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.9",date:"18/12/2026",title:"Ajustes da validação da v1.9.8: lista mestra em linhas, Saldos e listas padronizadas",items:[
+    "Tipos do item sem redundância: Item de fixação, Item comercial e Item comprado viraram um só (Item comprado); Serviço e Terceirização viraram um só (Serviço); Processo saiu da janela de cadastro do item. Cadastros antigos são exibidos já no tipo único e o SQL da v1.9.9 migra os registros sem perder nenhum.",
+    "Unidade secundária obrigatória e peso sempre informado: conversão de unidade entra em unidade e cálculo automático de peso entra em peso; se o peso vier de conversão em KG, a entrada manual desativa; sem conversão de peso, o peso manual é obrigatório. Conversão fixa pode morar na unidade de medida (ex.: mm para cm, 1 para 10) e é aplicada automaticamente no item; conversão variável continua no item.",
+    "Lista mestra em linhas (Código, Descrição, Tipo, Almoxarifado, Revisão, unidades, Peso, Status, Estoque e Ações), ações só Editar e Saldos, botão único + Novo cadastro. Estoque é o saldo DISPONÍVEL no almoxarifado do item e pode ficar negativo. Saldos abre popup com Saldo Atual, Quantidade Empenhada, Quantidade Disponível e Quantidade Entrada Prevista. Estrutura/Roteiro saíram da lista e Onde é usado fica na aba Estrutura.",
+    "Ajustes da validação de 18/12: barra lateral ocultável também no computador pelo logo W ao lado do título da aba (conteúdo ganha largura, preferência salva no aparelho); Especificação técnica em coluna própria na lista mestra, descrição limpa; cabeçalhos abreviados (Un 1, Un 2, Almox., Rev., Espec. técnica) e linhas sem quebra de texto, com o texto completo no passar do mouse.",
+    "Todas as listas suspensas no padrão visual do ERP, pesquisáveis digitando, sem sugestão nativa do navegador, abrindo largas na tela (teto de 960px ou a largura da tela) com cada opção em uma linha só, sem quebra de texto; lista curta continua proporcional ao campo. Inativar, reativar, excluir e obsoletar ficam dentro do Editar na lista mestra, estrutura, roteiro, processo, cadastros e parceiros do PCP (Detalhes mantido).",
+    "Ressalvas da validação de 18/12 no PCP: Excluir ordem saiu da lista e fica dentro de Abrir, com confirmação nomeando a ordem; item da LF ganha Editar dentro de Abrir e o Excluir do item fica dentro desse Editar, com confirmação. Excluir serviço da LF também saiu da linha e fica dentro do Editar do serviço, com confirmação nomeando o serviço. Botão Imprimir ordem de produção dentro de Abrir abre a folha A4 da OP (cabeçalho Weghaux, LF/cliente/produto/quantidades/datas, composição do conjunto e consolidada, roteiro e apontamento em branco para preencher à mão), imprimindo só a folha. Layout da folha aprovado por Erick em 18/12 e implementado: uma ordem por folha (quantidades separadas do mesmo item são ordens/folhas separadas); cabeçalho em colunas (Desenho, Detalhe em negrito, Cliente; Emissão da LF, Data de entrega, Equipamento ou objeto; Quantidade acima e Peso total abaixo), sem Status e sem a seção Produto/itens a fabricar; número da OP abaixo do título no formato 000001-01 (espaço para preencher enquanto a geração sequencial não entra no sistema); instrução Confira produto, quantidade, tratamento antes de iniciar. Aponte início e fim, responsável e quantidade produzida.; Tratamento alinhado à esquerda; composição do conjunto cascateada por unidade (código, descrição e quantidade, com recuo por nível) e consolidada com os totais da ordem; assinaturas com espaço folgado; rodapé com quem imprimiu, data e hora.",
+    "Parceiro sem o campo tipo antigo (PCP), com botão Novo processo dentro do cadastro sem trocar de aba e sem perder o preenchido. No PCP, item de fabricação só com Produto da lista mestra (obrigatório), descrição vinda do cadastro, fluxo conferência da LF, fabricação, composição por item e roteiro automático. Saiu o botão Calcular explosão e a composição consolidada voltou para a tela da LF, abaixo da composição do conjunto. Correção do ponto 8 na validação: na Conferência da LF (inclusive Acrescentar item/preencher manualmente) o campo Produto da lista mestra fica no topo do item, em lista suspensa larga e pesquisável com código e descrição; nome/descrição e desenho/especificação são travados, vindos do cadastro da peça selecionada, e trocar o Produto atualiza derivados, composição e roteiro automáticos. Item de fabricação sem Produto selecionado não salva. O Editar item da LF, dentro de Abrir ordem, ganhou o mesmo seletor de Produto, com descrição e desenho travados."
+  ]},
   {version:"1.9.8",date:"17/12/2026",title:"Lista mestra, módulo Cadastros, parceiro e serviço filtrados",items:[
     "A aba Produtos da Engenharia é a lista mestra: todo item entra com código, descrição, tipo (matéria-prima, serviço, terceirização, processo, produto acabado, conjunto/subconjunto, componente, fixação ou comercial) e almoxarifado (fábrica ou Service). Botão Sugerir código WGX propõe o próximo código do tipo (PD, MP, SV ou CM) sem renumerar o que já existe. O campo Material/especificação virou só Especificação técnica (norma, tratamento e desenho): material de fabricação mora na Estrutura.",
     "Estrutura só aceita item existente da lista mestra: digite para buscar pelo código/descrição e escolha o item; texto livre de material é recusado na hora de salvar. A busca mostra tipo, almoxarifado e saldo do item escolhido.",
@@ -6273,9 +6397,9 @@ function collectLF(){
       const product=productId?engProductById(productId):null;
       const qty=parseBRNumber(g("lf-i-qty"));
       return {item_code:g("lf-i-code"),quantity:qty,unit:g("lf-i-unit"),
-        description:g("lf-i-desc")||(product?product.description:""),
-        drawing_number:(g("lf-i-draw").match(/\d{3}\.\d{3}\.\d{3}/)||[])[0]||g("lf-i-draw").split(/\s+/)[0]||(product?product.code:""),
-        drawing_spec:g("lf-i-draw").replace(/^\s*\d{3}\.\d{3}\.\d{3}\s*-?\s*/,"").replace(/[()]/g," ").replace(/\s+/g," ").trim(),
+        description:product?product.description:g("lf-i-desc"),
+        drawing_number:product?product.code:((g("lf-i-draw").match(/\d{3}\.\d{3}\.\d{3}/)||[])[0]||g("lf-i-draw").split(/\s+/)[0]||""),
+        drawing_spec:product?(product.material_spec||""):g("lf-i-draw").replace(/^\s*\d{3}\.\d{3}\.\d{3}\s*-?\s*/,"").replace(/[()]/g," ").replace(/\s+/g," ").trim(),
         weight:parseBRNumber(g("lf-i-weight"))
           ??(product&&product.weight_kg!=null&&qty?Math.round(product.weight_kg*qty*1000)/1000:null),
         acquisition:g("lf-i-acq"),packaging:g("lf-i-pack")||(product?product.packaging||"":""),
@@ -6534,6 +6658,20 @@ async function lfSaveInner(){
   if(pcpImport&&pcpImport.saving)return;
   collectLF();
   const o=pcpImport.order;
+  if(!engSchemaMissing){
+    const fabSemProduto=(pcpImport.items||[]).filter(i=>
+      lfItemDestination(i)==="pcp"&&!i.product_id
+      &&(i.description||i.quantity!=null||i.drawing_number));
+    if(fabSemProduto.length){
+      toast("Item de fabricação sem Produto selecionado: "
+        +fabSemProduto.map(i=>(i.item_code?i.item_code+" · ":"")
+          +(i.description||"peça sem descrição")).join("; ")
+        +". Selecione a peça cadastrada na lista mestra da Engenharia "
+        +"(campo Produto, no topo do item) antes de salvar — nome e "
+        +"desenho em texto livre não geram ordem de produção.");
+      return;
+    }
+  }
   const items=pcpImport.items.filter(i=>i.description);
   if(!items.length){toast("Informe pelo menos um item com descrição.");return}
   const badQty=items.filter(i=>!(num(i.quantity)>0));
@@ -6561,6 +6699,15 @@ async function lfSaveInner(){
   // E=estoque -> confere saldo e o faltante vai para Compras.
   const classified=items.map(i=>({...i,_cls:classifyLFItem(i),_dest:lfItemDestination(i)}));
   const fabItems=classified.filter(i=>i._dest==="pcp");
+  if(!engSchemaMissing){
+    const semProduto=fabItems.filter(i=>!i.product_id);
+    if(semProduto.length){
+      toast("Item de fabricação sem Produto: "+semProduto.map(i=>
+        (i.item_code?i.item_code+" · ":"")+i.description).join("; ")
+        +". Selecione o Produto da lista mestra em cada item de fabricação (ou crie o Produto) antes de salvar — texto livre não vincula composição nem roteiro.");
+      return;
+    }
+  }
   const buyItems=classified.filter(i=>i._dest==="compras");
   const stockItems=classified.filter(i=>i._dest==="estoque");
   const stockMissing=stockItems.filter(i=>num(i._cls.stock.missing)>0);
@@ -6836,9 +6983,7 @@ function cadPartnerListHtml(list){
     <td>${p.cnpj?esc(formatCNPJ(p.cnpj)):'<span class="muted">cadastrar</span>'}</td>
     <td>${partnerContactHtml(p)||'<span class="muted">cadastrar</span>'}</td>
     <td>${esc(p.city||"-")}</td>
-    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>
-      <button class="btn sec small" onclick="partnerToggleActive('${p.id}')">${p.active===false?"Reativar":"Desativar"}</button>`:""}
-      ${isAdmin()?`<button class="btn danger small" onclick="partnerDeleteAsk('${p.id}')">Excluir</button>`:""}</td></tr>`;
+    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>`:""}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 /* ----- unidades de medida ----- */
@@ -6853,7 +6998,7 @@ function cadUnits(){
 function cadActiveUnits(){return cadUnits().filter(u=>u.active!==false)}
 function cadUnitsHtml(){
   let h=`<div class="panel"><h2>Unidades de medida</h2>
-  <p class="muted">Lista cadastrável usada na unidade primária e secundária do item da lista mestra. A conversão entre primária e secundária é definida no cadastro de cada item (ex.: 1 barra = 6 m).</p>`;
+  <p class="muted">Lista cadastrável usada na unidade primária e secundária do item da lista mestra. Conversão <b>fixa</b> mora aqui (ex.: 1 cm = 10 mm) e é aplicada automaticamente no cadastro do item; conversão <b>variável</b> por material continua no item (ex.: 1 barra = 6 m).</p>`;
   if(cadUnitsSchemaMissing){
     h+=`<div class="alert"><b>Tabela de unidades ainda não criada no banco.</b> Rode o arquivo <b>cadastros-v198-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, a unidade do item continua sendo digitada no cadastro dele e o resto do sistema funciona normalmente.</div></div>`;
     return h;
@@ -6878,16 +7023,17 @@ function renderCadUnitsOnly(){
   if(el)el.innerHTML=cadUnitListHtml(cadUnitsFiltered());
 }
 function cadUnitListHtml(list){
-  return list.length?`<table><thead><tr><th>Sigla</th><th>Nome</th><th>Situação</th><th>Usada em</th><th>Ações</th></tr></thead>
+  return list.length?`<table><thead><tr><th>Sigla</th><th>Nome</th><th>Conversão fixa</th><th>Situação</th><th>Usada em</th><th>Ações</th></tr></thead>
   <tbody>${list.map(u=>{
     const used=engProducts().filter(p=>engNormCode(p.unit)===engNormCode(u.code)
       ||engNormCode(p.secondary_unit||"")===engNormCode(u.code)).length;
     return `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name||"")}</td>
+    <td>${u.conversion_to&&Number(u.conversion_factor)>0
+      ?`1 ${esc(u.code)} = ${engQty(u.conversion_factor)} ${esc(u.conversion_to)}`
+      :'<span class="muted">sem conversão fixa</span>'}</td>
     <td>${u.active===false?'<span class="badge out">Inativa</span>':'<span class="badge ok">Ativa</span>'}</td>
     <td>${used?used+" item(ns) da lista mestra":'<span class="muted">nenhum item ainda</span>'}</td>
-    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="cadUnitForm('${u.id}')">Editar</button>
-      <button class="btn sec small" onclick="cadUnitToggle('${u.id}')">${u.active===false?"Reativar":"Inativar"}</button>
-      <button class="btn danger small" onclick="cadUnitDelete('${u.id}')">Excluir</button>`:""}</td></tr>`;
+    <td style="white-space:nowrap">${canWriteCad()?`<button class="btn sec small" onclick="cadUnitForm('${u.id}')">Editar</button>`:""}</td></tr>`;
   }).join("")}</tbody></table>`
   :'<p class="muted">Nenhuma unidade cadastrada ainda. Cadastre a primeira ou use o botão de unidades comuns.</p>';
 }
@@ -6901,9 +7047,20 @@ function cadUnitForm(id){
   <form id="cadUnitF"><div class="grid2">
   ${field("Sigla (ex.: un, pc, mm, m, L, barra)","code","text",u?u.code:"","required")}
   ${field("Nome (ex.: Unidade, Peça, Milímetro)","name","text",u?u.name||"":"","required")}
+  <div class="field"><label>Conversão fixa para (sigla, opcional)</label>
+    <input name="conversion_to" value="${esc(u?u.conversion_to||"":"")}" placeholder="Ex.: mm (para cm)">
+    <span class="muted">Só conversão que nunca muda (mm/cm/m, g/kg). Variável por material fica no item.</span></div>
+  <div class="field"><label>Fator: 1 unidade = quantas da conversão?</label>
+    <input name="conversion_factor" inputmode="decimal" value="${u&&u.conversion_factor!=null?esc(String(u.conversion_factor).replace(".",",")):""}" placeholder="Ex.: 1 cm = 10 mm → informe 10"></div>
   <div class="field"><label>Situação</label>
     <label style="font-weight:400"><input type="checkbox" name="active" style="width:auto" ${!u||u.active!==false?"checked":""}> Unidade ativa</label></div>
   </div>
+  ${u?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações do cadastro</b> — dentro do Editar, de propósito.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button type="button" class="btn sec" onclick="cadUnitToggle('${u.id}')">${u.active===false?"Reativar unidade":"Inativar unidade"}</button>
+    <button type="button" class="btn danger" onclick="cadUnitDelete('${u.id}')">Excluir unidade</button>
+    </div></div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar unidade</button>
   <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   $("cadUnitF").onsubmit=async e=>{
@@ -6913,17 +7070,32 @@ function cadUnitForm(id){
     if(!code||!name){toast("Informe sigla e nome da unidade.");return}
     const dup=cadUnits().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
     if(dup){toast("Unidade já cadastrada: "+dup.code+" — "+dup.name+".");return}
-    const obj={code,name,
+    const conversionTo=String(o.conversion_to||"").trim();
+    const conversionFactor=o.conversion_factor===""||o.conversion_factor==null
+      ?null:parseBRNumber(o.conversion_factor);
+    if(conversionTo&&engNormCode(conversionTo)===engNormCode(code)){
+      toast("Conversão fixa para a própria unidade não faz sentido.");return;
+    }
+    if(conversionTo&&!(conversionFactor>0)){
+      toast("Informe o fator da conversão fixa: 1 "+code+" = quantas "+conversionTo+"?");return;
+    }
+    if(!conversionTo&&conversionFactor!=null){
+      toast("Fator informado sem unidade de conversão: informe a sigla ou apague o fator.");return;
+    }
+    const obj={code,name,conversion_to:conversionTo||null,
+      conversion_factor:conversionTo?conversionFactor:null,
       active:!!e.target.querySelector('input[name="active"]').checked};
     showSavingOverlay("Salvando, aguarde...");
     try{
-      const {res}=await cadSaveWithStrip("measurement_units",
-        id?obj:{...obj,created_by:currentUser.id},id,[]);
+      const {res,stripped}=await cadSaveWithStrip("measurement_units",
+        id?obj:{...obj,created_by:currentUser.id},id,
+        ["conversion_to","conversion_factor"]);
       if(res.error){toast("Erro ao salvar unidade: "+res.error.message);return}
       await audit(id?"editar_unidade":"criar_unidade","measurement_units",
         res.data.id,{unidade:code,nome:name});
       closeModal();await loadAll();
-      toast("Unidade salva: "+code+" — "+name+". Já aparece no cadastro do item.");
+      toast("Unidade salva: "+code+" — "+name+". Já aparece no cadastro do item."
+        +(stripped.length?" Atenção: a conversão fixa ainda não grava — rode o cadastros-v199-schema.sql no Supabase e salve de novo.":""));
     }finally{hideSavingOverlay()}
   };
 }
@@ -6949,7 +7121,7 @@ async function cadUnitToggle(id){
   if(error){toast("Erro: "+error.message);return}
   await audit(active?"reativar_unidade":"inativar_unidade",
     "measurement_units",id,{unidade:u.code});
-  await loadAll();toast(active?"Unidade reativada.":"Unidade inativada.");
+  closeModal();await loadAll();toast(active?"Unidade reativada.":"Unidade inativada.");
 }
 async function cadUnitDelete(id){
   if(!canWriteCad())return;
@@ -6965,7 +7137,7 @@ async function cadUnitDelete(id){
   const {error}=await sb.from("measurement_units").delete().eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_unidade","measurement_units",id,{unidade:u.code});
-  await loadAll();toast("Unidade excluída.");
+  closeModal();await loadAll();toast("Unidade excluída.");
 }
 function cadUnitOptions(selected,placeholder){
   const units=cadActiveUnits();
@@ -7108,9 +7280,7 @@ function partnerListHtml(){
     <td class="partner-city" data-label="Cidade">${esc(p.city||"-")}</td>
     <td data-label="Ações"><div class="partner-actions">
       <button class="btn sec small" onclick="partnerToggleDetails('${p.id}')">${detailsOpen?"Ocultar":"Detalhes"}</button>
-      ${canWrite()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>
-      <button class="btn sec small" onclick="partnerToggleActive('${p.id}')">${p.active===false?"Reativar":"Desativar"}</button>`:""}
-      ${isAdmin()?`<button class="btn danger small" onclick="partnerDeleteAsk('${p.id}')">Excluir</button>`:""}
+      ${canWrite()?`<button class="btn sec small" onclick="partnerForm('${p.id}')">Editar</button>`:""}
     </div></td></tr>`;
     return main+(detailsOpen?partnerDetailsHtml(p):"");
   }).join("");
@@ -7128,7 +7298,7 @@ function renderPartnersSection(){
   }
   h+=`<div class="toolbar">
     <input placeholder="Buscar parceiro, CNPJ, contato, cidade ou observação..." value="${esc(partnerSearch)}" oninput="partnerSearch=this.value;renderPartnerListOnly()">
-    <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os tipos")}</select>
+    <select onchange="partnerProcessFilter=this.value;render()">${options(PARTNER_TYPES,partnerProcessFilter,"Todos os processos")}</select>
     ${canWrite()?'<button class="btn" onclick="partnerForm(null)">+ Novo parceiro</button>':'<span class="muted">'+readOnlyMsg()+'</span>'}
   </div>
   <div id="partnerList">${partnerListHtml()}</div></div>`;
@@ -7136,6 +7306,248 @@ function renderPartnersSection(){
 }
 function renderPartnerListOnly(){
   const el=$("partnerList");if(el)el.innerHTML=partnerListHtml();
+}
+/* ----- v1.9.9: lista suspensa padronizada do ERP -----
+   Componente próprio pesquisável digitando, no visual da página,
+   sem sugestão nativa do navegador. Dois usos:
+   1) erpComboHtml: campo de texto com lista (substitui datalist);
+   2) erpEnhanceSelects: todo <select> da tela vira a mesma lista
+      por cima do select original (que fica escondido guardando
+      valor, name, id e onchange — nenhum fluxo muda). */
+let erpComboSeq=0;const erpComboRegistry={};
+/* Lista larga (18/12): o menu abre em portal no body, preso a
+   tela (position:fixed), tao largo quanto a opcao mais longa
+   (teto: 960px ou a largura da tela), sem ser cortado pelo modal
+   nem estourar a direita; opcao sempre em uma linha. Lista curta
+   fica proporcional (no minimo a largura do campo). */
+function erpMenuPosition(input,menu){
+  if(!input||!input.isConnected){menu.classList.remove("open");return}
+  const r=input.getBoundingClientRect();
+  const vw=document.documentElement.clientWidth||window.innerWidth;
+  const vh=document.documentElement.clientHeight||window.innerHeight;
+  menu.style.position="fixed";menu.style.right="auto";
+  menu.style.width="max-content";
+  menu.style.minWidth=Math.min(r.width,Math.max(0,vw-16))+"px";
+  menu.style.maxWidth=Math.min(960,Math.max(0,vw-16))+"px";
+  const w=menu.offsetWidth,h=menu.offsetHeight;
+  const left=Math.min(Math.max(8,r.left),Math.max(8,vw-w-8));
+  let top=r.bottom+4;
+  if(top+h>vh-8&&r.top-h-4>=8)top=r.top-h-4;
+  menu.style.left=left+"px";menu.style.top=top+"px";
+}
+function erpMenuPortalOpen(input,menu){
+  if(!menu._erpHome)menu._erpHome=menu.parentNode;
+  menu._erpInput=input;input._erpMenu=menu;
+  if(menu.parentNode!==document.body)document.body.appendChild(menu);
+  menu.classList.add("open");
+  erpMenuPosition(input,menu);
+}
+function erpMenuPortalClose(menu){
+  if(!menu)return;
+  menu.classList.remove("open");
+  menu.style.position="";menu.style.left="";menu.style.top="";
+  menu.style.right="";menu.style.width="";menu.style.minWidth="";
+  menu.style.maxWidth="";
+  if(menu._erpHome&&menu._erpHome.isConnected&&menu.parentNode!==menu._erpHome)
+    menu._erpHome.appendChild(menu);
+}
+function erpMenuRepositionOpen(){
+  document.querySelectorAll(".erp-combo-menu.open,.partner-process-menu.open")
+    .forEach(m=>{if(m._erpInput)erpMenuPosition(m._erpInput,m)});
+}
+
+function erpComboHtml(cfg){
+  const id="erpCombo-"+(++erpComboSeq);
+  erpComboRegistry[id]=cfg.options||[];
+  return `<div class="erp-combo" data-erp-combo="${id}">
+    <input class="erp-combo-input" ${cfg.name?`name="${esc(cfg.name)}"`:""}
+      ${cfg.inputId?`id="${esc(cfg.inputId)}"`:""} autocomplete="off"
+      role="combobox" aria-expanded="false" aria-autocomplete="list"
+      value="${esc(cfg.value||"")}" placeholder="${esc(cfg.placeholder||"Clique ou digite para buscar...")}"
+      ${cfg.required?"required":""} ${cfg.extra||""}>
+    <div class="erp-combo-menu" role="listbox"></div></div>`;
+}
+function erpComboOptionsOf(combo){
+  if(combo.dataset.erpCombo)return erpComboRegistry[combo.dataset.erpCombo]||[];
+  const sel=combo.querySelector("select");
+  if(sel)return [...sel.options].map(o=>({value:o.value,label:o.textContent,disabled:o.disabled}));
+  return [];
+}
+function erpComboMenuOf(input){if(input._erpMenu)return input._erpMenu;const c=input.closest(".erp-combo");return c?c.querySelector(".erp-combo-menu"):null}
+function erpComboClose(input){
+  const menu=erpComboMenuOf(input);
+  erpMenuPortalClose(menu);
+  input.setAttribute("aria-expanded","false");
+  delete input.dataset.erpActive;
+}
+function erpComboCloseAll(except){
+  document.querySelectorAll(".erp-combo-input").forEach(o=>{if(o!==except)erpComboClose(o)});
+}
+function erpComboSyncFromSelect(combo){
+  const sel=combo.querySelector("select"),input=combo.querySelector(".erp-combo-input");
+  if(!sel||!input)return;
+  const opt=sel.options[sel.selectedIndex];
+  if(document.activeElement!==input)input.value=opt?opt.textContent:"";
+  input.disabled=sel.disabled;
+  input.placeholder=opt&&!opt.value?opt.textContent:"Clique ou digite para buscar...";
+}
+function erpComboSetActive(input,idx){
+  const menu=erpComboMenuOf(input);if(!menu)return;
+  const opts=[...menu.querySelectorAll(".erp-combo-option:not([disabled])")];
+  if(!opts.length){delete input.dataset.erpActive;return}
+  const i=((idx%opts.length)+opts.length)%opts.length;
+  input.dataset.erpActive=String(i);
+  opts.forEach((o,j)=>o.classList.toggle("active",j===i));
+  opts[i].scrollIntoView({block:"nearest"});
+}
+function erpComboOpen(input){
+  const combo=input.closest(".erp-combo"),menu=erpComboMenuOf(input);
+  if(!combo||!menu)return;
+  const sel0=combo.querySelector("select");
+  if(sel0)input.disabled=sel0.disabled;
+  if(input.disabled)return;
+  erpComboCloseAll(input);
+  const all=erpComboOptionsOf(combo);
+  const sel=combo.querySelector("select");
+  const currentValue=sel?sel.value:null;
+  const exact=all.find(o=>String(o.label)===input.value||String(o.value)===input.value);
+  const key=engNormCode(exact?"":input.value);
+  const matches=!key?all:all.filter(o=>
+    engNormCode(o.label+" "+o.value).includes(key));
+  menu.innerHTML=matches.length?matches.map((o,i)=>
+    `<button type="button" class="erp-combo-option" role="option" tabindex="-1"
+      title="${esc(o.label+(o.note?" — "+o.note:""))}"
+      data-erp-idx="${all.indexOf(o)}" ${o.disabled?"disabled":""}>
+      <span>${esc(o.label)}</span>${o.note?`<span class="pp-note">${esc(o.note)}</span>`:""}${
+      sel&&String(o.value)===String(currentValue)?'<span class="pp-note">selecionado</span>':""}</button>`).join("")
+    :'<div class="erp-combo-empty">Nada parecido com o texto digitado.</div>';
+  erpMenuPortalOpen(input,menu);
+  input.setAttribute("aria-expanded","true");
+  const curIdx=matches.findIndex(o=>sel?String(o.value)===String(currentValue)
+    :String(o.value)===input.value);
+  erpComboSetActive(input,curIdx>=0?curIdx:0);
+}
+function erpComboChoose(input,option){
+  const combo=input.closest(".erp-combo");if(!combo||!option)return;
+  const sel=combo.querySelector("select");
+  if(sel){
+    sel.value=option.value;
+    input.value=option.label;
+    erpComboClose(input);
+    sel.dispatchEvent(new Event("input",{bubbles:true}));
+    sel.dispatchEvent(new Event("change",{bubbles:true}));
+  }else{
+    input.value=option.value;
+    erpComboClose(input);
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+}
+function erpComboSetupOnce(){
+  if(document.body.dataset.erpComboReady)return;
+  document.body.dataset.erpComboReady="1";
+  const isInput=e=>e.target.classList&&e.target.classList.contains("erp-combo-input");
+  document.addEventListener("focusin",e=>{if(isInput(e))erpComboOpen(e.target)});
+  document.addEventListener("click",e=>{
+    if(isInput(e)){erpComboOpen(e.target);return}
+    const opt=e.target.closest?e.target.closest(".erp-combo-option"):null;
+    if(opt){
+      const menu=opt.closest(".erp-combo-menu");
+      const combo=opt.closest(".erp-combo")
+        ||(menu&&menu._erpInput?menu._erpInput.closest(".erp-combo"):null);
+      const input=(menu&&menu._erpInput)
+        ||(combo?combo.querySelector(".erp-combo-input"):null);
+      if(input&&combo)
+        erpComboChoose(input,erpComboOptionsOf(combo)[Number(opt.dataset.erpIdx)]);
+      return;
+    }
+    if(!e.target.closest||(!e.target.closest(".erp-combo")
+      &&!e.target.closest(".erp-combo-menu")))erpComboCloseAll(null);
+  });
+  document.addEventListener("mousedown",e=>{
+    if(e.target.closest&&e.target.closest(".erp-combo-option"))e.preventDefault();
+  });
+  document.addEventListener("input",e=>{if(isInput(e))erpComboOpen(e.target)});
+  document.addEventListener("keydown",e=>{
+    if(!isInput(e))return;
+    const input=e.target,menu=erpComboMenuOf(input);
+    const open=menu&&menu.classList.contains("open");
+    const active=Number(input.dataset.erpActive||0);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      if(!open)erpComboOpen(input);
+      else erpComboSetActive(input,active+(e.key==="ArrowDown"?1:-1));
+    }else if(e.key==="Enter"&&open){
+      const opt=menu.querySelectorAll(".erp-combo-option:not([disabled])")[active];
+      if(opt){e.preventDefault();opt.click()}
+    }else if(e.key==="Escape"&&open){
+      e.preventDefault();e.stopPropagation();erpComboClose(input);
+    }else if(e.key==="Tab"){
+      const combo=input.closest(".erp-combo"),sel=combo&&combo.querySelector("select");
+      if(sel)erpComboSyncFromSelect(combo);
+      erpComboClose(input);
+    }
+  });
+  window.addEventListener("resize",erpMenuRepositionOpen);
+  document.addEventListener("scroll",erpMenuRepositionOpen,true);
+  document.addEventListener("focusout",e=>{
+    if(!isInput(e))return;
+    const combo=e.target.closest(".erp-combo"),sel=combo&&combo.querySelector("select");
+    if(sel&&!(e.relatedTarget&&e.relatedTarget.closest
+        &&(e.relatedTarget.closest(".erp-combo")
+          ||e.relatedTarget.closest(".erp-combo-menu")))){
+      erpComboSyncFromSelect(combo);erpComboClose(e.target);
+    }
+  });
+}
+function erpEnhanceSelects(root){
+  // Todo select vira lista própria pesquisável. O select original
+  // fica escondido dentro do combo: valor/name/id/onchange e toda
+  // leitura de código continuam iguais.
+  erpComboSetupOnce();
+  (root||document).querySelectorAll(".erp-combo").forEach(erpComboSyncFromSelect);
+  (root||document).querySelectorAll("select:not([data-erp-enhanced])").forEach(sel=>{
+    if(sel.closest(".erp-combo"))return;
+    sel.dataset.erpEnhanced="1";
+    const combo=document.createElement("div");
+    combo.className="erp-combo";
+    if(sel.style&&sel.style.cssText)combo.style.cssText=sel.style.cssText;
+    sel.parentNode.insertBefore(combo,sel);
+    combo.appendChild(sel);
+    sel.style.display="none";
+    sel.setAttribute("aria-hidden","true");
+    sel.tabIndex=-1;
+    const input=document.createElement("input");
+    input.className="erp-combo-input";
+    input.autocomplete="off";
+    input.setAttribute("role","combobox");
+    input.setAttribute("aria-expanded","false");
+    input.setAttribute("aria-autocomplete","list");
+    combo.appendChild(input);
+    const menu=document.createElement("div");
+    menu.className="erp-combo-menu";menu.setAttribute("role","listbox");
+    combo.appendChild(menu);
+    erpComboSyncFromSelect(combo);
+    sel.addEventListener("change",()=>erpComboSyncFromSelect(combo));
+  });
+  // Sem preenchimento automático do navegador nos campos do ERP
+  // (login continua com autocomplete próprio do navegador).
+  (root||document).querySelectorAll("input:not([autocomplete])").forEach(inp=>{
+    if(!["authName","authEmail","authPass"].includes(inp.id))
+      inp.setAttribute("autocomplete","off");
+  });
+}
+let erpEnhanceTimer=null;
+function erpEnhanceSoon(){
+  clearTimeout(erpEnhanceTimer);
+  erpEnhanceTimer=setTimeout(()=>erpEnhanceSelects(document),0);
+}
+if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined"){
+  document.addEventListener("DOMContentLoaded",()=>{
+    erpEnhanceSelects(document);
+    new MutationObserver(()=>erpEnhanceSoon())
+      .observe(document.body,{childList:true,subtree:true});
+  });
 }
 let partnerFormProcessCatalog=[];
 function partnerProcessResolve(text){
@@ -7172,12 +7584,13 @@ function partnerProcessMatches(text){
   return starts.concat(contains);
 }
 function partnerProcessMenuOf(input){
+  if(input._erpMenu)return input._erpMenu;
   const combo=input.closest(".partner-process-combo");
   return combo?combo.querySelector(".partner-process-menu"):null;
 }
 function partnerProcessCloseMenu(input){
   const menu=partnerProcessMenuOf(input);
-  if(menu)menu.classList.remove("open");
+  erpMenuPortalClose(menu);
   input.setAttribute("aria-expanded","false");
   input.removeAttribute("aria-activedescendant");
   delete input.dataset.ppActive;
@@ -7209,10 +7622,11 @@ function partnerProcessOpenMenu(input){
     const notes=[pr.active===false?"(inativo)":"",
       chosenElsewhere.has(pr.id)?"(já na lista)":""].filter(Boolean).join(" ");
     return `<button type="button" class="partner-process-option" role="option"
+      title="${esc(pr.name+(notes?" "+notes:""))}"
       id="${menu.id}-opt-${i}" data-process-id="${esc(pr.id)}" tabindex="-1">
       <span>${esc(pr.name)}</span>${notes?`<span class="pp-note">${esc(notes)}</span>`:""}</button>`;
   }).join(""):'<div class="partner-process-empty">Nenhum processo parecido com o texto digitado.</div>';
-  menu.classList.add("open");
+  erpMenuPortalOpen(input,menu);
   input.setAttribute("aria-expanded","true");
   const exact=partnerProcessResolve(input.value);
   const exactIdx=exact?matches.findIndex(pr=>pr.id===exact.id):-1;
@@ -7227,7 +7641,17 @@ function partnerProcessChoose(input,pr){
   partnerProcessCloseMenu(input);
 }
 function partnerProcessDocumentClick(e){
-  if(!e.target.closest||!e.target.closest(".partner-process-combo"))
+  const opt=e.target.closest?e.target.closest(".partner-process-option"):null;
+  if(opt&&opt.closest(".partner-process-menu")
+      &&opt.closest(".partner-process-menu")._erpInput){
+    const input=opt.closest(".partner-process-menu")._erpInput;
+    const pr=(partnerFormProcessCatalog||[])
+      .find(p=>String(p.id)===opt.dataset.processId);
+    partnerProcessChoose(input,pr);
+    return;
+  }
+  if(!e.target.closest||(!e.target.closest(".partner-process-combo")
+      &&!e.target.closest(".partner-process-menu")))
     partnerProcessCloseAllMenus(null);
 }
 function partnerProcessSetup(box){
@@ -7287,9 +7711,10 @@ function partnerProcessSetup(box){
     }
   });
   box.addEventListener("focusout",e=>{
-    if(isInput(e)&&!(e.relatedTarget
+    if(!isInput(e)||(e.relatedTarget
         &&e.relatedTarget.closest
-        &&e.relatedTarget.closest(".partner-process-combo")))
+        &&(e.relatedTarget.closest(".partner-process-combo")
+          ||e.relatedTarget.closest(".partner-process-menu"))))
       partnerProcessCloseMenu(e.target);
   });
   document.removeEventListener("click",partnerProcessDocumentClick);
@@ -7342,12 +7767,17 @@ function partnerForm(id,preset){
   if(!canWriteCad()){toast(readOnlyMsg());return}
   const existing=id?partnerById(id):null;
   if(id&&!existing)return;
-  const p=existing||{service_type:"Outro",active:true};
-  const roles=existing?cadPartnerRoles(existing)
+  const draft=preset&&preset.draft?preset.draft:null;
+  const p=draft?{...(existing||{}),...draft}
+    :(existing||{service_type:"Outro",active:true});
+  const roles=draft&&draft.roles?draft.roles
+    :existing?cadPartnerRoles(existing)
     :(preset&&preset.roles?preset.roles:["terceirizado"]);
-  const linkedIds=new Set(existing
-    ?cadPartnerProcessIds(existing,D.engineering_processes)
-    :(preset&&preset.processId?[preset.processId]:[]));
+  const linkedIds=new Set([
+    ...(draft&&draft.process_ids?draft.process_ids
+      :existing?cadPartnerProcessIds(existing,D.engineering_processes)
+      :(preset&&preset.processId?[preset.processId]:[])),
+    ...(preset&&preset.processId?[preset.processId]:[])]);
   const processes=(D.engineering_processes||[])
     .filter(pr=>pr.active!==false||linkedIds.has(pr.id))
     .slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"pt-BR"));
@@ -7365,8 +7795,6 @@ function partnerForm(id,preset){
   ${field("Telefone / WhatsApp","phone","tel",p.phone||"",'placeholder="(11) 99999-9999"')}
   ${field("E-mail","email","email",p.email||"")}
   ${field("Cidade","city","text",p.city||"")}
-  <div class="field"><label>Tipo antigo (PCP)</label><select name="service_type" id="partnerServiceType">${options(PARTNER_TYPES,p.service_type||"Outro")}</select>
-  <span class="muted">Compatibilidade com as etapas do PCP. Quem manda no filtro da operação são os processos escolhidos abaixo.</span></div>
   <div class="field"><label>Situação</label>
     <label style="font-weight:400"><input type="checkbox" name="active" style="width:auto" ${p.active!==false?"checked":""}> Parceiro ativo</label></div>
   </div>
@@ -7375,33 +7803,22 @@ function partnerForm(id,preset){
     ${CAD_PARTNER_ROLES.map(r=>`<label style="font-weight:400"><input type="checkbox" name="role_${r}" style="width:auto" ${roles.includes(r)?"checked":""}> ${cadRoleLabel(r)}</label>`).join("")}
     </div></div>
   <div class="field"><label>Processos que executa (terceirizado)</label>
-    ${processes.length?`<div id="partnerProcessRows">
+    <div id="partnerProcessRows">
       ${linkedProcessNames.map(name=>partnerProcessRowHtml(name)).join("")}
       ${partnerProcessRowHtml("")}
-    </div>`:'<p class="muted">Nenhum processo cadastrado ainda: cadastre em Engenharia &gt; Processo e depois ligue aqui.</p>'}
-    <span class="muted">Clique no campo ou comece a digitar e escolha o processo na lista suspensa. Ao preencher uma linha, abre outra vazia embaixo; a última linha vazia é ignorada ao salvar. É esta ligação que filtra o parceiro na operação: processo sem parceiro ligado mostra lista vazia.</span></div>
+    </div>
+    <button type="button" class="btn sec small" onclick="partnerNewProcess(${id?`'${id}'`:"null"})">+ Novo processo</button>
+    <span class="muted">Clique no campo ou comece a digitar e escolha o processo na lista suspensa. Ao preencher uma linha, abre outra vazia embaixo; a última linha vazia é ignorada ao salvar. Processo que ainda não existe: botão Novo processo aqui mesmo, sem trocar de aba e sem perder o preenchido. É esta ligação que filtra o parceiro na operação.</span></div>
   ${field("Observações","notes","textarea",p.notes||"")}
+  ${id?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações do cadastro</b> — dentro do Editar, de propósito, para ninguém clicar sem querer na lista.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button type="button" class="btn sec" onclick="partnerToggleActive('${id}')">${p.active===false?"Reativar parceiro":"Desativar parceiro"}</button>
+    ${isAdmin()?`<button type="button" class="btn danger" onclick="partnerDeleteAsk('${id}')">Excluir parceiro</button>`:""}
+    </div></div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar parceiro</button>
   <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
   partnerProcessSetup($("partnerProcessRows"));
-  if(!id){
-    const form=$("partnerF"),typeSel=$("partnerServiceType");
-    let manualType=false;
-    typeSel.addEventListener("change",()=>{manualType=true});
-    const autoClassify=()=>{
-      if(manualType)return;
-      const text=[form.elements.name?.value,form.elements.notes?.value,form.elements.email?.value].join(" ");
-      const detected=classifyPartnerType(text);
-      if(detected)typeSel.value=detected;
-    };
-    ["name","notes","email"].forEach(n=>{
-      const el=form.elements[n];
-      if(el)el.addEventListener("input",autoClassify);
-    });
-    if(presetProcess&&PARTNER_TYPES.includes(presetProcess.name)){
-      typeSel.value=presetProcess.name;manualType=true;
-    }
-  }
   $("partnerF").onsubmit=async e=>{
     e.preventDefault();
     const o=formData(e.target);
@@ -7435,7 +7852,13 @@ function partnerForm(id,preset){
     if(pickedRoles.includes("terceirizado")&&!pickedProcesses.length
         &&processes.length&&!await appConfirm("Parceiro terceirizado sem nenhum processo escolhido: ele não vai aparecer na lista de nenhuma operação.\n\nSalvar assim mesmo? Depois dá para ligar os processos editando o parceiro em Cadastros."))
       return;
-    const obj={name:o.name,service_type:o.service_type||"Outro",
+    // Tipo antigo saiu da tela (v1.9.9): a coluna legada é
+    // preservada/derivada do primeiro processo só para as etapas
+    // antigas do PCP continuarem casando. Quem manda é papel+processo.
+    const legacyType=processes.filter(pr=>pickedProcesses.includes(pr.id))
+      .map(pr=>pr.name).find(n=>PARTNER_TYPES.includes(n))
+      ||(existing?existing.service_type:"Outro")||"Outro";
+    const obj={name:o.name,service_type:legacyType,
       cnpj:docDigits?(docDigits.length===14?formatCNPJ(o.cnpj):docDigits):null,
       contact_name:formatPersonName(o.contact_name)||null,
       phone:o.phone||null,email:o.email||null,city:o.city||null,
@@ -7467,6 +7890,53 @@ function partnerForm(id,preset){
     }finally{hideSavingOverlay()}
   };
 }
+function partnerFormDraftCollect(form){
+  const o=formData(form);
+  const collected=partnerProcessCollect(form);
+  return {name:o.name||"",cnpj:o.cnpj||"",contact_name:o.contact_name||"",
+    phone:o.phone||"",email:o.email||"",city:o.city||"",notes:o.notes||"",
+    active:!!form.querySelector('input[name="active"]').checked,
+    roles:CAD_PARTNER_ROLES.filter(r=>
+      form.querySelector('input[name="role_'+r+'"]').checked),
+    process_ids:collected.ids};
+}
+function partnerNewProcess(partnerId){
+  // Novo processo sem sair do cadastro do parceiro: guarda o
+  // rascunho, cadastra o processo e volta com ele já ligado.
+  const form=$("partnerF");if(!form)return;
+  const draft=partnerFormDraftCollect(form);
+  openModal(`<h2>Novo processo</h2>
+  <p class="muted">O que você já preencheu do parceiro fica guardado e volta com o processo novo já ligado.</p>
+  <form id="partnerNewProcessF">
+  ${field("Nome do processo","name","text","","required")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar processo e voltar</button>
+    <button type="button" class="btn sec" id="partnerNewProcessCancel">Voltar sem criar</button>
+  </div></form>`);
+  $("partnerNewProcessCancel").onclick=()=>partnerForm(partnerId,{draft});
+  $("partnerNewProcessF").onsubmit=async e=>{
+    e.preventDefault();
+    const name=String(formData(e.target).name||"").replace(/\s+/g," ").trim();
+    if(!name){toast("Informe o nome do processo.");return}
+    const dup=(D.engineering_processes||[])
+      .find(x=>engNormCode(x.name)===engNormCode(name));
+    if(dup){
+      toast("Processo já cadastrado: "+dup.name+". Ele já foi ligado ao parceiro.");
+      partnerForm(partnerId,{draft,processId:dup.id});return;
+    }
+    showSavingOverlay("Salvando, aguarde...");
+    try{
+      const {data,error}=await sb.from("engineering_processes")
+        .insert({name,active:true,created_by:currentUser.id}).select().single();
+      if(error){toast("Erro ao salvar processo: "+error.message);return}
+      await audit("criar_engenharia_processo","engineering_processes",data.id,
+        {processo:name,ativo:true,origem:"cadastro do parceiro"});
+      D.engineering_processes=[...(D.engineering_processes||[]),data];
+      partnerForm(partnerId,{draft,processId:data.id});
+      toast("Processo criado e já ligado: "+name+". Confira o parceiro e salve.");
+    }finally{hideSavingOverlay()}
+  };
+}
 async function partnerToggleActive(id){
   if(!canWriteCad())return;
   const p=partnerById(id);if(!p)return;
@@ -7474,7 +7944,7 @@ async function partnerToggleActive(id){
   const {error}=await sb.from("outsourcing_partners").update({active}).eq("id",id);
   if(error){toast("Erro: "+error.message);return}
   await audit(active?"reativar_parceiro":"desativar_parceiro","outsourcing_partners",id,{parceiro:partnerDisplayName(p)});
-  await loadAll();toast(active?"Parceiro reativado.":"Parceiro desativado.");
+  closeModal();await loadAll();toast(active?"Parceiro reativado.":"Parceiro desativado.");
 }
 function partnerDeleteAsk(id){
   if(!isAdmin()){toast("Somente o Administrador pode excluir parceiro.");return}
@@ -7552,8 +8022,7 @@ function pcpListHtml(list){
     <td>${pcpOrderBadge(o)}</td>
     <td style="min-width:110px"><div class="progress"><div style="width:${pct}%"></div></div><span class="muted">${pct}%</span></td>
     <td style="white-space:nowrap"><button class="btn sec small" onclick="pcpOrderId='${o.id}';render()">Abrir</button>
-    <button class="btn sec small" onclick="pcpReviewOrder('${o.id}')">Revisar ordem</button>
-    ${isAdmin()?`<button class="btn danger small" data-label="ordem centro de custo ${esc(costCenterOf(o)||"")} SUB ${esc(o.sub_number||"")}" onclick="deleteRow('production_orders','${o.id}',this)">Excluir</button>`:""}</td></tr>`;
+    <button class="btn sec small" onclick="pcpReviewOrder('${o.id}')">Revisar ordem</button></td></tr>`;
   }).join("")}</table>`;
 }
 function lfQtyLabel(i){
@@ -7583,38 +8052,50 @@ function lfItemCardHtml(i,idx){
       :(i.product_id?engProductById(i.product_id):engProductByCode(drawingCode))):null;
   const selectedProductId=suggestedProduct&&!engIsServiceType(suggestedProduct.product_type)
     ?suggestedProduct.id:"";
+  const isFab=dest==="pcp";
+  const lockDerived=isFab||!!selectedProductId;
+  const derivedDesc=selectedProductId&&suggestedProduct
+    ?suggestedProduct.description:(i.description||"");
+  const derivedDraw=selectedProductId&&suggestedProduct
+    ?[suggestedProduct.code,suggestedProduct.material_spec].filter(Boolean).join(" ")
+    :[i.drawing_number,i.drawing_spec].filter(Boolean).join(" ");
   return `<div class="lf-item-card lf-item-row" data-lf-idx="${idx}">
     <div class="lf-item-head">
-      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")}</div>
+      <div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(derivedDesc||"Peça sem descrição")}</div>
       <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span>
     </div>
     ${i.display_description&&i.display_description!==i.description?`<div class="muted" style="margin-top:4px">Item idêntico a outro da LF — diferenciador: <b>${esc(i.display_description)}</b></div>`:""}
     <div style="margin-top:7px"><span class="badge ${dest==="pcp"?"ok":dest==="compras"?"low":""}">${esc(LF_DEST_LABEL[dest])}</span>
-    ${suggestedProduct?`<span class="badge">Engenharia: ${esc(suggestedProduct.code)} · ${esc(suggestedProduct.status)}</span>${engProductStructureSummary(suggestedProduct)}`
-      :!engSchemaMissing&&canWriteEng()?`<button type="button" class="btn sec small" onclick="engProductFromLFItem(${idx})">Criar produto de Engenharia deste item</button>`:""}
+    ${suggestedProduct?`<span class="badge">Produto: ${esc(suggestedProduct.code)} · ${esc(suggestedProduct.status)}</span>${engProductStructureSummary(suggestedProduct)}`
+      :!engSchemaMissing&&canWriteEng()?`<button type="button" class="btn sec small" onclick="engProductFromLFItem(${idx})">Criar Produto na lista mestra deste item</button>`:""}
     ${i.weight!=null&&num(i.quantity)>0?`<span class="muted">peso unitário lido: <b>${(num(i.weight)/num(i.quantity)).toLocaleString("pt-BR",{maximumFractionDigits:3})} kg/${esc(i.unit||"un")}</b></span>`:""}
     <span class="muted"> ${esc(cls.reason)}${dest!=="pcp"?" · em estoque: "+num(cls.stock.inStock).toLocaleString("pt-BR")+(num(cls.stock.missing)>0?" · faltam "+num(cls.stock.missing).toLocaleString("pt-BR"):""):""}</span></div>
     <div class="lf-item-fields">
-      <div class="field wide"><label>Nome / descrição da peça</label><input class="lf-i-desc" value="${esc(i.description||"")}" oninput="lfItemHeadSync(this)" placeholder="Nome da peça"></div>
+      ${!engSchemaMissing?`<div class="field wide"><label>Produto da lista mestra (Engenharia)${isFab?" * — selecione a peça cadastrada":""}</label>
+        <select class="lf-i-product" onchange="lfProductChanged()">${engProductOptions(selectedProductId,
+          p=>p.status!=="Obsoleto"&&!engIsServiceType(p.product_type),
+          isFab?"— selecionar o Produto da lista mestra —":"Sem produto ligado")}</select>
+        <p class="muted">${isFab
+          ?"Item de fabricação só existe selecionando a peça cadastrada na Engenharia: nome, desenho/especificação, composição e roteiro vêm do cadastro, travados. Não se digita peça em texto livre."
+          :"Ligar ao Produto da lista mestra traz descrição e desenho do cadastro, travados."}</p></div>`
+        :isFab?`<div class="field wide"><div class="alert">Engenharia ainda não ativada no banco: sem a lista mestra, não há Produto para selecionar neste item de fabricação.</div></div>`:""}
+      <div class="field wide"><label>Nome / descrição da peça${lockDerived?" (do cadastro do Produto)":""}</label><input class="lf-i-desc" value="${esc(derivedDesc)}" oninput="lfItemHeadSync(this)" placeholder="${isFab?"Selecione o Produto da lista mestra acima":"Nome da peça"}" ${lockDerived?'readonly title="Travado: vem do cadastro do Produto selecionado na lista mestra"':""}></div>
       <div class="field"><label>Item</label><input class="lf-i-code" value="${esc(i.item_code||"")}" oninput="lfItemHeadSync(this)"></div>
       <div class="field"><label>Quantidade</label><input class="lf-i-qty" value="${i.quantity!=null?esc(String(i.quantity).replace(".",",")):""}" oninput="lfItemHeadSync(this)" inputmode="decimal"></div>
       <div class="field"><label>Unidade</label><input class="lf-i-unit" value="${esc(i.unit||"")}" oninput="lfItemHeadSync(this)"></div>
-      <div class="field wide"><label>Desenho / especificação</label><input class="lf-i-draw" value="${esc([i.drawing_number,i.drawing_spec].filter(Boolean).join(" "))}" onchange="lfProductChanged()"></div>
+      <div class="field wide"><label>Desenho / especificação${lockDerived?" (do cadastro do Produto)":""}</label><input class="lf-i-draw" value="${esc(derivedDraw)}" placeholder="${isFab?"Selecione o Produto da lista mestra acima":""}" ${lockDerived?'readonly title="Travado: código e especificação vêm do cadastro do Produto selecionado"':'onchange="lfProductChanged()"'}></div>
       <div class="field"><label>Peso (kg)</label><input class="lf-i-weight" value="${i.weight!=null?esc(String(i.weight).replace(".",",")):""}" inputmode="decimal"></div>
       <div class="field"><label>Aquisição</label><input class="lf-i-acq" value="${esc(i.acquisition||"")}" title="F=fabricação, C=compra, I=importação, E=estoque"></div>
       <div class="field"><label>Embalagem</label><input class="lf-i-pack" value="${esc(i.packaging||"")}"></div>
-      <div class="field"><label>Destino</label><select class="lf-i-dest">
+      <div class="field"><label>Destino</label><select class="lf-i-dest" onchange="lfProductChanged()">
         <option value="pcp" ${dest==="pcp"?"selected":""}>Fabricação (PCP)</option>
         <option value="compras" ${dest==="compras"?"selected":""}>${esc(LF_DEST_LABEL.compras)}</option>
         <option value="estoque" ${dest==="estoque"?"selected":""}>Almoxarifado</option>
       </select></div>
       <div class="field wide"><label>Fornecedor</label><input class="lf-i-supplier" value="${esc(i.supplier||"")}"></div>
-      ${!engSchemaMissing?`<div class="field wide"><label>Produto de Engenharia (opcional)</label>
-        <select class="lf-i-product" onchange="lfProductChanged()">${engProductOptions(selectedProductId,
-          p=>p.status!=="Obsoleto"&&!engIsServiceType(p.product_type),"Sem produto ligado — LF como antes")}</select>
-        <p class="muted">Só produto fabricável/comprável: serviço não se liga a item de fabricação da LF.</p></div>`:""}
+      ${isFab&&!selectedProductId&&!engSchemaMissing?`<div class="field wide"><div class="alert"><b>Falta selecionar o Produto.</b> Escolha a peça cadastrada na lista mestra da Engenharia no campo Produto, no topo deste item. Sem isso, o item de fabricação não salva.</div></div>`:""}
     </div>
-    <div style="margin-top:12px"><button class="btn danger small" onclick="lfRemoveItem(${idx})">Excluir item</button></div>
+    <div style="margin-top:12px"><button class="btn sec small" onclick="lfRemoveItem(${idx})">Remover item desta conferência</button></div>
   </div>`;
 }
 function lfClientPartnerChanged(){
@@ -7622,6 +8103,37 @@ function lfClientPartnerChanged(){
   if(!sel||!nameEl||!sel.value)return;
   const client=partnerById(sel.value);
   if(client)nameEl.value=partnerDisplayName(client);
+}
+function lfRoutingPreviewHtml(){
+  // Roteiro automático (prévia): operações do roteiro liberado do
+  // Produto de cada item de fabricação — são as etapas que nascem
+  // ao salvar a LF, sem digitar processo na mão.
+  if(!pcpImport||engSchemaMissing)return "";
+  const fab=(pcpImport.items||[]).map((i,idx)=>[i,idx])
+    .filter(([i])=>lfItemDestination(i)==="pcp");
+  if(!fab.length)return "";
+  let h=`<h3 style="margin-top:16px">Roteiro automático</h3>
+  <p class="muted">Etapas que serão geradas ao salvar, vindas do roteiro liberado do Produto selecionado em cada item de fabricação.</p>`;
+  fab.forEach(([i])=>{
+    const product=i.product_id?engProductById(i.product_id)
+      :engProductByCode(String(i.drawing_number||"").trim().split(/\s+/)[0]);
+    const version=product?engReleasedVersion(D.engineering_routing_versions,product.id):null;
+    const ops=version?engRoutingOpsOf(version.id):[];
+    h+=`<div class="lf-item-card" style="margin-bottom:10px">
+    <div class="lf-item-head"><div class="lf-item-title">${esc(i.item_code||"-")} · ${esc(product?product.description:(i.description||"Peça sem descrição"))}</div>
+    <span class="lf-item-qty">${esc(lfQtyLabel(i))}</span></div>
+    ${ops.length?`<table><thead><tr><th>Ordem</th><th>Operação</th><th>Processo</th><th>Execução</th></tr></thead>
+      <tbody>${ops.map(op=>{const pr=engProcessById(op.process_id);
+        const partner=op.partner_id?partnerById(op.partner_id):null;
+        return `<tr><td>${esc(op.sequence)}</td><td><b>${esc(op.description)}</b></td>
+        <td>${esc(pr?pr.name:"-")}</td>
+        <td>${partner?"Externo · "+esc(partnerDisplayName(partner)):"Interno"+(op.work_center?" · "+esc(op.work_center):"")}</td></tr>`}).join("")}</tbody></table>`
+      :`<p class="muted">${product
+        ?"Produto "+esc(product.code)+" ainda sem roteiro liberado: ao salvar, entram os processos padrão do PCP. Libere o roteiro em Engenharia para o automático completo."
+        :"Selecione o Produto da lista mestra neste item para o roteiro automático aparecer."}</p>`}
+    </div>`;
+  });
+  return h;
 }
 function renderLFConference(){
   lfCompositionSync(pcpImport);
@@ -7660,7 +8172,9 @@ function renderLFConference(){
     ${f("Tratamento","lf_treatment","text",o.treatment||"")}
   </div>
   <input type="hidden" id="lf_notes" value="${esc(o.notes||"")}">`;
-  h+=lfCompositionHtml();
+  // Ordem do fluxo (v1.9.9): 1) conferência da LF acima;
+  // 2) fabricação do item abaixo; depois a composição por item
+  // automática e o roteiro automático.
   const groups=[["pcp","Itens de fabricação (PCP)"],["compras",isHiddenModule("compras")?"Itens comerciais (relatório de compra)":"Itens comerciais (Compras)"],["estoque","Itens de estoque"]];
   for(const [dest,label] of groups){
     const entries=pcpImport.items.map((i,idx)=>[i,idx]).filter(([i])=>lfItemDestination(i)===dest);
@@ -7668,6 +8182,8 @@ function renderLFConference(){
     h+=entries.length?`<div class="lf-items">${entries.map(([i,idx])=>lfItemCardHtml(i,idx)).join("")}</div>`
       :'<p class="muted">Nenhum item neste destino.</p>';
   }
+  h+=lfCompositionHtml();
+  h+=lfRoutingPreviewHtml();
   h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn sec" onclick="lfCancelAsk()">← Voltar</button>
     <button class="btn sec" onclick="lfAddItem()">+ Adicionar item</button>
@@ -7746,8 +8262,7 @@ function renderOrderServices(o,items){
       <td><span class="badge ${s.status==="Concluído"?"ok":s.status==="Cancelado"?"out":s.status==="Em execução"?"low":""}">${esc(s.status)}</span></td>
       <td>${s.sent_at?"Envio "+fmtD(s.sent_at)+"<br>":""}${s.expected_return?"Prev. "+fmtD(s.expected_return)+"<br>":""}${s.returned_at?"Retorno "+fmtD(s.returned_at):""}${!s.sent_at&&!s.expected_return&&!s.returned_at?"-":""}</td>
       ${canSeePrices()?`<td>${b&&b.budgeted_amount!=null?`<b>${money(b.budgeted_amount)}</b>${b.quote_reference?`<br><span class="muted">${esc(b.quote_reference)}</span>`:""}${b.approved?' <span class="badge ok">Aprovado</span>':""}`:'<span class="muted">sem valor</span>'}</td>`:""}
-      <td style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="serviceForm('${o.id}','${s.id}')">Editar</button>`:""}
-      ${isAdmin()?`<button class="btn danger small" onclick="serviceDeleteAsk('${s.id}')">Excluir</button>`:""}</td></tr>`;
+      <td style="white-space:nowrap">${canWrite()?`<button class="btn sec small" onclick="serviceForm('${o.id}','${s.id}')">Editar</button>`:""}</td></tr>`;
     }).join("")}</table>`;
     if(canSeePrices()){
       const t=serviceBudgetTotals(o.id);
@@ -7810,7 +8325,11 @@ function serviceForm(orderId,serviceId){
   </div>`:""}
   ${field("Observações","notes","textarea",s?s.notes||"":"")}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar serviço</button>
-  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div></form>`);
+  <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button></div>
+  ${s&&isAdmin()?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted">Excluir este serviço fica aqui dentro do Editar, para não clicar sem querer na lista.</p>
+    <button type="button" class="btn danger" onclick="serviceDeleteAsk('${s.id}','${orderId}')">Excluir serviço</button>
+  </div>`:""}</form>`);
   $("serviceF").onsubmit=async e=>{
     e.preventDefault();
     const o=formData(e.target);
@@ -7986,14 +8505,14 @@ async function serviceGenerateRoutingConfirm(orderId){
     +(canSeePrices()&&pricedCount?". "+pricedCount+" com valor do cadastro; o restante fica em branco para orçar."
       :". Valores ficam em branco para orçar.")+priceWarn);
 }
-function serviceDeleteAsk(serviceId){
+function serviceDeleteAsk(serviceId,orderId){
   if(!isAdmin()){toast("Somente o Administrador pode excluir serviço.");return}
   const s=(D.production_services||[]).find(x=>x.id===serviceId);if(!s)return;
   openModal(`<h2>Excluir serviço?</h2>
-  <p>Excluir <b>${esc(s.service_description)}</b> (${esc(s.process||"")}) desta ordem?</p>
+  <p>Excluir definitivamente o serviço <b>${esc(s.service_description)}</b> (${esc(s.process||"")}) desta ordem?</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn danger" onclick="serviceDeleteConfirm('${serviceId}')">Excluir serviço</button>
-    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+    <button class="btn danger" onclick="serviceDeleteConfirm('${serviceId}')">Excluir serviço definitivamente</button>
+    ${orderId?`<button class="btn sec" onclick="serviceForm('${orderId}','${serviceId}')">Voltar ao Editar</button>`:`<button class="btn sec" onclick="closeModal()">Cancelar</button>`}
   </div>`);
 }
 async function serviceDeleteConfirm(serviceId){
@@ -8293,8 +8812,9 @@ function pcpReviewOrder(orderId){
     <p class="muted" style="margin:6px 0">${esc(i.detail)}</p>
     ${i.fix&&i.fix.source?`<p class="muted" style="margin:6px 0">Fonte da sugestão: <b>${esc(i.fix.source)}</b></p>`:""}
     ${i.fix&&i.fix.editable&&canWrite()?`<div class="field"><label>Tratamento (confira a LF)</label>
-      <input id="${esc(i.fix.input_id)}" list="pcpReviewTreatmentOptions" type="text" value="${esc(i.fix.value||"")}" placeholder="Ex.: NÃO PINTAR">
-      <datalist id="pcpReviewTreatmentOptions">${(i.fix.options||[]).map(o=>`<option value="${esc(o)}">`).join("")}</datalist></div>`:""}
+      ${erpComboHtml({inputId:i.fix.input_id,value:i.fix.value||"",
+        placeholder:"Ex.: NÃO PINTAR",
+        options:(i.fix.options||[]).map(o=>({value:o,label:o}))})}</div>`:""}
     ${i.fix?(canWrite()
       ?`<label style="font-weight:400"><input type="checkbox" class="pcp-review-fix" value="${esc(i.id)}" checked style="width:auto"> ${esc(i.fix.label)}</label>
         <button type="button" class="btn sec small" onclick="pcpReviewApply('${orderId}',['${esc(i.id)}'])">Aplicar só esta</button>`
@@ -8377,6 +8897,373 @@ async function pcpReviewApply(orderId,ids){
   pcpReviewOrder(orderId);
 }
 
+function pcpConsolidatedCompositionHtml(order,items){
+  // Composição consolidada da LF (v1.9.9): abaixo da composição
+  // do conjunto, somando todos os itens da ordem pela quantidade
+  // a fabricar (ex.: 432 + 288 conjuntos × 4 guias = 2.880 guias).
+  const totals=new Map();
+  (items||[]).forEach(i=>{
+    const comp=lfItemComposition(i,order);
+    (comp.rows||[]).forEach(r=>{
+      const key=(r.code||"")+"|"+engNormCode(r.name)+"|"+engNormCode(r.unit||"un");
+      const cur=totals.get(key)||{name:r.name,code:r.code||"",
+        unit:r.unit||"un",per_set:r.per_set,total:0};
+      cur.total+=Number(r.total)||0;
+      totals.set(key,cur);
+    });
+  });
+  if(!totals.size)return "";
+  const rows=[...totals.values()];
+  return `<h3 style="margin-top:14px">Composição consolidada</h3>
+  <p class="muted">Quantidade por conjunto e total consolidado somando todos os itens da ordem, pela quantidade que vai ser fabricada.</p>
+  <table><thead><tr><th>Componente</th><th>Por conjunto</th><th>Total consolidado da LF</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b>${r.code?`<br><span class="muted">desenho ${esc(r.code)}</span>`:""}</td>
+  <td>${engQty(r.per_set)} ${esc(r.unit)}</td>
+  <td><b>${engQty(r.total)} ${esc(r.unit)}</b></td></tr>`).join("")}</tbody></table>`;
+}
+
+function pcpOrderLabel(o){
+  return "centro de custo "+(costCenterOf(o)||"-")+" · "+subLabel(o&&o.sub_number)
+    +(o&&o.client?" · "+o.client:"");
+}
+function pcpDeleteOrderAsk(orderId){
+  if(!isAdmin()){toast("Somente o Administrador pode excluir ordem.");return}
+  const o=(D.production_orders||[]).find(x=>x.id===orderId);if(!o)return;
+  const items=(D.production_items||[]).filter(i=>i.order_id===orderId).length;
+  const steps=(D.production_steps||[]).filter(x=>x.order_id===orderId).length;
+  const services=(D.production_services||[]).filter(x=>x.order_id===orderId).length;
+  openModal(`<h2>Excluir ordem de produção?</h2>
+  <p>Excluir definitivamente a ordem <b>${esc(pcpOrderLabel(o))}</b>${o.equipment?" ("+esc(o.equipment)+")":""}?</p>
+  <p class="muted">Saem junto ${items} item(ns) da LF, ${steps} etapa(s) de apontamento e ${services} serviço(s) lançados nesta ordem. A exclusão fica registrada na auditoria e não tem volta.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn danger" onclick="pcpDeleteOrderConfirm('${orderId}')">Excluir ordem definitivamente</button>
+    <button class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div>`);
+}
+async function pcpDeleteOrderConfirm(orderId){
+  if(!isAdmin())return;
+  const o=(D.production_orders||[]).find(x=>x.id===orderId);
+  const {error}=await sb.from("production_orders").delete().eq("id",orderId);
+  if(error){toast("Erro: "+error.message);return}
+  await audit("excluir_ordem_pcp","production_orders",orderId,
+    {resumo:o?pcpOrderLabel(o):orderId});
+  pcpOrderId=null;closeModal();await loadAll();render();
+  toast("Ordem excluída.");
+}
+function pcpItemProductChanged(sel){
+  const form=sel.closest("form");if(!form)return;
+  const prod=sel.value?engProductById(sel.value):null;
+  const desc=form.querySelector('[name="description"]');
+  const draw=form.querySelector('[name="drawing_number"]');
+  if(desc)desc.value=prod?prod.description:"";
+  if(draw)draw.value=prod?[prod.code,prod.material_spec].filter(Boolean).join(" "):"";
+}
+function pcpItemEditForm(orderId,itemId){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  const i=(D.production_items||[]).find(x=>x.id===itemId&&x.order_id===orderId);
+  if(!i)return;
+  const product=i.product_id?engProductById(i.product_id):null;
+  const numVal=v=>v==null?"":String(v).replace(".",",");
+  openModal(`<h2>Editar item da LF</h2>
+  <p class="muted">${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")} — ${esc(lfQtyLabel(i))}${product?" · Produto "+esc(product.code):""}</p>
+  <form id="pcpItemF">
+  ${!engSchemaMissing?`<div class="field"><label>Produto da lista mestra (Engenharia) * — selecione a peça cadastrada</label>
+    <select name="product_id" onchange="pcpItemProductChanged(this)">${engProductOptions(product?product.id:"",
+      p=>p.id===(product?product.id:"")||(p.status!=="Obsoleto"&&!engIsServiceType(p.product_type)),
+      "— selecionar o Produto da lista mestra —")}</select>
+    <p class="muted">Nome e desenho vêm do cadastro do Produto, travados. Trocar o Produto atualiza os dois e a composição da ordem; texto livre não gera ordem de produção.</p></div>`
+    :`<div class="alert">Engenharia ainda não ativada no banco: sem a lista mestra, não há Produto para selecionar.</div>`}
+  <div class="grid2">
+  ${field("Item","item_code","text",i.item_code||"")}
+  <div class="field"><label>Nome / descrição da peça (do cadastro do Produto)</label>
+    <input name="description" value="${esc(product?product.description:(i.description||""))}" readonly title="Travado: vem do cadastro do Produto selecionado na lista mestra" placeholder="Selecione o Produto da lista mestra acima"></div>
+  ${field("Quantidade","quantity","text",numVal(i.quantity),'inputmode="decimal"')}
+  ${field("Unidade","unit","text",i.unit||"")}
+  <div class="field"><label>Desenho / especificação (do cadastro do Produto)</label>
+    <input name="drawing_number" value="${esc(product?[product.code,product.material_spec].filter(Boolean).join(" "):(i.drawing_number||""))}" readonly title="Travado: código e especificação vêm do cadastro do Produto selecionado" placeholder="Selecione o Produto da lista mestra acima"></div>
+  ${field("Peso (kg)","weight","text",numVal(i.weight),'inputmode="decimal"')}
+  ${field("Aquisição","acquisition","text",i.acquisition||"",'title="F=fabricação, C=compra, I=importação, E=estoque"')}
+  ${field("Embalagem","packaging","text",i.packaging||"")}
+  ${field("Fornecedor","supplier","text",i.supplier||"")}
+  </div>
+  ${field("Observações","notes","textarea",i.notes||"")}
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn">Salvar item</button>
+    <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
+  </div></form>
+  ${isAdmin()?`<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
+    <p class="muted">Excluir este item da ordem fica aqui dentro do Editar, para não clicar sem querer na lista.</p>
+    <button class="btn danger" onclick="pcpDeleteItemAsk('${orderId}','${itemId}')">Excluir item da LF</button>
+  </div>`:""}`);
+  $("pcpItemF").onsubmit=async e=>{
+    e.preventDefault();
+    const o=formData(e.target);
+    const qty=parseBRNumber(o.quantity);
+    const selProduct=!engSchemaMissing&&o.product_id
+      ?engProductById(o.product_id):null;
+    if(!engSchemaMissing&&!selProduct){
+      toast("Selecione o Produto da lista mestra da Engenharia: "
+        +"item de fabricação não salva com nome/desenho em texto livre.");
+      return;
+    }
+    if(qty==null||!(qty>0)){toast("Informe uma quantidade maior que zero.");return}
+    const patch={item_code:o.item_code||null,
+      description:selProduct?selProduct.description:(o.description||null),
+      quantity:qty,unit:o.unit||null,
+      drawing_number:selProduct?selProduct.code:(o.drawing_number||null),
+      weight:o.weight===""?null:parseBRNumber(o.weight),
+      acquisition:o.acquisition||null,packaging:o.packaging||null,
+      supplier:o.supplier||null,notes:o.notes||null};
+    if(selProduct){
+      patch.product_id=selProduct.id;
+      patch.drawing_spec=selProduct.material_spec||null;
+      patch.bom_version_id=(engReleasedVersion(
+        D.engineering_bom_versions,selProduct.id)||{}).id||null;
+      patch.routing_version_id=(engReleasedVersion(
+        D.engineering_routing_versions,selProduct.id)||{}).id||null;
+    }
+    let upd=await sb.from("production_items").update(patch).eq("id",itemId);
+    if(upd.error&&/drawing_spec|bom_version_id|routing_version_id|product_id|schema cache|column/i.test(upd.error.message||"")){
+      const stripped={...patch};
+      delete stripped.drawing_spec;delete stripped.bom_version_id;
+      delete stripped.routing_version_id;delete stripped.product_id;
+      upd=await sb.from("production_items").update(stripped).eq("id",itemId);
+    }
+    const {error}=upd;
+    if(error){toast("Erro: "+error.message);return}
+    await audit("editar_item_lf","production_items",itemId,
+      {resumo:(i.item_code||"-")+" · "+(i.description||""),quantidade:qty});
+    closeModal();await loadAll();render();toast("Item salvo.");
+  };
+}
+function pcpDeleteItemAsk(orderId,itemId){
+  if(!isAdmin()){toast("Somente o Administrador pode excluir item.");return}
+  const i=(D.production_items||[]).find(x=>x.id===itemId&&x.order_id===orderId);
+  if(!i)return;
+  const steps=(D.production_steps||[]).filter(x=>x.item_id===itemId).length;
+  const services=(D.production_services||[]).filter(x=>x.item_id===itemId).length;
+  openModal(`<h2>Excluir item da LF?</h2>
+  <p>Excluir definitivamente o item <b>${esc(i.item_code||"-")} · ${esc(i.description||"Peça sem descrição")} — ${esc(lfQtyLabel(i))}</b> desta ordem?</p>
+  <p class="muted">${steps||services
+    ?"Este item tem "+steps+" etapa(s) de apontamento e "+services+" serviço(s) ligados: se o banco barrar a exclusão por esse vínculo, nada é apagado e o sistema avisa o erro."
+    :"A exclusão fica registrada na auditoria e não tem volta."}</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn danger" onclick="pcpDeleteItemConfirm('${orderId}','${itemId}')">Excluir item definitivamente</button>
+    <button class="btn sec" onclick="pcpItemEditForm('${orderId}','${itemId}')">Voltar ao Editar</button>
+  </div>`);
+}
+async function pcpDeleteItemConfirm(orderId,itemId){
+  if(!isAdmin())return;
+  const i=(D.production_items||[]).find(x=>x.id===itemId);
+  const {error}=await sb.from("production_items").delete().eq("id",itemId);
+  if(error){toast("Não excluiu: "+error.message);return}
+  await audit("excluir_item_lf","production_items",itemId,
+    {resumo:i?(i.item_code||"-")+" · "+(i.description||""):itemId});
+  closeModal();await loadAll();render();toast("Item excluído da ordem.");
+}
+function pcpOpCascadeRows(o,item,comp){
+  /* Composicao do conjunto CASCATEADA por unidade (aprovada por Erick
+     em 18/12/2026): arvore com recuo por nivel, codigo/descricao/qtd
+     por unidade do conjunto. Desce a estrutura liberada de cada
+     componente; sem estrutura, usa as linhas lidas do documento. */
+  const rows=[];
+  const product=comp&&comp.product;
+  const rootCode=product?product.code
+    :String((item&&item.drawing_number)||(o&&o.drawing_number)||"").trim();
+  const rootName=product?product.description
+    :((item&&item.description)||(o&&o.detail)||"—");
+  const rootUnit=(item&&item.unit)||(product&&product.unit)||"un";
+  rows.push({level:0,code:rootCode,name:rootName,qty:1,unit:rootUnit,root:true});
+  if(comp&&comp.source==="estrutura"&&product){
+    const byCode={};
+    (D.engineering_products||[]).forEach(p=>{byCode[engNormCode(p.code)]=p});
+    const walk=(parent,parentQty,level,path)=>{
+      engCompositionRows(parent).forEach(r=>{
+        const qty=Math.round(parentQty*r.qty*1000000)/1000000;
+        rows.push({level,code:r.code,name:r.name,qty,unit:r.unit||"un"});
+        const child=r.code?byCode[engNormCode(r.code)]:null;
+        if(child&&!path.includes(child.id))
+          walk(child,qty,level+1,[...path,child.id]);
+      });
+    };
+    walk(product,1,1,[product.id]);
+  }else{
+    ((comp&&comp.rows)||[]).forEach(r=>rows.push({level:1,code:r.code||"",
+      name:r.name,qty:r.per_set,unit:r.unit||"un"}));
+  }
+  return rows;
+}
+function pcpOpSheetHtml(o,item,steps){
+  /* UMA ORDEM POR FOLHA (regra de Erick, 18/12/2026): cada item de
+     fabricacao da LF e uma ordem/folha separada, mesmo produzindo o
+     mesmo item (ex.: 432 CJ e 288 CJ do 164.177.000 sao duas ordens).
+     Layout aprovado na previa previa-folha-op-refinamentos.pdf. */
+  const dash=v=>v==null||v===""?"—":esc(v);
+  /* Numero da OP no formato 000001-01 (6 digitos + hifen + 2 hierarquicos).
+     A geracao sequencial automatica ainda NAO entra no sistema (decisao de
+     Erick em 18/12/2026; logica registrada em NUMERACAO-OP.txt, junto do
+     desenho futuro da cascata de OPs): exibe o numero se ele ja existir no
+     registro nesse formato; senao, espaco para preencher na folha. */
+  const opNumRaw=String((item&&(item.op_number||item.numero_op))
+    ||o.op_number||o.order_number||o.numero_op||"").trim();
+  const opNumber=/^\d{6}-\d{2}$/.test(opNumRaw)?opNumRaw:"______-__";
+  const comp=item?lfItemComposition(item,o):{product:null,source:"",rows:[]};
+  const consRows=comp.rows||[];
+  const cascade=item?pcpOpCascadeRows(o,item,comp):[];
+  const product=comp.product
+    ||(item&&item.product_id?engProductById(item.product_id):null);
+  const desenho=product?product.code
+    :String((item&&item.drawing_number)||o.drawing_number||"").trim();
+  const pesoOrdem=item&&item.weight!=null?item.weight
+    :(!item&&o.total_weight!=null?o.total_weight:null);
+  const printedBy=(typeof profile!=="undefined"&&profile
+      ?formatPersonName(profile.name):"")
+    ||(typeof currentUser!=="undefined"&&currentUser?currentUser.email:"")
+    ||"—";
+  const now=new Date();
+  const printedAt=now.toLocaleDateString("pt-BR")+" às "
+    +now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const opRows=(steps||[]).map((s,idx)=>{
+    const it=item&&s.item_id===item.id?item:null;
+    const partner=s.execution_type==="Terceirizado"?partnerById(s.partner_id):null;
+    const op=s.routing_operation_id
+      ?(D.engineering_routing_operations||[]).find(x=>x.id===s.routing_operation_id):null;
+    const svc=op&&op.service_product_id?engProductById(op.service_product_id):null;
+    const proc=op&&op.process_id?(engProcessById(op.process_id)||{}).name:"";
+    return `<tr>
+    <td class="num">${esc(s.sequence||idx+1)}</td>
+    <td><b>${esc(s.step_name||"—")}</b>${proc&&proc!==s.step_name?`<br>${esc(proc)}`:""}${svc?`<br>Serviço: ${esc(svc.code)} · ${esc(svc.description)}`:""}${o.treatment?`<br><b>Tratamento: ${esc(o.treatment)}</b>`:""}</td>
+    <td>${it?esc(it.item_code||"-")+" · "+esc(it.description||"")+"<br>"+esc(lfQtyLabel(it)):"—"}</td>
+    <td>${partner?"Externo · <b>"+esc(partnerDisplayName(partner))+"</b>":"Interno"}</td>
+    <td class="blank"></td><td class="blank"></td><td class="blank"></td>
+    <td class="blank"></td><td class="blank"></td></tr>`;
+  }).join("");
+  const blankRows=Array.from({length:4},(_,idx)=>`<tr>
+    <td class="num">${idx+1}</td><td class="blank"></td><td class="blank"></td>
+    <td class="blank"></td><td class="blank"></td><td class="blank"></td>
+    <td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>`).join("");
+  return `<div class="op-sheet">
+  <div class="op-sheet-head">
+    <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
+    <div class="op-sheet-meta">PCP · Produção<br>
+    OP / Centro de custo <b>${dash(costCenterOf(o))}</b> · ${esc(subLabel(o.sub_number))}<br>
+    LF ${dash(o.reference||o.cost_center)}${o.revision?" · Revisão "+esc(lfRevisionNorm(o.revision)):""}</div>
+  </div>
+  <h2>Ordem de Produção</h2>
+  <div class="op-number">${esc(opNumber)}</div>
+  <p class="op-sheet-sub">Confira produto, quantidade, tratamento antes de iniciar. Aponte início e fim, responsável e quantidade produzida.</p>
+  <div class="op-fields">
+    <div class="op-col">
+      <div><span>Desenho</span><br><b>${dash(desenho)}</b></div>
+      <div><span>Detalhe</span><br><b>${dash(o.detail)}</b></div>
+      <div><span>Cliente</span><br><b>${dash(o.client)}</b></div>
+    </div>
+    <div class="op-col">
+      <div><span>Emissão da LF</span><br>${fmtD(o.order_date||o.created_at)}</div>
+      <div><span>Data de entrega</span><br><b>${fmtD(o.delivery_date)}</b></div>
+      <div><span>Equipamento ou objeto</span><br><b>${dash(o.equipment)}</b></div>
+    </div>
+    <div class="op-col op-col-right">
+      <div><span>Quantidade</span><br><b class="op-big">${item?esc(lfQtyLabel(item)):"—"}</b></div>
+      <div><span>Peso total</span><br><b class="op-big">${pesoOrdem!=null?num(pesoOrdem).toLocaleString("pt-BR")+" kg":"—"}</b></div>
+    </div>
+  </div>
+  <div class="op-treatment">Tratamento: <b>${dash(o.treatment)}</b></div>
+  <h3>Composição do conjunto (por unidade)</h3>
+  ${cascade.length>1?`<table class="op-table op-comp"><thead><tr>
+    <th>Código do item</th><th>Descrição do item</th>
+    <th class="num">Qtd por unidade</th></tr></thead>
+    <tbody>${cascade.map(r=>`<tr${r.root?' class="op-root"':""}>
+    <td style="padding-left:${7+r.level*20}px">${r.level?"↳ ":""}${r.root?"<b>":""}${dash(r.code)}${r.root?"</b>":""}</td>
+    <td>${r.root?"<b>":""}${esc(r.name)}${r.root?"</b>":""}</td>
+    <td class="num">${engQty(r.qty)} ${esc(r.unit)}</td></tr>`).join("")}
+    </tbody></table>`
+    :(o.composition?`<p style="margin:0;font-size:13px">${esc(o.composition)}</p>`:"<p>—</p>")}
+  <h3>Composição consolidada (total da ordem)</h3>
+  ${consRows.length?`<table class="op-table op-cons"><thead><tr>
+    <th>Código do item</th><th>Descrição do item</th>
+    <th class="num">Por conjunto</th><th class="num">Total consolidado</th></tr></thead>
+    <tbody>${consRows.map(r=>`<tr><td>${dash(r.code)}</td>
+    <td><b>${esc(r.name)}</b></td>
+    <td class="num">${engQty(r.per_set)} ${esc(r.unit)}</td>
+    <td class="num"><b>${engQty(r.total)} ${esc(r.unit)}</b></td></tr>`).join("")}
+    </tbody></table>`:"<p>—</p>"}
+  <h3>Roteiro de operações e apontamento</h3>
+  <table class="op-table op-route"><thead><tr>
+    <th class="num">#</th><th>Operação / processo</th><th>Item</th>
+    <th>Exec. / parceiro</th><th>Início</th><th>Fim</th>
+    <th>Resp.</th><th>Qtd prod.</th><th>Assin.</th>
+    </tr></thead><tbody>${opRows||blankRows}</tbody></table>
+  ${opRows?"":'<p style="font-size:12px">Sem etapas cadastradas nesta ordem — linhas em branco para apontar à mão.</p>'}
+  <div class="op-sigs">
+    <div class="op-sig-line"><b>PCP</b><br>nome / assinatura / data</div>
+    <div class="op-sig-line"><b>Produção</b><br>nome / assinatura / data</div>
+    <div class="op-sig-line"><b>Conferência da qualidade</b><br>nome / assinatura / data</div>
+  </div>
+  <div class="op-sheet-foot">WEGHAUX ENERGY ERP · v${APP_VERSION} · Impresso por: ${esc(printedBy)} em ${esc(printedAt)} · para tirar data/endereço das bordas, desmarque “Cabeçalhos e rodapés” na tela de impressão.</div>
+  </div>`;
+}
+function pcpPrintOrder(orderId){
+  const o=(D.production_orders||[]).find(x=>x.id===orderId);if(!o)return;
+  const items=(D.production_items||[]).filter(i=>i.order_id===orderId);
+  const itemOrder=new Map(items.map((i,idx)=>[i.id,idx]));
+  const steps=(D.production_steps||[]).filter(s=>s.order_id===orderId
+      &&(PCP_STEPS.includes(s.step_name)||s.routing_operation_id))
+    .slice().sort((a,b)=>
+      ((itemOrder.has(a.item_id)?itemOrder.get(a.item_id):-1)
+       -(itemOrder.has(b.item_id)?itemOrder.get(b.item_id):-1))
+      ||(num(a.sequence)||PCP_STEPS.indexOf(a.step_name)+1||99)
+        -(num(b.sequence)||PCP_STEPS.indexOf(b.step_name)+1||99));
+  /* Uma folha por item de fabricacao: quantidades separadas do mesmo
+     item sao ordens separadas, nunca juntas na mesma folha. Etapas sem
+     item ligado (processos gerais da ordem) saem em cada folha. */
+  const sheets=items.length
+    ?items.map(i=>pcpOpSheetHtml(o,i,
+        steps.filter(s=>!s.item_id||s.item_id===i.id)))
+    :[pcpOpSheetHtml(o,null,steps)];
+  openModal(`<h2>Ordem de produção — ${esc(pcpOrderLabel(o))}</h2>
+  ${sheets.length>1?`<p class="muted">${sheets.length} ordens nesta LF — uma folha por item de fabricação, cada uma na sua página ao imprimir.</p>`:""}
+  <div class="op-sheets">${sheets.join("")}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+    <button class="btn" onclick="printOpSheet()">Imprimir / PDF</button>
+    <button class="btn sec" onclick="closeModal()">Fechar</button>
+  </div>`);
+  $("modalBox").style.maxWidth="1120px";
+}
+function printOpSheet(){
+  const sheets=[...document.querySelectorAll(".op-sheet")];
+  const css=(document.querySelector("style")||{}).textContent||"";
+  const w=window.open("","_blank");
+  if(w&&sheets.length){
+    /* Janela dedicada so com as folhas: sem modal/main ocultos (folha extra)
+       e com @page SEM nome A4 retrato, que o Chrome respeita de fato.
+       Pagina nomeada (page:op-folha) o Chrome ignora/gera folha em branco.
+       Cada ordem comeca em pagina nova (break-before no CSS de impressao). */
+    w.document.open();
+    w.document.write("<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
+      +"<title>Ordem de Produção — WEGHAUX ENERGY ERP</title><style>"+css+"</style>"
+      +"<style>@page{size:A4 portrait;margin:7mm}"
+      +"html,body{margin:0;padding:0;background:#fff}"
+      +".op-sheet{border:0;border-radius:0;padding:0;width:100%;max-width:100%;box-sizing:border-box}"
+      +"</style></head><body class=\"op-print\">"
+      +sheets.map(s=>s.outerHTML).join("")
+      +"<script>window.addEventListener('load',function(){setTimeout(function(){window.print()},60)});"
+      +"window.addEventListener('afterprint',function(){setTimeout(function(){window.close()},300)});<\/script>"
+      +"</body></html>");
+    w.document.close();
+    return;
+  }
+  /* Popup bloqueado: imprime daqui mesmo, injetando @page retrato sem nome */
+  const st=document.createElement("style");
+  st.textContent="@page{size:A4 portrait;margin:7mm}";
+  document.head.appendChild(st);
+  document.body.classList.add("print-modal","op-print");
+  const done=()=>{document.body.classList.remove("print-modal","op-print");
+    st.remove();window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  window.print();
+  setTimeout(done,1000);
+}
 function renderPCPDetail(orderId){
   const o=D.production_orders.find(x=>x.id===orderId);
   if(!o){pcpOrderId=null;return renderPCP()}
@@ -8399,7 +9286,9 @@ function renderPCPDetail(orderId){
   <div class="toolbar"><button class="btn sec" onclick="pcpOrderId=null;render()">← Voltar ao PCP</button>
   ${canWrite()?`<select id="pcpOrderStatus" style="max-width:220px">${options(PCP_ORDER_STATUS,o.status)}</select>
   <button class="btn" onclick="pcpSaveOrderStatus('${o.id}')">Salvar status da ordem</button>`:""}
-  <button class="btn sec" onclick="pcpReviewOrder('${o.id}')">Revisar ordem</button></div>
+  <button class="btn sec" onclick="pcpReviewOrder('${o.id}')">Revisar ordem</button>
+  <button class="btn" onclick="pcpPrintOrder('${o.id}')">Imprimir ordem de produção</button>
+  ${isAdmin()?`<button class="btn danger" onclick="pcpDeleteOrderAsk('${o.id}')">Excluir ordem</button>`:""}</div>
   <h2>Centro de custo ${esc(costCenterOf(o)||"não informado")} · ${o.sub_number?"SUB "+esc(o.sub_number):"sem SUB"} ${pcpOrderBadge(o)}${late?' <span class="badge out">Entrega atrasada</span>':""}</h2>
   <div class="grid3">
     <div><span class="muted">Centro de custo (referência da LF)</span><br><b>${esc(costCenterOf(o)||"-")}</b></div>
@@ -8412,6 +9301,7 @@ function renderPCPDetail(orderId){
   </div>
   ${o.source_file_name?`<p class="muted">Arquivo de origem: ${esc(o.source_file_name)}</p>`:""}
   ${o.composition?`<p><b>Composição do conjunto:</b> ${esc(o.composition)}</p>`:""}
+  ${pcpConsolidatedCompositionHtml(o,items)}
   ${o.treatment?`<p><b>Tratamento:</b> ${esc(o.treatment)}</p>`:""}
   ${o.revision?`<p class="muted">Revisão da LF: <b>${esc(lfRevisionNorm(o.revision))}</b></p>`:""}
   ${o.notes?`<p>${esc(o.notes)}</p>`:""}
@@ -8433,8 +9323,10 @@ function renderPCPDetail(orderId){
       ${i.notes?`<span>Obs.: ${esc(i.notes)}</span>`:""}
       ${i.product_id&&engProductById(i.product_id)?`<span>Engenharia: <b>${esc(engProductById(i.product_id).code)}</b></span>`:""}
     </div>
-    ${canWrite()&&i.product_id&&!engSchemaMissing?`<div style="margin-top:10px">
-      <button class="btn sec small" onclick="engGenerateStepsForItem('${o.id}','${i.id}')">Gerar etapas do roteiro</button></div>`:""}
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      ${canWrite()?`<button class="btn sec small" onclick="pcpItemEditForm('${o.id}','${i.id}')">Editar</button>`:""}
+      ${canWrite()&&i.product_id&&!engSchemaMissing?`<button class="btn sec small" onclick="engGenerateStepsForItem('${o.id}','${i.id}')">Gerar etapas do roteiro</button>`:""}
+    </div>
   </div>`).join("")}</div>`
   :'<p class="muted">Nenhum item nesta ordem.</p>'}
   </div>
@@ -8556,7 +9448,7 @@ let engExplosionStale=false;
 let engExplosionAutoTimer=null;
 let engProductPrefill=null;
 let engReturnRoutingOp=null; /* voltar à operação após cadastrar processo/serviço */
-const ENG_PRODUCT_TYPES=["Produto acabado","Conjunto","Subconjunto","Componente","Matéria-prima","Item de fixação","Item comercial","Item comprado","Serviço","Terceirização","Processo"];
+const ENG_PRODUCT_TYPES=["Produto acabado","Conjunto","Subconjunto","Componente","Matéria-prima","Item comprado","Serviço"];
 const ENG_WAREHOUSES=["Fábrica","Service"];
 const ENG_PRODUCT_STATUS=["Em desenvolvimento","Liberado","Obsoleto"];
 const ENG_VERSION_STATUS=["Rascunho","Liberada","Obsoleta"];
@@ -8800,14 +9692,39 @@ function engIsServiceType(t){
   // não entram na Estrutura nem se ligam a item de LF.
   return t==="Serviço"||t==="Terceirização";
 }
+function engNormalizeProductType(type){
+  // v1.9.9: tipos sem redundância. Cadastro antigo ainda não
+  // migrado no banco é exibido e salvo já no tipo único.
+  if(type==="Item de fixação"||type==="Item comercial")return "Item comprado";
+  if(type==="Terceirização")return "Serviço";
+  return type||"";
+}
+function engWeightFromConversion(unit,secondaryUnit,conversion){
+  // Peso vindo de conversão: 1 primária = X kg => peso unitário X.
+  // Primária já em kg => 1 kg por kg. Sem KG na conversão, null
+  // (peso manual obrigatório).
+  const u=engNormCode(unit||""),sec=engNormCode(secondaryUnit||"");
+  const f=Number(conversion);
+  if(sec==="KG"&&f>0)return f;
+  if(u==="KG")return 1;
+  return null;
+}
+function engFixedUnitConversion(unitCode,units){
+  // Conversão fixa cadastrada na unidade (ex.: mm -> cm, 1 para 10):
+  // aplicada automaticamente no cadastro do item.
+  const u=(units||[]).find(x=>engNormCode(x.code)===engNormCode(unitCode||""));
+  if(!u||!u.conversion_to||!(Number(u.conversion_factor)>0))return null;
+  if(engNormCode(u.conversion_to)===engNormCode(unitCode||""))return null;
+  return {secondary_unit:u.conversion_to,unit_conversion:Number(u.conversion_factor)};
+}
 function engMasterTypePrefix(type){
   // Codificação WGX fechada em 16/12: PD produto (inclusive
   // intermediário/conjunto/componente), MP matéria-prima e fixação,
   // SV serviço (inclusive terceirizado), CM comercial/comprado.
-  if(type==="Matéria-prima"||type==="Item de fixação")return "MP";
+  type=engNormalizeProductType(type);
+  if(type==="Matéria-prima")return "MP";
   if(engIsServiceType(type))return "SV";
-  if(type==="Item comercial"||type==="Item comprado")return "CM";
-  if(type==="Processo")return "PR";
+  if(type==="Item comprado")return "CM";
   return "PD";
 }
 function engSuggestMasterCode(type,products){
@@ -8916,7 +9833,7 @@ function engBomComponentBlock(component,parentId,ancestorIds){
   if(ancestorIds&&ancestorIds.has(component.id))
     return "Produto pai/ancestral não entra como filho: isso criaria ciclo na estrutura.";
   if(engIsServiceType(component.product_type))
-    return "Serviço/terceirização entra no Roteiro, não na Estrutura.";
+    return "Serviço entra no Roteiro, não na Estrutura.";
   if(component.product_type==="Processo")
     return "Processo não entra na Estrutura: ele é usado na operação do Roteiro.";
   if(component.status==="Obsoleto")
@@ -8947,6 +9864,47 @@ function engVersionReactivateStatus(version,versions,todayStr){
   if(!version||version.status!=="Obsoleta")return null;
   const active=engReleasedVersion(versions,version.product_id,todayStr);
   return active&&active.id!==version.id?"Rascunho":"Liberada";
+}
+function engItemBalances(product,data){
+  // Saldos do item (v1.9.9): Saldo Atual = saldo ligado no
+  // Almoxarifado; Empenhada = necessidade do item nas ordens de
+  // LF abertas (Planejada/Em produção), explodindo a estrutura
+  // liberada do produto de cada item de fabricação; Entrada
+  // Prevista = soma das quantidades a fabricar do próprio item
+  // nas ordens abertas. Disponível = Saldo - Empenhada (pode ser
+  // negativo: é a falta para atender a demanda).
+  const d=data||{};
+  const zero={saldo:0,empenhada:0,disponivel:0,entradaPrevista:0,unit:(product&&product.unit)||"un"};
+  if(!product)return zero;
+  const material=(d.materials||[]).find(m=>m.id===product.material_id);
+  const saldo=material?Number(material.quantity)||0:0;
+  const openOrders=new Set((d.production_orders||[])
+    .filter(o=>["Planejada","Em produção"].includes(o.status)).map(o=>o.id));
+  let empenhada=0,entradaPrevista=0;
+  (d.production_items||[]).forEach(item=>{
+    if(!openOrders.has(item.order_id))return;
+    const qty=Number(item.quantity)||0;
+    if(!(qty>0))return;
+    if(item.product_id===product.id){
+      const conv=engUnitConvert(qty,item.unit||product.unit||"un",
+        product.unit||"un",product);
+      entradaPrevista+=conv==null?qty:conv;
+    }
+    if(item.product_id&&item.product_id!==product.id){
+      const rows=engExplode(item.product_id,qty,{
+        products:d.engineering_products||[],
+        bomVersions:d.engineering_bom_versions||[],
+        bomItems:d.engineering_bom_items||[],
+        materials:d.materials||[]}).rows;
+      rows.filter(r=>r.product_id===product.id)
+        .forEach(r=>{empenhada+=Number(r.gross)||0});
+    }
+  });
+  const round6=n=>Math.round(n*1000000)/1000000;
+  empenhada=round6(empenhada);entradaPrevista=round6(entradaPrevista);
+  return {saldo:round6(saldo),empenhada,
+    disponivel:round6(saldo-empenhada),entradaPrevista,
+    unit:product.unit||"un"};
 }
 /* ENG-PURE-END */
 
@@ -9018,7 +9976,7 @@ function renderEngenharia(){
 function engMasterListFiltered(){
   const q=engNormCode(engSearch);
   return engProducts().filter(p=>
-    (!engTypeFilter||p.product_type===engTypeFilter)
+    (!engTypeFilter||engNormalizeProductType(p.product_type)===engTypeFilter)
     &&(!engStatusFilter||p.status===engStatusFilter)
     &&(!engWarehouseFilter||(p.warehouse||"")===engWarehouseFilter)
     &&(!q||engNormCode([p.code,p.description,p.material_spec,p.revision,
@@ -9028,7 +9986,7 @@ function engMasterListFiltered(){
 function engProdutosHtml(){
   const list=engMasterListFiltered();
   let h=`<div class="panel"><h2>Produtos — lista mestra de cadastros</h2>
-  <p class="muted">Tudo que é criado entra aqui: código, descrição, <b>tipo</b> (matéria-prima, serviço, terceirização, processo, produto acabado, conjunto/subconjunto, componente, fixação ou comercial) e <b>almoxarifado</b> (fábrica ou Service). Fornecedor/cliente não mora aqui: fica no módulo <b>Cadastros</b>. Nada entra na Estrutura ou no Roteiro sem existir nesta lista. Saldo e rua continuam no Almoxarifado, ligados ao item sem duplicar cadastro.</p>
+  <p class="muted">Tudo que é criado entra aqui: código, descrição, <b>tipo</b> (produto acabado, conjunto, subconjunto, componente, matéria-prima, item comprado ou serviço) e <b>almoxarifado</b> (fábrica ou Service). Processo tem o lugar próprio na aba Processo. Fornecedor/cliente fica no módulo <b>Cadastros</b>. A coluna <b>Estoque</b> é o saldo <b>disponível</b> no almoxarifado do item (pode ficar negativo); o detalhe fica no botão <b>Saldos</b>.</p>
   ${cadProductColumnsMissing()?'<div class="alert"><b>Almoxarifado/unidade secundária ainda não gravam:</b> rode o arquivo <b>cadastros-v198-schema.sql</b> no Supabase. O resto do cadastro funciona normalmente.</div>':""}
   <div class="toolbar">
     <input placeholder="Buscar por código, descrição, tipo ou especificação..." value="${esc(engSearch)}"
@@ -9036,8 +9994,7 @@ function engProdutosHtml(){
     <select onchange="engTypeFilter=this.value;render()">${options(ENG_PRODUCT_TYPES,engTypeFilter,"Todos os tipos")}</select>
     <select onchange="engStatusFilter=this.value;render()">${options(ENG_PRODUCT_STATUS,engStatusFilter,"Todos os status")}</select>
     <select onchange="engWarehouseFilter=this.value;render()">${options(ENG_WAREHOUSES,engWarehouseFilter,"Todos os almoxarifados")}</select>
-    ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo produto</button>
-    <button class="btn sec" onclick="engServiceProductForm()">+ Novo serviço</button>`
+    ${canWriteEng()?`<button class="btn" onclick="engProductForm(null)">+ Novo cadastro</button>`
       :`<span class="muted">${engSchemaMissing?"Ative o schema para cadastrar.":readOnlyMsg()}</span>`}
   </div>
   <div id="engProdutosList">${engProdutosListHtml(list)}</div></div>`;
@@ -9165,40 +10122,51 @@ function renderEngProdutosListOnly(){
 function engProdutosListHtml(list){
   if(!list.length)
     return `<p class="muted">${engProducts().length?"Nenhum item com esse filtro.":"Nenhum item cadastrado ainda. Cadastre o primeiro item da lista mestra."}</p>`;
-  return `<table><thead><tr><th>Código / desenho</th><th>Descrição</th><th>Tipo</th><th>Almoxarifado</th><th>Revisão</th><th>Unidade</th><th>Peso (kg)</th>${canSeePrices()?"<th>Valor do serviço</th>":""}<th>Status</th><th>Estoque</th><th>Ações</th></tr></thead>
+  // v1.9.9: uma linha por item, ações só Editar e Saldos.
+  // Obsoletar/Reativar/Excluir moram dentro do Editar; Estrutura
+  // e Roteiro têm lugar próprio; Onde é usado fica na Estrutura.
+  return `<table class="master-list"><thead><tr><th>Código</th><th>Descrição</th><th title="Especificação técnica">Espec. técnica</th><th>Tipo</th><th title="Almoxarifado">Almox.</th><th title="Revisão">Rev.</th><th title="Unidade primária">Un 1</th><th title="Unidade secundária">Un 2</th><th>Peso</th><th>Status</th><th title="Estoque (saldo disponível no almoxarifado do item)">Estoque</th><th>Ações</th></tr></thead>
   <tbody>${list.map(p=>{
-    const m=p.material_id?matById(p.material_id):null;
     const service=engIsServiceType(p.product_type);
+    const bal=service?null:engItemBalances(p,D);
     return `<tr>
     <td><b>${esc(p.code)}</b></td>
-    <td><b>${esc(p.description)}</b>${p.material_spec?`<br><span class="muted">${esc(p.material_spec)}</span>`:""}</td>
-    <td>${esc(p.product_type)}</td>
-    <td>${p.warehouse?esc(p.warehouse):service||p.product_type==="Processo"
-      ?'<span class="muted">não se aplica</span>'
-      :'<span class="badge low">sem almoxarifado</span>'}</td>
+    <td class="ml-desc" title="${esc(p.description)}"><b>${esc(p.description)}</b></td>
+    <td class="ml-spec" title="${esc(p.material_spec||"")}">${p.material_spec?esc(p.material_spec):'<span class="muted">—</span>'}</td>
+    <td>${esc(engNormalizeProductType(p.product_type))}</td>
+    <td>${p.warehouse?esc(p.warehouse):service
+      ?'<span class="muted" title="não se aplica">—</span>'
+      :'<span class="badge low" title="sem almoxarifado">sem almox.</span>'}</td>
     <td>${esc(p.revision||"-")}</td>
-    <td>${esc(p.unit||"un")}${p.secondary_unit
-      ?`<br><span class="muted">1 ${esc(p.unit||"un")} = ${engQty(p.unit_conversion)} ${esc(p.secondary_unit)}</span>`:""}</td>
-    <td>${p.weight_kg==null?"-":engQty(p.weight_kg)}</td>
-    ${canSeePrices()?`<td>${service
-      ?(engServicePrice(p.id)!=null?money(engServicePrice(p.id)):'<span class="muted">sem valor</span>')
-      :"-"}</td>`:""}
+    <td>${esc(p.unit||"un")}</td>
+    <td class="ml-conv">${p.secondary_unit?esc(p.secondary_unit)
+      +` <span class="muted">(1 ${esc(p.unit||"un")} = ${engQty(p.unit_conversion)} ${esc(p.secondary_unit)})</span>`
+      :'<span class="badge low" title="Unidade secundária obrigatória — completar">completar</span>'}</td>
+    <td>${p.weight_kg==null?'<span class="badge low" title="informar peso">informar</span>':engQty(p.weight_kg)+" kg"}</td>
     <td>${engStatusBadge(p.status)}</td>
-    <td>${m?`<b>${engQty(m.quantity)} ${esc(m.unit||"")}</b><br><span class="muted">${esc(m.code||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</span>`
-      :service?'<span class="muted">serviço, sem saldo</span>'
-      :'<span class="muted">sem ligação</span>'}</td>
+    <td>${service?'<span class="muted" title="serviço, sem saldo">—</span>'
+      :`<b class="${bal.disponivel<0?"saldos-neg":""}">${engQty(bal.disponivel)} ${esc(bal.unit)}</b>${bal.disponivel<0?` <span class="muted">(faltam ${engQty(-bal.disponivel)})</span>`:""}`}</td>
     <td style="white-space:nowrap">
       ${canWriteEng()?`<button class="btn sec small" onclick="engProductEditAsk('${p.id}')">Editar</button>`:""}
-      ${service||p.product_type==="Processo"?"":`<button class="btn sec small" onclick="engOpenEstrutura('${p.id}')">Estrutura</button>
-      <button class="btn sec small" onclick="engOpenRoteiro('${p.id}')">Roteiro</button>`}
-      <button class="btn sec small" onclick="engWhereUsedModal('${p.id}')">Onde é usado</button>
-      ${canWriteEng()&&p.status==="Obsoleto"
-        ?`<button class="btn sec small" onclick="engProductReactivate('${p.id}')">Reativar</button>`:""}
-      ${canWriteEng()&&p.status!=="Obsoleto"
-        ?`<button class="btn sec small" onclick="engProductObsoleteAsk('${p.id}')">Obsoletar</button>`:""}
-      ${isAdmin()&&!engSchemaMissing?`<button class="btn danger small" onclick="engProductDelete('${p.id}')">Excluir</button>`:""}
+      <button class="btn sec small" onclick="engSaldosModal('${p.id}')">Saldos</button>
     </td></tr>`;
   }).join("")}</tbody></table>`;
+}
+function engSaldosModal(productId){
+  const p=engProductById(productId);if(!p)return;
+  const service=engIsServiceType(p.product_type);
+  const bal=engItemBalances(p,D);
+  const m=p.material_id?matById(p.material_id):null;
+  const kv=(label,help,value,cls)=>`<div class="saldos-kv ${cls||""}"><span>${label}<small>${help}</small></span><b class="${value<0?"saldos-neg":""}">${engQty(value)} ${esc(bal.unit)}</b></div>`;
+  openModal(`<h2>Saldos — ${esc(p.code)}</h2>
+  <p class="muted">${esc(p.description)} · ${esc(engNormalizeProductType(p.product_type))}${p.warehouse?" · almoxarifado "+esc(p.warehouse):""}${m?" · Rua: "+esc(ruaOf(m)||"Sem rua"):""}</p>
+  ${service?'<p class="muted">Serviço não gera saldo nem entrada de estoque.</p>':`
+  ${kv("Saldo Atual","o que tem em estoque no almoxarifado do item",bal.saldo)}
+  ${kv("Quantidade Empenhada","necessária para entregar nas ordens abertas",bal.empenhada)}
+  ${kv("Quantidade Disponível","saldo atual − empenhada"+(bal.disponivel<0?" · faltam "+engQty(-bal.disponivel)+" "+bal.unit+" para atender a demanda":""),bal.disponivel,"disp")}
+  ${kv("Quantidade Entrada Prevista","soma das ordens de produção abertas deste item",bal.entradaPrevista,"prev")}
+  ${m?"":'<p class="muted">Item sem ligação com o estoque: saldo atual 0 até ligar no cadastro (Editar).</p>'}`}
+  <div class="modal-actions"><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
 }
 function engWhereUsedRows(productId){
   return engWhereUsed(productId,D.engineering_bom_versions,
@@ -9252,7 +10220,7 @@ async function engProductObsoleteConfirm(id){
       {codigo:p.code,descricao:p.description,tipo:p.product_type,
        onde_usado:rows.map(r=>r.parent_code+" rev. "+r.revision)});
     closeModal();await loadAll();
-    toast("Item obsoletado: "+p.code+". Para voltar a usar, botão Reativar na lista mestra.");
+    toast("Item obsoletado: "+p.code+". Para voltar a usar, abra o Editar e use Reativar.");
   }finally{hideSavingOverlay()}
 }
 async function engProductReactivate(id){
@@ -9270,7 +10238,7 @@ async function engProductReactivate(id){
     await audit("reativar_engenharia_produto","engineering_products",id,
       {codigo:p.code,descricao:p.description,tipo:p.product_type,
        de:"Obsoleto",para:"Em desenvolvimento"});
-    await loadAll();
+    closeModal();await loadAll();
     toast("Item reativado: "+p.code+" (Em desenvolvimento).");
   }finally{hideSavingOverlay()}
 }
@@ -9282,17 +10250,51 @@ function engOpenRoteiro(productId){
 }
 function engUnitFieldHtml(label,name,value,placeholder){
   // Unidade vem da lista cadastrável de Cadastros. Sem a tabela
-  // (SQL não rodado) ou sem unidade cadastrada, digita com
-  // sugestões — o cadastro do item não trava.
+  // (SQL não rodado) ou sem unidade cadastrada, busca na lista
+  // própria do ERP com as unidades comuns — sem datalist nativo.
   if(cadActiveUnits().length)
     return `<div class="field"><label>${label}</label>
-      <select name="${name}">${cadUnitOptions(value,placeholder||"")}</select></div>`;
+      <select name="${name}" onchange="engProductUnitsChanged()">${cadUnitOptions(value,placeholder||"")}</select></div>`;
   return `<div class="field"><label>${label}</label>
-    <input name="${name}" value="${esc(value||"")}" list="cadUnitSuggestions-${name}"
-      placeholder="${esc(placeholder||"Ex.: un, pc, mm, m, kg, barra")}">
-    <datalist id="cadUnitSuggestions-${name}">${CAD_COMMON_UNITS.map(([c,n])=>
-      `<option value="${esc(c)}">${esc(n)}</option>`).join("")}</datalist>
+    ${erpComboHtml({name,value:value||"",placeholder:placeholder||"Ex.: un, pc, mm, m, kg, barra",
+      options:CAD_COMMON_UNITS.map(([c,n])=>({value:c,label:c+" — "+n})),
+      extra:'onchange="engProductUnitsChanged()" oninput="engProductUnitsChanged()"'})}
     <span class="muted">Unidades cadastráveis moram em Cadastros &gt; Unidades de medida.</span></div>`;
+}
+function engProductUnitsChanged(){
+  // Conversão fixa da unidade primária entra automática; peso
+  // vindo de conversão em KG desativa a entrada manual.
+  const form=$("engProductF");if(!form)return;
+  const get=n=>form.querySelector('[name="'+n+'"]');
+  const unitEl=get("unit"),secEl=get("secondary_unit"),
+    convEl=get("unit_conversion"),weightEl=get("weight_kg"),
+    typeEl=get("product_type");
+  if(!unitEl||!secEl||!convEl||!weightEl)return;
+  const fixed=engFixedUnitConversion(unitEl.value,cadUnits());
+  const unitChanged=form.dataset.lastUnit!=null
+    &&form.dataset.lastUnit!==unitEl.value;
+  if(fixed&&(unitChanged||!secEl.value)){
+    secEl.value=fixed.secondary_unit;
+    convEl.value=String(fixed.unit_conversion).replace(".",",");
+    const secCombo=secEl.closest(".erp-combo");
+    if(secCombo)erpComboSyncFromSelect(secCombo);
+  }
+  form.dataset.lastUnit=unitEl.value;
+  const service=typeEl&&engIsServiceType(typeEl.value);
+  const conv=parseBRNumber(convEl.value);
+  const autoWeight=service?null
+    :engWeightFromConversion(unitEl.value,secEl.value,conv);
+  const note=$("engWeightNote");
+  if(autoWeight!=null){
+    weightEl.value=String(autoWeight).replace(".",",");
+    weightEl.disabled=true;
+    if(note)note.textContent="Peso calculado pela conversão em KG — entrada manual desativada.";
+  }else{
+    weightEl.disabled=false;
+    if(note)note.textContent=service
+      ?"Serviço: peso não se aplica."
+      :"Peso sempre informado: sem conversão em KG, o peso manual é obrigatório.";
+  }
 }
 function engProductTypeChanged(){
   const form=$("engProductF");if(!form)return;
@@ -9351,7 +10353,9 @@ function engProductForm(id){
     <button type="button" class="btn sec small" onclick="engSuggestCodeIntoForm()">Sugerir código WGX pelo tipo</button></div>
   ${field("Descrição","description","text",p?p.description:"","required")}
   <div class="field"><label>Tipo</label>
-    <select name="product_type" onchange="engProductTypeChanged()">${options(ENG_PRODUCT_TYPES,p?p.product_type:"Componente")}</select></div>
+    <select name="product_type" onchange="engProductTypeChanged();engProductUnitsChanged()">${options(
+      p&&p.product_type==="Processo"?[...ENG_PRODUCT_TYPES,"Processo"]:ENG_PRODUCT_TYPES,
+      p?engNormalizeProductType(p.product_type):"Componente")}</select></div>
   ${field("Status","status","select",options(ENG_PRODUCT_STATUS,p?p.status:"Em desenvolvimento"))}
   ${field("Almoxarifado","warehouse","select",
     options(ENG_WAREHOUSES,p?p.warehouse||"":"","— selecionar (fábrica ou Service) —"))}
@@ -9360,11 +10364,14 @@ function engProductForm(id){
     <input name="material_spec" value="${esc(p?p.material_spec||"":"")}" placeholder="Ex.: SAE 1045 · tratamento · norma do desenho">
     <span class="muted">Só norma, tratamento e informação de desenho. O material de fabricação mora na Estrutura, puxado da lista mestra.</span></div>
   ${engUnitFieldHtml("Unidade primária","unit",p?p.unit||"un":"un")}
-  ${engUnitFieldHtml("Unidade secundária (opcional)","secondary_unit",p?p.secondary_unit||"":"","— sem unidade secundária —")}
+  ${engUnitFieldHtml("Unidade secundária *","secondary_unit",p?p.secondary_unit||"":"","— selecionar (obrigatória) —")}
   <div class="field"><label>Conversão: 1 unidade primária = quantas secundárias?</label>
     <input name="unit_conversion" inputmode="decimal" placeholder="Ex.: 1 barra = 6 m → informe 6"
+      oninput="engProductUnitsChanged()" onchange="engProductUnitsChanged()"
       value="${p&&p.unit_conversion!=null?esc(String(p.unit_conversion).replace(".",",")):""}"></div>
-  ${field("Peso unitário (kg)","weight_kg","text",p&&p.weight_kg!=null?String(p.weight_kg).replace(".",","):"",'inputmode="decimal"')}
+  <div class="field"><label>Peso unitário (kg) *</label>
+    <input name="weight_kg" inputmode="decimal" value="${p&&p.weight_kg!=null?esc(String(p.weight_kg).replace(".",",")):""}">
+    <span class="muted" id="engWeightNote"></span></div>
   ${field("Embalagem padrão","packaging","text",p?p.packaging||"":"",'placeholder="Ex.: CX/AB"')}
   ${field("Aquisição padrão na LF","acquisition_default","select",
     options([["","— definir na LF —"],["F","F — Fabricação"],["C","C — Compra"],["I","I — Importação"],["E","E — Estoque"]],p?p.acquisition_default||"":""))}
@@ -9391,17 +10398,26 @@ function engProductForm(id){
       <option value="__create__">Criar item em Partes e peças (código = desenho, rua Contêiner)</option>
       ${materials.map(m=>`<option value="${m.id}" ${m.id===linkValue?"selected":""}>${esc(m.code||"-")} — ${esc(m.description)} · saldo ${engQty(m.quantity)} ${esc(m.unit||"")} · Rua: ${esc(ruaOf(m)||"Sem rua")}</option>`).join("")}
     </select>
-    <p class="muted">Serviço/terceirização não tem saldo. Se já existir item de estoque com o mesmo desenho, ele é ligado em vez de duplicado.</p>
+    <p class="muted">Serviço não tem saldo. Se já existir item de estoque com o mesmo desenho, ele é ligado em vez de duplicado.</p>
   </div>
   ${canSeePrices()?`<div class="field"><label>Valor do serviço (R$) — só serviço, só Administrador/autorizado</label>
     <input name="service_unit_value" inputmode="decimal" placeholder="Sem valor = deixar em branco"
       value="${p&&p.id&&engServicePrice(p.id)!=null?esc(String(engServicePrice(p.id)).replace(".",",")):""}">
     <p class="muted">Opcional e sem inventar valor: em branco continua sem valor. Usado ao gerar os serviços do roteiro liberado.</p></div>`:""}
   ${field("Observações","notes","textarea",p?p.notes||"":"")}
+  ${id?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações do cadastro</b> — ficam aqui dentro do Editar, de propósito, para ninguém clicar sem querer na lista.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${p.status==="Obsoleto"
+      ?`<button type="button" class="btn sec" onclick="engProductReactivate('${id}')">Reativar item</button>`
+      :`<button type="button" class="btn sec" onclick="engProductObsoleteAsk('${id}')">Obsoletar item</button>`}
+    ${isAdmin()&&!engSchemaMissing?`<button type="button" class="btn danger" onclick="engProductDelete('${id}')">Excluir item</button>`:""}
+    </div></div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar item</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
+  engProductUnitsChanged();
   $("engProductF").onsubmit=e=>{e.preventDefault();engProductSave(id,e.target)};
 }
 async function engProductSave(id,form){
@@ -9417,19 +10433,30 @@ async function engProductSave(id,form){
     const rf=form.querySelector('[name="revision"]');if(rf)rf.focus();return}
   const dup=engProducts().find(x=>x.id!==id&&engNormCode(x.code)===engNormCode(code));
   if(dup){toast("Já existe item com o código "+dup.code+": "+dup.description+".");return}
-  const weight=o.weight_kg===""?null:parseBRNumber(o.weight_kg);
-  if(o.weight_kg!==""&&(weight==null||weight<0)){toast("Peso inválido.");return}
+  o.product_type=engNormalizeProductType(o.product_type);
   const service=engIsServiceType(o.product_type);
   if(service&&o.material_link){
-    toast("Serviço/terceirização não tem saldo nem ligação com estoque.");return;
+    toast("Serviço não tem saldo nem ligação com estoque.");return;
   }
   if(!service&&o.product_type!=="Processo"&&!o.warehouse){
     toast("Informe o almoxarifado do item: fábrica ou Service.");return;
   }
   const unit=String(o.unit||"un").trim()||"un";
-  const secondaryUnit=String(o.secondary_unit||"").trim();
-  const conversion=o.unit_conversion===""||o.unit_conversion==null
+  let secondaryUnit=String(o.secondary_unit||"").trim();
+  let conversion=o.unit_conversion===""||o.unit_conversion==null
     ?null:parseBRNumber(o.unit_conversion);
+  // Conversão fixa da unidade primária entra automática se a
+  // secundária/conversão não foram preenchidas.
+  const fixedConv=engFixedUnitConversion(unit,cadUnits());
+  if(fixedConv&&!secondaryUnit){
+    secondaryUnit=fixedConv.secondary_unit;
+    conversion=fixedConv.unit_conversion;
+  }
+  if(!service&&!secondaryUnit){
+    toast("Informe a unidade secundária: ela é obrigatória no cadastro do item.");
+    const el=form.querySelector('[name="secondary_unit"]');if(el)el.focus();
+    return;
+  }
   if(secondaryUnit&&engNormCode(secondaryUnit)===engNormCode(unit)){
     toast("Unidade secundária igual à primária: escolha outra ou deixe em branco.");return;
   }
@@ -9439,6 +10466,19 @@ async function engProductSave(id,form){
   if(!secondaryUnit&&conversion!=null){
     toast("Conversão informada sem unidade secundária: escolha a secundária ou apague a conversão.");return;
   }
+  // Peso sempre informado (serviço não tem peso): vindo de
+  // conversão em KG manda a conversão; senão o manual é obrigatório.
+  const autoWeight=service?null
+    :engWeightFromConversion(unit,secondaryUnit,conversion);
+  const manualWeight=o.weight_kg===""||o.weight_kg==null
+    ?null:parseBRNumber(o.weight_kg);
+  const weight=autoWeight!=null?autoWeight:manualWeight;
+  if(!service&&(weight==null||!(weight>0))){
+    toast("Informe o peso unitário (kg): peso sempre informado, nunca em branco. Se a conversão for em KG, o peso é calculado por ela.");
+    const el=form.querySelector('[name="weight_kg"]');if(el&&!el.disabled)el.focus();
+    return;
+  }
+  if(manualWeight!=null&&manualWeight<0){toast("Peso inválido.");return}
   const before=id?engProductById(id):null;
   if(before&&before.status!=="Obsoleto"&&o.status==="Obsoleto"){
     // Obsoletar pela edição também mostra onde o item é usado.
@@ -9544,7 +10584,7 @@ async function engProductDelete(id){
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_engenharia_produto","engineering_products",id,
     {codigo:p.code,descricao:p.description});
-  await loadAll();toast("Produto excluído.");
+  closeModal();await loadAll();toast("Produto excluído.");
 }
 function engWhereUsedModal(productId){
   const p=engProductById(productId);if(!p)return;
@@ -9569,15 +10609,10 @@ function engVersionTableHtml(kind,productId,selectedId){
     <td>${v.released_at?fmtDT(v.released_at):"-"}</td>
     <td style="white-space:nowrap">
       ${v.id===selectedId?"":`<button class="btn sec small" onclick="${pick}='${v.id}';render()">Abrir</button>`}
-      ${canWriteEng()&&v.status==="Rascunho"?`<button class="btn sec small" onclick="engVersionForm('${kind}','${productId}','${v.id}')">Editar revisão</button>
-      <button class="btn small" onclick="engVersionRelease('${kind}','${v.id}')">Liberar</button>`:""}
-      ${canWriteEng()&&engVersionCanObsolete(v,allVersions)
-        ?`<button class="btn sec small" onclick="engVersionObsolete('${kind}','${v.id}')">Obsoletar</button>`:""}
-      ${canWriteEng()&&v.status==="Obsoleta"
-        ?`<button class="btn sec small" onclick="engVersionReactivate('${kind}','${v.id}')">Reativar</button>`:""}
-      ${isAdmin()&&!engSchemaMissing&&v.status==="Rascunho"?`<button class="btn danger small" onclick="engVersionDelete('${kind}','${v.id}')">Excluir rascunho</button>`:""}
+      ${canWriteEng()?`<button class="btn sec small" onclick="engVersionForm('${kind}','${productId}','${v.id}')">Editar revisão</button>`:""}
+      ${canWriteEng()&&v.status==="Rascunho"?`<button class="btn small" onclick="engVersionRelease('${kind}','${v.id}')">Liberar</button>`:""}
     </td></tr>`).join("")}</tbody></table>
-  <p class="muted">A revisão liberada vigente é a ativa/em uso: ela não tem botão Obsoletar. Ao liberar uma revisão nova, a antiga é obsoletada automaticamente na troca. Revisão obsoleta pode ser reativada, com registro.</p>`;
+  <p class="muted">A revisão liberada vigente é a ativa/em uso: ela não obsoleta sozinha. Ao liberar uma revisão nova, a antiga é obsoletada automaticamente na troca. Obsoletar, reativar e excluir rascunho ficam dentro do Editar revisão, de propósito.</p>`;
 }
 function engNextRevision(versions){
   let max=-1;
@@ -9593,17 +10628,16 @@ function engVersionForm(kind,productId,versionId){
   if(!versionId&&(engIsServiceType(product.product_type)
       ||product.product_type==="Processo"||product.status==="Obsoleto")){
     toast(engIsServiceType(product.product_type)
-      ?"Serviço/terceirização não tem Estrutura/Roteiro próprio: ele entra como serviço consumido na operação do roteiro."
+      ?"Serviço não tem Estrutura/Roteiro próprio: ele entra como serviço consumido na operação do roteiro."
       :product.product_type==="Processo"
         ?"Processo não tem Estrutura/Roteiro próprio: ele é usado na operação do roteiro."
-        :"Item obsoleto não cria revisão nova de Estrutura/Roteiro. Reative o item na lista mestra antes.");
+        :"Item obsoleto não cria revisão nova de Estrutura/Roteiro. Reative o item pelo Editar na lista mestra antes.");
     return;
   }
   const versions=kind==="bom"?engBomVersionsOf(productId):engRoutingVersionsOf(productId);
   const v=versionId?versions.find(x=>x.id===versionId):null;
-  if(versionId&&(!v||v.status!=="Rascunho")){
-    toast("Revisão liberada/obsoleta não é editada. Crie uma nova revisão.");return;
-  }
+  if(versionId&&!v)return;
+  const readOnlyRev=!!(v&&v.status!=="Rascunho");
   const label=kind==="bom"?"estrutura":"roteiro";
   openModal(`<h2>${v?"Editar":"Nova"} revisão de ${label} — ${esc(product.code)}</h2>
   <form id="engVersionF"><div class="grid2">
@@ -9615,8 +10649,19 @@ function engVersionForm(kind,productId,versionId){
     <input type="checkbox" name="copy_items" checked style="width:auto">
     Copiar ${kind==="bom"?"os itens":"as operações"} da revisão mais recente</label></div>`:""}
   ${field("Observações","notes","textarea",v?v.notes||"":"")}
+  ${readOnlyRev?`<p class="muted">Revisão ${esc(v.status.toLowerCase())} não é editada: para alterar, crie uma nova revisão. As ações abaixo ficam aqui dentro do Editar, de propósito.</p>`:""}
+  ${v?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações da revisão</b></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    ${engVersionCanObsolete(v,versions)
+      ?`<button type="button" class="btn sec" onclick="engVersionObsolete('${kind}','${v.id}')">Obsoletar revisão</button>`:""}
+    ${v.status==="Obsoleta"
+      ?`<button type="button" class="btn sec" onclick="engVersionReactivate('${kind}','${v.id}')">Reativar revisão</button>`:""}
+    ${isAdmin()&&!engSchemaMissing&&v.status==="Rascunho"
+      ?`<button type="button" class="btn danger" onclick="engVersionDelete('${kind}','${v.id}')">Excluir rascunho</button>`:""}
+    </div></div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn">Salvar revisão</button>
+    ${readOnlyRev?"":'<button class="btn">Salvar revisão</button>'}
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
   </div></form>`);
   $("engVersionF").onsubmit=e=>{
@@ -9630,6 +10675,13 @@ async function engVersionSave(kind,productId,versionId,form){
   if(!versionId&&_prod&&(engIsServiceType(_prod.product_type)
       ||_prod.product_type==="Processo"||_prod.status==="Obsoleto")){
     toast("Serviço/Processo/Obsoleto não cria Estrutura/Roteiro.");return;
+  }
+  if(versionId){
+    const cur=(kind==="bom"?engBomVersionsOf(productId)
+      :engRoutingVersionsOf(productId)).find(x=>x.id===versionId);
+    if(cur&&cur.status!=="Rascunho"){
+      toast("Revisão "+cur.status.toLowerCase()+" não é editada. Crie uma nova revisão.");return;
+    }
   }
   const o=formData(form);
   const table=kind==="bom"?"engineering_bom_versions":"engineering_routing_versions";
@@ -9816,7 +10868,7 @@ async function engVersionObsolete(kind,versionId){
   await audit("obsoletar_engenharia_revisao",table,versionId,
     {produto:(engProductById(v.product_id)||{}).code||"",
      tipo:kind==="bom"?"estrutura":"roteiro",revisao:v.revision});
-  await loadAll();toast("Revisão obsoletada. Para voltar a usar, botão Reativar.");
+  closeModal();await loadAll();toast("Revisão obsoletada. Para voltar a usar, abra o Editar revisão e use Reativar.");
 }
 async function engVersionReactivate(kind,versionId){
   // Obsoleto não é para sempre: reativar com registro/auditoria.
@@ -9856,7 +10908,7 @@ async function engVersionReactivate(kind,versionId){
        de:"Obsoleta",para:target});
     if(kind==="bom")engBomVersionId=versionId;
     else engRoutingVersionId=versionId;
-    await loadAll();
+    closeModal();await loadAll();
     toast("Revisão "+v.revision+" reativada como "+target+".");
   }finally{hideSavingOverlay()}
 }
@@ -9875,7 +10927,7 @@ async function engVersionDelete(kind,versionId){
      tipo:kind==="bom"?"estrutura":"roteiro",revisao:v.revision});
   if(kind==="bom"&&engBomVersionId===versionId)engBomVersionId="";
   if(kind==="roteiro"&&engRoutingVersionId===versionId)engRoutingVersionId="";
-  await loadAll();toast("Rascunho excluído.");
+  closeModal();await loadAll();toast("Rascunho excluído.");
 }
 
 /* ----- Estrutura ----- */
@@ -9927,8 +10979,7 @@ function engEstruturaHtml(){
     <td>${esc(c.product_type||"-")}</td><td>${engQty(i.quantity_per)}</td>
     <td>${esc(i.unit||c.unit||"un")}${engNormCode(i.unit)!==engNormCode(c.unit||"un")?' <span class="badge low">unidade diferente</span>':""}</td>
     <td>${engQty(i.loss_pct)}%</td><td>${engStatusBadge(c.status)}</td>
-    <td style="white-space:nowrap">${draft&&canWriteEng()?`<button class="btn sec small" onclick="engBomItemForm('${version.id}','${i.id}')">Editar</button>
-      <button class="btn danger small" onclick="engBomItemDelete('${i.id}')">Excluir</button>`:""}</td></tr>`;
+    <td style="white-space:nowrap">${draft&&canWriteEng()?`<button class="btn sec small" onclick="engBomItemForm('${version.id}','${i.id}')">Editar</button>`:""}</td></tr>`;
   }).join("")}</tbody></table>`
   :'<p class="muted">Nenhum item nesta revisão ainda.</p>';
   h+=`<h3 style="margin-top:16px">Árvore da estrutura</h3>${engBomTreeHtml(product.id,version.id)}`;
@@ -10019,13 +11070,13 @@ function engBomItemForm(versionId,itemId){
   openModal(`<h2>${item?"Editar":"Adicionar"} item da estrutura</h2>
   <form id="engBomItemF"><div class="grid2">
   <div class="field"><label>Item da lista mestra (digite para buscar)</label>
-    <input name="component_search" list="engBomCandidates" autocomplete="off"
-      value="${current?esc(current.code+" — "+current.description):""}"
-      placeholder="Digite código ou descrição e escolha da lista..."
-      oninput="engBomComponentChanged()" required>
-    <datalist id="engBomCandidates">
-      ${candidates.map(p=>`<option value="${esc(p.code+" — "+p.description)}">${esc(p.product_type)}${p.warehouse?" · almoxarifado "+esc(p.warehouse):""}</option>`).join("")}
-    </datalist>
+    ${erpComboHtml({name:"component_search",required:true,
+      value:current?current.code+" — "+current.description:"",
+      placeholder:"Digite código ou descrição e escolha da lista...",
+      options:candidates.map(p=>({value:p.code+" — "+p.description,
+        label:p.code+" — "+p.description,
+        note:engNormalizeProductType(p.product_type)+(p.warehouse?" · "+p.warehouse:"")})),
+      extra:'oninput="engBomComponentChanged()" onchange="engBomComponentChanged()"'})}
     <span class="muted" id="engBomComponentInfo"></span></div>
   ${field("Posição","position","number",item?item.position:nextPos,'min="1" step="1" required')}
   ${field("Quantidade por unidade do pai","quantity_per","text",
@@ -10038,6 +11089,10 @@ function engBomItemForm(versionId,itemId){
   </div>
   ${field("Observações","notes","textarea",item?item.notes||"":"")}
   <p class="muted">Só entra item existente na lista mestra (Produtos), ligado a almoxarifado/estoque: material digitado livre é recusado. Produto pai/ancestral e item obsoleto não aparecem na busca. Quantidade na unidade secundária é convertida para a primária na explosão, pela conversão do cadastro do item.</p>
+  ${item?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações do item</b> — dentro do Editar, de propósito.</p>
+    <button type="button" class="btn danger" onclick="engBomItemDelete('${item.id}')">Excluir item da estrutura</button>
+    </div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar item</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
@@ -10123,7 +11178,7 @@ async function engBomItemDelete(itemId){
   await audit("excluir_engenharia_estrutura","engineering_bom_items",itemId,
     {produto:(engProductById(version.product_id)||{}).code||"",
      revisao:version.revision,componente:component.code||""});
-  await loadAll();toast("Item excluído da estrutura.");
+  closeModal();await loadAll();toast("Item excluído da estrutura.");
 }
 
 /* ----- explosão da estrutura ----- */
@@ -10203,8 +11258,8 @@ function engExplosionHtml(product,version){
   <div class="toolbar">
     <label class="muted">Quantidade a fabricar
       <input id="engExpQty" inputmode="decimal" oninput="engExplosionQtyEdited('${product.id}','${version.id}')" onchange="engExplosionAutoRecalc('${product.id}','${version.id}')" value="${engExplosion&&engExplosion.product_id===product.id?esc(String(engExplosion.qty).replace(".",",")):"1"}" style="width:120px"></label>
-    <button class="btn sec" onclick="engExplosionCalc('${product.id}','${version.id}')">Calcular explosão</button>
   </div>
+  <p class="muted">A explosão recalcula sozinha ao alterar a quantidade a fabricar.</p>
   <div class="alert" id="engExpStale" style="display:${engExplosionStale&&engExplosion?"block":"none"}"><b>Explosão desatualizada:</b> não foi possível recalcular automaticamente (confira a quantidade). <button type="button" class="btn small" onclick="engExplosionCalc('${product.id}','${version.id}')">Recalcular agora</button> Sem recalcular, a geração fica bloqueada.</div>`;
   if(!engExplosion||engExplosion.product_id!==product.id
       ||engExplosion.version_id!==version.id)return h;
@@ -10671,8 +11726,7 @@ function engRoteiroHtml(){
     <td style="white-space:nowrap">${draft&&canWriteEng()?`
       <button class="btn sec small" onclick="engRoutingOpMove('${op.id}',-1)" ${idx===0?"disabled":""}>Subir</button>
       <button class="btn sec small" onclick="engRoutingOpMove('${op.id}',1)" ${idx===ops.length-1?"disabled":""}>Descer</button>
-      <button class="btn sec small" onclick="engRoutingOpForm('${version.id}','${op.id}')">Editar</button>
-      <button class="btn danger small" onclick="engRoutingOpDelete('${op.id}')">Excluir</button>`:""}</td></tr>`;
+      <button class="btn sec small" onclick="engRoutingOpForm('${version.id}','${op.id}')">Editar</button>`:""}</td></tr>`;
   }).join("")}</tbody></table>`
   :'<p class="muted">Nenhuma operação nesta revisão ainda.</p>';
   h+="</div>";
@@ -10696,9 +11750,7 @@ function engProcessesHtml(){
       :'<span class="muted">nenhum — operação externa deste processo mostra lista vazia</span>'}</td>
     <td>${services.length?esc(services.map(x=>x.code).join(", "))
       :'<span class="muted">nenhum serviço ligado</span>'}</td>
-    <td style="white-space:nowrap">${canWriteEng()?`<button class="btn sec small" onclick="engProcessForm('${p.id}')">Editar</button>
-      <button class="btn sec small" onclick="engProcessToggle('${p.id}')">${p.active===false?"Reativar":"Inativar"}</button>`:""}
-      ${canWriteEng()?`<button class="btn danger small" onclick="engProcessDelete('${p.id}')">Excluir</button>`:""}</td></tr>`}).join("")}
+    <td style="white-space:nowrap">${canWriteEng()?`<button class="btn sec small" onclick="engProcessForm('${p.id}')">Editar</button>`:""}</td></tr>`}).join("")}
   </tbody></table>`:'<p class="muted">Nenhum processo cadastrado.</p>'}
   </div>`;
 }
@@ -10710,6 +11762,12 @@ function engProcessForm(id){
   ${field("Nome do processo","name","text",p?p.name:"","required")}
   <div class="field"><label style="font-weight:400">
     <input type="checkbox" name="active" ${!p||p.active!==false?"checked":""} style="width:auto"> Processo ativo</label></div>
+  ${p?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações do cadastro</b> — dentro do Editar, de propósito.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button type="button" class="btn sec" onclick="engProcessToggle('${p.id}')">${p.active===false?"Reativar processo":"Inativar processo"}</button>
+    <button type="button" class="btn danger" onclick="engProcessDelete('${p.id}')">Excluir processo</button>
+    </div></div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar processo</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
@@ -10751,7 +11809,7 @@ async function engProcessToggle(id){
   if(error){toast("Erro: "+error.message);return}
   await audit("editar_engenharia_processo","engineering_processes",id,
     {processo:p.name,ativo:p.active===false});
-  await loadAll();toast(p.active===false?"Processo reativado.":"Processo inativado.");
+  closeModal();await loadAll();toast(p.active===false?"Processo reativado.":"Processo inativado.");
 }
 async function engProcessDelete(id){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -10765,7 +11823,7 @@ async function engProcessDelete(id){
   if(error){toast("Erro: "+error.message);return}
   await audit("excluir_engenharia_processo","engineering_processes",id,
     {processo:p.name});
-  await loadAll();toast("Processo excluído.");
+  closeModal();await loadAll();toast("Processo excluído.");
 }
 function engOpDraft(form){
   // Rascunho completo da operação, inclusive campo desabilitado
@@ -10906,6 +11964,10 @@ function engRoutingOpForm(versionId,opId,preset){
   <div id="engOpHints">${engOpHintsHtml(processId,partnerId,external)}</div>
   ${field("Instruções","instructions","textarea",val("instructions",op?op.instructions||"":""))}
   <p class="muted" id="engOpExecutionHint">Operação externa exige parceiro terceirizado que execute o processo. Operação interna pode ter centro de trabalho, sem obrigar. A previsão de retorno da etapa do PCP nasce do lead time.</p>
+  ${op?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <p class="muted"><b>Ações da operação</b> — dentro do Editar, de propósito.</p>
+    <button type="button" class="btn danger" onclick="engRoutingOpDelete('${op.id}')">Excluir operação</button>
+    </div>`:""}
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn">Salvar operação</button>
     <button type="button" class="btn sec" onclick="closeModal()">Cancelar</button>
@@ -11008,7 +12070,7 @@ async function engRoutingOpDelete(opId){
   await audit("excluir_engenharia_roteiro","engineering_routing_operations",
     opId,{produto:(engProductById(version.product_id)||{}).code||"",
       revisao:version.revision,operacao:op.description});
-  await loadAll();toast("Operação excluída.");
+  closeModal();await loadAll();toast("Operação excluída.");
 }
 async function engRoutingOpMove(opId,dir){
   if(!canWriteEng()){toast(readOnlyMsg());return}
@@ -16358,21 +17420,41 @@ function setupResponsiveTables(){
   });
 }
 
-/* Menu lateral no celular: abre pelo botão, fecha tocando fora
-   (fundo escuro), ao escolher uma aba ou com Escape. */
+/* Barra lateral ocultável (ajuste 18/12): o logo "W" ao lado do
+   título da aba mostra/oculta a barra. No celular ela abre por cima
+   (fecha tocando fora, ao escolher uma aba ou com Escape); no
+   computador ela some e o conteúdo ganha a largura toda. A
+   preferência do computador fica salva neste aparelho. */
+function sidebarIsMobile(){return window.matchMedia("(max-width:860px)").matches}
 function syncSidebar(){
-  const open=document.getElementById("sidebar").classList.contains("open");
-  document.body.classList.toggle("menu-open",open);
+  const mobile=sidebarIsMobile();
+  const open=mobile
+    ?document.getElementById("sidebar").classList.contains("open")
+    :!document.body.classList.contains("sidebar-hidden");
+  document.body.classList.toggle("menu-open",mobile&&open);
   const btn=document.getElementById("menuBtn");
   if(btn){btn.setAttribute("aria-expanded",open?"true":"false");
-    btn.setAttribute("aria-label",open?"Fechar menu":"Abrir menu")}
+    btn.setAttribute("aria-label",open?"Ocultar barra lateral":"Mostrar barra lateral");
+    btn.title=open?"Ocultar barra lateral":"Mostrar barra lateral"}
 }
 function toggleSidebar(){
-  document.getElementById("sidebar").classList.toggle("open");syncSidebar();
+  if(sidebarIsMobile()){
+    document.getElementById("sidebar").classList.toggle("open");
+  }else{
+    const hidden=document.body.classList.toggle("sidebar-hidden");
+    try{localStorage.setItem("erpSidebarHidden",hidden?"1":"0")}catch(e){}
+  }
+  syncSidebar();
 }
 function closeSidebar(){
   document.getElementById("sidebar").classList.remove("open");syncSidebar();
 }
+try{
+  if(localStorage.getItem("erpSidebarHidden")==="1")
+    document.body.classList.add("sidebar-hidden");
+}catch(e){}
+window.addEventListener("resize",syncSidebar);
+syncSidebar();
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeSidebar();
 });
