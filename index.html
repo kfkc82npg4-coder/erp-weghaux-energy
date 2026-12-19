@@ -382,10 +382,17 @@ canvas#sig{border-radius:12px}
   body{background:#fff!important;font-size:12.5px}
   body::before{display:none!important}
   aside,header.top,.toolbar,.btn,#menuBtn,#toast,#modalWrap{display:none!important}
-  body.print-modal main,body.print-modal aside,body.print-modal header.top{display:none!important}
-  body.print-modal #modalWrap{display:block!important;position:static!important;background:#fff!important;padding:0!important}
-  body.print-modal #modalBox{box-shadow:none!important;max-width:none!important;max-height:none!important;overflow:visible!important}
-  body.print-modal .modal-head,body.print-modal .modal-actions{display:none!important}
+  body.print-modal{overflow:visible!important;height:auto!important}
+  body.print-modal #app,body.print-modal #auth,body.print-modal #accessGate,
+  body.print-modal #toast,body.print-modal #savingWrap,body.print-modal #confirmWrap{display:none!important}
+  body.print-modal #modalWrap{display:block!important;position:static!important;background:#fff!important;padding:0!important;height:auto!important;overflow:visible!important}
+  body.print-modal #modalBox{display:block!important;box-shadow:none!important;border:0!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  body.print-modal .modal-body{overflow:visible!important;height:auto!important;max-height:none!important;padding:0!important}
+  body.print-modal .modal-head{display:block!important;position:static!important;background:#fff!important;padding:0 0 8px!important;margin-bottom:10px;border-bottom:3px solid var(--navy)}
+  body.print-modal .modal-back,body.print-modal .modal-x,body.print-modal .modal-actions{display:none!important}
+  body.print-modal table{width:100%;min-width:0!important;font-size:11px}
+  body.print-modal th,body.print-modal td{padding:5px 6px}
+  .print-user-foot{margin-top:16px;padding-top:8px;border-top:1px solid #cfdae6;color:#5b7186;font-size:11px;text-align:center}
   main{margin:0;padding:0;max-width:none}
   .print-head{
     display:flex;align-items:center;justify-content:space-between;gap:16px;
@@ -443,7 +450,7 @@ table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
 
 /* ---------- ficha de entrega de EPI (papel p/ assinar e arquivar) ---------- */
 @page epi-ficha{size:A4 portrait;margin:12mm}
-.epi-sheet{background:#fff;border:1px solid #cfdae6;border-radius:10px;padding:26px 28px;max-width:820px;margin:0 auto;color:#17212b}
+.epi-sheet{background:#fff;border:1px solid #b9cadd;border-top:6px solid var(--navy);border-radius:12px;padding:24px 28px;max-width:820px;margin:0 auto;color:#17212b;box-shadow:0 10px 28px rgba(10,39,72,.10)}
 .epi-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid var(--navy)}
 .epi-sheet-head .brand-logo{width:220px;height:62px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .epi-sheet-meta{text-align:right;color:#46617e;font-size:12.5px;line-height:1.55}
@@ -452,24 +459,53 @@ table.compact .obs{color:var(--mut);font-size:.88em;font-weight:400}
 .epi-sheet-sub{text-align:center;color:#46617e;font-size:12.5px;margin:0 0 12px}
 .epi-print-hint{color:#5b7186;font-size:12.5px;align-self:center}
 .epi-sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin:16px 0 7px;padding-bottom:4px;border-bottom:1px solid #d7dee6}
-.epi-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:14px;line-height:1.5}
+.epi-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:14px;line-height:1.45}
+.epi-fields>div{background:#f4f8fc;border:1px solid #dbe6f1;border-radius:8px;padding:7px 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .epi-fields .wide{grid-column:1/-1}
 .epi-fields b{color:#33475e}
 table.epi-items{width:100%;border-collapse:collapse;font-size:14px}
-table.epi-items th{background:#eef3f9;color:var(--navy);text-align:left;padding:7px 9px;border:1px solid #d7dee6;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+table.epi-items th{background:var(--navy)!important;color:#fff!important;text-align:left;padding:8px 9px;border:1px solid var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 table.epi-items td{padding:8px 9px;border:1px solid #d7dee6;vertical-align:top}
+table.epi-items tbody tr:nth-child(even) td{background:#f7fafc;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 table.epi-items td.num,table.epi-items th.num{text-align:center;white-space:nowrap}
 .epi-term{font-size:13.5px;line-height:1.65;text-align:justify;margin:6px 0 0}
 .epi-sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
-.epi-sig-line{border-top:1.5px solid #33475e;padding-top:7px;font-size:13.5px;line-height:1.5}
+.epi-sig-line{border-top:1.5px solid #33475e;padding-top:7px;font-size:13.5px;line-height:1.5;min-height:54px}
 .epi-sig-line b{color:var(--navy)}
 .epi-sheet-foot{margin-top:26px;padding-top:9px;border-top:1px solid #cfdae6;color:#7d93ab;font-size:10.5px;text-align:center}
+
+/* ficha EPI opção 2 (compacta, controle por colaborador) */
+.epi-sheet.op2{border-top:0;padding:22px 26px}
+.epi-op2-band{display:grid;grid-template-columns:1fr 1fr;background:var(--navy);color:#fff;border-radius:8px 8px 0 0;padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.epi-op2-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cfdae6;border-top:0;border-radius:0 0 8px 8px;overflow:hidden}
+.epi-op2-cell{padding:7px 14px;border-bottom:1px solid #e3ebf3;font-size:14px;line-height:1.35;min-height:38px}
+.epi-op2-cell:nth-child(odd){border-right:1px solid #e3ebf3}
+.epi-op2-cell span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#5b7186}
+.epi-op2-cell b{color:#17212b}
+.epi-sheet.op2 h3{border-bottom:0;margin:16px 0 7px}
+.epi-check{white-space:nowrap;color:#33475e}
+.epi-term-box{background:#f4f8fc;border:1px solid #dbe6f1;border-radius:8px;padding:10px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.epi-term-box h3{margin:0 0 4px!important}
+.epi-print-editor{border:1px solid #cfdae6;border-radius:12px;padding:14px 16px;margin:0 auto 16px;max-width:820px;background:#f8fbfe}
+.epi-print-editor h3{margin:0 0 4px;color:var(--navy);font-size:16px}
+.epi-print-editor .muted{margin:0 0 10px}
+.epi-show-fields{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px;font-size:13.5px}
+.epi-show-fields label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.epi-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px;margin-bottom:12px}
+.epi-edit-grid label,.epi-edit-item label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#46617e}
+.epi-edit-grid input,.epi-edit-item input{padding:7px 9px;border:1px solid #cfdae6;border-radius:8px;font-size:14px;background:#fff;color:#17212b;min-width:0}
+.epi-edit-item{border:1px solid #dbe6f1;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.epi-edit-item-head{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy);margin-bottom:8px;cursor:pointer}
+.epi-edit-item-fields{display:grid;grid-template-columns:2fr 1fr 1fr 1fr .7fr .7fr 1fr;gap:8px 10px}
+@media(max-width:900px){.epi-edit-item-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.epi-op2-grid{grid-template-columns:1fr}.epi-op2-cell:nth-child(odd){border-right:0}.epi-sheet.op2{padding:18px 14px}}
+@media print{.epi-print-editor{display:none!important}.epi-sheet.op2{padding:0}}
 @media(max-width:700px){.epi-sheet{padding:18px 14px}.epi-fields,.epi-sigs{grid-template-columns:1fr}.epi-sheet-head{flex-direction:column;align-items:flex-start}.epi-sheet-meta{text-align:left}}
 @media print{
   body.epi-ficha-print main{page:epi-ficha}
   body.epi-ficha-print .print-head,body.epi-ficha-print .print-foot{display:none!important}
   body.epi-ficha-print .panel{border:0;padding:0}
-  .epi-sheet{border:0;border-radius:0;padding:0;max-width:none}
+  .epi-sheet{border:0;border-top:6px solid var(--navy);border-radius:0;padding:0;max-width:none;box-shadow:none}
   .epi-sheet-head .brand-logo{width:200px;height:56px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .epi-print-hint{display:none!important}
   table.epi-items th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -605,8 +641,20 @@ table.op-table td.blank{min-width:74px;height:30px}
 @media print{.estoque-sections{display:none!important}}
 .sap-topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .sap-topbar .btn{min-height:42px;display:inline-flex;align-items:center}
+.sap-top-layout{margin-bottom:12px}
+.sap-actions-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin-bottom:8px}
+.sap-top-layout .sap-actions-bar{margin-bottom:8px}
+.sap-actions-bar .btn,.sap-actions-bar label.btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center;text-align:center;margin:0;cursor:pointer;padding:5px 7px;font-size:12px;line-height:1.15;white-space:nowrap}
+.sap-actions-bar .sap-action-main{font-weight:800}
+.sap-side-note{display:flex;gap:8px;align-items:stretch}
+.sap-side-note .sap-drop-hint{order:1;flex:1 1 auto;display:flex;align-items:center}
+.sap-min-alert{order:2;flex:0 1 330px;min-height:34px;padding:6px 10px;border:1px solid #f2d06b;border-radius:9px;background:#fff7d6;color:#7a5b00;font:inherit;font-size:12.5px;font-weight:750;line-height:1.25;text-align:left;cursor:pointer}
+.sap-min-alert:hover{background:#ffefad}
+.sap-min-alert b{font-size:13px}
+@media(max-width:760px){.sap-side-note{display:block}.sap-side-note .sap-drop-hint{display:none}.sap-min-alert{width:100%}}
+@media(max-width:700px){.sap-actions-bar{grid-template-columns:1fr 1fr 1fr}.sap-actions-bar .btn,.sap-actions-bar label.btn{min-height:36px;font-size:11.5px;padding:5px 4px;white-space:normal}}
 .sap-import{margin:0;cursor:pointer}
-.sap-drop-hint{flex:1 1 260px;font-size:13px}
+.sap-drop-hint{font-size:12.5px;line-height:1.45;padding:9px 10px;border:1px dashed #bcd2e8;border-radius:9px;background:#f7fbff}
 .sap-panel.dragging{outline:2px dashed var(--blue);outline-offset:-6px;background:#f2f8fe}
 .sap-strip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;margin-bottom:12px;background:#eef4fa;border:1px solid var(--line);border-radius:10px;font-size:13.5px;color:#33475e}
 .sap-strip b{color:var(--navy);font-size:15px}
@@ -777,41 +825,45 @@ table.partners-table tr.partner-details-row td{background:#f4f8fc;overflow:visib
   .partner-address{white-space:normal}
 }
 
-/* ---------- colaboradores: ordem alfabética e lista horizontal (v1.8.0) ----------
-   Nome em uma linha só (reticências + tooltip apenas se não couber),
-   tabela cabendo na tela no PC; no celular cada colaborador vira card. */
-.employees-wrap{overflow-x:auto}
-.panel table.employees-table,table.employees-table{min-width:0;width:100%;table-layout:fixed;font-size:13.5px}
-table.employees-table th,table.employees-table td{padding:9px 8px;vertical-align:middle;overflow:hidden}
-table.employees-table th{white-space:nowrap}
-table.employees-table th.emp-th-wrap{white-space:normal;line-height:1.25}
+/* ---------- colaboradores: lista pequena horizontal + rodapé (v1.9.11) ----------
+   Uma linha por colaborador (reticências + tooltip se não couber) e
+   Ficha/Histórico EPI/Editar/Excluir em uma linha só no rodapé de
+   cada um, igual à lista de romaneios da Expedição, em qualquer tela. */
+.employees-wrap{overflow-x:clip;max-width:100%;border:1px solid #d7e1ec;border-radius:10px;background:#fff}
+.panel table.employees-table,table.employees-table{min-width:0;width:100%;table-layout:fixed;font-size:clamp(11px,.95vw,13px)}
+table.employees-table th,table.employees-table td{padding:7px 7px;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal}
+table.employees-table th{font-size:clamp(9.5px,.8vw,11.5px)}
 .emp-name{font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-.emp-reg,.emp-date{white-space:nowrap;font-variant-numeric:tabular-nums}
-.emp-sector,.emp-role{overflow-wrap:anywhere;line-height:1.35}
+.emp-reg,.emp-date{font-variant-numeric:tabular-nums}
 .emp-epis{text-align:center;font-variant-numeric:tabular-nums}
-.emp-actions{display:flex;flex-wrap:wrap;gap:6px}
-.emp-actions .btn.small{min-height:34px;padding:5px 10px}
+table.employees-table tr.emp-item td{border-bottom:0}
+table.employees-table tr.emp-footer td{padding:0 7px 8px;background:#f7fafd}
+.emp-actions{display:flex;flex-wrap:nowrap;gap:clamp(4px,.6vw,8px);width:100%;max-width:100%}
+.emp-actions .btn{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;padding:5px 8px;min-height:34px;font-size:clamp(10px,.9vw,12.5px);border-radius:8px;justify-content:center;text-align:center}
 table.employees-table tr.emp-inactive td{opacity:.55}
-@media(max-width:1024px){
-  .employees-wrap{overflow:visible}
-  .panel table.employees-table,table.employees-table{min-width:0}
-  table.employees-table thead{display:none}
-  table.employees-table tbody tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:rgba(255,255,255,.97)}
-  table.employees-table tbody tr:nth-child(even) td{background:transparent}
-  table.employees-table td{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed #e4ebf2;padding:7px 0;text-align:right;overflow:visible}
-  table.employees-table td:last-child{border-bottom:0}
-  table.employees-table td::before{content:attr(data-label);font-size:11px;font-weight:750;letter-spacing:.6px;text-transform:uppercase;color:#7d93ab;text-align:left;flex:0 0 auto}
-  table.employees-table td.emp-main{display:block;text-align:left;padding-top:2px}
+@media(max-width:860px){
+  .employees-wrap{border:0;background:transparent}
+  .panel table.employees-table,table.employees-table{display:block;width:100%;font-size:12.5px}
+  table.employees-table colgroup,table.employees-table thead{display:none}
+  table.employees-table tbody{display:block}
+  table.employees-table tbody tr.emp-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 14px;border:1px solid #d7e1ec;border-bottom:0;border-radius:12px 12px 0 0;padding:11px 13px 7px;background:#fff}
+  table.employees-table tbody tr.emp-footer{display:block;border:1px solid #d7e1ec;border-top:0;border-radius:0 0 12px 12px;padding:0 9px 9px;margin-bottom:10px;background:#f7fafd}
+  table.employees-table tbody tr.emp-footer td{display:block;padding:0;border-bottom:0;overflow:visible}
+  table.employees-table tbody tr.emp-footer td::before{display:none}
+  table.employees-table td{display:block;min-width:0;padding:0;border-bottom:0}
+  table.employees-table td::before{content:attr(data-label);display:block;font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;color:#7d93ab;margin-bottom:2px}
+  table.employees-table td.emp-main{grid-column:1/-1}
   table.employees-table td.emp-main::before{display:none}
-  .emp-name{font-size:16px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-  .emp-epis{text-align:right}
-  .emp-actions{justify-content:flex-end}
-  .emp-actions .btn.small{min-height:40px}
+  .emp-name{font-size:14.5px}
+  .emp-epis{text-align:left}
+  .emp-actions{gap:5px}
+  .emp-actions .btn{min-height:42px;padding:7px 3px;font-size:11px}
 }
 @media print{
   .emp-actions{display:none!important}
   table.employees-table thead{display:table-header-group}
   table.employees-table tbody tr{display:table-row;border:0;padding:0;margin:0}
+  table.employees-table tr.emp-footer{display:none!important}
   table.employees-table td{display:table-cell;border-bottom:1px solid #e4ebf2;padding:5px 7px;text-align:left}
   table.employees-table td::before{display:none}
   .emp-name{white-space:normal}
@@ -907,7 +959,7 @@ table.exp-items .exp-i-volume{background:#e8f3fd;color:var(--navy)}
 .exp-volume-card h4{margin:0 0 8px;color:var(--navy);font-size:14px}
 .exp-volume-card .field{margin-bottom:10px}
 .exp-volume-card label{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#43586e;font-weight:700}
-.exp-volume-card input{width:100%;box-sizing:border-box}
+.exp-volume-card input,.exp-volume-card select{width:100%;box-sizing:border-box}
 .exp-volume-weights{font-size:13px;color:#33475e;border-top:1px solid #e3ebf3;padding-top:8px}
 .exp-totals{display:flex;gap:18px;flex-wrap:wrap;background:#eef3f9;border:1px solid #b9c9da;border-radius:10px;padding:10px 14px;color:var(--navy)}
 /* v1.9.10: lista de romaneios responsiva, apresentável em qualquer
@@ -962,10 +1014,10 @@ table.exp-list tr.exp-list-footer td{padding:0 7px 8px;background:#f7fafd}
   .exp-act-short{display:inline}
 }
 
-/* v1.9.10: 4 controles do topo da Expedição em uma linha só,
+/* v1.9.10/v1.9.11: controles do topo da Expedição em uma linha só,
    em qualquer tela (PC, notebook e celular), sem quebrar nem
    rolar de lado; fonte/padding diminuem conforme a tela. */
-.toolbar.exp-top-controls{display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) minmax(0,1.5fr) minmax(0,1.18fr);gap:clamp(5px,.8vw,10px);flex-wrap:nowrap;max-width:100%}
+.toolbar.exp-top-controls{display:grid!important;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr) minmax(0,1.7fr) minmax(0,.72fr);gap:clamp(5px,.8vw,10px);flex-wrap:nowrap;max-width:100%}
 .toolbar.exp-top-controls .btn,.toolbar.exp-top-controls select{width:100%!important;min-width:0!important;max-width:100%;min-height:44px;margin:0;padding:8px clamp(5px,.8vw,12px);font-size:clamp(10.5px,1.05vw,14px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}
 .toolbar.exp-top-controls select{flex:none!important}
 .toolbar.exp-top-controls .exp-lbl-short{display:none}
@@ -985,6 +1037,45 @@ table.exp-list tr.exp-list-footer td{padding:0 7px 8px;background:#f7fafd}
   .panel table.exp-items,table.exp-items{min-width:1240px;width:1240px}
 }
 
+/* v1.9.11 teste: conferência da Expedição cabe em qualquer tela.
+   A tabela de itens tinha largura fixa (1460px) e cortava do lado
+   direito no notebook (Peso unit. em diante fora da tela, T.E./A.M.
+   inalcançáveis). Agora é 100% da largura disponível, colunas em %,
+   fonte/padding diminuindo conforme a tela, sem rolagem horizontal;
+   descrição/desenho encurtam no campo (completo no title). No
+   celular cada item vira cartão com rótulo em cima de cada campo. */
+.exp-table-wrap{overflow-x:clip}
+.panel table.exp-items,table.exp-items{width:100%;min-width:0;table-layout:fixed;font-size:clamp(11px,.9vw,13px)}
+table.exp-items th{white-space:normal;font-size:clamp(9.5px,.8vw,11.5px);padding:7px 4px;line-height:1.2}
+table.exp-items td{padding:5px 4px;min-width:0}
+table.exp-items input,table.exp-items select{padding:6px 5px;font-size:inherit;text-overflow:ellipsis}
+table.exp-items select{padding:6px 2px}
+table.exp-items .exp-actions{white-space:normal}
+table.exp-items .exp-actions .btn{padding:5px 6px;font-size:11px;min-height:32px;margin:0}
+table.exp-items .exp-actions-inner{display:flex;gap:4px}
+table.exp-items .exp-actions-inner .btn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center;text-align:center}
+@media(max-width:1180px){
+  .panel table.exp-items,table.exp-items{font-size:11px}
+  table.exp-items th{font-size:9.5px;padding:6px 3px}
+  table.exp-items td{padding:4px 3px}
+  table.exp-items input,table.exp-items select{padding:5px 3px}
+  table.exp-items .exp-actions .btn{font-size:10px;padding:4px 3px}
+}
+@media(max-width:860px){
+  .exp-table-wrap{overflow-x:clip;border:0;background:transparent}
+  .panel table.exp-items,table.exp-items{display:block;width:100%;min-width:0;font-size:13px}
+  table.exp-items colgroup,table.exp-items thead{display:none}
+  table.exp-items tbody{display:block}
+  table.exp-items tbody tr.exp-item-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;border:1px solid #d7e1ec;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  table.exp-items tbody tr.exp-item-row td{display:block;min-width:0;padding:0;border-bottom:0;background:transparent}
+  table.exp-items td::before{content:attr(data-label);display:block;font-size:10px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;color:#7d93ab;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.exp-items td.exp-cell-wide{grid-column:1/-1}
+  table.exp-items td.exp-actions{grid-column:span 2}
+  table.exp-items input,table.exp-items select{min-height:42px;padding:8px;font-size:13px}
+  table.exp-items .exp-i-pliq{text-align:left!important;padding-top:10px;font-weight:700}
+  table.exp-items .exp-actions .btn{min-height:42px;font-size:12px}
+}
+
 /* ---------- celular: regra geral das listas (v1.8.5) ----------
    Causa do texto "em pé": as tabelas de parceiros/colaboradores usam
    table-layout:fixed + <colgroup> percentual do PC (ex.: Cidade = 8%).
@@ -1001,15 +1092,15 @@ table.exp-list tr.exp-list-footer td{padding:0 7px 8px;background:#f7fafd}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 @media(max-width:1024px){
   /* parceiros/colaboradores já viram card aqui: anula o colgroup do PC */
-  table.partners-table,table.employees-table{table-layout:auto}
-  table.partners-table colgroup,table.employees-table colgroup{display:none}
-  table.partners-table td,table.employees-table td{
+  table.partners-table{table-layout:auto}
+  table.partners-table colgroup{display:none}
+  table.partners-table td{
     display:grid;grid-template-columns:minmax(96px,36%) minmax(0,1fr);
     gap:12px;align-items:start;width:auto;min-width:0;
     word-break:normal;overflow-wrap:break-word;hyphens:none}
-  table.partners-table td::before,table.employees-table td::before{min-width:0;overflow-wrap:break-word}
-  table.partners-table td.partner-main,table.employees-table td.emp-main{display:block}
-  .partner-city,.emp-sector,.emp-role,.emp-name,.partner-name{overflow-wrap:break-word;word-break:normal}
+  table.partners-table td::before{min-width:0;overflow-wrap:break-word}
+  table.partners-table td.partner-main{display:block}
+  .partner-city,.partner-name{overflow-wrap:break-word;word-break:normal}
   .partner-cnpj{white-space:normal;overflow-wrap:anywhere}
   .partner-phone a{white-space:normal;overflow-wrap:break-word}
 }
@@ -1068,7 +1159,6 @@ table.exp-list tr.exp-list-footer td{padding:0 7px 8px;background:#f7fafd}
   .sap-code{white-space:normal;overflow-wrap:anywhere}
   .partner-email{white-space:normal;overflow-wrap:anywhere;text-align:right}
   .partner-address{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
-  .emp-name{white-space:normal;overflow:visible;text-overflow:clip}
   /* edição/impressão: rolagem só da tabela, com respiro no fim */
   .table-scroll{margin:0 -4px;padding:0 4px 6px;scrollbar-width:thin}
   .table-scroll table{min-width:620px}
@@ -1358,9 +1448,23 @@ body::before{
    melhoria nova = segundo número, mudança grande = primeiro número.
    Ao publicar, atualize APP_VERSION, APP_BUILD_DATE, a entrada mais
    recente de APP_CHANGELOG e o APP_VERSION do sw.js (nome do cache). */
-const APP_VERSION="1.9.10";
-const APP_BUILD_DATE="18/12/2026";
+const APP_VERSION="1.9.11";
+const APP_BUILD_DATE="19/12/2026";
 const APP_CHANGELOG=[
+  {version:"1.9.11",date:"19/12/2026",title:"Expedição: romaneio Excel igual ao modelo manual",items:[
+    "Romaneio Excel seguindo a estrutura do romaneio manual BRK-WGX-000-LE-401015 sem mexer no layout, só trocando os dados: mesmas colunas, logo, margens, linha em branco antes do PESO TOTAL, bloco final vazio e tara/T.E./A.M./Qtde de Volumes/Dim. Volume/Nº NF mesclados como campo único do volume. POS. fica como no manual e o número vai em ITEM, com a unidade em UNID.; descrição da LF sem “composto por” e sem subitens (1.1, 1.2...). Cliente só entra se estiver na LF — quem aprova a LF não é cliente; sem cliente, o campo fica em branco para preencher à mão. Item 1 e item 2 da LF viram romaneios separados (um abre na conferência e o próximo fica na fila), e no copia-e-cola itens do mesmo volume, mesmo com SUB diferente, ficam na mesma aba, com o volume seguinte abrindo outra aba e as fórmulas de peso recalculando.",
+    "Colaboradores e Acesso e funções juntos na aba do Administrador (Colaboradores e acessos): lista de colaboradores pequena e horizontal, uma linha por pessoa, com Ficha, Histórico EPI, Editar e Excluir em uma linha só no rodapé de cada colaborador, igual à lista de romaneios. Quem não é Administrador e tem Colaboradores liberado continua vendo a aba Colaboradores normalmente.",
+    "Conferência da Expedição cabe em qualquer tela (PC, notebook e celular): a tabela de itens não corta mais do lado direito, sem rolagem horizontal, com fonte menor quando precisa e cada item virando cartão no celular. Botão Voltar para a lista também no topo da conferência, além do rodapé. T.E. (tipo de embalagem) e A.M. (área de armazenagem) são campos para preencher — item a item na tabela ou no cartão do volume — e saem no Excel nas colunas T.E./A.M. da aba do volume, com aviso se ficarem em branco. No topo da Expedição saiu o botão Gerar romaneio dessa LF, que duplicava o Soltar a LF: ficou Soltar a LF (PDF/foto), Romaneio manual, Escolher LF do PCP (o romaneio é gerado ao escolher a LF na lista) e Colar texto, em uma linha só.",
+    "Várias LFs no mesmo romaneio e importação de romaneio Excel: no botão Soltar LFs/romaneio dá para selecionar vários arquivos de uma vez (PDF/foto das LFs e/ou Excel .xlsx da L.T.D.); LFs do mesmo cliente/centro de custo (mesmo pedido) são agrupadas num romaneio só, com o SUB de cada item preservado e os volumes seguindo em sequência. Soltando um romaneio Excel pronto (ex.: BRK-WGX-000-LE-401015, 20 volumes), ele abre na conferência com código, pedido, cliente, data, itens, SUB por item, volumes, tara, medida, T.E./A.M. e pesos de cada aba — para conferir/editar e baixar de novo, sem salvar nada automaticamente.",
+    "Anotação à caneta na foto da LF: escrevendo na LF, em letra de forma, Pedido de compra, Peso da caixa (tara), Dim. Volume (comprimento x largura x altura), T.E. (ex.: CX) e A.M. (ex.: A.C), a leitura da foto tenta reconhecer essas anotações (OCR, melhor esforço) e já preenche o pedido no cabeçalho e tara/medida/T.E./A.M. nos cartões de volume, saindo também no texto copia-e-cola e no Excel. Como letra à mão pode ser lida errada, esses campos vêm marcados para conferir na conferência e continuam editáveis à mão; o que não for lido fica em branco, sem inventar.",
+    "Foto da LF gera o texto copia-e-cola sozinha: soltando uma ou várias fotos/PDFs de LF do mesmo pedido, além de montar o romaneio na conferência, o sistema mostra o texto gerado (CC, cliente, pedido, itens, SUB, quantidade, desenho, peso líquido, volume, tara, medida, T.E./A.M. e NF quando lidos) pronto para copiar, sem precisar digitar. Na tela Colar texto também dá para escolher foto(s) da LF para gerar esse texto, e na conferência o botão Texto copia e cola regenera o texto com os campos já editados.",
+    "Colar texto na Expedição: cole a descrição do jeito que ela é mandada (CC, cliente ou sigla — CBA, CEN, GER, KLA e as demais da lista —, pedido, data, item, quantidade, SUB, desenho, peso unitário/líquido, tara, embalagem, armazenagem, medida da caixa comp x larg x alt, volume, NF e código do romaneio, separados por barra ou quebra de linha, com vários itens) e o sistema lê cada campo no seu lugar e preenche o romaneio para conferir e baixar o Excel, sem a linhazinha interna sobrando no cabeçalho do Excel gerado. O que não vier no texto fica em branco, sem inventar.",
+    "Ficha do colaborador e histórico de EPI imprimindo só a ficha (sem página em branco): histórico vinculado ao Almoxarifado, agrupado por mês/ano com filtro e totais do ano, juntando entregas e saídas de EPI sem duplicar. Ficha de entrega de EPI com visual melhorado e rodapé com quem imprimiu (usuário logado), data e hora.",
+    "Almoxarifado com ações visíveis no topo, sem esconder no Mais ações: Novo item, Saída de material, Entrada de material, Separação manual, Lista de separação de obra, Importar nota fiscal, Importar planilha, Importar arquivo, Entregar EPI, Emprestar ferramenta, Relatórios de compra, modelo de planilha e Entradas e saídas/assinatura, botões menores lado a lado na horizontal, em até duas linhas no PC, importação menor, com o espaço do lado para arrastar arquivo e a Sugestão por estoque mínimo como alerta amarelo pequeno, sem ocupar botão grande; no celular as ações ficam em duas colunas. A saída de material continua gerando comprovante/ficha para assinatura em Entradas e saídas.",
+    "Ficha de entrega de EPI no layout compacto por colaborador (opção 2): cabeçalho escuro Colaborador/Controle, itens com tamanho, CA, quantidade, validade do CA e conferência, termo NR-6 e assinaturas. Antes de imprimir dá para selecionar quais campos saem na folha e editar os valores (item/luva, tamanho, CA, validade, quantidade, centro de custo, motivo etc.) só para aquela impressão, sem alterar cadastro, entrega nem estoque; sem campo de prioridade na ficha.",
+    "Colaboradores e acessos sem soltar arquivo: saiu o painel Importar arquivo dessa aba; cadastro de colaborador continua manual pelo botão + Novo colaborador.",
+    "Compra pelo estoque mínimo com notificação e PDF: item abaixo do estoque mínimo já cadastrado entra na solicitação de compra (Painel em Precisa de atenção hoje e alerta amarelo no Almoxarifado), com a quantidade faltante para voltar ao mínimo e botão Gerar PDF do pedido de compra (código, item, unidade, em estoque, mínimo, a comprar, rua e fornecedor, assinaturas e rodapé de quem imprimiu); item sem estoque é notificado à parte no Painel. Item exatamente no mínimo não entra na compra. O mínimo base 5 fica para depois: nenhum mínimo foi alimentado ou alterado agora, só vale o mínimo já cadastrado em cada item. Preço/valor só aparece no PDF para Administrador e quem ele autorizar; para os demais, o pedido sai sem preços, igual ao texto compartilhado."
+  ]},
   {version:"1.9.10",date:"18/12/2026",title:"Expedição: código do romaneio por cliente, caixa manual por volume e conferência no layout da L.T.D.",items:[
     "Código do documento no padrão dos romaneios manuais: sigla do cliente + sequência global única (ex.: CBA-WGX-000-LE-401018, CEN-WGX-000-LE-401022, UPS-WGX-000-LE-401024). A sigla sai das iniciais do cliente (Companhia Brasileira de Alumínio = CBA, Usina Pampa Sul = UPS; CENIBRA = CEN e BRASKEM = BRK mantidos), a sequência é uma só para todos os clientes, continua do maior romaneio salvo (nunca abaixo do último manual conhecido, 401024) e o código continua editável na conferência, com aviso se já existir outro romaneio com o mesmo código.",
     "Peso e medida da caixa manuais por volume: abaixo da tabela de itens, cada volume ganha seu cartão com Peso da caixa / tara (kg) e Medida da caixa (Comp x Larg x Alt em cm, ex.: 120x80x60) para preencher à mão, mostrando peso líquido e bruto daquele volume. Sai no Excel na tara e no Dim. Volume da aba do volume, sem mudar o formato salvo (continua no JSON de itens do romaneio, sem SQL novo).",
@@ -2497,11 +2601,13 @@ async function loadAll(){
 async function audit(action,entity,entityId,details){
   try{await sb.from("audit_log").insert({user_id:currentUser.id,user_name:formatPersonName(profile.name)||currentUser.email,action,entity,entity_id:entityId||null,details:details||{}})}catch(e){console.warn(e)}
 }
-const NAV=[...MODULES,["admin","Acesso e funções"]];
+const NAV=[...MODULES,["admin","Colaboradores e acessos"]];
 function buildNav(){
   // Só aparecem as abas liberadas para a pessoa. Orçamentos também
-  // exige autorização de preços; Acesso e funções é só do Adm.
-  const items=NAV.filter(([k])=>canAccessModule(k));
+  // exige autorização de preços. Para o Administrador, Colaboradores
+  // e Acesso e funções vivem juntos na aba Colaboradores e acessos;
+  // quem não é Adm e tem Colaboradores liberado vê a aba própria.
+  const items=NAV.filter(([k])=>canAccessModule(k)&&!(k==="employees"&&isAdmin()));
   $("nav").innerHTML=items.map(([k,l])=>`<button data-v="${k}" onclick="go('${k}')">${l}</button>`).join("");
 }
 function go(v){
@@ -2512,6 +2618,7 @@ function go(v){
   // v1.6.3: atalho antigo de Entradas e saídas abre o Almoxarifado já
   // na visão de movimentações.
   else if(v==="movements"){estoqueSection="movements";v="estoque"}
+  else if(v==="employees"&&isAdmin())v="admin";
   const allowed=resolveAllowedView(v);
   if(!allowed){view="dashboard";$("sidebar").classList.remove("open");render();return}
   if(allowed!==v&&!isHiddenModule(v))
@@ -2547,8 +2654,8 @@ function render(){
   }
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===view));
   const inMovements=view==="estoque"&&estoqueSection==="movements";
-  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",cadastros:"Cadastros",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Acesso e funções"};
-  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura, roteiro e processo de fabricação",cadastros:"Parceiros (cliente, fornecedor, terceirizado) e unidades de medida",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Quem entra no app, funções e permissões"};
+  const titles={dashboard:"Painel",estoque:inMovements?"Entradas e saídas":"Almoxarifado",engenharia:"Engenharia",cadastros:"Cadastros",employees:"Colaboradores",pcp:"PCP / Produção",compras:"Compras",expedicao:"Expedição",quotes:"Orçamentos",reports:"Relatórios",admin:"Colaboradores e acessos"};
+  const contexts={dashboard:"Visão geral da operação industrial",estoque:inMovements?"Almoxarifado · controle de entradas e saídas":"Materiais, EPIs, ferramentas, partes e peças e movimentações em uma aba só",engenharia:"Produtos, estrutura, roteiro e processo de fabricação",cadastros:"Parceiros (cliente, fornecedor, terceirizado) e unidades de medida",employees:"Equipe vinculada à operação",pcp:"Usinagem, corte e dobra, pintura e jateamento — interno ou terceirizado",compras:"Itens comerciais, faltantes e separação por obra",expedicao:"Romaneio de despacho (L.T.D.) gerado da LF em Excel",quotes:"Custo total do item — acesso restrito",reports:"Movimentações, consumo e fichas de EPI",admin:"Colaboradores, EPI, quem entra no app, funções e permissões"};
   $("pageTitle").textContent=titles[view]||"Painel";
   const pc=$("pageContext");if(pc)pc.textContent="WEGHAUX ENERGY · "+(contexts[view]||"Máquinas, Equipamentos e Soluções Industriais");
   document.title=(titles[view]||"Painel")+" · WEGHAUX ENERGY ERP · v"+APP_VERSION;
@@ -2556,7 +2663,7 @@ function render(){
 }
 function stockBadge(m){
   if(num(m.quantity)<=0)return '<span class="badge out">Sem estoque</span>';
-  if(num(m.quantity)<=num(m.min_stock))return '<span class="badge low">Estoque baixo</span>';
+  if(num(m.min_stock)>0&&num(m.quantity)<num(m.min_stock))return '<span class="badge low">Abaixo do mínimo</span>';
   return '<span class="badge ok">OK</span>';
 }
 function daysUntil(dateStr){if(!dateStr)return null;return Math.ceil((new Date(dateStr+"T12:00:00")-new Date())/86400000)}
@@ -2711,13 +2818,15 @@ function attentionItems(data,opts){
       title:soon.length+" empréstimo(s) vencendo hoje/amanhã",
       detail:"Devolução prevista para hoje ou amanhã."});
     const stats=estoqueStatsFrom(mats,data.tools||[]);
-    const out=stats.semItems,low=stats.abaixoItems;
-    if(out.length)items.push({urgency:88,kind:"outstock",
+    const buy=suggestedPurchaseItems(mats);
+    const out=stats.semItems;
+    if(buy.length)items.push({urgency:89,kind:"purchase-stock",
+      title:buy.length+" item(ns) abaixo do mínimo — solicitar compra",
+      detail:buy.slice(0,4).map(i=>(i.code?i.code+" ":"")+i.description+" — comprar "+qtyFmt(i.quantity_to_buy)+" "+i.unit+" (em estoque "+qtyFmt(i.quantity)+"/mínimo "+qtyFmt(i.min_stock)+")").join(" · ")
+        +(buy.length>4?" · e mais "+(buy.length-4):"")+". Toque para ver a lista e gerar o PDF do pedido de compra."});
+    if(out.length)items.push({urgency:92,kind:"outstock",
       title:out.length+" item(ns) sem estoque",
-      detail:out.slice(0,4).map(it=>(it.record.code?it.record.code+" ":"")+it.record.description).join(" · ")+(out.length>4?" · e mais "+(out.length-4):"")});
-    if(low.length)items.push({urgency:60,kind:"lowstock",
-      title:low.length+" item(ns) abaixo do estoque mínimo",
-      detail:low.slice(0,4).map(it=>(it.record.code?it.record.code+" ":"")+it.record.description+" ("+it.saldo+"/"+it.minimo+")").join(" · ")+(low.length>4?" · e mais "+(low.length-4):"")});
+      detail:out.slice(0,4).map(it=>(it.record.code?it.record.code+" ":"")+it.record.description).join(" · ")+(out.length>4?" · e mais "+(out.length-4):"")+". Toque para ver no Almoxarifado."});
     const ca=mats.filter(m=>isEpiMaterial(m)).map(m=>({m,d:v184DaysDiff(today,v184DateKey(m.ca_validity))}))
       .filter(x=>x.d!==null&&x.d<=30).sort((a,b)=>a.d-b.d);
     const caOut=ca.filter(x=>x.d<0),caSoon=ca.filter(x=>x.d>=0);
@@ -2803,17 +2912,18 @@ function daySummaryText(data,todayStr,sections){
 }
 function suggestedPurchaseItems(materials){
   return (materials||[])
-    .filter(m=>num(m.min_stock)>0&&num(m.quantity)<=num(m.min_stock))
+    .filter(m=>num(m.min_stock)>0&&num(m.quantity)<num(m.min_stock))
     .map(m=>({id:m.id,code:m.code||"",description:m.description||"Item",
       unit:m.unit||"un",quantity:num(m.quantity),min_stock:num(m.min_stock),
-      quantity_to_buy:Math.round((num(m.quantity)<num(m.min_stock)?num(m.min_stock)-num(m.quantity):num(m.min_stock))*1000)/1000,
-      location:m.location||"",supplier:m.supplier||"",category:m.category||""}))
+      quantity_to_buy:Math.round((num(m.min_stock)-num(m.quantity))*1000)/1000,
+      location:m.location||"",supplier:m.supplier||"",category:m.category||"",
+      unit_value:m.unit_value!=null?num(m.unit_value):null}))
     .sort((a,b)=>(a.quantity<=0?0:1)-(b.quantity<=0?0:1)
       ||String(a.description).localeCompare(String(b.description),"pt-BR",{numeric:true}));
 }
 function suggestedPurchaseText(items,when){
   const date=when instanceof Date&&!isNaN(when)?when:new Date();
-  const lines=["Sugestão por estoque mínimo — ponto de pedido (almoxarifado)",
+  const lines=["Solicitação de compra — itens abaixo do estoque mínimo (almoxarifado)",
     "Data: "+date.toLocaleDateString("pt-BR"),""];
   (items||[]).forEach((i,idx)=>{
     lines.push((idx+1)+". "+(i.code?i.code+" · ":"")+i.description
@@ -2821,7 +2931,7 @@ function suggestedPurchaseText(items,when){
       +" (em estoque: "+qtyFmt(i.quantity)+" · mínimo: "+qtyFmt(i.min_stock)+")"
       +(i.location?" · rua "+i.location:""));
   });
-  lines.push("","Total: "+(items||[]).length+" item(ns) para repor até o estoque mínimo.");
+  lines.push("","Total: "+(items||[]).length+" item(ns) abaixo do mínimo para repor até o estoque mínimo.");
   return lines.join("\n");
 }
 function epiExchangeList(deliveries,materials,employees,todayStr){
@@ -2908,7 +3018,7 @@ function expLabelData(rom){
     items:g.items.length,
     item_names:[...new Set(g.items.map(i=>String(i.descricao||"").trim()).filter(Boolean))],
     quantidade:g.items.reduce((a,i)=>a+(expParseNumber(i.quant)||0),0),
-    unidade:[...new Set(g.items.map(i=>String(i.item||i.unid||"").trim()).filter(Boolean))].join("/")||"UN.",
+    unidade:[...new Set(g.items.map(i=>String(i.unid||"").trim()).filter(Boolean))].join("/")||"UN.",
     desenhos:[...new Set(g.items.map(i=>String(i.desenho||"").trim().split(/\s+/)[0]).filter(Boolean))],
     dispatch_date:r.dispatch_date||"",
     op:String(((g.items.find(i=>i.conferencia&&i.conferencia.op_etiqueta)||{}).conferencia||{}).op_etiqueta||""),
@@ -2968,6 +3078,7 @@ function attentionGo(kind){
   if(kind==="loans")return goToolLoans();
   if(kind==="outstock"){estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="sem";return go("estoque")}
   if(kind==="lowstock"){estoqueSection="itens";estoqueFilter="todos";estoqueSituacao="abaixo";return go("estoque")}
+  if(kind==="purchase-stock")return suggestedPurchaseModal();
   if(kind==="ca"){estoqueSection="itens";estoqueFilter="epis";estoqueSituacao="todas";return go("estoque")}
   if(kind==="pending")return go("admin");
   if(kind==="lf"||kind==="partner-return"){pcpOrderId=null;return go("pcp")}
@@ -3015,25 +3126,54 @@ function daySummaryModal(){
 function suggestedPurchaseModal(){
   const items=suggestedPurchaseItems(D.materials);
   if(!items.length){
-    openModal(`<h2>Sugestão por estoque mínimo — ponto de pedido</h2>
-    <p class="muted">Nenhum item abaixo do estoque mínimo agora. Quando um item bater o ponto de pedido, ele entra aqui com a quantidade faltante para voltar ao mínimo.</p>
+    openModal(`<h2>Solicitar compra — abaixo do estoque mínimo</h2>
+    <p class="muted">Nenhum item abaixo do estoque mínimo agora. Quando o saldo ficar abaixo do mínimo já cadastrado, ele entra aqui com a quantidade a comprar e dá para gerar o PDF do pedido de compra. Item sem estoque é notificado no Painel. Nenhum mínimo é preenchido automaticamente.</p>
     <div class="modal-actions"><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
     return;
   }
   const text=suggestedPurchaseText(items);
-  openModal(`<h2>Sugestão por estoque mínimo — ponto de pedido</h2>
-  <p class="muted">${items.length} item(ns) abaixo do estoque mínimo. Quantidade sugerida = faltante para voltar ao mínimo. O texto compartilhado vai sem preços.</p>
+  openModal(`<h2>Solicitar compra — abaixo do estoque mínimo</h2>
+  <p class="muted">${items.length} item(ns) abaixo do estoque mínimo já cadastrado. Quantidade a comprar = faltante para voltar ao mínimo. Gere o PDF do pedido de compra ou compartilhe a lista — o texto compartilhado vai sem preços${canSeePrices()?"":" e o PDF também sai sem preços para o seu acesso"}.</p>
   <div style="overflow-x:auto"><table><tr><th>Código</th><th>Item</th><th>Em estoque</th><th>Mínimo</th><th>Comprar</th><th>Rua</th></tr>
   ${items.map(i=>`<tr><td>${esc(i.code||"-")}</td><td>${esc(i.description)}</td><td>${qtyFmt(i.quantity)} ${esc(i.unit)}</td>
   <td>${qtyFmt(i.min_stock)}</td><td><b>${qtyFmt(i.quantity_to_buy)} ${esc(i.unit)}</b></td><td>${esc(i.location||"-")}</td></tr>`).join("")}
   </table></div>
   <div class="day-summary" style="margin-top:12px">${esc(text)}</div>
   <div class="modal-actions">
-    <button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials))),'_blank','noopener')">Enviar pelo WhatsApp</button>
-    <button class="btn sec" onclick="window.location.href='mailto:?subject='+encodeURIComponent('Sugestão por estoque mínimo — ponto de pedido (almoxarifado)')+'&body='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials)))">Enviar por e-mail</button>
-    <button class="btn sec" onclick="copyText184(suggestedPurchaseText(suggestedPurchaseItems(D.materials)),'Sugestão por estoque mínimo copiada (sem preços).')">Copiar</button>
+    <button class="btn" onclick="printSuggestedPurchaseOrder()">Gerar PDF do pedido de compra</button>
+    <button class="btn sec" onclick="window.open('https://wa.me/?text='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials))),'_blank','noopener')">Enviar pelo WhatsApp</button>
+    <button class="btn sec" onclick="window.location.href='mailto:?subject='+encodeURIComponent('Solicitação de compra — itens abaixo do estoque mínimo (almoxarifado)')+'&body='+encodeURIComponent(suggestedPurchaseText(suggestedPurchaseItems(D.materials)))">Enviar por e-mail</button>
+    <button class="btn sec" onclick="copyText184(suggestedPurchaseText(suggestedPurchaseItems(D.materials)),'Solicitação de compra copiada (sem preços).')">Copiar</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
   </div>`);
+}
+function printSuggestedPurchaseOrder(){
+  const items=suggestedPurchaseItems(D.materials);
+  if(!items.length){toast("Nenhum item abaixo do estoque mínimo agora.");return}
+  const showPrices=canSeePrices()&&items.some(i=>num(i.unit_value)>0);
+  const total=showPrices?items.reduce((sum,i)=>sum+num(i.unit_value)*num(i.quantity_to_buy),0):0;
+  const cols=showPrices?10:8;
+  const rows=items.map((i,idx)=>`<tr><td class="num">${idx+1}</td>
+    <td>${esc(i.code||"-")}</td>
+    <td><b>${esc(i.description)}</b>${i.category?' <span class="obs">— '+esc(i.category)+"</span>":""}</td>
+    <td>${esc(i.unit||"un")}</td>
+    <td class="num">${qtyFmt(i.quantity)}</td>
+    <td class="num">${qtyFmt(i.min_stock)}</td>
+    <td class="num buy"><b>${qtyFmt(i.quantity_to_buy)}</b></td>
+    <td>${esc(i.location||"-")}</td>
+    ${showPrices?`<td class="num">${num(i.unit_value)?money(i.unit_value):"-"}</td><td class="num">${num(i.unit_value)?money(num(i.unit_value)*num(i.quantity_to_buy)):"-"}</td>`:""}</tr>`).join("");
+  const suppliers=[...new Set(items.map(i=>String(i.supplier||"").trim()).filter(Boolean))];
+  const body=`<p class="compact-head"><b>Pedido de compra — itens abaixo do estoque mínimo</b><br>
+  Emitido em ${esc(new Date().toLocaleString("pt-BR"))} · <b>${items.length} item(ns) a comprar</b>${suppliers.length?" · Fornecedor(es) cadastrado(s): "+esc(suppliers.join(" · ")):""}<br>
+  Quantidade a comprar = faltante para voltar ao estoque mínimo já cadastrado.${showPrices?"":" Sem preços nesta folha."}</p>
+  <table class="compact"><thead><tr><th class="num">#</th><th>Código</th><th>Item a comprar</th><th>Un.</th><th class="num">Em estoque</th><th class="num">Mínimo</th><th class="num">A comprar</th><th>Rua</th>${showPrices?'<th class="num">Valor unit.</th><th class="num">Total</th>':""}</tr></thead>
+  <tbody>${rows||`<tr><td colspan="${cols}">Nenhum item a comprar.</td></tr>`}</tbody></table>
+  ${showPrices&&total?`<p style="margin-top:7px"><b>Total estimado: ${money(total)}</b> <span class="muted">(valor do cadastro, só para Administrador/autorizado)</span></p>`:""}
+  ${signatureLinesHtml("Solicitado / almoxarifado","Aprovado / compras",true)}
+  ${printUserFootHtml()}`;
+  closeModal();
+  $("view").innerHTML=printPanelHtml("Pedido de compra — itens abaixo do estoque mínimo",body,view==="dashboard"?"dashboard":"estoque",true);
+  setTimeout(()=>window.print(),80);
 }
 function employeeSheet(id){
   const e=empById(id);if(!e)return;
@@ -3068,7 +3208,7 @@ function employeeSheet(id){
     <button class="btn sec" onclick="printModal()">Imprimir / PDF</button>
     <button class="btn sec" onclick="employeeEpiHistory('${e.id}')">Histórico EPI com assinatura</button>
     <button class="btn sec" onclick="closeModal()">Fechar</button>
-  </div>`);
+  </div>${printUserFootHtml()}`);
 }
 function epiExchangeModal(){
   const list=epiExchangeList(D.epi_deliveries,D.materials,D.employees);
@@ -3462,12 +3602,15 @@ function openModal(html){
 }
 function printModal(){
   document.body.classList.add("print-modal");
-  const done=()=>{document.body.classList.remove("print-modal");
-    window.removeEventListener("afterprint",done)};
-  window.addEventListener("afterprint",done);
   window.print();
-  setTimeout(done,1000);
 }
+window.addEventListener("beforeprint",()=>{
+  const w=$("modalWrap");
+  if(w&&w.style.display==="flex")document.body.classList.add("print-modal");
+});
+window.addEventListener("afterprint",()=>{
+  document.body.classList.remove("print-modal");
+});
 function closeModal(){
   hideDiscardConfirm();
   $("modalWrap").style.display="none";$("modalBox").innerHTML="";$("modalBox").style.maxWidth="";
@@ -3715,7 +3858,7 @@ let estoquePage=1, estoquePerPage=50, estoqueAutoFocus=false;
 function estoqueNorm(s){return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
 function estoqueSituacaoOf(it){
   if(num(it.saldo)<=0)return "sem";
-  if(it.minimo!=null&&num(it.minimo)>0&&num(it.saldo)<=num(it.minimo))return "abaixo";
+  if(it.minimo!=null&&num(it.minimo)>0&&num(it.saldo)<num(it.minimo))return "abaixo";
   return "em";
 }
 /* Fonte unica dos numeros do almoxarifado (v1.9.1): Painel,
@@ -3727,7 +3870,7 @@ function estoqueStatsFrom(materials,tools){
   (tools||[]).forEach(t=>items.push({record:t,saldo:num(t.quantity_available),
     minimo:null,typeKey:"ferramentas"}));
   const semItems=items.filter(it=>it.saldo<=0);
-  const abaixoItems=items.filter(it=>it.saldo>0&&it.minimo!=null&&it.minimo>0&&it.saldo<=it.minimo);
+  const abaixoItems=items.filter(it=>it.saldo>0&&it.minimo!=null&&it.minimo>0&&it.saldo<it.minimo);
   return {items,total:items.length,
     totalQty:items.reduce((sum,it)=>sum+it.saldo,0),
     sem:semItems.length,semItems,abaixo:abaixoItems.length,abaixoItems,
@@ -3866,7 +4009,7 @@ function estoqueTopMenu(btn){
     {label:"Importar nota fiscal",fn:()=>pickImportFile("invoice",onlyEpi)},
     {label:"Baixar modelo de planilha",fn:()=>downloadMaterialTemplate()}
   ];
-  const fileLabel=`<label class="sap-menu-item" style="cursor:pointer">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="estoqueCloseMenu();uniPickFiles(this,'estoque','separation')"></label>`;
+  const fileLabel=`<label class="sap-menu-item" style="cursor:pointer">Lista obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="estoqueCloseMenu();uniPickFiles(this,'estoque','separation')"></label>`;
   estoqueShowMenu(btn,items,fileLabel);
 }
 function ruaOf(item){return String(item&&item.location||"").trim()}
@@ -3974,7 +4117,7 @@ function estoqueFiltersHtml(items){
 }
 function estoqueSaldoHtml(it){
   const bad=it.saldo<=0||(it.minimo!=null&&it.minimo>0&&it.saldo<it.minimo);
-  const low=!bad&&it.minimo!=null&&it.minimo>0&&it.saldo<=it.minimo;
+  const low=!bad&&it.minimo!=null&&it.minimo>0&&it.saldo<it.minimo;
   let extra="";
   if(it.kind==="tool"){
     const total=num(it.raw.quantity_total),loaned=Math.max(0,total-it.saldo);
@@ -4080,14 +4223,25 @@ function renderEstoque(){
   const queue=canWrite()&&_visibleQueue.length?`<div class="uni-results">${_visibleQueue.slice(-6).map(e=>uniResultRowHtml(e,true)).join("")}</div>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec small" onclick="uniQueueContext='estoque';renderUniQueue()">Ver fila de importação (${_visibleQueue.length})</button>${uniClearButtonsHtml()}</div>`:"";
   let h=estoqueSectionTabsHtml()+`<div class="panel sap-panel"${canWrite()?` ondragover="uniDragOver(event)" ondragleave="uniDragLeave(event)" ondrop="this.classList.remove('dragging');uniDrop(event,'estoque')"`:""}>
-    <div class="sap-topbar">
-      ${writeBtn("+ Novo item","newStockItemForm()")}
-      ${canWrite()?`<label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
-      <button type="button" class="btn sec" onclick="estoqueTopMenu(this)">⋯ Mais ações</button>
-      <button type="button" class="btn sec" onclick="suggestedPurchaseModal()">Sugestão por estoque mínimo (${suggestedPurchaseItems(D.materials).length})</button>
-      <span class="muted sap-drop-hint">ou arraste o arquivo aqui — entra no almoxarifado, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</span>`:""}
-      <button type="button" class="btn sec" onclick="goPurchaseOrders()">Relatórios de compra gerados (${(D.purchase_requests||[]).length})</button>
-    </div>
+    ${canWrite()?`<div class="sap-top-layout"><div class="sap-actions-bar" aria-label="Ações do almoxarifado">
+      <button type="button" class="btn sap-action-main" onclick="newStockItemForm()">+ Novo item</button>
+      <button type="button" class="btn sap-action-main" onclick="movementForm('saida')">Saída material</button>
+      <button type="button" class="btn sec" onclick="movementForm('entrada')">Entrada material</button>
+      <button type="button" class="btn sec" onclick="separationManual()">Separação manual</button>
+      <label class="btn sec">Lista obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque','separation')"></label>
+      <button type="button" class="btn sec" onclick="pickImportFile('invoice',estoqueFilter==='epis')">Importar NF</button>
+      <button type="button" class="btn sec" onclick="pickImportFile('sheet',estoqueFilter==='epis')">Importar planilha</button>
+      <label class="btn sec sap-import">Importar arquivo<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'estoque')"></label>
+      <button type="button" class="btn sec" onclick="epiDeliveryForm()">Entregar EPI</button>
+      <button type="button" class="btn sec" onclick="loanForm()">Emprestar ferram.</button>
+      <button type="button" class="btn sec" onclick="goPurchaseOrders()">Relatórios compra (${(D.purchase_requests||[]).length})</button>
+      <button type="button" class="btn sec" onclick="downloadMaterialTemplate()">Modelo planilha</button>
+      <button type="button" class="btn sec" onclick="estoqueSetSection('movements')">Entradas/saídas</button>
+    </div><div class="sap-side-note">
+      <button type="button" class="sap-min-alert" onclick="suggestedPurchaseModal()" title="Ver itens abaixo do mínimo, solicitar compra e gerar PDF do pedido">⚠ Abaixo do mínimo: <b>${suggestedPurchaseItems(D.materials).length} item(ns)</b> · solicitar compra/PDF</button>
+      <div class="muted sap-drop-hint">Ou arraste o arquivo aqui — entra no almoxarifado, material/EPI/ferramenta/partes e peças separados automaticamente. Nada é salvo sem conferir.</div>
+    </div></div>`
+    :`<div class="sap-actions-bar"><button type="button" class="btn sec" onclick="goPurchaseOrders()">Relatórios de compra gerados (${(D.purchase_requests||[]).length})</button><button type="button" class="btn sec" onclick="estoqueSetSection('movements')">Entradas e saídas</button></div>`}
     ${queue}
     <div class="sap-strip" aria-label="Indicadores do almoxarifado">
       <span><b>${items.length}</b> itens</span><span class="sap-sep">·</span>
@@ -4845,67 +4999,201 @@ function epiDeliveryGroup(d,all){
     &&String(x.notes||"")===String(d.notes||""));
   return same.length?same:[d];
 }
-function epiSheetHtml(d,emp,mat,generatedAt,items){
+function printedByName(){
+  try{return formatPersonName(profile&&profile.name)||(currentUser&&currentUser.email)||""}catch(e){return ""}
+}
+function printUserFootHtml(){
+  const who=printedByName();
+  return `<div class="print-user-foot">Impresso por <b>${esc(who||"usuário logado")}</b> em ${esc(new Date().toLocaleString("pt-BR"))} · WEGHAUX ENERGY ERP · v${APP_VERSION}</div>`;
+}
+/* Ficha EPI opção 2 (compacta, controle por colaborador), escolhida
+   pelo Maatheus em 19/12/2026. Antes de imprimir dá para selecionar
+   quais campos saem na folha e editar os valores (item/luva, tamanho,
+   CA, validade, quantidade etc.) — a edição vale só para esta
+   impressão e não altera cadastro, entrega nem estoque. Sem campo
+   de prioridade na ficha. */
+let epiPrintDraft=null,epiPrintOriginal=null;
+function epiPrintDraftFrom(d,emp,mat,items){
   d=d||{};emp=emp||{};
   const rows=(Array.isArray(items)&&items.length?items:[{delivery:d,mat:mat||{}}])
     .slice().sort((a,b)=>String((a.mat||{}).description||"").localeCompare(String((b.mat||{}).description||""),"pt-BR"));
-  const resp=epiResponsibleName(d.responsible);
-  const cpf=String(emp.cpf||"").trim();
+  const dt=d.delivered_at?new Date(d.delivered_at):null;
+  const dateVal=dt&&!isNaN(dt)?dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0"):"";
+  return {
+    code:epiDeliveryCode(d),
+    name:empDisplayName(emp)||"",
+    role:d.role_title||emp.role_title||"",
+    sector:d.sector||emp.sector||"",
+    registration:emp.registration||"",
+    date:dateVal,
+    costCenter:d.cost_center||d.costCenter||"",
+    reason:d.reason||"",
+    deliveredBy:epiResponsibleName(d.responsible),
+    notes:String(d.notes||"").trim(),
+    show:{date:true,costCenter:true,reason:true,registration:true,sector:true,role:true,deliveredBy:true,notes:true,code:false,size:true,ca:true,qty:true,caValidity:true,check:true},
+    items:rows.map(r=>{const m=r.mat||{},del=r.delivery||{};return {
+      include:true,
+      description:m.description||"",
+      code:m.code||"",
+      size:m.size||"",
+      ca:m.ca||"",
+      caValidity:m.ca_validity?String(m.ca_validity).slice(0,10):"",
+      qty:num(del.quantity),
+      unit:m.unit||"un"
+    }})
+  };
+}
+function epiSheetHtmlFromDraft(draft,generatedAt){
+  const t=draft||{show:{},items:[]};
+  const show=t.show||{};
   const gen=generatedAt?new Date(generatedAt):new Date();
   const genTxt=isNaN(gen)?"":gen.toLocaleString("pt-BR");
-  const totalQty=rows.reduce((sum,r)=>sum+num(r.delivery&&r.delivery.quantity),0);
-  const field=(label,value,wide)=>value?`<div${wide?' class="wide"':""}><b>${esc(label)}:</b> ${esc(value)}</div>`:"";
-  return `<div class="epi-sheet${rows.length>12?" compact":""}">
+  const items=(t.items||[]).filter(i=>i.include!==false);
+  const cell=(label,value)=>`<div class="epi-op2-cell"><span>${esc(label)}</span><b>${esc(value||"—")}</b></div>`;
+  const pairs=[
+    ["Nome",t.name,"Data",show.date?(t.date?fmtD(t.date):"—"):null],
+    ["Cargo",show.role?(t.role||"—"):null,"Centro de custo",show.costCenter?(t.costCenter||"—"):null],
+    ["Setor",show.sector?(t.sector||"—"):null,"Motivo",show.reason?(t.reason||"—"):null],
+    ["Matrícula",show.registration?(t.registration||"—"):null,"Entregue por",show.deliveredBy?(t.deliveredBy||"—"):null]
+  ];
+  const grid=pairs.map(pr=>{
+    const left=pr[1]===null?"":cell(pr[0],pr[1]);
+    const right=pr[3]===null?"":cell(pr[2],pr[3]);
+    return left+right;
+  }).join("");
+  const cols=[
+    ...(show.code?[{h:"Código",v:i=>i.code||"—"}]:[]),
+    {h:"EPI / material",v:i=>i.description||"—",bold:true},
+    ...(show.size?[{h:"Tamanho",v:i=>i.size||"—"}]:[]),
+    ...(show.ca?[{h:"CA",v:i=>i.ca||"—"}]:[]),
+    ...(show.qty?[{h:"Qtd.",num:true,v:i=>num(i.qty).toLocaleString("pt-BR")+" "+(i.unit||"un")}]:[]),
+    ...(show.caValidity?[{h:"Validade CA",v:i=>i.caValidity?fmtD(i.caValidity):"—"}]:[]),
+    ...(show.check?[{h:"Conferência",v:()=>"☐ conferido",check:true}]:[])
+  ];
+  return `<div class="epi-sheet op2${items.length>12?" compact":""}">
   <div class="epi-sheet-head">
     <div class="brand-logo" role="img" aria-label="WEGHAUX ENERGY"></div>
-    <div class="epi-sheet-meta">Almoxarifado · Segurança do trabalho<br>Registro nº <b>${esc(epiDeliveryCode(d))}</b><br>Entrega em <b>${esc(fmtDT(d.delivered_at))}</b></div>
+    <div class="epi-sheet-meta">Almoxarifado · Segurança do trabalho<br>Registro nº <b>${esc(t.code||"—")}</b>${show.date&&t.date?`<br>Entrega em <b>${esc(fmtD(t.date))}</b>`:""}</div>
   </div>
-  <h2>Ficha de Entrega de EPI</h2>
-  <p class="epi-sheet-sub">Via para assinatura e arquivo</p>
-  <h3>Colaborador</h3>
-  <div class="epi-fields">
-    ${field("Nome",empDisplayName(emp),true)}
-    ${field("Matrícula",emp.registration||"")}
-    ${field("CPF",cpf)}
-    ${field("Setor",d.sector||emp.sector||"")}
-    ${field("Cargo / função",d.role_title||emp.role_title||"")}
+  <h2>Entrega de EPI e material</h2>
+  <p class="epi-sheet-sub">Ficha compacta · controle por colaborador</p>
+  <div class="epi-op2-band"><div>Colaborador</div><div>Controle</div></div>
+  <div class="epi-op2-grid">${grid}</div>
+  <h3>Itens entregues</h3>
+  <table class="epi-items"><thead><tr>${cols.map(c=>`<th${c.num?' class="num"':""}>${esc(c.h)}</th>`).join("")}</tr></thead>
+  <tbody>${items.map(i=>`<tr>${cols.map(c=>`<td${c.num?' class="num"':""}${c.check?' class="epi-check"':""}>${c.bold?"<b>"+esc(c.v(i))+"</b>":esc(c.v(i))}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}">Nenhum item selecionado para imprimir.</td></tr>`}</tbody></table>
+  ${show.notes&&t.notes?`<div class="epi-fields" style="margin-top:10px"><div class="wide"><b>Observações:</b> ${esc(t.notes)}</div></div>`:""}
+  <div class="epi-term-box" style="margin-top:14px">
+    <h3>Termo de responsabilidade · NR-6</h3>
+    <p class="epi-term">Declaro que recebi gratuitamente os itens acima, fui orientado sobre uso, guarda e conservação, comprometo-me a utilizá-los somente para a finalidade indicada e a comunicar dano, extravio ou alteração que os torne impróprios para uso.</p>
   </div>
-  <h3>${rows.length>1?"EPIs entregues ("+rows.length+" itens · "+esc(totalQty.toLocaleString("pt-BR"))+" peça(s))":"EPI entregue"}</h3>
-  <table class="epi-items"><thead><tr><th>#</th><th>Código</th><th>Descrição</th><th>CA</th><th>Tamanho</th><th class="num">Quantidade</th></tr></thead>
-  <tbody>${rows.map((r,i)=>{const m=r.mat||{},del=r.delivery||{};return `<tr>
-    <td class="num">${i+1}</td>
-    <td>${esc(m.code||"-")}</td>
-    <td><b>${esc(m.description||"-")}</b></td>
-    <td>${esc(m.ca||"-")}</td>
-    <td>${esc(m.size||"-")}</td>
-    <td class="num"><b>${esc(num(del.quantity).toLocaleString("pt-BR"))}</b> ${esc(m.unit||"un")}</td>
-  </tr>`}).join("")}</tbody></table>
-  ${(resp||String(d.notes||"").trim())?`<div class="epi-fields" style="margin-top:10px">
-    ${field("Responsável pela entrega",resp)}
-    ${field("Observações",String(d.notes||"").trim(),true)}
-  </div>`:""}
-  <h3>Termo de recebimento (NR-6)</h3>
-  <p class="epi-term">Declaro que recebi gratuitamente o(s) EPI(s) acima, em perfeitas condições de uso, com orientação sobre o uso correto. Comprometo-me a usá-lo(s) durante a jornada nas atividades a que se destina(m), conservá-lo(s) e guardá-lo(s) adequadamente, comunicar de imediato qualquer dano, defeito ou extravio e devolvê-lo(s) ao fim do contrato ou na substituição, conforme a NR-6.</p>
   <div class="epi-sigs">
-    <div class="epi-sig-line"><b>Assinatura do colaborador</b><br>${esc(empDisplayName(emp)||"Nome: ______________________________")}</div>
-    <div class="epi-sig-line"><b>Assinatura do responsável pela entrega</b><br>${esc(resp||"Nome: ______________________________")}</div>
+    <div class="epi-sig-line"><b>Colaborador</b><br>${esc(t.name||"Nome: ______________________________")}</div>
+    <div class="epi-sig-line"><b>Responsável pela entrega</b><br>${esc(t.deliveredBy||"Nome: ______________________________")}</div>
   </div>
-  <div class="epi-sheet-foot">WEGHAUX ENERGY ERP · v${APP_VERSION} · ficha gerada em ${esc(genTxt)}</div>
+  <div class="epi-sheet-foot">Impresso por <b>${esc(printedByName()||"usuário logado")}</b> em ${esc(genTxt)} · WEGHAUX ENERGY ERP · v${APP_VERSION}</div>
   </div>`;
+}
+function epiSheetHtml(d,emp,mat,generatedAt,items){
+  return epiSheetHtmlFromDraft(epiPrintDraftFrom(d,emp,mat,items),generatedAt);
+}
+function epiPrintEditorHtml(t){
+  const show=t.show||{};
+  const showBox=(key,label)=>`<label><input type="checkbox" data-epi-show="${key}" ${show[key]?"checked":""} onchange="epiPrintRefresh()"> ${esc(label)}</label>`;
+  const field=(key,label,type)=>`<label>${esc(label)}<input type="${type||"text"}" data-epi-field="${key}" value="${esc(t[key]||"")}" oninput="epiPrintRefresh()"></label>`;
+  const itemField=(i,prop,label,type)=>`<label>${esc(label)}<input type="${type||"text"}" data-epi-item="${i}" data-epi-prop="${prop}" value="${esc(t.items[i][prop]??"")}" oninput="epiPrintRefresh()"></label>`;
+  return `<div class="epi-print-editor no-print">
+    <h3>Antes de imprimir: selecionar e editar campos</h3>
+    <p class="muted">Marque o que sai na ficha e ajuste os valores (ex.: luva, tamanho, CA). A edição vale <b>só para esta impressão</b> — não altera cadastro, entrega nem estoque.</p>
+    <div class="epi-show-fields">
+      ${showBox("date","Data")}${showBox("costCenter","Centro de custo")}${showBox("reason","Motivo")}
+      ${showBox("registration","Matrícula")}${showBox("sector","Setor")}${showBox("role","Cargo")}
+      ${showBox("deliveredBy","Entregue por")}${showBox("notes","Observações")}
+      ${showBox("code","Código do item")}${showBox("size","Tamanho")}${showBox("ca","CA")}
+      ${showBox("qty","Quantidade")}${showBox("caValidity","Validade do CA")}${showBox("check","Conferência")}
+    </div>
+    <div class="epi-edit-grid">
+      ${field("name","Nome do colaborador")}${field("date","Data","date")}${field("role","Cargo")}
+      ${field("sector","Setor")}${field("registration","Matrícula")}${field("costCenter","Centro de custo")}
+      ${field("reason","Motivo (ex.: primeira entrega / troca)")}${field("deliveredBy","Entregue por")}
+      ${field("notes","Observações")}
+    </div>
+    ${t.items.map((it,i)=>`<div class="epi-edit-item">
+      <label class="epi-edit-item-head"><input type="checkbox" data-epi-include="${i}" ${it.include!==false?"checked":""} onchange="epiPrintRefresh()"> Item ${i+1} na ficha</label>
+      <div class="epi-edit-item-fields">
+        ${itemField(i,"description","EPI / material (ex.: luva vaqueta/raspa)")}
+        ${itemField(i,"size","Tamanho")}${itemField(i,"ca","CA")}${itemField(i,"caValidity","Validade do CA","date")}
+        ${itemField(i,"qty","Qtd.","number")}${itemField(i,"unit","Unidade")}${itemField(i,"code","Código")}
+      </div>
+    </div>`).join("")}
+    <div class="toolbar" style="margin:0">
+      <button class="btn" onclick="printEpiNow()">Imprimir ficha (PDF)</button>
+      <button class="btn sec" onclick="epiPrintRestore()">Restaurar campos originais</button>
+    </div>
+  </div>`;
+}
+function epiPrintCollect(){
+  if(!epiPrintDraft)return;
+  document.querySelectorAll("[data-epi-show]").forEach(el=>{epiPrintDraft.show[el.dataset.epiShow]=el.checked});
+  document.querySelectorAll("[data-epi-field]").forEach(el=>{epiPrintDraft[el.dataset.epiField]=el.value});
+  document.querySelectorAll("[data-epi-include]").forEach(el=>{const i=num(el.dataset.epiInclude);if(epiPrintDraft.items[i])epiPrintDraft.items[i].include=el.checked});
+  document.querySelectorAll("[data-epi-item]").forEach(el=>{
+    const i=num(el.dataset.epiItem),prop=el.dataset.epiProp;
+    if(epiPrintDraft.items[i])epiPrintDraft.items[i][prop]=prop==="qty"?num(el.value):el.value;
+  });
+}
+function epiPrintRefresh(){
+  epiPrintCollect();
+  const wrap=document.getElementById("epiSheetWrap");
+  if(wrap&&epiPrintDraft)wrap.innerHTML=epiSheetHtmlFromDraft(epiPrintDraft);
+}
+function epiPrintRestore(){
+  if(!epiPrintOriginal)return;
+  epiPrintDraft=JSON.parse(JSON.stringify(epiPrintOriginal));
+  epiPrintRender();
+}
+function epiPrintRender(){
+  $("view").innerHTML=`<div class="panel"><div class="toolbar">
+    <button class="btn sec" onclick="go('${view}')">← Voltar</button>
+    <button class="btn" onclick="printEpiNow()">Imprimir ficha (PDF)</button><span class="epi-print-hint">Para tirar a data e o endereço que o navegador põe nas bordas, desmarque “Cabeçalhos e rodapés” na tela de impressão.</span></div>
+    ${epiPrintEditorHtml(epiPrintDraft)}
+    <div id="epiSheetWrap">${epiSheetHtmlFromDraft(epiPrintDraft)}</div></div>`;
 }
 function printEpiSheet(deliveryId){
   const d=(D.epi_deliveries||[]).find(x=>x.id===deliveryId);
   if(!d){toast("Entrega não encontrada para gerar a ficha.");return}
   const group=epiDeliveryGroup(d,D.epi_deliveries);
   const items=group.map(del=>({delivery:del,mat:matById(del.material_id)}));
+  epiPrintDraft=epiPrintDraftFrom(d,empById(d.employee_id),matById(d.material_id),items);
+  epiPrintOriginal=JSON.parse(JSON.stringify(epiPrintDraft));
   closeModal();
   document.body.classList.remove("compact-print");
   document.body.classList.add("epi-ficha-print");
-  $("view").innerHTML=`<div class="panel"><div class="toolbar">
-    <button class="btn sec" onclick="go('${view}')">← Voltar</button>
-    <button class="btn" onclick="window.print()">Imprimir ficha (PDF)</button><span class="epi-print-hint">Para tirar a data e o endereço que o navegador põe nas bordas, desmarque “Cabeçalhos e rodapés” na tela de impressão.</span></div>
-    ${epiSheetHtml(d,empById(d.employee_id),matById(d.material_id),null,items)}</div>`;
+  epiPrintRender();
   window.scrollTo(0,0);
+}
+function printEpiNow(){
+  if(epiPrintDraft){
+    epiPrintRefresh();
+    const sel=(epiPrintDraft.items||[]).filter(i=>i.include!==false&&String(i.description||"").trim());
+    if(!sel.length){toast("Selecione ao menos um item (ex.: a luva) para imprimir a ficha.");return}
+  }
+  const sheet=document.querySelector(".epi-sheet");
+  const css=(document.querySelector("style")||{}).textContent||"";
+  const w=sheet?window.open("","_blank"):null;
+  if(w&&sheet){
+    w.document.open();
+    w.document.write("<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
+      +"<title>Ficha de Entrega de EPI — WEGHAUX ENERGY ERP</title><style>"+css+"</style>"
+      +"<style>@page{size:A4 portrait;margin:12mm}html,body{margin:0;padding:0;background:#fff}"
+      +".epi-sheet{border:0;border-top:6px solid var(--navy);border-radius:0;padding:0;max-width:none;box-shadow:none}</style></head><body>"
+      +sheet.outerHTML
+      +"<script>window.addEventListener('load',function(){setTimeout(function(){window.print()},60)});"
+      +"window.addEventListener('afterprint',function(){setTimeout(function(){window.close()},300)});<\/script>"
+      +"</body></html>");
+    w.document.close();return;
+  }
+  window.print();
 }
 function epiSheetOffer(deliveryId,itemCount){
   const n=num(itemCount)||1;
@@ -5490,35 +5778,40 @@ async function returnLoanInner(id){
 }
 
 /* ---------- colaboradores ---------- */
-function renderEmployees(){
+function employeesPanelHtml(){
   const list=sortedEmployees();
   const rows=list.map(e=>{
     const inactive=e.status==="Desligado";
     const search=[e.full_name,e.registration,e.sector,e.role_title,e.status].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-    return `<tr${inactive?' class="emp-inactive"':""} data-search="${esc(search)}">
+    return `<tr class="emp-item${inactive?" emp-inactive":""}" data-search="${esc(search)}">
     <td class="emp-main" data-label="Nome"><div class="emp-name" title="${esc(empDisplayName(e))}">${esc(empDisplayName(e))}</div></td>
-    <td class="emp-reg" data-label="Matrícula">${esc(e.registration||"-")}</td>
-    <td class="emp-sector" data-label="Setor">${esc(e.sector||"-")}</td>
-    <td class="emp-role" data-label="Cargo">${esc(e.role_title||"-")}</td>
+    <td class="emp-reg" data-label="Matrícula" title="${esc(e.registration||"-")}">${esc(e.registration||"-")}</td>
+    <td class="emp-sector" data-label="Setor" title="${esc(e.sector||"-")}">${esc(e.sector||"-")}</td>
+    <td class="emp-role" data-label="Cargo" title="${esc(e.role_title||"-")}">${esc(e.role_title||"-")}</td>
     <td class="emp-date" data-label="Admissão">${fmtD(e.admission_date)}</td>
     <td data-label="Situação"><span class="badge ${inactive?"out":"ok"}">${esc(e.status||"Ativo")}</span></td>
     <td class="emp-epis" data-label="EPIs recebidos">${D.epi_deliveries.filter(d=>d.employee_id===e.id).length}</td>
-    <td data-label="Ações"><div class="emp-actions">
+    </tr><tr class="emp-footer${inactive?" emp-inactive":""}" data-search="${esc(search)}"><td colspan="7"><div class="emp-actions">
       <button class="btn sec small" onclick="employeeSheet('${e.id}')">Ficha</button>
       <button class="btn sec small" onclick="employeeEpiHistory('${e.id}')">Histórico EPI</button>
       ${canWrite()?`<button class="btn sec small" onclick="employeeForm('${e.id}')">Editar</button>`:""}
       ${isAdmin()?`<button class="btn danger small" data-label="${esc(empDisplayName(e))}" onclick="deleteRow('employees','${e.id}',this)">Excluir</button>`:""}
     </div></td></tr>`;
   }).join("");
-  $("view").innerHTML=uniPanelHtml("employees",true)+`<div class="panel"><div class="toolbar">
+  return `<div class="panel"><h2>Colaboradores</h2><div class="toolbar">
     <input placeholder="Pesquisar por nome, matrícula, setor ou cargo..." oninput="filterTable2(this.value,'empTable')">
     ${writeBtn("+ Novo colaborador","employeeForm(null)")}
     <button class="btn sec" onclick="epiExchangeModal()">Troca de EPI (${epiExchangeList(D.epi_deliveries,D.materials,D.employees).length})</button>
   </div>
   ${list.length?`<div class="employees-wrap"><table id="empTable" class="employees-table">
-  <colgroup><col style="width:28%"><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:16%"></colgroup>
-  <thead><tr><th>Nome</th><th>Matrícula</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Situação</th><th class="emp-th-wrap">EPIs recebidos</th><th>Ações</th></tr></thead>
+  <colgroup><col style="width:30%"><col style="width:9%"><col style="width:13%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup>
+  <thead><tr><th>Nome</th><th>Matrícula</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Situação</th><th>EPIs recebidos</th></tr></thead>
   <tbody>${rows}</tbody></table></div>`:'<p class="muted">Nenhum colaborador cadastrado.</p>'}</div>`;
+}
+function renderEmployees(){
+  // Administrador usa a aba combinada Colaboradores e acessos.
+  if(isAdmin()){view="admin";renderAdmin();return}
+  $("view").innerHTML=employeesPanelHtml();
 }
 function employeeForm(id){
   const e=id?empById(id):{status:"Ativo"};
@@ -5536,15 +5829,55 @@ function employeeForm(id){
     await saveRow("employees",o,id,o.full_name);
   };
 }
-function employeeEpiHistory(id){
-  const e=empById(id);const list=D.epi_deliveries.filter(d=>d.employee_id===id);
-  openModal(`<h2>EPIs de ${esc(empDisplayName(e))}</h2><p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}</p>
-  ${list.length?`<table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
-  ${list.map(d=>`<tr><td>${fmtDT(d.delivered_at)}</td><td>${esc(matById(d.material_id)?.description||"-")}</td><td>${num(d.quantity)}</td><td>${esc(epiResponsibleName(d.responsible)||"-")}</td>
-  <td>${d.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${esc(safeImgSrc(d.signature))}">`:"—"}</td>
-  <td><button class="btn sec small" onclick="printEpiSheet('${d.id}')">Ficha</button></td></tr>`).join("")}</table>`
-  :'<p class="muted">Nenhuma entrega de EPI para este colaborador.</p>'}
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="printModal()">Imprimir / PDF</button><button class="btn sec" onclick="closeModal()">Fechar</button></div>`);
+function epiHistoryRows(id){
+  const deliveries=(D.epi_deliveries||[]).filter(d=>d.employee_id===id)
+    .map(d=>({date:d.delivered_at||d.created_at,material_id:d.material_id,quantity:num(d.quantity),
+      responsible:epiResponsibleName(d.responsible),signature:d.signature||"",deliveryId:d.id,origin:"Entrega de EPI"}));
+  const matched=new Set();
+  const warehouse=(D.movements||[]).filter(m=>m.employee_id===id&&m.type==="saida")
+    .filter(m=>{const mat=matById(m.material_id);return mat&&isEpiMaterial(mat)})
+    .filter(m=>{const d=movementEpiDeliveryMatch(m,D.epi_deliveries);
+      if(d){matched.add(d.id);return false}return true})
+    .map(m=>({date:m.created_at,material_id:m.material_id,quantity:num(m.quantity),
+      responsible:responsibleDisplayName(m.responsible),signature:"",deliveryId:"",origin:"Almoxarifado"}));
+  return deliveries.concat(warehouse)
+    .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+}
+function employeeEpiHistory(id,monthFilter){
+  const e=empById(id);if(!e)return;
+  const all=epiHistoryRows(id);
+  const monthKey=r=>String(r.date||"").slice(0,7);
+  const months=[...new Set(all.map(monthKey).filter(k=>/^\d{4}-\d{2}$/.test(k)))];
+  const filter=months.includes(monthFilter)?monthFilter:"";
+  const list=filter?all.filter(r=>monthKey(r)===filter):all;
+  const monthLabel=k=>{const[y,m]=k.split("-");
+    return new Date(Number(y),Number(m)-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"})};
+  const groups=months.filter(k=>!filter||k===filter).map(k=>{
+    const rows=list.filter(r=>monthKey(r)===k);
+    return {key:k,label:monthLabel(k),rows,
+      qty:rows.reduce((a,r)=>a+num(r.quantity),0)};
+  }).filter(g=>g.rows.length);
+  const years=[...new Set(months.map(k=>k.slice(0,4)))].map(y=>{
+    const rows=all.filter(r=>String(r.date||"").startsWith(y));
+    return {y,items:rows.length,qty:rows.reduce((a,r)=>a+num(r.quantity),0)};
+  });
+  openModal(`<h2>Histórico de EPI de ${esc(empDisplayName(e))}</h2>
+  <p class="muted">Matrícula ${esc(e.registration||"-")} · ${esc(e.sector||"")} · ${esc(e.role_title||"")}<br>
+  Vinculado ao Almoxarifado: entregas de EPI e saídas de EPI lançadas para o colaborador, sem duplicar a mesma entrega.</p>
+  ${years.length?`<p>${years.map(x=>`<span class="badge ok">${esc(x.y)}: ${x.items} registro(s) · ${esc(x.qty.toLocaleString("pt-BR"))} peça(s)</span>`).join(" ")}</p>`:""}
+  <div class="toolbar"><label>Mês/ano <select onchange="employeeEpiHistory('${e.id}',this.value)">
+    <option value="">Todos os meses</option>
+    ${months.map(k=>`<option value="${k}"${k===filter?" selected":""}>${esc(monthLabel(k))}</option>`).join("")}
+  </select></label></div>
+  ${groups.length?groups.map(g=>`<h3>${esc(g.label)} — ${g.rows.length} registro(s) · ${esc(g.qty.toLocaleString("pt-BR"))} peça(s)</h3>
+  <table><tr><th>Data/hora</th><th>EPI</th><th>Qtd</th><th>Origem</th><th>Responsável</th><th>Assinatura</th><th>Ficha</th></tr>
+  ${g.rows.map(r=>`<tr><td>${fmtDT(r.date)}</td><td>${esc(matById(r.material_id)?.description||"-")}</td><td>${num(r.quantity)}</td>
+  <td>${esc(r.origin)}</td><td>${esc(r.responsible||"-")}</td>
+  <td>${r.signature?`<img class="thumb" style="width:90px;height:44px;background:#fff" src="${esc(safeImgSrc(r.signature))}">`:"—"}</td>
+  <td>${r.deliveryId?`<button class="btn sec small" onclick="printEpiSheet('${r.deliveryId}')">Ficha</button>`:"-"}</td></tr>`).join("")}</table>`).join("")
+  :'<p class="muted">Nenhuma entrega ou saída de EPI para este colaborador no período.</p>'}
+  <div class="modal-actions"><button class="btn sec" onclick="printModal()">Imprimir / PDF</button>
+  <button class="btn sec" onclick="closeModal()">Fechar</button></div>${printUserFootHtml()}`);
 }
 
 /* ---------- PCP / Produção + importador de LF ---------- */
@@ -9515,7 +9848,6 @@ function printOpSheet(){
     st.remove();window.removeEventListener("afterprint",done)};
   window.addEventListener("afterprint",done);
   window.print();
-  setTimeout(done,1000);
 }
 function renderPCPDetail(orderId){
   const o=D.production_orders.find(x=>x.id===orderId);
@@ -13034,7 +13366,7 @@ function renderAdmin(){
     $("view").innerHTML=`<div class="panel"><h2>Acesso e funções</h2><p class="muted">Aba exclusiva do Administrador: é ele quem define quem entra no app, a função de cada pessoa e quais abas ela pode usar.</p></div>`;
     return;
   }
-  let h="";
+  let h=employeesPanelHtml();
   if(accessSchemaMissing)h+=`<div class="alert"><b>Tabelas/colunas de acesso ainda não criadas no banco.</b> Rode o arquivo <b>acesso-schema.sql</b> uma vez no SQL Editor do Supabase (depois dos schemas anteriores) e toque em Atualizar. Sem isso, aprovação/bloqueio e definições de função não serão salvos.</div>`;
   if(modulesSchemaMissing)h+=`<div class="alert"><b>Acesso por aba ainda não criado no banco.</b> Rode o arquivo <b>modulos-schema.sql</b> uma vez no SQL Editor do Supabase, <b>por último</b>, e toque em Atualizar. Até lá, a seleção de abas não é gravada e quem já estava aprovado continua vendo todas as abas.</div>`;
   const pending=D.profiles.filter(p=>p.access_status==="Pendente").length;
@@ -14223,7 +14555,7 @@ function renderSeparationsSection(){
   const list=D.material_separations||[];
   return `<div class="panel" id="separationsPanel"><h2>Lista de separação de obra</h2>
   <p class="muted">Um <b>almoxarifado só</b>, independente de fábrica ou obra. Jogue a <b>planilha de obra</b> (o sistema lê só as abas <b>LISTA FERRAMENTAS</b> e <b>UNIFORMES</b>, calcula os uniformes por tamanho e ignora as outras abas) ou a lista de separação em <b>PDF, Excel, Word, CSV ou foto</b>, ou cadastre manualmente: o sistema confere automaticamente se tem em estoque, mostra disponível/parcial/em falta com a rua e o <b>saldo para compra</b>, e o que não tiver gera o <b>relatório de compra</b> da obra para o compras ir atrás. Se tiver tudo em estoque, nenhuma compra é gerada.</p>
-  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista de separação de obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${isHiddenModule('compras')?'estoque':'compras'}','separation')"></label>
+  <div class="toolbar">${canWrite()?`<label class="btn" style="margin:0">Lista obra<input type="file" multiple accept="${UNI_ACCEPT}" style="display:none" onchange="uniPickFiles(this,'${isHiddenModule('compras')?'estoque':'compras'}','separation')"></label>
   <button class="btn sec" onclick="separationManual()">+ Nova separação manual</button>`:""}</div>
   ${list.length?`<table><tr><th>Centro de custo / obra</th><th>Cliente / service</th><th>Responsável</th><th>Data necessária</th><th>Itens</th><th>Status</th><th>Ações</th></tr>
   ${list.map(s=>{const items=separationItemsOf(s.id);
@@ -15396,7 +15728,8 @@ function printMovementReceipt(movementId,employeeId){
   <b>Motivo:</b> ${esc(m.reason||"-")}${m.invoice_number?" · <b>NF:</b> "+esc(m.invoice_number):""}${m.supplier?" · <b>Fornecedor:</b> "+esc(formatCompanyName(m.supplier)):""}</p>
   <p>Declaro que recebi o material acima em perfeitas condições e me responsabilizo pelo seu uso na obra/service.</p>
   ${signatureLinesHtml("Recebido por: "+(emp?empDisplayName(emp):"___________________________"),
-    "Entregue por: "+(responsibleDisplayName(m.responsible)||"___________________________"))}`;
+    "Entregue por: "+(responsibleDisplayName(m.responsible)||"___________________________"))}
+  <p class="muted" style="margin-top:28px;border-top:1px solid #cbd8e4;padding-top:8px">Impresso por ${esc(formatPersonName(profile.name)||"-")} em ${fmtDT(new Date().toISOString())} · WEGHAUX ENERGY ERP · v${APP_VERSION}</p>`;
   $("view").innerHTML=printPanelHtml("Comprovante de "+(m.type==="entrada"?"entrada":"saída")+" de material",body,"movements");
 }
 function movementReceiptAsk(movementId){
@@ -15440,7 +15773,7 @@ async function movementReceiptConfirm(movementId){
    tabela no banco, a aba avisa e ainda gera o Excel sem salvar.
    Offline: consulta dos romaneios do retrato e download do Excel
    com os dados locais; criar/editar/excluir só online. */
-let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false;
+let expEdit=null, expSearch="", expSchemaMissing=false, expDirty=false, expPendingRomaneios=[];
 const EXP_TE_OPTIONS=[["PL","PL - Palet"],["CX","CX - Caixa"],["EV","EV - Envelope"],["S/E","S/E - Desembalado"],["EM","EM - Estrutura metálica"],["A","A - Amarrado"],["EN","EN - Engradado"]];
 const EXP_AM_OPTIONS=[["A.C","A.C - Área coberta"],["A.D.L","A.D.L - Área descoberta com lona"],["A.D","A.D - Área descoberta"]];
 function expParseNumber(v){
@@ -15455,14 +15788,27 @@ function expParseNumber(v){
   const n=parseBRNumber(s);
   return n==null||!isFinite(n)?null:n;
 }
+// Siglas dos clientes como o Maatheus usa no romaneio (lista dele,
+// 18/12/2026): lendo a sigla o sistema sabe o cliente e vice-versa,
+// sem precisar cadastrar cliente. Grafia conferida (InterCement,
+// Berneck, Ternium, Sylvamo, Schott, Pantaleon).
+const EXP_CLIENT_SIGLAS={AGC:"AGC Vidros",BER:"Berneck",BRK:"Braskem",
+  CBA:"Companhia Brasileira de Alumínio",CEL:"Celanese",CEN:"CENIBRA S/A",
+  GER:"Gerdau",HPB:"HPB",INT:"InterCement",KLA:"Klabin",PAN:"Pantaleon",
+  PDA:"Palmar de Altamira",SCH:"Schott",SUZ:"Suzano",SYL:"Sylvamo",
+  TER:"Ternium",TUP:"Tupi",UPS:"Usina Pampa Sul",VAN:"Vanádio",
+  VOT:"Votorantim"};
+function expClientNameFromSigla(sigla){
+  return EXP_CLIENT_SIGLAS[String(sigla||"").trim().toUpperCase()]||"";
+}
 function expClientPrefix(client){
-  // Sigla do cliente como nos romaneios manuais: CBA (Companhia
-  // Brasileira de Alumínio), CEN (CENIBRA), UPS (Usina Pampa Sul).
   const c=stripAccents(client).toUpperCase();
-  if(c.includes("CENIBRA"))return "CEN";
-  if(c.includes("BRASKEM"))return "BRK";
+  for(const [sigla,name] of Object.entries(EXP_CLIENT_SIGLAS)){
+    const n=stripAccents(name).toUpperCase().replace(/ S\/A$/,"");
+    if(c.includes(n)||new RegExp("(^|[^A-Z])"+sigla+"([^A-Z]|$)").test(c))return sigla;
+  }
+  if(c.includes("BRASILEIRA DE ALUMINIO"))return "CBA";
   if(c.includes("PAMPA SUL"))return "UPS";
-  if(c.includes("BRASILEIRA DE ALUMINIO")||/(^|[^A-Z])CBA([^A-Z]|$)/.test(c))return "CBA";
   const stop=new Set(["DE","DA","DO","DAS","DOS","E","SA","S","A","LTDA","ME","EPP","EIRELI"]);
   const words=c.split(/[^A-Z0-9]+/).filter(w=>w&&!stop.has(w));
   if(!words.length)return "XXX";
@@ -15488,19 +15834,23 @@ function expDefaultDocumentCode(client){
   return expClientPrefix(client)+"-WGX-000-LE-"+expNextDocumentSequence();
 }
 function expShortDescription(desc){
-  // Áudio do Maatheus: não precisa da descrição inteira da LF;
-  // "PORTA DE INSPEÇÃO RETANGULAR 600X500" vira
-  // "PORTA DE INSPEÇÃO 600X500". Só essa forma é enxugada; o resto
-  // da descrição fica como veio e continua editável.
-  return String(desc||"").replace(/\b(PORTA\s+DE\s+INSPE[CÇ][AÃ]O)\s+RETANGULAR\b/i,"$1")
-    .replace(/\s+/g," ").trim();
+  // Nome da peça como sai no romaneio manual: sem o "COMPOSTO POR:"
+  // da LF (os subitens 1.1/1.2 não entram) e sem enxugar o resto.
+  return String(desc||"").replace(/\s+/g," ").trim()
+    .replace(/\s*COMPOSTO\s+POR\s*:?\s*$/i,"").trim();
+}
+function expIsTopLevelLFItem(i){
+  // Item principal da LF é 01, 02, 03...; 1.1/1.2/2.1 são a
+  // composição dele e não viram linha de romaneio.
+  const code=String((i&&i.item_code)||"").trim();
+  return !code||/^\d+$/.test(code);
 }
 function expQtyText(v){
   const n=expParseNumber(v);
   if(n==null)return "";
-  const r=Math.round(n*1000)/1000;
+  const r=Math.round(n*1000000)/1000000;
   return Number.isInteger(r)?String(r)
-    :r.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:3});
+    :r.toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:6});
 }
 function expBlankItem(sub,volume){
   return {sub:sub||"",unid:"CJ",pos:"",item:"",quant:null,descricao:"",desenho:"",
@@ -15531,6 +15881,151 @@ function expSplitPackaging(pack){
   }
   return {te,am};
 }
+
+function expExtractHandwrittenNotes(text){
+  // Anotação à caneta na LF (foto): o Maatheus escreve pedido de
+  // compra, peso da caixa, medida da caixa, T.E. e A.M. na própria
+  // LF e a leitura tenta pegar junto (OCR de letra à mão é melhor
+  // esforço). Só vale com rótulo escrito (Pedido:, Peso da caixa:,
+  // Dim.:, T.E.:, A.M.:) ou medida completa CxLxA — número solto da
+  // LF impressa (peso total, medida da peça) nunca vira tara/pedido.
+  // O que não for lido fica de fora, sem inventar; quem confere é ele
+  // nos campos manuais da conferência.
+  const raw=String(text||"");
+  const flat=raw.replace(/\s+/g," ");
+  const norm=stripAccents(flat).toUpperCase();
+  const numPat="([0-9OIl|]+(?:[.,][0-9OIl|]+)?)";
+  // Confusão comum do OCR em número anotado: O vira 0, I/l/| viram 1
+  // (só dentro do número depois do rótulo, nunca em texto livre).
+  const cleanNum=v=>{
+    if(v==null)return null;
+    const t=String(v).replace(/[Oo]/g,"0").replace(/[Il|]/g,"1");
+    const n=expParseNumber(t);
+    return n!=null&&isFinite(n)?n:null;
+  };
+  const notes={purchase_order:"",tara:null,dimensoes:"",te:"",am:"",volume:null};
+  // Pedido de compra anotado: "Pedido: 4504778208", "Pedido de
+  // compra 015917", "P.C.: 12345", "Ordem de compra: ...".
+  const pedM=flat.match(new RegExp("\\bpedido(?:\\s+de\\s+compra)?\\b\\s*(?:n[ºo°.]?|numero)?\\s*[:#=\\-]?\\s*([0-9][0-9OIl|.\\/-]{3,})","i"))
+    ||flat.match(/\bp\.?\s*c\.?\s*[:#]\s*([0-9][0-9OIl|.\/-]{3,})/i)
+    ||flat.match(/\bordem\s+de\s+compra\b\s*(?:n[ºo°.]?)?\s*[:#=\-]?\s*([0-9][0-9OIl|.\/-]{3,})/i)
+    ||flat.match(/\bped\.?\s*(?:compra)?\s*[:#]\s*([0-9][0-9OIl|.\/-]{3,})/i);
+  if(pedM){
+    const cand=pedM[1].replace(/[.\/-]+$/,"").replace(/[Oo]/g,"0").replace(/[Il|]/g,"1");
+    // Centro de custo (2058.12.0826) e data não são pedido.
+    if((cand.match(/\d/g)||[]).length>=4
+      &&!/^\d{4}\.\d{2}\.\d{4}$/.test(cand)
+      &&!/^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}$/.test(cand))
+      notes.purchase_order=cand;
+  }
+  // Peso da caixa (tara): "Peso da caixa: 28 kg", "Tara 37,5",
+  // "Caixa pesa 28kg", "28 kg de tara".
+  const taraM=flat.match(new RegExp("(?:\\btara\\b|peso\\s+(?:da\\s+)?caixa|peso\\s+cx\\b|caixa\\s+pesa|peso\\s+(?:da\\s+)?embalagem)\\s*[:=\\-]?\\s*"+numPat+"\\s*(?:kg|kgs|quilos?)?\\b","i"))
+    ||flat.match(new RegExp(numPat+"\\s*kg\\s+(?:de\\s+)?(?:tara|peso\\s+(?:da\\s+)?caixa)\\b","i"));
+  if(taraM){
+    const t=cleanNum(taraM[1]);
+    if(t!=null&&t>0&&t<=10000)notes.tara=t;
+  }
+  // Medida da caixa: comprimento/largura/altura rotulados
+  // ("Comp 72 Larg 72 Alt 44", "C:72 L:72 A:44") ou CxLxA completo
+  // com rótulo perto (Dim./medida/caixa/volume) ou "cm" no fim.
+  const dimOk=v=>v!=null&&v>=3&&v<=1000;
+  const compM=flat.match(new RegExp("(?:comprimento|comp\\.?)\\s*[:=\\-]?\\s*"+numPat,"i"));
+  const largM=flat.match(new RegExp("(?:largura|larg\\.?)\\s*[:=\\-]?\\s*"+numPat,"i"));
+  const altM=flat.match(new RegExp("(?:altura|alt\\.?)\\s*[:=\\-]?\\s*"+numPat,"i"));
+  if(compM&&largM&&altM){
+    const dims=[compM[1],largM[1],altM[1]].map(cleanNum);
+    if(dims.every(dimOk))notes.dimensoes=dims.map(v=>String(v)).join("x");
+  }
+  if(!notes.dimensoes){
+    const claM=flat.match(new RegExp("\\bC\\s*[:=]\\s*"+numPat+"\\s*(?:cm)?\\s*[,;\\-]?\\s*L\\s*[:=]\\s*"+numPat+"\\s*(?:cm)?\\s*[,;\\-]?\\s*A\\s*[:=]\\s*"+numPat,"i"));
+    if(claM){
+      const dims=[claM[1],claM[2],claM[3]].map(cleanNum);
+      if(dims.every(dimOk))notes.dimensoes=dims.map(v=>String(v)).join("x");
+    }
+  }
+  if(!notes.dimensoes){
+    const tripleRe=new RegExp(numPat+"\\s*[xX×*]\\s*"+numPat+"\\s*[xX×*]\\s*"+numPat+"\\s*(cm)?\\b","gi");
+    let m;
+    while((m=tripleRe.exec(flat))){
+      const dims=[m[1],m[2],m[3]].map(cleanNum);
+      if(!dims.every(dimOk))continue;
+      const before=stripAccents(flat.slice(Math.max(0,m.index-40),m.index)).toUpperCase();
+      const labelled=/(DIM|MEDIDA|CAIXA|VOLUME|COMP|EMBALAGEM)\W*$/.test(before)
+        ||/\b(DIM|MEDIDA|CAIXA|VOLUME)\b/.test(before);
+      if(labelled||m[4]){notes.dimensoes=dims.map(v=>String(v)).join("x");break}
+    }
+  }
+  // T.E. anotado: "T.E.: CX", "TE CX", "T E - caixa", "Embalagem: CX".
+  const teM=norm.match(/\bT\.?\s*E\.?\s*[.:=\-]?\s*(CX|PL|EV|EM|EN|S\/E|A|CAIXA|PALET|ENVELOPE|ENGRADADO|AMARRADO|DESEMBALADO|ESTRUTURA\s+METALICA)\b/)
+    ||norm.match(/\bEMBALAGEM\b\s*[:=\-]\s*(CX|PL|EV|EM|EN|S\/E|A|CAIXA|PALET|ENVELOPE|ENGRADADO|AMARRADO|DESEMBALADO|ESTRUTURA\s+METALICA)\b/);
+  if(teM){
+    const v=teM[1].replace(/\s+/g," ");
+    notes.te={CAIXA:"CX",PALET:"PL",ENVELOPE:"EV","ESTRUTURA METALICA":"EM",
+      ENGRADADO:"EN",AMARRADO:"A",DESEMBALADO:"S/E"}[v]||v;
+  }
+  // A.M. anotado: "A.M.: A.C", "AM AC", "A M - área coberta".
+  const amM=norm.match(/\bA\.?\s*M\.?\s*[.:=\-]?\s*(A\.C|AC|AB|A\.D\.L|ADL|A\.D|AD|AREA\s+COBERTA|AREA\s+DESCOBERTA\s+COM\s+LONA|AREA\s+DESCOBERTA)\b/)
+    ||norm.match(/\bARMAZENAGEM\b\s*[:=\-]\s*(A\.C|AC|AB|A\.D\.L|ADL|A\.D|AD|AREA\s+COBERTA|AREA\s+DESCOBERTA\s+COM\s+LONA|AREA\s+DESCOBERTA)\b/);
+  if(amM){
+    const v=amM[1].replace(/\s+/g," ");
+    notes.am={"AREA COBERTA":"A.C","AREA DESCOBERTA COM LONA":"A.D.L",
+      "AREA DESCOBERTA":"A.D",AC:"A.C",AB:"A.C",ADL:"A.D.L",AD:"A.D"}[v]||v;
+  }
+  // Volume anotado ("Volume 2", "Vol. 2 de 3"): tara/medida vão para
+  // esse volume; sem anotação, vão para o primeiro volume.
+  for(const volM of flat.matchAll(/\bvol(?:ume)?\.?\s*[:#]?\s*(\d{1,3})(?:\s*(?:de|\/)\s*\d{1,3})?\b/gi)){
+    // "Dim. Volume 112x73x54" é medida, não volume 112.
+    const before=stripAccents(flat.slice(Math.max(0,volM.index-16),volM.index)).toUpperCase();
+    if(/\bDIM\.?\s*$/.test(before))continue;
+    const v=Number(volM[1]);
+    if(v>=1&&v<=99){notes.volume=v;break}
+  }
+  return notes;
+}
+function expApplyHandwrittenNotes(rom,notes,mark){
+  // Preenche só campo vazio (nunca sobrescreve o que já veio da LF,
+  // do Excel ou da mão dele) e marca o que veio da anotação para
+  // conferir — OCR de caneta pode trocar dígito.
+  if(!rom||!notes)return [];
+  const fields=[];
+  if(notes.purchase_order&&!String(rom.purchase_order||"").trim()){
+    rom.purchase_order=notes.purchase_order;
+    fields.push("pedido de compra");
+  }
+  const items=rom.items||[];
+  if(items.length&&(notes.tara!=null||notes.dimensoes||notes.te||notes.am)){
+    const vols=[...new Set(items.map(i=>Math.max(1,Math.floor(expParseNumber(i.volume)||1))))].sort((a,b)=>a-b);
+    const target=notes.volume&&vols.includes(notes.volume)?notes.volume:vols[0];
+    const first=items.find(i=>Math.max(1,Math.floor(expParseNumber(i.volume)||1))===target);
+    if(first&&notes.tara!=null&&first.tara==null){
+      first.tara=notes.tara;
+      fields.push("peso da caixa (tara) do volume "+target);
+    }
+    if(first&&notes.dimensoes&&!String(first.dimensoes||"").trim()){
+      first.dimensoes=notes.dimensoes;
+      fields.push("medida da caixa (Dim. Volume) do volume "+target);
+    }
+    // T.E./A.M. da anotação valem para a caixa anotada; sem volume
+    // anotado e com vários volumes, valem para todos (mesma
+    // embalagem/armazenagem do despacho) — tara/medida, não: peso
+    // de caixa não se repete sozinho nos outros volumes.
+    const teAmItems=(notes.volume||vols.length===1)
+      ?items.filter(i=>Math.max(1,Math.floor(expParseNumber(i.volume)||1))===target)
+      :items;
+    if(notes.te&&teAmItems.some(i=>!String(i.te||"").trim())){
+      teAmItems.forEach(i=>{if(!String(i.te||"").trim())i.te=notes.te});
+      fields.push("T.E.");
+    }
+    if(notes.am&&teAmItems.some(i=>!String(i.am||"").trim())){
+      teAmItems.forEach(i=>{if(!String(i.am||"").trim())i.am=notes.am});
+      fields.push("A.M.");
+    }
+  }
+  if(mark!==false&&fields.length)
+    rom._handwrittenFields=[...new Set([...(rom._handwrittenFields||[]),...fields])];
+  return fields;
+}
 function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   // Peso da LF é o peso TOTAL do item: vira peso unitário
   // (total ÷ quantidade), editável e sinalizado para conferir.
@@ -15545,17 +16040,18 @@ function expItemFromLFItem(i,sub,fallbackTotalWeight,volume){
   if(total==null&&fallbackTotalWeight!=null)total=expParseNumber(fallbackTotalWeight);
   let pesoUnit=null,conferir=false;
   if(total!=null){
-    pesoUnit=quant&&quant>0?Math.round((total/quant)*1000)/1000:total;
+    pesoUnit=quant&&quant>0?Math.round((total/quant)*1000000)/1000000:total;
     conferir=true;
   }else if(product&&product.weight_kg!=null){
     pesoUnit=num(product.weight_kg);
   }
   const pack=expSplitPackaging(i.packaging||(product?product.packaging:""));
-  // Como no romaneio manual: POS. é sequencial da linha (gerado na
-  // planilha) e a unidade sai na coluna ITEM, com UNID. em branco.
+  // Como no romaneio manual BRK: POS. em branco, número do item em
+  // ITEM e unidade em UNID.
   const desenho=[i.drawing_number||(product?product.code:""),i.drawing_spec]
     .filter(Boolean).join(" ").trim();
-  return {sub:sub||"",unid:"",pos:"",item:(i.unit||(product?product.unit:"")||"CJ").toUpperCase(),
+  return {sub:sub||"",unid:(i.unit||(product?product.unit:"")||"CJ").toUpperCase(),pos:"",
+    item:String(i.item_code||"").replace(/^0+(?=\d)/,""),
     quant,descricao:expShortDescription(i.description||(product?product.description:"")),desenho,
     peso_unit:pesoUnit,tara:null,te:pack.te,am:pack.am,volume:volume||1,volumes:"",dimensoes:"",nf:"",
     peso_conferir:conferir};
@@ -15568,16 +16064,24 @@ function expRomaneioFromLF(parsed,fileName){
   rom.cost_center=o.cost_center||o.reference||"";
   rom.sub_number=o.sub_number||"";
   rom.client=String(o.client||"").replace(/\s+VER\s+ABAIXO\s*$/i,"").trim();
+  // Quem aprova a LF não é cliente (ex.: "F. GOUVEIA"): cliente só
+  // entra se estiver na LF; sem cliente, fica em branco p/ a mão.
+  if(/^[A-Za-zÀ-ÿ]\.\s/.test(rom.client)||/\bAPROV/i.test(rom.client))rom.client="";
   if(/^CENIBRA$/i.test(rom.client))rom.client="CENIBRA S/A";
   rom.document_code=expDefaultDocumentCode(rom.client);
   if(o.revision!=null&&o.revision!=="")
     rom.revision=String(o.revision).replace(/^R\s*/i,"").replace(/^0+(\d)/,"$1");
   // Só o necessário da LF: título/projeto/equipamento são o padrão
   // da L.T.D. e observações saem em branco, igual ao manual.
-  rom.items=items.length
-    ?items.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,items.length===1?o.total_weight:null,idx+1))
+  const topItems=items.filter(expIsTopLevelLFItem);
+  rom.items=topItems.length
+    ?topItems.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,topItems.length===1?o.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
   rom._sourceFile=fileName||o.source_file_name||"";
+  // Anotação à caneta na LF (foto/PDF): pedido, peso/medida da
+  // caixa, T.E. e A.M. escritos nela entram nos campos manuais,
+  // marcados para conferir. Sem anotação lida, fica em branco.
+  expApplyHandwrittenNotes(rom,expExtractHandwrittenNotes(parsed&&parsed.rawText));
   return rom;
 }
 function expRomaneioFromOrder(order,items){
@@ -15587,6 +16091,7 @@ function expRomaneioFromOrder(order,items){
   rom.cost_center=costCenterOf(order);
   rom.sub_number=order.sub_number||"";
   rom.client=order.client||"";
+  if(/^[A-Za-zÀ-ÿ]\.\s/.test(String(rom.client).trim()))rom.client="";
   if(/^CENIBRA$/i.test(String(rom.client).trim()))rom.client="CENIBRA S/A";
   rom.document_code=expDefaultDocumentCode(rom.client);
   if(order.revision!=null&&order.revision!=="")
@@ -15605,10 +16110,200 @@ function expRomaneioFromOrder(order,items){
       if(ta&&tb&&ta!==tb)return ta<tb?-1:1;
       return a.idx-b.idx;
     }).map(x=>x.i);
-  rom.items=list.length
-    ?list.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,list.length===1?order.total_weight:null,idx+1))
+  const topList=list.filter(expIsTopLevelLFItem);
+  rom.items=topList.length
+    ?topList.map((i,idx)=>expItemFromLFItem(i,rom.sub_number,topList.length===1?order.total_weight:null,idx+1))
     :[expBlankItem(rom.sub_number)];
   return rom;
+}
+function expRomaneioGroupKey(rom){
+  return [stripAccents(rom&&rom.client).toUpperCase().replace(/\s+/g," ").trim(),
+    String(rom&&rom.cost_center||"").trim(),
+    String(rom&&rom.purchase_order||"").trim()].join("|");
+}
+function expMergeRomaneios(list){
+  // Várias LFs do mesmo pedido/cliente/CC viram UM romaneio: cabeçalho
+  // da primeira, itens de todas com o SUB de cada item, volumes
+  // renumerados em sequência (sem juntar caixas de LFs diferentes).
+  const roms=(list||[]).filter(Boolean);
+  if(!roms.length)return null;
+  if(roms.length===1)return roms[0];
+  const base={...roms[0]};
+  const subs=[...new Set(roms.flatMap(r=>r.items.map(i=>String(i.sub||r.sub_number||"").trim()).filter(Boolean)))];
+  base.sub_number=subs.length===1?subs[0]:"";
+  base.source=roms.every(r=>r.source==="LF")?"LF (várias)":"Vários arquivos";
+  base._sourceFiles=roms.map(r=>r._sourceFile||r._sourceFiles||"").flat().filter(Boolean);
+  base._groupWarnings=[];
+  base._handwrittenFields=[...new Set(roms.flatMap(r=>r._handwrittenFields||[]))];
+  const key0=expRomaneioGroupKey(roms[0]);
+  roms.slice(1).forEach(r=>{
+    if(expRomaneioGroupKey(r)!==key0)
+      base._groupWarnings.push("cliente/CC/pedido diferente em "+(r._sourceFile||"arquivo"));
+    if(!base.purchase_order&&r.purchase_order)base.purchase_order=r.purchase_order;
+  });
+  let volOffset=0;
+  base.items=[];
+  roms.forEach(r=>{
+    const vols=[...new Set(r.items.map(i=>Math.max(1,Math.floor(expParseNumber(i.volume)||1))))].sort((a,b)=>a-b);
+    const volMap=new Map(vols.map((v,idx)=>[v,volOffset+idx+1]));
+    r.items.forEach(i=>base.items.push({...i,sub:String(i.sub||r.sub_number||"").trim(),
+      volume:volMap.get(Math.max(1,Math.floor(expParseNumber(i.volume)||1)))||volOffset+1}));
+    volOffset+=vols.length||1;
+  });
+  return base;
+}
+function expRomaneioFromMultipleLFs(parsedList){
+  return expMergeRomaneios((parsedList||[]).map(x=>expRomaneioFromLF(x.parsed,x.fileName)));
+}
+function expSplitRomaneioByLFItem(rom){
+  // Item 1 e item 2 da LF são romaneios separados (raramente vão na
+  // mesma caixa): cada item principal abre seu romaneio, com código
+  // seguindo a sequência; juntar é pelo copia-e-cola, se ele quiser.
+  if(!rom||!["LF","PCP"].includes(rom.source)||!rom.items||rom.items.length<2)return [rom];
+  return rom.items.map((item,idx)=>{
+    const one={...rom,items:[{...item,volume:1}]};
+    const m=String(rom.document_code||"").match(/^(.*-LE-)(\d+)$/i);
+    if(m&&idx>0)one.document_code=m[1]+(Number(m[2])+idx);
+    return one;
+  });
+}
+function expOpenRomaneioQueue(list){
+  const roms=(list||[]).filter(Boolean);
+  expEdit=roms[0]||null;
+  expPendingRomaneios=roms.slice(1);
+  expDirty=true;
+  return expEdit;
+}
+async function expOpenNextPending(){
+  if(expDirty&&canWrite()&&!await appConfirm("Abrir o próximo romaneio? As alterações deste, se não foram salvas/baixadas, serão perdidas."))return;
+  expEdit=expPendingRomaneios.shift()||null;
+  expDirty=true;render();
+  toast(expPendingRomaneios.length
+    ?"Romaneio seguinte aberto. Ainda há "+expPendingRomaneios.length+" na fila."
+    :"Último romaneio da fila aberto.");
+}
+function expCellText(v){
+  if(v==null)return "";
+  if(v instanceof Date)return v.toISOString().slice(0,10);
+  return String(v).trim();
+}
+function expRomaneioDate(v){
+  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+  const s=expCellText(v);
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  const n=expParseNumber(v);
+  if(n&&n>20000&&n<80000){ // serial do Excel
+    const d=new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000);
+    return d.toISOString().slice(0,10);
+  }
+  return "";
+}
+function expParseRomaneioSheets(sheets,fileName){
+  // Lê um romaneio Excel pronto da L.T.D. (uma aba por volume, ex.:
+  // BRK-WGX-000-LE-401015 com 20 abas): cabeçalho da 1ª aba e itens de
+  // todas, preservando SUB por item, volume, tara/medida/T.E./A.M./NF
+  // de cada aba. Não salva nada: abre na conferência para revisar.
+  const rom=expBlankRomaneio();
+  rom.source="Romaneio Excel";
+  rom.dispatch_date=""; // data vem do Excel, não de hoje
+  rom._sourceFile=fileName||"";
+  rom.items=[];
+  const allText=[];
+  (sheets||[]).forEach(sh=>{
+    (sh.rows||[]).slice(0,16).forEach(row=>(row||[]).forEach(c=>{
+      const t=expCellText(c);if(t)allText.push(t);
+    }));
+  });
+  const findRe=re=>{for(const t of allText){const m=t.match(re);if(m)return m}return null};
+  let m=findRe(/T[ÍI]TULO\s*:\s*(.+)$/i);if(m)rom.title=m[1].trim();
+  m=findRe(/Nossa REF\.?\s*:\s*([\d.]+)/i);if(m)rom.cost_center=m[1].trim();
+  m=findRe(/\b([A-Z]{3}-WGX-\d{3}-LE-\d+)\b/i);if(m)rom.document_code=m[1].toUpperCase();
+  m=findRe(/Pedido de Compra\s*:\s*(\S+)/i);if(m)rom.purchase_order=m[1].trim();
+  m=findRe(/CLIENTE\s*:\s*(.+)$/i);if(m)rom.client=m[1].trim();
+  m=findRe(/PROJETO\s*:\s*(.+)$/i);if(m)rom.project=m[1].trim();
+  m=findRe(/EQUIPAMENTO\s*:\s*(.+)$/i);if(m)rom.equipment=m[1].trim();
+  m=findRe(/REVIS[ÃA]O\s*(\d+)/i);if(m)rom.revision=m[1];
+  (sheets||[]).forEach((sh,sheetIdx)=>{
+    const rows=sh.rows||[];
+    if(!rom.dispatch_date){
+      for(const row of rows.slice(0,16)){
+        const cells=row||[];
+        const di=cells.findIndex(c=>/^DATA\s*:?$/i.test(expCellText(c)));
+        if(di>=0){
+          for(let k=di+1;k<cells.length;k++){
+            const d=expRomaneioDate(cells[k]);
+            if(d){rom.dispatch_date=d;break}
+          }
+        }
+        if(rom.dispatch_date)break;
+      }
+    }
+    // Localiza o cabeçalho da tabela (linha do DESCRIÇÃO) e as colunas
+    // pelos rótulos; sem rótulo, usa as colunas do modelo (B..R).
+    let headRow=-1;const col={sub:1,unid:2,pos:3,item:4,quant:5,descricao:6,desenho:8,
+      peso_unit:10,pliq:11,tara:12,te:13,am:14,volumes:15,dimensoes:16,nf:17};
+    rows.forEach((row,ri)=>{
+      if(headRow>=0)return;
+      const norm=(row||[]).map(c=>stripAccents(expCellText(c)).toUpperCase());
+      if(norm.some(t=>t==="DESCRICAO")){
+        headRow=ri;
+        const find=(...names)=>{const i=norm.findIndex(t=>names.includes(t));return i>=0?i:null};
+        const set=(k,...names)=>{const i=find(...names);if(i!=null)col[k]=i};
+        set("sub","SUB");set("unid","UNID.","UNID");set("pos","POS.","POS");
+        set("item","ITEM");set("quant","QUANT.","QUANT");set("descricao","DESCRICAO");
+        set("desenho","DESENHO");set("te","T.E.","T.E");set("am","A.M.","A.M");
+        set("volumes","QTDE DE VOLUMES");set("dimensoes","DIM. VOLUME","DIM VOLUME");
+        set("nf","Nº NF","NO NF","N NF","NF");
+        const sub1=(rows[ri+1]||[]).map(c=>stripAccents(expCellText(c)).toUpperCase());
+        const findSub=(...names)=>{const i=sub1.findIndex(t=>names.includes(t));return i>=0?i:null};
+        const pu=findSub("P. UNIT.","P.UNIT.","P UNIT");if(pu!=null)col.peso_unit=pu;
+        const pl=findSub("P.LIQ","P. LIQ","PLIQ");if(pl!=null)col.pliq=pl;
+        const ta=findSub("TARA");if(ta!=null)col.tara=ta;
+      }
+    });
+    const start=headRow>=0?headRow+2:16;
+    const volFromName=String(sh.name||"").match(/(\d+)\s*de\s*(\d+)/i);
+    const volume=volFromName?Number(volFromName[1]):sheetIdx+1;
+    for(let ri=start;ri<rows.length;ri++){
+      const row=rows[ri]||[];
+      const first=stripAccents(expCellText(row[col.sub])).toUpperCase();
+      if(first==="PESO TOTAL")break;
+      const descricao=expCellText(row[col.descricao]);
+      if(!descricao)continue;
+      const quant=expParseNumber(row[col.quant]);
+      const pliq=expParseNumber(row[col.pliq]);
+      let pesoUnit=expParseNumber(row[col.peso_unit]);
+      // P.LIQ do manual manda: se qtd × unitário arredondado não fecha
+      // (ex.: 400 × 0,14 = 56, manual 57), guarda o unitário exato
+      // (líquido ÷ qtd) para o Excel regenerado fechar igual.
+      if(pliq!=null&&quant&&quant>0&&Math.abs(quant*(pesoUnit||0)-pliq)>0.005)
+        pesoUnit=Math.round((pliq/quant)*1000000)/1000000;
+      rom.items.push({sub:expCellText(row[col.sub]).replace(/^0+(?=\d)/,""),
+        unid:expCellText(row[col.unid]),pos:expCellText(row[col.pos]),
+        item:expCellText(row[col.item]),quant,descricao,
+        desenho:expCellText(row[col.desenho]),peso_unit:pesoUnit,
+        tara:expParseNumber(row[col.tara]),te:expCellText(row[col.te]),
+        am:expCellText(row[col.am]),volume,
+        volumes:expCellText(row[col.volumes]),
+        dimensoes:expCellText(row[col.dimensoes]).replace(/x/gi,"x"),
+        nf:expCellText(row[col.nf]),peso_conferir:false});
+    }
+  });
+  if(!rom.items.length)throw new Error("não reconheci itens de romaneio L.T.D. nesse Excel");
+  const subs=[...new Set(rom.items.map(i=>i.sub).filter(Boolean))];
+  rom.sub_number=subs.length===1?subs[0]:"";
+  if(!rom.document_code)rom.document_code=expDefaultDocumentCode(rom.client);
+  return rom;
+}
+async function expRomaneioFromExcelFile(file){
+  const XLSX=await loadSheetJS();
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+  const sheets=wb.SheetNames.map(name=>({name,
+    rows:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:true})}));
+  return expParseRomaneioSheets(sheets,file.name);
 }
 function expNormalizeItem(i,idx){
   const base=expBlankItem("");
@@ -15616,13 +16311,18 @@ function expNormalizeItem(i,idx){
   const volParsed=expParseNumber(i&&i.volume);
   const volRaw=volParsed==null?0:Math.floor(volParsed);
   out.volume=volRaw>=1?volRaw:(idx||0)+1;
-  const round3=v=>v==null?null:Math.round(v*1000)/1000;
+  const round3=v=>v==null?null:Math.round(v*1000000)/1000000;
   out.quant=round3(expParseNumber(out.quant));
   out.peso_unit=round3(expParseNumber(out.peso_unit));
   out.tara=round3(expParseNumber(out.tara));
   ["sub","unid","pos","item","descricao","desenho","te","am","volumes","dimensoes","nf"]
     .forEach(k=>{out[k]=String(out[k]??"").trim()});
-  if(!out.pos)out.pos=String((idx||0)+1);
+  // Formato antigo gravava unidade em ITEM e sequência em POS.;
+  // no manual é UNID.=unidade, ITEM=número e POS. em branco.
+  if(!out.unid&&/^(CJ|PC|PÇ|UN|KG|M|M2|M3)$/i.test(out.item)){
+    out.unid=out.item.toUpperCase();out.item=out.pos;out.pos="";
+  }
+  out.descricao=expShortDescription(out.descricao);
   out.peso_conferir=!!out.peso_conferir;
   return out;
 }
@@ -15733,11 +16433,10 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
   const groups=expVolumeGroups(rom.items);
   if(!groups.length)groups.push({volume:1,items:[expBlankItem(rom.sub_number)],tara:null,te:"",am:"",dimensoes:""});
   const sheetCount=groups.length;
-  let posSeq=0;
   groups.forEach((group,sheetIdx)=>{
     const chunk=group.items;
     const isLast=sheetIdx===sheetCount-1;
-    const ws=wb.addWorksheet((sheetIdx+1)+" DE "+sheetCount);
+    const ws=wb.addWorksheet((sheetIdx+1)+" de "+sheetCount);
     // Visual fiel ao modelo da empresa (CEN/BRK): sem grade, larguras
     // EXATAS das colunas do arquivo deles (C/D/E estreitas, H/I/J
     // largas, K/L/M iguais, O/P iguais) e altura padrão 12.75.
@@ -15748,7 +16447,7 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     const thin={style:"thin"},medium={style:"medium"};
     const borderAll={left:thin,right:thin,top:thin,bottom:thin};
     const font=(size,bold,name)=>({name:name||"Arial",size:size||11,bold:!!bold});
-    const align=(h,wrap,rotation,shrink)=>({horizontal:h||"left",vertical:"center",wrapText:!!wrap,
+    const align=(h,wrap,rotation,shrink)=>({horizontal:h||"left",vertical:"middle",wrapText:!!wrap,
       ...(rotation?{textRotation:rotation}:{}),...(shrink?{shrinkToFit:true}:{})});
     // Linhas estimadas de um texto numa faixa de colunas mescladas,
     // para crescer a altura da linha em vez de truncar (descrição e
@@ -15780,10 +16479,22 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const colA=a.replace(/\d+/g,""),rowA=+a.replace(/\D+/g,"");
       const colB=b.replace(/\d+/g,""),rowB=+b.replace(/\D+/g,"");
       const cols="ABCDEFGHIJKLMNOPQR";
+      // Só o PERÍMETRO do bloco mesclado, igual ao manual: borda em
+      // todas as células fazia aparecer linhazinha interna sobrando
+      // no cabeçalho (ex.: risco vertical no fim do PROJETO, M9).
       for(let r=rowA;r<=rowB;r++)for(let ci=cols.indexOf(colA);ci<=cols.indexOf(colB);ci++){
         const c=ws.getCell(cols[ci]+r);
-        if(!opts||opts.border!==false)c.border=borderAll;
+        if(!opts||opts.border!==false)c.border={
+          ...(ci===cols.indexOf(colA)?{left:thin}:{}),
+          ...(ci===cols.indexOf(colB)&&(!opts||opts.borderRight!==false)?{right:thin}:{}),
+          ...(r===rowA?{top:thin}:{}),
+          ...(r===rowB?{bottom:thin}:{})};
       }
+      // ExcelJS: borda de célula escrava da mescla sobrescreve a da
+      // mestra; reaplicar a da mestra por último mantém o perímetro
+      // (esquerda/direita do bloco) sem risco interno sobrando.
+      if(!opts||opts.border!==false)ws.getCell(ref).border=
+        (opts&&opts.borderRight===false)?{left:thin,top:thin,bottom:thin}:borderAll;
       return ws.getCell(ref);
     }
     // Alturas das linhas do cabeçalho (iguais ao exemplo).
@@ -15799,49 +16510,50 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
     }
     box("H2:M4","L.T.D. - LISTA TÉCNICA DE DESPACHO",{size:16,bold:true,align:"center"});
     // Bloco de endereço da empresa (caixa de texto N2:R4 do modelo).
-    const endereco=box("N2:R4",
-      "Weghaux Energy Engenharia Ltda\n"+
-      "Rua Maestro João Gomes de Araujo, 106 – Sala 71\n"+
-      "PABX +55 11 3251-1244\n"+
-      "CEP 02332-020 – Água Fria – São Paulo – SP – Brasil\n"+
-      "cnpj: 11.998.923/0001-09  -  www.weghaux.com.br",
-      {size:8,bold:true,align:"center",wrap:true,fontName:"Calibri"});
-    endereco.alignment={horizontal:"center",vertical:"center",wrapText:true};
+    const endereco=box("N2:R4",{richText:[
+      {font:{name:"Arial",size:10,bold:true},text:"Weghaux Energy Engenharia Ltda\n"},
+      {font:{name:"Arial",size:8,bold:true},text:"Rua Maestro João Gomes de Araujo, 106 – Sala 71\nPABX +55 11 3251-1244\n"},
+      {font:{name:"Arial",size:10,bold:true},text:"CEP 02332-020 – Água Fria – São Paulo – SP – Brasil\n"},
+      {font:{name:"Arial",size:10,bold:true},text:"cnpj: 11.998.923/0001-09  -  www.weghaux.com.br"}]},
+      {size:10,bold:true,align:"center",wrap:true});
+    endereco.alignment={horizontal:"center",vertical:"middle",wrapText:true};
     if(logoBase64){
       try{
         const imgId=wb.addImage({base64:logoBase64,extension:"png"});
         // Mesmo tamanho/posição do modelo: 185x60 px a partir de C2.
-        ws.addImage(imgId,{tl:{col:2.4,row:1.27},ext:{width:185,height:60}});
+        ws.addImage(imgId,{tl:{nativeCol:2,nativeColOff:161925,nativeRow:1,nativeRowOff:66675},ext:{width:185,height:60}});
       }catch(e){console.warn("logo do romaneio",e)}
     }
     // Cabeçalho do documento (repete em todas as abas).
-    const headLine=(range,text,widthUnits)=>{
-      box(range,text,{size:13,bold:true,wrap:true});
+    const headLine=(range,text,widthUnits,opts)=>{
+      box(range,text,{size:13,bold:true,...(opts||{})});
       const row=+range.split(":")[0].replace(/\D+/g,"");
       const lines=estLines(text,widthUnits,13,true);
       if(lines>1)ws.getRow(row).height=Math.max(ws.getRow(row).height||18,lines*16.5);
     };
     headLine("B5:I5","TÍTULO :"+rom.title,70.6);
-    box("J5:N5","Nossa REF.:"+rom.cost_center,{size:13,bold:true,wrap:true});
+    box("J5:N5","Nossa REF.:"+rom.cost_center,{size:13,bold:true});
     box("O5:R5","REVISÃO "+(rom.revision||"0"),{size:10,bold:true,align:"center"});
-    box("B6:I7",rom.document_code,{size:13,bold:true,wrap:true});
-    box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,wrap:true,fill:yellow});
+    box("B6:I7",rom.document_code,{size:13,bold:true});
+    box("J6:N7","Pedido de Compra:"+rom.purchase_order,{size:13,bold:true,fill:yellow});
     box("O6:R7","",{});
     headLine("B8:N8","CLIENTE: "+rom.client,117.4);
-    setCell("O8","DATA:",{size:12,bold:true});
-    setCell("P8","",{size:12,bold:true,align:"center"});
-    const dispatch=rom.dispatch_date?new Date(rom.dispatch_date+"T12:00:00"):null;
+    setCell("O8","DATA:",{size:12,bold:true,border:false});
+    setCell("P8","",{size:12,bold:true,align:"center",border:false});
+    const dispatch=rom.dispatch_date?new Date(Date.UTC(+rom.dispatch_date.slice(0,4),+rom.dispatch_date.slice(5,7)-1,+rom.dispatch_date.slice(8,10))):null;
     // Data sempre dd/mm/aaaa (locale pt-BR forçado no formato).
-    setCell("Q8",dispatch,{size:12,bold:true,fmt:"[$-416]dd/mm/yyyy"});
-    setCell("R8","",{size:12,bold:true,align:"center"});
-    headLine("B9:M9","PROJETO: "+rom.project,111.6);
-    "NOPQR".split("").forEach(col=>{ws.getCell(col+"9").border=
+    setCell("Q8",dispatch,{size:12,bold:true,fmt:"[$-416]dd/mm/yyyy",border:false});
+    setCell("R8","",{size:12,bold:true,align:"center",border:false});
+    "OPQR".split("").forEach(col=>{ws.getCell(col+"8").border=
       {top:thin,bottom:thin,...(col==="R"?{right:thin}:{})}});
+    headLine("B9:M9","PROJETO: "+rom.project,111.6,{borderRight:false});
+    "NOPQR".split("").forEach(col=>{ws.getCell(col+"9").border=
+      {top:thin,bottom:thin,...(col==="N"||col==="R"?{right:thin}:{})}});
     headLine("B10:N10","EQUIPAMENTO:"+rom.equipment,117.4);
     "OPQR".split("").forEach(col=>{ws.getCell(col+"10").border=
-      {top:thin,bottom:thin,...(col==="R"?{right:thin}:{})}});
+      {top:thin,...(col==="R"?{right:thin}:{})}});
     // Legendas A.M. / T.E. + pesos DESTA aba (fórmulas vivas).
-    const firstItemRow=17,lastItemRow=16+chunk.length,spacerFormulaRow=lastItemRow+1;
+    const firstItemRow=17,lastItemRow=16+chunk.length,areaLastRow=lastItemRow+1,spacerFormulaRow=areaLastRow;
     const legendAM=["A.M. - ÁREA DE ARMAZENAGEM.","A.C. - ÁREA COBERTA.","A.D.L - ÁREA DESCOBERTA COM LONA.","A.D. - ÁREA DESCOBERTA."];
     const legendTE=[["T.E. - TIPO DE EMBALAGEM.","PL - PALET"],["CX - CAIXA.","EV - ENVELOPE"],
       ["S/E - DESEMBALADO.","EM - ESTRUTURA METÁLICA"],["A - AMARRADO.","EN - ENGRADADO"]];
@@ -15849,9 +16561,8 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const r=11+idx;
       box("B"+r+":G"+r,txt,{size:9,border:false,wrap:true});
       if(r===12){
-        // Igual ao manual: CX em I12 e EV mesclado em J12:K12.
         setCell("I12",legendTE[idx][0],{size:9,border:false,wrap:true});
-        box("J12:K12",legendTE[idx][1],{size:9,border:false});
+        setCell("K12",legendTE[idx][1],{size:9,border:false});
       }else{
         box("I"+r+":J"+r,legendTE[idx][0],{size:9,border:false,wrap:true});
         setCell("K"+r,legendTE[idx][1],{size:9,border:false});
@@ -15897,15 +16608,14 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       const subNum=/^\d+$/.test(i.sub)?Number(i.sub):i.sub;
       setCell("B"+r,subNum,{size:11,bold:true,align:"center",fmt:typeof subNum==="number"?"000":"General"});
       setCell("C"+r,i.unid,{size:11,align:"center"});
-      posSeq++;
-      setCell("D"+r,i.pos||String(posSeq),{size:11,align:"center",fmt:"@"});
+      setCell("D"+r,i.pos||"",{size:11,align:"center",fmt:"@"});
       setCell("E"+r,i.item,{size:11,align:"center",fmt:"@"});
       // Quantidade inteira com formato "0" do manual: 4, sem a
       // vírgula que o formato decimal deixava no Excel pt-BR.
       setCell("F"+r,i.quant,{size:11,align:"center",
         fmt:i.quant!=null&&Number.isInteger(i.quant)?"0":"0.##"});
       box("G"+r+":H"+r,i.descricao,{size:9,align:"center",wrap:descLong,shrink:!descLong});
-      box("I"+r+":J"+r,i.desenho,{size:11,align:"center",fmt:"@",wrap:drawLong,shrink:!drawLong});
+      box("I"+r+":J"+r,i.desenho,{size:String(i.desenho||"").length>18?9:11,align:"center",fmt:"@",wrap:drawLong,shrink:!drawLong});
       setCell("K"+r,i.peso_unit,{size:11,fmt:"0.00"});
       const pliq=expItemPliq(i);
       setCell("L"+r,{formula:'IF(OR(F'+r+'="",K'+r+'=""),"",F'+r+"*K"+r+")",
@@ -15915,21 +16625,39 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       setCell("O"+r,idx===0?group.am:"",{size:11,align:"center"});
       setCell("P"+r,idx===0?(sheetIdx+1)+" DE "+sheetCount:"",{size:11,bold:true,align:"center"});
       setCell("Q"+r,idx===0?group.dimensoes:"",{size:11,align:"center",wrap:true});
-      // Nº NF amarelo só na primeira linha do volume, como no modelo.
-      setCell("R"+r,i.nf,{size:idx===0?12:11,bold:idx===0,align:"center",
-        ...(idx===0?{fill:yellowNF}:{})});
+      if(idx===0){
+        // Nº NF do volume (amarelo, mesclado nas linhas do volume,
+        // como no manual; nas abas seguintes referencia a 1ª aba).
+        const groupNF=(chunk.find(x=>String(x.nf||"").trim())||{}).nf||"";
+        const romNF=(rom.items.find(x=>String(x.nf||"").trim())||{}).nf||"";
+        const nfVal=groupNF||romNF;
+        const nfNum=/^\d+$/.test(String(nfVal).trim())?Number(nfVal):nfVal;
+        const nfCell=(sheetIdx>0&&!groupNF&&romNF)
+          ?{formula:"'1 de "+sheetCount+"'!R"+firstItemRow,result:nfNum}:nfNum;
+        setCell("R"+r,nfCell,{size:12,bold:true,align:"center",fill:yellowNF,
+          fmt:typeof nfNum==="number"?"000":"General"});
+      }else setCell("R"+r,"",{size:11,align:"center"});
     });
-    // Linha vazia (como a linha 18 do exemplo) + PESO TOTAL.
-    const spacerRow=lastItemRow+1,totalRow=18+chunk.length;
-    ws.getRow(spacerRow).height=16.5;
-    // Linha vazia riscada na diagonal, igual à linha 18 do modelo.
-    ws.mergeCells("G"+spacerRow+":H"+spacerRow);
-    ws.mergeCells("I"+spacerRow+":J"+spacerRow);
+    // Tara/T.E./A.M./volumes/dimensão/NF mesclados nas linhas do
+    // volume, campo único da caixa, igual ao manual BRK
+    // (M17:M18, N17:N18, O17:O18, P17:P18, Q17:Q18, R17:R18).
+    if(chunk.length>1)for(const col of "MNOPQR")
+      ws.mergeCells(col+firstItemRow+":"+col+lastItemRow);
+    // Estrutura do manual BRK intocável, só trocam os dados: depois
+    // dos itens vem a linha em branco da tabela (com as mesclas de
+    // descrição/desenho e borda inferior grossa), PESO TOTAL,
+    // linha de respiro e o bloco final de 6 linhas.
+    const blankRow=areaLastRow;
+    ws.getRow(blankRow).height=16.5;
+    for(const col of "BCDEFGHIJKLMNOPQR")
+      setCell(col+blankRow,"",{size:11,align:"center"});
+    box("G"+blankRow+":H"+blankRow,"",{size:11});
+    box("I"+blankRow+":J"+blankRow,"",{size:11});
     "BCDEFGHIJKLMNOPQR".split("").forEach(col=>{
-      const c=ws.getCell(col+spacerRow);
-      c.border={left:thin,right:thin,top:thin,bottom:medium,
-        ...(col!=="B"?{diagonal:{style:"thin",up:true}}:{})};
+      const c=ws.getCell(col+blankRow);
+      c.border={left:thin,right:thin,...(col==="B"?{top:thin}:{}),bottom:medium};
     });
+    const totalRow=areaLastRow+1;
     ws.getRow(totalRow).height=20.1;
     // Igual ao manual: toda aba fecha só com "PESO TOTAL" (bruto do
     // volume), sem linhas extras de total geral na última aba.
@@ -15944,34 +16672,25 @@ function expBuildWorkbook(ExcelJS,romInput,logoBase64){
       c.border={left:thin,right:thin,top:medium,bottom:thin};
     });
     const afterTotalRow=totalRow+1;
-    // Observações/assinaturas (bloco mesclado, como B21:R26 do exemplo).
+    // Escopo final igual ao manual: caixa mesclada de
+    // borda grossa, VAZIA e sem identificação quando não preenchido.
     const obsStart=afterTotalRow+1,obsEnd=obsStart+5;
     ws.getRow(afterTotalRow).height=13.5;
     for(let r=obsStart;r<=obsEnd;r++)ws.getRow(r).height=13.15;
-    // Bloco de observações como B21:R26 do modelo: caixa com borda
-    // externa média e sem grade interna. Mescla só a primeira linha
-    // (texto, altura automática) e usa bordas internas brancas no
-    // resto sem borda interna — mesclar o bloco inteiro embaralha
-    // as bordas no ExcelJS.
-    const cols="BCDEFGHIJKLMNOPQR";
-    // Mescla só a primeira linha: mesclar o bloco inteiro faz o Excel/
-    // LibreOffice perderem as bordas externas da caixa.
-    ws.mergeCells("B"+obsStart+":R"+obsStart);
-    const obsLines=estLines(rom.notes,160,11,false);
-    ws.getRow(obsStart).height=Math.max(13.15,obsLines*13.15);
-    for(let r=obsStart;r<=obsEnd;r++)for(const col of cols){
+    ws.mergeCells("B"+obsStart+":R"+obsEnd);
+    for(let r=obsStart;r<=obsEnd;r++)for(const col of "BCDEFGHIJKLMNOPQR"){
       ws.getCell(col+r).border={
-        ...(col==="B"?{left:r===obsStart?thin:medium}:{}),
-        ...(col==="R"?{right:medium}:{}),
-        ...(r===obsStart?{top:medium}:{}),
-        ...(r===obsEnd?{bottom:medium}:{})};
+        ...(col==="B"?{left:medium}:{}),...(col==="R"?{right:medium}:{}),
+        ...(r===obsStart?{top:medium}:{}),...(r===obsEnd?{bottom:medium}:{})};
     }
     const obsCell=ws.getCell("B"+obsStart);
+    obsCell.border={left:medium,right:medium,top:medium,bottom:medium};
     obsCell.value=rom.notes||null;
-    obsCell.font=font(11,false);
-    obsCell.alignment={horizontal:"left",vertical:"top",wrapText:true};
+    obsCell.font={name:"Arial",size:String(rom.notes||"").length>80?11:20,bold:true,
+      color:{argb:"FFFF0000"}};
+    obsCell.alignment={horizontal:"center",vertical:"middle",wrapText:true,shrinkToFit:true};
     ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true};
-    ws.pageMargins={left:0.2362204724409449,right:0.2362204724409449,
+    ws.pageSetup.margins={left:0.2362204724409449,right:0.2362204724409449,
       top:0.7480314960629921,bottom:0.7480314960629921,
       header:0.31496062992125984,footer:0.31496062992125984};
     ws.pageSetup.printArea="B1:R"+obsEnd;
@@ -16047,21 +16766,21 @@ function renderExpedicao(){
   const orders=(D.production_orders||[]).slice()
     .sort((a,b)=>String(costCenterOf(a)).localeCompare(String(costCenterOf(b))));
   let h=`<div class="panel"><h2>Expedição — romaneio de despacho (L.T.D.)</h2>
-  <p class="muted">Pegue a LF e o sistema monta o romaneio: cliente, centro de custo, SUB, equipamento, itens, quantidades, desenhos e peso vêm da LF; você completa título/projeto, código do documento, pedido de compra, tara, dimensões e NF, agrupa os itens por <b>volume</b> (cada aba do Excel é um volume), confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
+  <p class="muted">Solte uma ou <b>várias LFs do mesmo pedido</b> (PDF/foto) ou um <b>romaneio Excel pronto</b> e o sistema monta/abre o romaneio e <b>gera o texto copia-e-cola pronto para copiar</b>: cliente, centro de custo, SUB de cada item, equipamento, itens, quantidades, desenhos e peso; você completa título/projeto, código do documento, pedido de compra, tara, dimensões e NF, agrupa os itens por <b>volume</b> (cada aba do Excel é um volume), confere e baixa o <b>Excel no layout da L.T.D.</b>, com peso líquido/bruto somando sozinho.</p>`;
   if(expSchemaMissing)
     h+=`<div class="alert"><b>Tabela da Expedição ainda não criada no banco.</b> Rode o arquivo <b>expedicao-schema.sql</b> uma vez no SQL Editor do Supabase e toque em Atualizar. Até lá, dá para criar o romaneio e baixar o Excel, só não salva na lista.</div>`;
   if(offlineMode)
     h+=`<div class="alert"><b>Consulta offline:</b> romaneios salvos podem ser consultados e o Excel pode ser baixado com os dados deste aparelho. Criar, editar e excluir voltam quando a internet voltar.</div>`;
   if(canWrite()){
     h+=`<div class="toolbar exp-top-controls">
-      <button class="btn" title="Soltar a LF (PDF/foto)" onclick="document.getElementById('expLfFile').click()"><span class="exp-lbl-full">Soltar a LF (PDF/foto)</span><span class="exp-lbl-short">Soltar LF</span></button>
-      <input type="file" id="expLfFile" accept=".pdf,application/pdf,image/*" style="display:none" onchange="expImportLF(this)">
+      <button class="btn" title="Soltar LFs do mesmo pedido (PDF/foto, vários arquivos) ou romaneio Excel (.xlsx) — foto/PDF de LF também gera o texto copia-e-cola" onclick="document.getElementById('expLfFile').click()"><span class="exp-lbl-full">Soltar LFs / romaneio</span><span class="exp-lbl-short">Soltar LFs</span></button>
+      <input type="file" id="expLfFile" multiple accept=".pdf,application/pdf,image/*,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none" onchange="expImportLF(this)">
       <button class="btn sec" title="Romaneio manual" onclick="expNew()"><span class="exp-lbl-full">＋ Romaneio manual</span><span class="exp-lbl-short">＋ Manual</span></button>
-      <select id="expPcpOrder" title="Escolher LF já lançada no PCP">
+      <select id="expPcpOrder" title="Escolher LF já lançada no PCP — o romaneio é gerado ao escolher" onchange="expFromPCP()">
         <option value="">Escolher LF do PCP...</option>
         ${orders.map(o=>`<option value="${o.id}">${esc(costCenterOf(o)||"-")} · ${esc(subLabel(o.sub_number))} · ${esc(o.client||"")} · ${esc(o.equipment||"")}</option>`).join("")}
       </select>
-      <button class="btn sec" title="Gerar romaneio dessa LF" onclick="expFromPCP()"><span class="exp-lbl-full">Gerar romaneio dessa LF</span><span class="exp-lbl-short">Gerar romaneio</span></button>
+      <button class="btn sec" title="Colar texto ou foto(s) da LF para gerar o texto copia-e-cola" onclick="expPasteText()"><span class="exp-lbl-full">Colar texto</span><span class="exp-lbl-short">Colar</span></button>
     </div>`;
   }else if(!offlineMode){
     h+=`<p class="muted">${readOnlyMsg()} Você pode consultar os romaneios e baixar o Excel.</p>`;
@@ -16087,8 +16806,8 @@ function expVolumesEditorHtml(items,ro){
   // onde o Excel já lê — sem schema novo.
   const groups=expVolumeGroups(items);
   const dis=ro?"disabled":"";
-  return `<h3 style="margin:16px 0 4px;color:var(--navy)">Volumes — peso e medida da caixa (manual)</h3>
-  <p class="muted" style="margin:0 0 6px">Preencha à mão o <b>peso da caixa (tara)</b> e a <b>medida da caixa</b> de cada volume. Saem no Excel na Tara e no Dim. Volume da aba do volume; o peso bruto soma sozinho (líquido + tara).</p>
+  return `<h3 style="margin:16px 0 4px;color:var(--navy)">Volumes — caixa, T.E. e A.M. (manual)</h3>
+  <p class="muted" style="margin:0 0 6px">Preencha à mão o <b>peso da caixa (tara)</b>, a <b>medida da caixa</b>, o <b>T.E.</b> (embalagem) e o <b>A.M.</b> (armazenagem) de cada volume — T.E./A.M. também dá para preencher item a item na tabela. Saem no Excel na Tara, no Dim. Volume, no T.E. e no A.M. da aba do volume; o peso bruto soma sozinho (líquido + tara).</p>
   <div class="exp-volumes">${groups.map((g,idx)=>`
     <div class="exp-volume-card" data-exp-volume-card="${g.volume}">
       <h4>Volume ${idx+1} de ${groups.length} <span class="muted" style="font-weight:600">· ${g.items.length} ${g.items.length===1?"item":"itens"}</span></h4>
@@ -16098,6 +16817,10 @@ function expVolumesEditorHtml(items,ro){
         <input type="text" inputmode="decimal" data-exp-volume-tara="${g.volume}" value="${esc(expQtyText(g.tara))}" placeholder="Ex.: 60" ${dis} oninput="expDirty=true;expRecalc()"></div>
       <div class="field"><label>Dim. Volume — medida da caixa (cm)</label>
         <input type="text" data-exp-volume-dimensoes="${g.volume}" value="${esc(g.dimensoes||"")}" placeholder="Comp x Larg x Alt — ex.: 120x80x60" ${dis} oninput="expDirty=true"></div>
+      <div class="field"><label>T.E. — tipo de embalagem</label>
+        <select data-exp-volume-te="${g.volume}" ${dis} onchange="expDirty=true;this.dataset.changed='1'"><option value="">- preencher -</option>${options(EXP_TE_OPTIONS,g.te)}</select></div>
+      <div class="field"><label>A.M. — área de armazenagem</label>
+        <select data-exp-volume-am="${g.volume}" ${dis} onchange="expDirty=true;this.dataset.changed='1'"><option value="">- preencher -</option>${options(EXP_AM_OPTIONS,g.am)}</select></div>
       <div class="field"><label>OP — ordem de produção (etiqueta, manual)</label>
         <input type="text" data-exp-volume-op="${g.volume}" value="${esc(String(((g.items.find(i=>i.conferencia&&i.conferencia.op_etiqueta)||{}).conferencia||{}).op_etiqueta||""))}" placeholder="Ex.: 000001-01" ${dis} oninput="expDirty=true"></div>
       <div class="exp-volume-weights">Peso líquido: <b data-exp-volume-liquido="${g.volume}">${expFmtKg(g.liquido)}</b> kg ·
@@ -16115,24 +16838,28 @@ function renderExpedicaoEditor(){
     const inp=(cls,val,type,step)=>`<input class="${cls}" type="${type||"text"}" ${step?`step="${step}"`:""} value="${esc(val??"")}" ${dis} oninput="expDirty=true;expRecalc()">`;
     const sel=(cls,opts,val)=>`<select class="${cls}" ${dis} onchange="expDirty=true"><option value="">-</option>${options(opts,val)}</select>`;
     return `<tr class="exp-item-row">
-      <td>${inp("exp-i-pos",i.pos)}<input type="hidden" class="exp-i-unid" value="${esc(i.unid)}"></td>
-      <td>${inp("exp-i-sub",i.sub)}</td>
-      <td>${inp("exp-i-item",i.item)}</td>
-      <td><input class="exp-i-quant" type="text" inputmode="decimal" value="${esc(expQtyText(i.quant))}" ${dis} oninput="expDirty=true;expRecalc()" style="text-align:center"></td>
-      <td><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" title="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
-      <td><input class="exp-i-desenho" type="text" value="${esc(i.desenho)}" title="${esc(i.desenho)}" ${dis} oninput="expDirty=true;expRecalc()"></td>
-      <td><input class="exp-i-peso" type="text" inputmode="decimal" value="${esc(expQtyText(i.peso_unit))}" ${dis} oninput="expDirty=true;expRecalc()">${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
-      <td class="exp-i-pliq" style="white-space:nowrap;text-align:right">${pliq==null?"-":expFmtKg(pliq)}</td>
-      <td>${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
-      <td>${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
-      <td><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center" title="Mesmo número = mesma caixa/aba do Excel"></td>
-      <td>${inp("exp-i-nf",i.nf)}</td>
-      <td class="exp-actions">${ro?"":`<button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button> <button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button>`}</td>
+      <td data-label="Pos.">${inp("exp-i-pos",i.pos)}</td>
+      <td data-label="SUB">${inp("exp-i-sub",i.sub)}</td>
+      <td data-label="Unid.">${inp("exp-i-unid",i.unid)}</td>
+      <td data-label="Item">${inp("exp-i-item",i.item)}</td>
+      <td data-label="Quant."><input class="exp-i-quant" type="text" inputmode="decimal" value="${esc(expQtyText(i.quant))}" ${dis} oninput="expDirty=true;expRecalc()" style="text-align:center"></td>
+      <td class="exp-cell-wide" data-label="Descrição"><input class="exp-i-descricao" type="text" value="${esc(i.descricao)}" title="${esc(i.descricao)}" ${dis} oninput="expDirty=true"></td>
+      <td class="exp-cell-wide" data-label="Desenho / especificação"><input class="exp-i-desenho" type="text" value="${esc(i.desenho)}" title="${esc(i.desenho)}" ${dis} oninput="expDirty=true;expRecalc()"></td>
+      <td data-label="Peso unit. (kg)"><input class="exp-i-peso" type="text" inputmode="decimal" value="${esc(expQtyText(i.peso_unit))}" ${dis} oninput="expDirty=true;expRecalc()">${i.peso_conferir?'<div class="muted" style="font-size:11px">veio da LF (total ÷ qtd) — confira</div>':""}<input type="hidden" class="exp-i-peso-conferir" value="${i.peso_conferir?"1":""}"></td>
+      <td class="exp-i-pliq" data-label="P. líq. (kg)" style="white-space:nowrap;text-align:right">${pliq==null?"-":expFmtKg(pliq)}</td>
+      <td data-label="T.E. — embalagem">${sel("exp-i-te",EXP_TE_OPTIONS,i.te)}</td>
+      <td data-label="A.M. — armazenagem">${sel("exp-i-am",EXP_AM_OPTIONS,i.am)}</td>
+      <td data-label="Volume"><input class="exp-i-volume" type="number" step="1" min="1" value="${esc(i.volume)}" ${dis} oninput="expDirty=true;expRecalc()" style="font-weight:700;text-align:center" title="Mesmo número = mesma caixa/aba do Excel"></td>
+      <td data-label="Nº NF">${inp("exp-i-nf",i.nf)}</td>
+      <td class="exp-actions" data-label="Ações">${ro?"":`<div class="exp-actions-inner"><button class="btn sec small" onclick="expSplitItem(${idx})" title="Duplica a linha no próximo volume para repartir a quantidade">Dividir</button><button class="btn danger small" onclick="expRemoveItem(${idx})">Excluir</button></div>`}</td>
     </tr>`;
   }).join("");
   $("view").innerHTML=`<div class="panel">
   <h2>${rom.id?"Romaneio":"Novo romaneio"} — conferência</h2>
+  <div class="toolbar"><button class="btn sec" onclick="expClose()">← Voltar para a lista</button><button class="btn sec" onclick="expShowCurrentGeneratedText()">Texto copia e cola</button></div>
   <p class="muted">Origem: ${esc(rom.source||"Manual")}${rom._sourceFile?" · "+esc(rom._sourceFile):""}. Confira o cabeçalho e os itens, complete o que é da expedição e baixe o Excel da L.T.D.${ro?" (somente consulta)":""}</p>
+  ${(rom._handwrittenFields&&rom._handwrittenFields.length)?`<div class="alert"><b>Anotação à caneta lida da foto da LF:</b> ${esc(rom._handwrittenFields.join(", "))}. Confira esses campos (letra à mão pode ser lida errada) — estão preenchidos nos campos manuais e dá para corrigir à mão antes de salvar/baixar.</div>`:""}
+  ${expPendingRomaneios.length?`<div class="alert"><b>Romaneios separados por item da LF:</b> este é o atual e há mais ${expPendingRomaneios.length} na fila. Salve/baixe este e abra o próximo. <button class="btn sec small" onclick="expOpenNextPending()">Abrir próximo romaneio</button></div>`:""}
   ${expSchemaMissing?`<div class="alert"><b>Tabela da Expedição ainda não criada no banco</b> (rode o <b>expedicao-schema.sql</b>). O Excel baixa normalmente; salvar na lista só depois do schema.</div>`:""}
   <div class="exp-sheet">
     <div class="exp-sheet-head">
@@ -16156,9 +16883,9 @@ function renderExpedicaoEditor(){
   </div>
   <p class="muted" style="margin:12px 0 6px"><b>Itens do romaneio:</b> todos os campos são editáveis. <b>Volume:</b> cada aba do Excel é um volume — itens com o <b>mesmo número</b> vão juntos na mesma caixa. Para repartir um item em dois volumes, use <b>Dividir</b> e ajuste as quantidades. Peso e medida da caixa ficam nos cartões de volume, abaixo da tabela.</p>
   <div class="exp-table-wrap"><table class="exp-items">
-    <colgroup><col style="width:64px"><col style="width:72px"><col style="width:76px"><col style="width:84px"><col style="width:300px"><col style="width:270px"><col style="width:130px"><col style="width:110px"><col style="width:140px"><col style="width:180px"><col style="width:84px"><col style="width:110px"><col style="width:184px"></colgroup>
-    <thead><tr><th>Pos.</th><th>SUB</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho / especificação</th>
-    <th>Peso unit. (kg)</th><th>P. líq. (kg)</th><th>T.E.</th><th>A.M.</th><th>Volume</th><th>Nº NF</th><th></th></tr></thead>
+    <colgroup><col style="width:3.5%"><col style="width:4%"><col style="width:4.5%"><col style="width:4.5%"><col style="width:4.5%"><col style="width:17.5%"><col style="width:15%"><col style="width:6.5%"><col style="width:6%"><col style="width:6.5%"><col style="width:7%"><col style="width:5%"><col style="width:6%"><col style="width:9.5%"></colgroup>
+    <thead><tr><th>Pos.</th><th>SUB</th><th>Unid.</th><th>Item</th><th>Quant.</th><th>Descrição</th><th>Desenho / especificação</th>
+    <th title="Peso unitário (kg)">Peso unit.</th><th title="Peso líquido (kg)">P. líq.</th><th title="T.E. — tipo de embalagem">T.E.</th><th title="A.M. — área de armazenagem">A.M.</th><th>Volume</th><th>Nº NF</th><th></th></tr></thead>
     <tbody>${itemRows}</tbody>
   </table></div>
   ${ro?"":`<div class="toolbar" style="margin-top:10px">
@@ -16172,11 +16899,12 @@ function renderExpedicaoEditor(){
      <span><b>Peso bruto:</b> <span id="expPesoBruto">${expFmtKg(totals.bruto)}</span> kg</span>
      <span class="muted">(P. líq. = quantidade × peso unitário; bruto = líquido + tara das caixas)</span></div>
   ${expChecklistHtml(rom,ro)}
-  <div class="field"><label>Observações (saem no bloco final do romaneio)</label>
+  <div class="field"><label>Bloco final / escopo (deixe vazio para sair vazio, sem identificação, igual ao romaneio manual)</label>
     <textarea id="exp_notes" rows="3" ${dis} oninput="expDirty=true">${esc(rom.notes)}</textarea></div>
   <div class="toolbar">
     <button class="btn" onclick="expDownloadCurrent()">⬇ Romaneio Excel (L.T.D.)</button>
     <button class="btn sec" onclick="downloadExpLabelsDocxCurrent()">⬇ Etiqueta Word (.docx) 100×150</button>
+    <button class="btn sec" onclick="expShowCurrentGeneratedText()">Texto copia e cola</button>
     ${ro?"":`<button class="btn sec" onclick="expSave(false)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar romaneio</button>
     <button class="btn sec" onclick="expSave(true)" ${expSchemaMissing?"disabled title=\"Rode o expedicao-schema.sql para salvar\"":""}>Salvar e baixar Excel</button>`}
     <button class="btn sec" onclick="expClose()">← Voltar para a lista</button>
@@ -16230,6 +16958,21 @@ function expCollect(){
       if(vol in taraByVol)i.tara=taraByVol[vol];
       if(vol in dimByVol)i.dimensoes=dimByVol[vol];
     });
+    // T.E./A.M. preenchidos no cartão valem para o volume inteiro
+    // (no Excel saem mesclados na aba); sem mexer no cartão, vale o
+    // T.E./A.M. de cada item da tabela.
+    const applyVolField=(attr,key)=>{
+      document.querySelectorAll("["+attr+"]").forEach(el=>{
+        if(el.dataset.changed!=="1")return;
+        const vol=Math.max(1,Math.floor(num(el.getAttribute(attr)))||1);
+        rom.items.forEach(i=>{
+          if(Math.max(1,Math.floor(expParseNumber(i.volume)||1))===vol)
+            i[key]=el.value.trim();
+        });
+      });
+    };
+    applyVolField("data-exp-volume-te","te");
+    applyVolField("data-exp-volume-am","am");
   }
   expEdit=expNormalizeRomaneio(rom);
   expEdit.items.forEach(i=>{
@@ -16323,20 +17066,280 @@ function expClientChanged(){
   const m=String(codeEl.value||"").trim().match(/^[A-Z]{3}(-WGX-000-LE-\d+)$/i);
   if(m)codeEl.value=expClientPrefix(clientEl.value)+m[1].toUpperCase();
 }
+function expParsePastedRomaneio(text){
+  // Lê a descrição colada do jeito que o Maatheus manda, ex.:
+  // "CC 2105.12.1226 - USINA PAMPA SUL / Pedido 015917 /
+  //  Item: 001 - EIXO ISOLADOR - QUANT.: 02 /
+  //  Romaneio: UPS-WGX-000-LE- 401024"
+  // Cada campo cai no seu lugar: data, medida da caixa
+  // (comp x larg x alt), embalagem (T.E.), armazenagem (A.M.),
+  // desenho, peso unitário, peso líquido, tara, quantidade, SUB,
+  // volume e NF. Cliente pela sigla da lista (CBA, CEN, GER...)
+  // ou pelo nome. O que não vier fica em branco — nada inventado.
+  const raw=String(text||"").trim();
+  if(!raw)return null;
+  const rom=expBlankRomaneio();
+  rom.source="Texto colado";
+  const codeM=raw.match(/([A-Za-z]{2,4})\s*-\s*WGX\s*-\s*000\s*-\s*LE\s*-\s*(\d{4,})/i);
+  const ccM=raw.match(/(?:\bCC\b|centro de custo|nossa ref\.?|ref\.?)\s*:?\s*(\d{4}\.\d{2}\.\d{4})/i)
+    ||raw.match(/(\d{4}\.\d{2}\.\d{4})/);
+  if(ccM)rom.cost_center=ccM[1];
+  const subM=raw.match(/\bSUB\b\s*:?\s*0*(\d{1,3})\b/i);
+  if(subM)rom.sub_number=String(subM[1]).padStart(3,"0");
+  const pedM=raw.match(/pedido(?:\s+de\s+compra)?\s*:?\s*([0-9][0-9.\/-]*)/i);
+  if(pedM)rom.purchase_order=pedM[1].replace(/[.\/-]+$/,"");
+  const revM=raw.match(/revis[aã]o\s*:?\s*R?\s*0*(\d+)/i);
+  if(revM)rom.revision=revM[1];
+  // Data do despacho: "Data: 18/12/2026" (ou 18-12-2026/2026-12-18).
+  const dateM=raw.match(/(?:\bdata\b|despacho)\s*:?\s*(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/i);
+  const dateIsoM=!dateM&&raw.match(/(?:\bdata\b|despacho)\s*:?\s*(\d{4})-(\d{1,2})-(\d{1,2})/i);
+  if(dateM)rom.dispatch_date=dateM[3]+"-"+dateM[2].padStart(2,"0")+"-"+dateM[1].padStart(2,"0");
+  else if(dateIsoM)rom.dispatch_date=dateIsoM[1]+"-"+dateIsoM[2].padStart(2,"0")+"-"+dateIsoM[3].padStart(2,"0");
+  const titleM=raw.match(/t[ií]tulo\s*:\s*([^\/\n]+)/i);
+  if(titleM)rom.title=titleM[1].replace(/\s+/g," ").trim().toUpperCase();
+  const projM=raw.match(/projeto\s*:\s*([^\/\n]+)/i);
+  if(projM)rom.project=projM[1].replace(/\s+/g," ").trim().toUpperCase();
+  const equipM=raw.match(/equipamento\s*:\s*([^\/\n]+)/i);
+  if(equipM)rom.equipment=equipM[1].replace(/\s+/g," ").trim().toUpperCase();
+  const cliM=raw.match(/\bCC\b\s*[\d.]+\s*[-–]\s*([^\/\n]+?)(?=\s*(?:\/|\bpedido\b|\bitem\b|\bromaneio\b|\bsub\b|\bdata\b)|$)/i)
+    ||raw.match(/cliente\s*:?\s*([^\/\n]+?)(?=\s*(?:\/|\bpedido\b|\bitem\b|\bromaneio\b|\bcc\b|\bdata\b)|$)/i);
+  if(cliM)rom.client=cliM[1].replace(/\s*[-–]\s*$/,"").replace(/\s+/g," ").trim();
+  // Cliente só pela sigla (ex.: "CBA") ou código conhecido: expande
+  // para o nome da lista; nome completo continua como veio.
+  const siglaName=expClientNameFromSigla(rom.client)
+    ||(!rom.client&&codeM?expClientNameFromSigla(codeM[1]):"");
+  if(siglaName)rom.client=siglaName;
+  if(/^CENIBRA$/i.test(rom.client))rom.client="CENIBRA S/A";
+  rom.document_code=codeM
+    ?codeM[1].toUpperCase()+"-WGX-000-LE-"+codeM[2]
+    :expDefaultDocumentCode(rom.client);
+  const nfM=raw.match(/(?:\bNF\b|nota fiscal)\s*:?\s*(\d+)/i);
+  // Medida da caixa: "361x27x40", "Dim. Volume: 120 x 80 x 60 cm"
+  // ou "Comp 120 Larg 80 Alt 60" (comprimento/largura/altura).
+  const parseDimensoes=(s)=>{
+    const t=String(s||"");
+    const xyz=t.match(/(?:dim(?:ens[aã]o|ensoes|ensões)?\.?\s*(?:volume|caixa)?|medida(?:\s+da\s+caixa)?|caixa)?\s*:?\s*(\d+(?:[.,]\d+)?)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*[xX×]\s*(\d+(?:[.,]\d+)?)\s*(?:cm)?\b/i);
+    if(xyz)return [xyz[1],xyz[2],xyz[3]].map(v=>String(expParseNumber(v))).join("X");
+    const comp=t.match(/(?:comp(?:rimento)?\.?|comprimento)\s*:?\s*(\d+(?:[.,]\d+)?)/i);
+    const larg=t.match(/(?:larg(?:ura)?\.?)\s*:?\s*(\d+(?:[.,]\d+)?)/i);
+    const alt=t.match(/(?:alt(?:ura)?\.?)\s*:?\s*(\d+(?:[.,]\d+)?)/i);
+    if(comp&&larg&&alt)return [comp[1],larg[1],alt[1]].map(v=>String(expParseNumber(v))).join("X");
+    return "";
+  };
+  // Embalagem (T.E.) e armazenagem (A.M.) por código ou por nome.
+  const parsePackaging=(s)=>{
+    const t=String(s||"");
+    const pair=t.match(/\b(CX|PL|EV|EM|EN|S\/E)\s*\/\s*(AB|AC|A\.C|ADL|A\.D\.L|AD|A\.D)\b/i);
+    if(pair)return expSplitPackaging(pair[1]+"/"+pair[2]);
+    let te="",am="";
+    const teM=t.match(/(?:\bT\.?E\.?|embalagem)\s*:?\s*(CX|PL|EV|EM|EN|S\/E|A|caixa|palet|envelope|estrutura\s+met[aá]lica|engradado|amarrado|desembalado)\b/i);
+    if(teM){
+      const v=stripAccents(teM[1]).toUpperCase().replace(/\s+/g," ");
+      te={CAIXA:"CX",PALET:"PL",ENVELOPE:"EV","ESTRUTURA METALICA":"EM",
+        ENGRADADO:"EN",AMARRADO:"A",DESEMBALADO:"S/E"}[v]||v;
+    }
+    const amM=t.match(/(?:\bA\.?M\.?|armazenagem)\s*:?\s*(A\.C|AC|AB|A\.D\.L|ADL|A\.D|AD|[aá]rea\s+coberta|[aá]rea\s+descoberta\s+com\s+lona|[aá]rea\s+descoberta)\b/i);
+    if(amM){
+      const v=stripAccents(amM[1]).toUpperCase().replace(/\s+/g," ");
+      am={"AREA COBERTA":"A.C","AREA DESCOBERTA COM LONA":"A.D.L",
+        "AREA DESCOBERTA":"A.D",AC:"A.C",AB:"A.C",ADL:"A.D.L",AD:"A.D"}[v]||v;
+    }
+    return {te,am};
+  };
+  const globalDim=parseDimensoes(raw),globalPack=parsePackaging(raw);
+  // Itens: cada trecho começando com "Item:" vira uma linha.
+  const itemSegs=[...raw.matchAll(/\bitem\s*:?\s*/gi)].map((m,idx,arr)=>{
+    const from=m.index+m[0].length;
+    const to=idx+1<arr.length?arr[idx+1].index:raw.length;
+    return raw.slice(from,to);
+  });
+  const parseItem=(seg,idx)=>{
+    let s=String(seg||"").trim();
+    s=s.split(/\bromaneio\s*:/i)[0].trim();
+    const numM=s.match(/^0*(\d{1,3})\s*[-–.:]?\s*/);
+    const itemNumber=numM?numM[1]:String(idx+1);
+    if(numM)s=s.slice(numM[0].length);
+    const subItemM=s.match(/\bSUB\b\s*:?\s*0*(\d{1,3})\b/i);
+    const volM=s.match(/(?:^|[\/\-–]\s*)volume\s*:?\s*(\d+)(?:\s+de\s+\d+)?/i);
+    const quantM=s.match(/quant(?:idade)?\.?\s*:?\s*(\d+(?:[.,]\d+)?)\s*(CJ|PÇ|PC|UN|KG)?/i)
+      ||s.match(/(\d+(?:[.,]\d+)?)\s*(CJ|PÇ|PC|UN)\b/i);
+    const quant=quantM?expParseNumber(quantM[1]):null;
+    const unit=quantM&&quantM[2]?quantM[2].toUpperCase():"CJ";
+    const drawLabelM=s.match(/desenho\s*:?\s*([A-Za-z0-9][A-Za-z0-9.\-/]*)/i);
+    const drawM=drawLabelM||s.match(/(\d{3}\.\d{3}\.\d{3}(?:-\d+)?)/);
+    const desenho=drawM?drawM[1].replace(/[.\-]+$/,""):"";
+    // Peso unitário direto; peso líquido/total da linha vira
+    // unitário (líquido ÷ quantidade), sinalizado para conferir.
+    const pesoUnitM=s.match(/(?:peso\s*(?:unit\.?|unit[aá]rio)|p\.?\s*unit\.?)\s*:?\s*([\d.,]+)\s*(?:kg)?/i);
+    const pesoLiqM=!pesoUnitM&&s.match(/(?:peso\s*l[ií]quido|p\.?\s*liq\.?|peso\s*total|peso)\s*:?\s*([\d.,]+)\s*(?:kg)?/i);
+    let pesoUnit=null,conferir=false;
+    if(pesoUnitM)pesoUnit=expParseNumber(pesoUnitM[1]);
+    else if(pesoLiqM){
+      const liq=expParseNumber(pesoLiqM[1]);
+      pesoUnit=liq!=null&&quant>0?Math.round((liq/quant)*1000000)/1000000:liq;
+      conferir=true;
+    }
+    const taraM=s.match(/(?:tara|peso\s+da\s+caixa)\s*:?\s*([\d.,]+)\s*(?:kg)?/i);
+    const pack=parsePackaging(s);
+    const dim=parseDimensoes(s);
+    // Descrição: texto antes do primeiro campo rotulado/quantidade.
+    let desc=s;
+    for(const m of [quantM,drawM,pesoUnitM,pesoLiqM,taraM,subItemM,volM])
+      if(m&&m.index!=null)desc=desc.slice(0,Math.min(desc.length,m.index));
+    desc=desc.split(/\s+(?:embalagem|armazenagem|dim\.?|medida|comp(?:rimento)?\.?|larg(?:ura)?\.?|alt(?:ura)?\.?|t\.?e\.?|a\.?m\.?)\s*:/i)[0];
+    desc=desc.replace(/[\s\/\-–.:]+$/,"").replace(/\s+/g," ").trim().toUpperCase();
+    return {sub:subItemM?String(subItemM[1]).padStart(3,"0"):rom.sub_number,
+      unid:unit,pos:"",item:itemNumber,quant,
+      descricao:desc,desenho,peso_unit:pesoUnit,
+      tara:taraM?expParseNumber(taraM[1]):null,
+      te:pack.te||globalPack.te,am:pack.am||globalPack.am,
+      volume:volM?Number(volM[1]):idx+1,volumes:"",
+      dimensoes:dim||(idx===0?globalDim:""),
+      nf:nfM?nfM[1]:"",peso_conferir:conferir};
+  };
+  let items=itemSegs.map(parseItem).filter(i=>i.descricao||i.quant!=null);
+  if(!items.length){
+    const qM=raw.match(/quant(?:idade)?\.?\s*:?\s*(\d+(?:[.,]\d+)?)\s*(CJ|PÇ|PC|UN)?/i);
+    if(qM){
+      const before=raw.slice(0,qM.index).split(/[\/\n]/).pop()||"";
+      const desc=before.replace(/[\s\-–.:]+$/,"").trim().toUpperCase();
+      if(desc&&!/^(CC|PEDIDO|ROMANEIO)/i.test(desc))
+        items=[parseItem(desc+" - QUANT.: "+qM[1]+(qM[2]?" "+qM[2]:"")+" / "+raw,0)];
+    }
+  }
+  if(items.length)rom.items=items;
+  expApplyHandwrittenNotes(rom,expExtractHandwrittenNotes(raw),false);
+  const recognized=rom.cost_center||rom.client||codeM||items.length;
+  return recognized?rom:null;
+}
+
+function expRomaneioToPasteText(romInput){
+  const rom=expNormalizeRomaneio(romInput);
+  const groups=expVolumeGroups(rom.items);
+  const groupByVolume=new Map(groups.map((g,idx)=>[g.volume,{...g,index:idx+1,total:groups.length}]));
+  const seenVolume=new Set();
+  const clean=v=>String(v??"").replace(/\s+/g," ").trim();
+  const header=[];
+  if(rom.cost_center||rom.client)header.push("CC "+clean(rom.cost_center)+(rom.client?" - "+clean(rom.client):""));
+  else if(rom.client)header.push(clean(rom.client));
+  if(rom.purchase_order)header.push("Pedido de Compra: "+clean(rom.purchase_order));
+  if(rom.dispatch_date)header.push("Data: "+fmtD(rom.dispatch_date));
+  if(rom.revision!=="")header.push("Revisão "+clean(rom.revision));
+  if(rom.document_code)header.push("Romaneio: "+clean(rom.document_code));
+  const lines=[];
+  if(header.length)lines.push(header.join(" / "));
+  rom.items.forEach((i,idx)=>{
+    const g=groupByVolume.get(i.volume)||{index:i.volume,total:groups.length||1,tara:i.tara,dimensoes:i.dimensoes,te:i.te,am:i.am};
+    const firstOfVolume=!seenVolume.has(i.volume);seenVolume.add(i.volume);
+    const parts=["Item: "+String(i.item||idx+1).padStart(3,"0")+(i.descricao?" - "+clean(i.descricao):"")];
+    const sub=clean(i.sub||rom.sub_number);
+    if(sub)parts.push("SUB "+sub.padStart(3,"0"));
+    if(i.quant!=null)parts.push("QUANT.: "+expQtyText(i.quant)+(i.unid?" "+clean(i.unid):""));
+    if(i.desenho)parts.push("Desenho: "+clean(i.desenho));
+    const pliq=expItemPliq(i);
+    if(pliq!=null)parts.push("Peso líquido: "+expFmtKg(pliq)+" kg");
+    else if(i.peso_unit!=null)parts.push("Peso unitário: "+expFmtKg(i.peso_unit)+" kg");
+    parts.push("Volume "+g.index+" de "+g.total);
+    if(firstOfVolume){
+      if(g.tara!=null)parts.push("Tara: "+expFmtKg(g.tara)+" kg");
+      if(g.dimensoes)parts.push("Dim. Volume: "+clean(g.dimensoes));
+      if(g.te)parts.push("T.E.: "+clean(g.te));
+      if(g.am)parts.push("A.M.: "+clean(g.am));
+    }
+    if(i.nf)parts.push("NF: "+clean(i.nf));
+    lines.push(parts.join(" - "));
+  });
+  return lines.join("\n");
+}
+async function expCopyGeneratedText(id){
+  const ta=document.getElementById(id||"expGeneratedText");
+  const text=ta?ta.value:"";
+  if(!text){toast("Nenhum texto gerado para copiar.");return}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+    else{ta.focus();ta.select();if(!document.execCommand("copy"))throw new Error("copy");}
+    toast("Texto copia-e-cola copiado.");
+  }catch(e){
+    ta.focus();ta.select();
+    toast("Texto selecionado — copie com Ctrl+C (ou segure e toque em Copiar).");
+  }
+}
+function expShowGeneratedText(rom,note){
+  const text=expRomaneioToPasteText(rom);
+  if(rom&&rom._handwrittenFields&&rom._handwrittenFields.length)
+    note=(note?note+" ":"")+"Anotação à caneta lida da foto ("+rom._handwrittenFields.join(", ")+") já entrou no texto — confira, letra à mão pode ser lida errada.";
+  openModal(`<h2>Texto gerado da LF</h2>
+  <p class="muted">${esc(note||"Texto copia-e-cola gerado automaticamente da leitura da LF, junto do romaneio já montado na conferência. Confira antes de mandar; o que a foto não leu fica de fora, sem inventar.")}</p>
+  <div class="field"><label>Texto copia e cola</label><textarea id="expGeneratedText" rows="12" readonly>${esc(text)}</textarea></div>
+  <div><button class="btn" onclick="expCopyGeneratedText('expGeneratedText')">Copiar texto</button>
+  <button class="btn sec" onclick="closeModal()">Ver romaneio</button></div>`);
+}
+function expShowCurrentGeneratedText(){
+  const rom=expCollect()||expEdit;
+  if(!rom){toast("Abra um romaneio primeiro.");return}
+  expEdit=rom;
+  expShowGeneratedText(rom,"Texto copia-e-cola gerado dos campos atuais da conferência (inclui o que você já editou).");
+}
+async function expGenerateTextFromPhotos(input){
+  const files=[...(input.files||[])];
+  input.value="";
+  if(!files.length)return;
+  if(!canWrite()){toast(readOnlyMsg());return}
+  toast(files.length>1?"Lendo "+files.length+" fotos das LFs...":"Lendo a foto da LF...");
+  try{
+    const roms=[];
+    for(const file of files){
+      const text=await uniOcrPhoto(file,{});
+      roms.push(expRomaneioFromLF(parseLFText(text,file.name),file.name));
+    }
+    const rom=expMergeRomaneios(roms);
+    const ta=document.getElementById("expPasteInput");
+    if(ta){ta.value=expRomaneioToPasteText(rom);ta.focus();}
+    const vols=expVolumeGroups(rom.items).length;
+    toast((files.length>1?files.length+" fotos lidas e agrupadas: ":"Foto lida: ")+rom.items.length+" itens, "+vols+" volume(s)"
+      +((rom._handwrittenFields&&rom._handwrittenFields.length)?". Anotação à caneta lida: "+rom._handwrittenFields.join(", ")+" — confira":"")
+      +". Texto gerado — confira e toque em Ler e gerar romaneio.");
+  }catch(e){
+    toast("Erro ao ler a foto da LF: "+e.message);
+  }
+}
+function expPasteText(){
+  if(!canWrite()){toast(readOnlyMsg());return}
+  openModal(`<h2>Colar texto ou foto da LF</h2>
+  <p class="muted"><b>Sem digitar:</b> escolha uma ou várias <b>fotos das LFs do mesmo pedido</b> e o sistema lê (OCR), gera o texto copia-e-cola aqui embaixo e monta o romaneio. <b>Anotação à caneta na LF:</b> escreva em letra de forma <b>Pedido: ...</b>, <b>Peso da caixa: ... kg</b>, <b>Dim.: comp x larg x alt</b>, <b>T.E.: CX</b> e <b>A.M.: A.C</b> que a leitura tenta pegar junto e já preenche os campos manuais para você conferir. Ou cole a descrição do jeito que você manda e o sistema preenche o romaneio, cada campo no seu lugar: centro de custo, cliente (ou só a sigla, ex.: CBA), pedido, data, item, quantidade, SUB, desenho, peso unitário/líquido, tara, embalagem, armazenagem, medida da caixa (comp x larg x alt), volume e NF. Exemplo:<br><b>CC 2105.12.1226 - USINA PAMPA SUL / Pedido 015917 / Item: 001 - EIXO ISOLADOR - QUANT.: 02 / Romaneio: UPS-WGX-000-LE-401024</b></p>
+  <div class="toolbar"><label class="btn" style="margin:0">Foto(s) da LF → gerar texto<input type="file" id="expPastePhoto" multiple accept="image/*" style="display:none" onchange="expGenerateTextFromPhotos(this)"></label></div>
+  <div class="field"><label>Texto</label><textarea id="expPasteInput" rows="10" placeholder="Cole aqui a descrição ou gere pela foto da LF..."></textarea></div>
+  <div><button class="btn" onclick="expGenerateFromPaste()">Ler e gerar romaneio</button>
+  <button class="btn sec" onclick="expCopyGeneratedText('expPasteInput')">Copiar texto</button>
+  <button class="btn sec" onclick="closeModal()">Cancelar</button></div>`);
+  const ta=document.getElementById("expPasteInput");
+  if(ta)ta.focus();
+}
+function expGenerateFromPaste(){
+  const ta=document.getElementById("expPasteInput");
+  const rom=expParsePastedRomaneio(ta?ta.value:"");
+  if(!rom){toast("Não reconheci CC, cliente, pedido ou item nesse texto. Confira e cole de novo.");return}
+  closeModal();
+  expPendingRomaneios=[];
+  expEdit=rom;expDirty=true;render();
+  toast("Romaneio preenchido do texto colado — confira, complete peso/medida da caixa e baixe o Excel.");
+}
 function expNew(){
   if(!canWrite()){toast(readOnlyMsg());return}
-  expEdit=expBlankRomaneio();expDirty=false;render();
+  expPendingRomaneios=[];expEdit=expBlankRomaneio();expDirty=false;render();
 }
 function expOpen(id){
   const row=(D.expedicao_romaneios||[]).find(r=>r.id===id);
   if(!row){toast("Romaneio não encontrado.");return}
+  expPendingRomaneios=[];
   expEdit=expRomaneioFromRow(row);
   if(!expEdit.document_code)expEdit.document_code=expDefaultDocumentCode(expEdit.client);
   expDirty=false;render();
 }
 async function expClose(){
-  if(expDirty&&canWrite()&&!await appConfirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."))return;
-  expEdit=null;expDirty=false;render();
+  const pendingMsg=expPendingRomaneios.length?" Ainda há "+expPendingRomaneios.length+" romaneio(s) separado(s) na fila, que também serão descartados.":"";
+  if((expDirty||expPendingRomaneios.length)&&canWrite()&&!await appConfirm("Voltar sem salvar? As alterações deste romaneio serão perdidas."+pendingMsg))return;
+  expEdit=null;expPendingRomaneios=[];expDirty=false;render();
 }
 function expAddItem(){
   const rom=expCollect();if(!rom)return;
@@ -16401,8 +17404,12 @@ function expValidateRomaneio(rom){
     if(g.dimensoes&&!/^\d+(?:[.,]\d+)?\s*[xX]\s*\d+(?:[.,]\d+)?\s*[xX]\s*\d+(?:[.,]\d+)?$/.test(g.dimensoes.trim()))
       warnings.push("Volume "+g.volume+": medida da caixa fora do padrão Comp x Larg x Alt (cm): "+g.dimensoes+".");
     if(g.tara==null)warnings.push("Volume "+g.volume+": peso da caixa (tara) em branco.");
+    if(!g.te)warnings.push("Volume "+g.volume+": T.E. (tipo de embalagem) em branco.");
+    if(!g.am)warnings.push("Volume "+g.volume+": A.M. (área de armazenagem) em branco.");
     if(!g.dimensoes)warnings.push("Volume "+g.volume+": medida da caixa em branco.");
   });
+  if(rom._handwrittenFields&&rom._handwrittenFields.length)
+    warnings.push("Anotação à caneta lida da foto da LF ("+rom._handwrittenFields.join(", ")+"): confira se a leitura acertou.");
   if(!rom.dispatch_date)warnings.push("Data do despacho em branco.");
   if(!String(rom.client||"").trim())warnings.push("Cliente em branco.");
   if(!String(rom.cost_center||"").trim())warnings.push("Centro de custo / Nossa REF. em branco.");
@@ -16441,42 +17448,59 @@ function expFromPCP(){
   const sel=$("expPcpOrder");
   const order=(D.production_orders||[]).find(o=>o.id===(sel&&sel.value));
   if(!order){toast("Escolha uma LF do PCP primeiro.");return}
-  expEdit=expRomaneioFromOrder(order,D.production_items||[]);
-  expDirty=true;render();
-  toast("Romaneio montado a partir da LF do PCP. Confira e complete a expedição.");
+  const roms=expSplitRomaneioByLFItem(expRomaneioFromOrder(order,D.production_items||[]));
+  expOpenRomaneioQueue(roms);render();
+  toast(roms.length>1?roms.length+" romaneios separados por item da LF: confira este e abra o próximo na fila."
+    :"Romaneio montado a partir da LF do PCP. Confira e complete a expedição.");
 }
 async function expImportLF(input){
-  const file=input.files&&input.files[0];
+  const files=[...(input.files||[])];
   input.value="";
-  if(!file)return;
+  if(!files.length)return;
   if(!canWrite()){toast(readOnlyMsg());return}
-  toast("Lendo a LF...");
+  toast(files.length>1?"Lendo "+files.length+" arquivos...":"Lendo o arquivo...");
   try{
-    let text="";
-    const isPdf=/\.pdf$/i.test(file.name)||/pdf/i.test(file.type||"");
-    if(isPdf){
-      text=await extractPdfText(file);
-      if(text.replace(/\s/g,"").length<80){
-        try{
-          const ocrText=await uniOcrPdf(file,{});
-          if(ocrText.replace(/\s/g,"").length>text.replace(/\s/g,"").length)text=ocrText;
-        }catch(e){console.warn(e)}
+    const roms=[];let lfCount=0;
+    for(const file of files){
+      if(/\.(xlsx|xls)$/i.test(file.name)){
+        roms.push(await expRomaneioFromExcelFile(file));
+        continue;
       }
-    }else{
-      text=await uniOcrPhoto(file,{});
+      let text="";
+      const isPdf=/\.pdf$/i.test(file.name)||/pdf/i.test(file.type||"");
+      if(isPdf){
+        text=await extractPdfText(file);
+        if(text.replace(/\s/g,"").length<80){
+          try{
+            const ocrText=await uniOcrPdf(file,{});
+            if(ocrText.replace(/\s/g,"").length>text.replace(/\s/g,"").length)text=ocrText;
+          }catch(e){console.warn(e)}
+        }
+      }else{
+        text=await uniOcrPhoto(file,{});
+      }
+      roms.push(expRomaneioFromLF(parseLFText(text,file.name),file.name));
+      lfCount++;
     }
-    const parsed=parseLFText(text,file.name);
-    expEdit=expRomaneioFromLF(parsed,file.name);
-    expDirty=true;render();
+    const queue=roms.flatMap(r=>expSplitRomaneioByLFItem(r));
+    expOpenRomaneioQueue(queue);
+    render();
     const missing=[];
     if(!expEdit.client)missing.push("cliente");
     if(!expEdit.cost_center)missing.push("centro de custo");
-    if(!parsed.items.length)missing.push("itens");
-    toast(missing.length
-      ?"LF lida, mas confira/completar: "+missing.join(", ")+"."
-      :"LF lida. Confira o romaneio e complete a expedição.");
+    if(!expEdit.items.length)missing.push("itens");
+    const allItems=queue.flatMap(r=>r.items);
+    const vols=queue.length;
+    const subs=[...new Set(allItems.map(i=>i.sub).filter(Boolean))];
+    let msg=(roms[0].source==="Romaneio Excel"&&lfCount===0?"Romaneio Excel aberto na conferência (nada salvo ainda): "
+      :queue.length>1?queue.length+" romaneios separados por item da LF (este aberto, os demais na fila): ":"LF lida: ")
+      +allItems.length+" itens, "+vols+" romaneio(s)/volume(s)"
+      +(subs.length>1?", SUBs "+subs.join(", "):"")+". Confira e complete a expedição.";
+    if(missing.length)msg+=" Confira/completar: "+missing.join(", ")+".";
+    toast(msg);
+    if(lfCount>0)expShowGeneratedText(expMergeRomaneios(roms),msg+" O primeiro romaneio já está montado atrás desta janela; aqui está o texto copia-e-cola gerado da(s) LF(s), sem digitar.");
   }catch(e){
-    toast("Erro ao ler a LF: "+e.message);
+    toast("Erro ao ler o(s) arquivo(s): "+e.message);
   }
 }
 
